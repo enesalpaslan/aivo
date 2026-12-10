@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | T3.4 Frontend: Marka profili ekranı |
-| Son biten görev | T3.3 Marka profili zorunluluğu |
-| Sıradaki görev | T3.4 Frontend: Marka profili ekranı |
-| Bekleyen manuel test | — |
+| Şu anki görev | 🧪 MT-03 Marka profili |
+| Son biten görev | T3.4 Frontend: Marka profili ekranı |
+| Sıradaki görev | 🧪 MT-03 |
+| Bekleyen manuel test | MT-03 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -35,6 +35,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Frontend oturum (T2.5): `auth/session.ts` (`useCurrentUser`, `useLogin`, `useLogout`, `homeFor`), rota korumaları `auth/RequireRole.tsx` (BUSINESS → `/`, ADMIN → `/yonetim`), menüler `components/menus.ts`, istemci doğrulama `lib/validation.ts`. Testlerde fetch taklidi: `src/test/fetchMock.ts` (`mockApi`, `apiError`).
 - Marka profili (T3.1): kurallar `app/rules/brand.py` (BR-12), servis `services/brand_profile.py` (`get_profile`, `save_profile`), uç nokta GET/PUT `/api/brand-profile` (yoksa `null`; K-18, kullanıcı gözden geçirmeli). **Proje ve seri oluşturan her uç nokta `Depends(require_brand_profile)` kullanmalı** (409 `BRAND_PROFILE_REQUIRED`; dönen profil AI bağlamı ve BR-13 için kullanılır) ve kendi testinde 409 durumu denenmeli. Sektör/ton enum'ları `app/enums.py` (`Sector`, `Tone`).
 - Yasaklı kelime (T3.2): `app/rules/banned_words.py` → `find_violations(text, words)` (konumlu `Violation` listesi), `ensure_no_banned_words({alan: metin}, words)` → `BRAND_WORD_VIOLATION` + `fields`. Türkçe harf: `app/rules/text.py` `tr_casefold`. Kelime sınırı kararları K-19 (kullanıcı gözden geçirmeli). AI çıktısı için 1+2 deneme kuralı (AC-12.6) senaryo/açıklama üretiminde bu modülle yapılacak.
+- Marka profili ekranı (T3.4): `pages/brand-profile/`, API kancaları `api/brandProfile.ts` (`useBrandProfile`, `useSaveBrandProfile`, `SECTORS`/`TONES` Türkçe etiketleri), select/textarea için `components/Field.tsx`. Profilsiz hesap Pano'dan `/marka-profili`'ye yönlenir (diğer sayfalar engellenmez; proje/seri uçları zaten 409 verir).
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
@@ -96,7 +97,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T3.1 Marka profili API'si (FR-15a, BR-12).** 👤 Malik Enes Alpaslan — `BrandProfile` modeli, `GET/PUT /api/brand-profile` (hesap başına tek profil). Testler: işletme adı 1/2/80/81, hedef kitle 9/10/300/301, CTA 0/80/81, yasaklı kelime sayısı 50/51, kelime 1/2/30/31 karakter ve boşluk içerme, geçersiz sektör/ton.
 - [x] **T3.2 Yasaklı kelime denetleyicisi (BR-13).** 👤 Malik Enes Alpaslan — Bağımsız, saf bir modül: **Türkçe büyük/küçük harf duyarsız** (`İ→i`, `I→ı` — Python `lower()` yetmez, bkz. ARCHITECTURE §8), **kelime başı** eşleşmesi. SRS örnekleri birebir test: yasaklı "ucuz" → "ucuza", "ucuzluk", "en ucuz", "UCUZ" ihlal; "kucuz" ihlal değil. Noktalama ve hashtag (`#ucuzkahve`) davranışı test edilir ve DECISIONS'a yazılır.
 - [x] **T3.3 Marka profili zorunluluğu (FR-15b).** 👤 Malik Enes Alpaslan — Proje ve seri oluşturma uçlarında kullanılacak `require_brand_profile` bağımlılığı → `BRAND_PROFILE_REQUIRED` (409).
-- [ ] **T3.4 Frontend: Marka profili ekranı.** 👤 Malik Enes Alpaslan — İlk girişte profil yoksa buraya yönlendirme. Sektör/ton seçimi, yasaklı kelimeler için etiket girişi, karakter sayaçları.
+- [x] **T3.4 Frontend: Marka profili ekranı.** 👤 Malik Enes Alpaslan — İlk girişte profil yoksa buraya yönlendirme. Sektör/ton seçimi, yasaklı kelimeler için etiket girişi, karakter sayaçları.
 - [ ] **🧪 MT-03 — Marka profili oluşturma ve doğrulama mesajları**
 
 ### Faz 4 — Dış servis adaptörleri (hepsi mock / sandbox)

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getToken, setToken } from '../api/client'
 import App from '../App'
 import { routes } from '../routes'
-import { ADMIN_USER, apiError, BUSINESS_USER, mockApi } from '../test/fetchMock'
+import { ADMIN_USER, apiError, BUSINESS_USER, MODA_PROFILE, mockApi } from '../test/fetchMock'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -13,7 +13,10 @@ function renderAt(path: string) {
   return router
 }
 
-const HEALTH = { 'GET /api/health': { status: 200, body: { status: 'ok' } } }
+const HEALTH = {
+  'GET /api/health': { status: 200, body: { status: 'ok' } },
+  'GET /api/brand-profile': { status: 200, body: MODA_PROFILE },
+}
 const login = (user: object) => ({
   'POST /api/auth/login': { status: 200, body: { token: 'tok-1', expires_at: 'x', user } },
 })

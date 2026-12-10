@@ -3,6 +3,7 @@ import { RedirectIfLoggedIn, RequireRole } from './auth/RequireRole'
 import { Layout } from './components/Layout'
 import { ADMIN_MENU, BUSINESS_MENU } from './components/menus'
 import { AdminHomePage } from './pages/admin/AdminHomePage'
+import { BrandProfilePage } from './pages/brand-profile/BrandProfilePage'
 import { HomePage } from './pages/home/HomePage'
 import { LoginPage } from './pages/login/LoginPage'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
@@ -42,6 +43,7 @@ export const routes: RouteObject[] = [
         element: <Layout menu={BUSINESS_MENU} />,
         children: [
           { index: true, element: <HomePage /> },
+          { path: 'marka-profili', element: <BrandProfilePage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

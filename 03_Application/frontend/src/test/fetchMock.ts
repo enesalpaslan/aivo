@@ -35,3 +35,12 @@ export const BUSINESS_USER = {
   status: 'ACTIVE',
 }
 export const ADMIN_USER = { ...BUSINESS_USER, id: 9, email: 'admin@aivo.test', role: 'ADMIN' }
+
+export const MODA_PROFILE = {
+  business_name: 'Moda Kahve',
+  sector: 'FOOD_BEVERAGE',
+  audience: "Kadıköy'de yaşayan ve çalışan 20–40 yaş kahve severler",
+  tone: 'FRIENDLY',
+  cta: 'Siparişler için profildeki linke tıklayın',
+  banned_words: ['ucuz'],
+}
