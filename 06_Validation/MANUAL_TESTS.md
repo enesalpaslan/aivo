@@ -58,6 +58,7 @@ Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullan�
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1: proje Taslak, süre ipucu 15–90 · 2: EN'de yalnızca EN sesler · 3: başlık + 4 sahne, Senaryo hazır · 4: "ucuz" → yasaklı kelime hatası ve kelime işaretlendi, senaryo değişmedi · 5: taşı/sil/ekle kaydedildi, yenilemede kalıcı · 6: 4 paragraf → 4 sahne · 7: durum filtresi 2/1 sonuç. Konsol: yalnızca beklenen 400. Kanıt: `evidence/MT-04_proje-senaryo.md` |
 
 ## MT-05 — Video üretimi ve oynatma
 1. MT-04'teki projede "Videoyu oluştur" → durum "Oluşturuluyor", birkaç saniye/dakika sonra "Hazır".

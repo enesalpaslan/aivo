@@ -8,11 +8,11 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 5 — Video projesi ve senaryo |
-| Şu anki görev | 🧪 MT-04 tarayıcı testi |
-| Son biten görev | T5.7 Frontend: proje ekranları |
-| Sıradaki görev | 🧪 MT-04 Proje, AI senaryo, elle senaryo ve düzenleme |
-| Bekleyen manuel test | MT-04 |
+| Aktif faz | Faz 6 — Video üretimi (render) ve kota |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-04 (Geçti) — Faz 5 tamam |
+| Sıradaki görev | T6.1 Kota servisi |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -42,13 +42,13 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Mock görsel (T4.4): `app/adapters/mock/visual.py` — Pillow ile 1080×1920 PNG; font `find_font(settings.font_path)` (FONT_PATH → macOS Arial → Linux DejaVu; K-22). Altyazı (T4.5) için de aynı font kullanılabilir. INVALID_OUTPUT → 100×100 görsel; render bunu yakalamalı.
 - Video birleştirici (T4.5): `app/adapters/ffmpeg/composer.py` `FfmpegVideoComposer.compose(ComposeRequest(scenes, output_path, cta))` → `ComposedVideo(path, duration_s)` (ffprobe, 0,1 sn). Hata: `ComposeError` (geçersiz girdi/FFmpeg), `AdapterTimeout` (10 dk). Altyazı/CTA Pillow ile (K-23). Kare yerleşimi: `render_frame`. Metin satırlama ortak: `app/adapters/text_layout.py`. Uygulama `ffmpeg`'i PATH'te arar (Mac: `/opt/homebrew/bin`).
 - Sandbox platform (T4.6): `app/adapters/sandbox/publisher.py` (`SandboxPlatformPublisher`; `make_code(platform, ad)` testte OAuth kodu üretir; `publisher.uploads` yapılan yüklemeler). Onay sayfası `app/routers/sandbox.py` (herkese açık, erişim matrisinde PUBLIC). Fabrika artık uygulama saatini alır: `AdapterFactory.from_settings(settings, clock)`, adaptörde `f.clock`. K-24 kullanıcı gözden geçirmeli.
-- Claude in Chrome 10.12.2026 T4.6 kontrolünde bağlı değildi; yerleşik tarayıcıyla devam edildi.
+- Claude in Chrome 10.12.2026 T4.6 kontrolünde ve 11.12.2026 MT-04'te bağlı değildi; yerleşik tarayıcıyla devam edildi.
 - Adaptör çağrısı (T4.7): servisler adaptörü **her zaman** `app/adapters/guard.py` üzerinden çağırır: `call_ai(gen.generate_script, topic=..., ...)` (30 sn; `AI_SERVICE_UNAVAILABLE` / `AI_INVALID_OUTPUT`), `call_platform(publisher.upload, ...)` (60 sn; sonuç ya başarı ya `PublishError(error_code, transient)` — BR-09). Testte kısa süre için `timeout_s=` verilebilir. Mock'un döndürdüğü kurala aykırı çıktı (boş başlık vb.) yine servis doğrulamasıyla `AI_INVALID_OUTPUT` olmalı (T5.3).
 - Proje (T5.1): modeller `app/models/project.py` (`VideoProject`, `Scene`; sahne sırası `position` 1'den başlar, `project.scenes` sıralı ve listeden çıkarılan sahne silinir; senaryo başlığı `script_title`). Durum değişikliği **yalnızca** `app/rules/project_states.py` `next_status(status, ProjectEvent.X)` ile (izinsiz geçiş → `PROJECT_STATE_INVALID`). RENDERED → SCRIPT_READY'deki [aktif yayın yok] koşulu servis katmanında (T9.5).
 - Proje oluşturma (T5.2): `POST /api/projects` → 201 + proje (`ProjectOut`, `app/schemas/project.py`). Girdi kuralları `app/rules/project.py` (`validate_project_input`, `duration_bounds` profilden). Kullanıcı gözden geçirmeli: **K-25** (30.0 süresi reddedilir vb.).
 - Senaryo (T5.3): kurallar `app/rules/script.py` (`normalize_script`, `script_errors` → `title`/`scenes`/`scenes.<i>.narration` alan anahtarları, `banned_word_fields`); kayıt `app/services/scripts.py` `save_script` (önceki sahneleri siler). T5.4/T5.5 bunları yeniden kullanmalı (T5.4: `manual_script`, `split_paragraphs`; hata alanları `title`/`text`, K-27). T5.5 düzenleme: `services/scripts.edit_script` (K-28; FR-07d aktif yayın kontrolü T9.5'te buraya eklenecek). Proje sahipliği `services/projects.get_project` (başkasınınki 404). Kullanıcı gözden geçirmeli: **K-26**.
 - Proje API özeti (T5.2–T5.6, frontend için): `POST /api/projects` (201), `GET /api/projects?status&platform&created_from&created_to&page` → `{items, page, page_size, total}` (K-29), `GET /api/projects/{id}` (sahnelerle), `POST /{id}/script` (AI), `POST /{id}/script/manual` `{title, text}`, `PUT /{id}/script` `{title, scenes:[{narration, visual_description}]}`. Hata alanları: K-25…K-28.
-- Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). Tarayıcı kontrolü MT-04'te yapılacak.
+- Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
@@ -132,7 +132,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T5.5 Senaryo düzenleme (FR-07).** 👤 Malik Enes Alpaslan — `PUT /api/projects/{id}/script`. İzinli durumlar SCRIPT_READY/RENDERED/RENDER_FAILED; RENDERED/RENDER_FAILED → SCRIPT_READY, mevcut video geçersiz. (d) maddesi (aktif yayın kontrolü) yayın modeli olmadığı için burada yapılmaz; **T9.5**'te bağlanır.
 - [x] **T5.6 Proje listeleme ve detay (FR-13a).** 👤 Malik Enes Alpaslan — `GET /api/projects` (durum, platform, tarih aralığı filtreleri; en yeniden eskiye; sayfa başı 20), `GET /api/projects/{id}`.
 - [x] **T5.7 Frontend: Proje oluşturma, senaryo, düzenleme.** 👤 Malik Enes Alpaslan — Proje oluşturma formu (dil seçimine göre ses listesi filtrelenir), proje detay sayfası, "AI ile senaryo üret" / "Kendi senaryomu gir" seçenekleri, sahne düzenleyici (ekle, sil, sırala, karakter sayaçları), proje listesi.
-- [ ] **🧪 MT-04 — Proje oluşturma, AI senaryo, elle senaryo ve düzenleme**
+- [x] **🧪 MT-04 — Proje oluşturma, AI senaryo, elle senaryo ve düzenleme**
 
 ### Faz 6 — Video üretimi (render) ve kota
 
