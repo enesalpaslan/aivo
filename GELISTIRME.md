@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 8 — Sosyal medya hesabı bağlama |
-| Şu anki görev | T8.1 Hesap bağlama |
-| Son biten görev | 🧪 MT-06 (Geçti, 2. deneme; D-002 düzeltildi) — Faz 7 tamam |
-| Sıradaki görev | T8.1 Hesap bağlama (FR-04a–c, NFR-03b) |
+| Şu anki görev | — |
+| Son biten görev | T8.1 Hesap bağlama |
+| Sıradaki görev | T8.2 Hesap kaldırma (FR-04d) |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -55,6 +55,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Yayın metni (T7.1): `app/rules/caption.py` — `normalize_caption`, `caption_errors(text, hashtags, profile)` (alanlar `text`/`hashtags`/`hashtags.<i>`, K-33), `publish_text`, `is_valid_hashtag`. Mock'taki `adapters/mock/text.publish_text(Caption)` aynı biçimi üretir. T7.2'de BR-13 için `publish_text` sonucu yasaklı kelime kontrolüne verilmeli. **Kullanıcı gözden geçirmeli: K-33.**
 - Açıklamalar (T7.2): model `Caption` (`app/models/caption.py`, proje+platform benzersiz; `project.captions` platform adına göre sıralı), servis `services/captions.py` (`generate_captions`, `save_caption`, `banned_fields`). Uçlar `POST /api/projects/{id}/captions/generate`, `PUT /api/projects/{id}/captions/{platform}` `{text, hashtags}` → güncel proje; `ProjectOut.captions: [{platform, text, hashtags}]`. **Kullanıcı gözden geçirmeli: K-34.**
 - Açıklama ekranı (T7.3): `pages/projects/CaptionEditor.tsx` (senaryolu, DRAFT olmayan projelerde; düzenleme yalnızca SCRIPT_READY/RENDERED). İstemci BR-07 kopyası `lib/validation.ts` → `captionErrors`, `publishLength`, `parseHashtags`; platform sınırları `PLATFORMS[].captionMax/maxHashtags` (sunucu profiliyle aynı tutulmalı).
+- Sosyal hesaplar (T8.1): model `SocialAccount` + `OAuthState` (`app/models/social_account.py`), servis `services/social_accounts.py` (`begin_connect`, `complete_connect`, `connect_account`, `account_status(account, now)` — durum saklanmaz, Clock ile türetilir). Uçlar `GET /api/social-accounts`, `POST /connect` `{platform}` → `{authorization_url}`, `GET /callback?code&state` (frontend `/sosyal-hesaplar/geri-donus` sayfası çağırır). Belirteç çözmek için `TokenCipher.from_settings`; yayın (T9.x) ACTIVE kontrolünü `account_status` ile yapmalı. **Kullanıcı gözden geçirmeli: K-35.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -159,7 +160,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 8 — Sosyal medya hesabı bağlama
 
-- [ ] **T8.1 Hesap bağlama (FR-04a–c, NFR-03b).** 👤 Malik Enes Alpaslan — `SocialAccount` modeli. `POST /api/social-accounts/connect` (state üretir, yetkilendirme URL'si döner), `GET /api/social-accounts/callback` (state doğrulama; uyuşmazlıkta bağlantı yok), belirteç AES-GCM ile şifreli + son geçerlilik. EXPIRED türetimi (Clock ile). `ACCOUNT_ALREADY_CONNECTED`; aynı kullanıcıya EXPIRED bağlıysa yeniden bağlama → belirteç güncellenir, ACTIVE. `GET /api/social-accounts` (belirteç asla yanıtta yok).
+- [x] **T8.1 Hesap bağlama (FR-04a–c, NFR-03b).** 👤 Malik Enes Alpaslan — `SocialAccount` modeli. `POST /api/social-accounts/connect` (state üretir, yetkilendirme URL'si döner), `GET /api/social-accounts/callback` (state doğrulama; uyuşmazlıkta bağlantı yok), belirteç AES-GCM ile şifreli + son geçerlilik. EXPIRED türetimi (Clock ile). `ACCOUNT_ALREADY_CONNECTED`; aynı kullanıcıya EXPIRED bağlıysa yeniden bağlama → belirteç güncellenir, ACTIVE. `GET /api/social-accounts` (belirteç asla yanıtta yok).
 - [ ] **T8.2 Hesap kaldırma (FR-04d).** `DELETE /api/social-accounts/{id}`. Yayın iptali ve seri duraklatma kancaları; yayın ve seri modelleri henüz yoksa **T9.5** ve **T11.2**'de bağlanır.
 - [ ] **T8.3 Frontend: Sosyal hesaplar ekranı.** Platform başına "Bağla" butonu → sandbox onay sayfası → geri dönüş, hesap listesi (platform, kullanıcı adı, ACTIVE/EXPIRED), kaldırma onay penceresi.
 - [ ] **🧪 MT-07 — Sosyal hesap bağlama (sandbox) ve kaldırma**

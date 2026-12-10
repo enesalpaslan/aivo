@@ -12,6 +12,7 @@ from app.models.job import Job
 from app.models.notification import Notification
 from app.models.project import Scene, VideoProject
 from app.models.render_job import RenderJob
+from app.models.social_account import OAuthState, SocialAccount
 from app.models.user import User
 
 __all__ = [
@@ -21,8 +22,10 @@ __all__ = [
     "Caption",
     "Job",
     "Notification",
+    "OAuthState",
     "RenderJob",
     "Scene",
+    "SocialAccount",
     "User",
     "VideoProject",
 ]

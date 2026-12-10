@@ -116,3 +116,10 @@ class RenderJobStatus(StrEnum):
     RUNNING = "RUNNING"
     SUCCEEDED = "SUCCEEDED"
     FAILED = "FAILED"
+
+
+class AccountStatus(StrEnum):
+    """Sosyal hesap durumu (SRS 1.3); saklanmaz, son geçerlilikten türetilir (FR-04b)."""
+
+    ACTIVE = "ACTIVE"
+    EXPIRED = "EXPIRED"
