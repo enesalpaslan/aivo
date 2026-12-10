@@ -22,7 +22,7 @@ from app.schemas.project import (
     ProjectSummaryOut,
 )
 from app.services import projects as service
-from app.services import scripts
+from app.services import render, scripts
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -118,4 +118,17 @@ def edit_script(
     """FR-07: başlık ve sahneleri (ekle/sil/sırala) kaydeder; proje SCRIPT_READY olur."""
     project = service.get_project(db, user, project_id)
     scripts.edit_script(db, clock, project, profile, body.title, body.scenes)
+    return ProjectOut.model_validate(project, from_attributes=True)
+
+
+@router.post("/{project_id}/render", status_code=202)
+def start_render(
+    project_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> ProjectOut:
+    """FR-08a: render işini başlatır (202); proje RENDERING olur, iş arka planda yürür."""
+    project = service.get_project(db, user, project_id)
+    render.start_render(db, clock, user, project)
     return ProjectOut.model_validate(project, from_attributes=True)

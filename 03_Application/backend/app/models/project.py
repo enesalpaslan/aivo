@@ -6,12 +6,16 @@ eklendiğinde yabancı anahtar bağlanır.
 """
 
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, Enum, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db import Base
 from app.enums import Language, Platform, ProjectStatus, VisualStyle, Voice
+
+if TYPE_CHECKING:
+    from app.models.render_job import RenderJob
 
 
 class VideoProject(Base):
@@ -43,6 +47,16 @@ class VideoProject(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+    render_jobs: Mapped[list["RenderJob"]] = relationship(
+        order_by="RenderJob.id", cascade="all, delete-orphan", passive_deletes=True
+    )
+
+    @property
+    def render_error(self) -> str | None:
+        """FR-08f: RENDER_FAILED projede son render işinin hata nedeni."""
+        if self.status != ProjectStatus.RENDER_FAILED or not self.render_jobs:
+            return None
+        return self.render_jobs[-1].error
 
 
 class Scene(Base):

@@ -44,6 +44,7 @@ class ProjectOut(BaseModel):
     script_title: str | None
     scenes: list[SceneOut]
     video_duration: float | None
+    render_error: str | None
     created_at: datetime
     updated_at: datetime
 

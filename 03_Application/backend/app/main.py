@@ -19,6 +19,7 @@ from app.errors import register_error_handlers
 from app.jobs.worker import BackgroundLoop, JobSystem
 from app.logging import configure_logging
 from app.routers import auth, brand_profile, health, me, projects, sandbox
+from app.services.render import register_render
 
 
 @asynccontextmanager
@@ -50,6 +51,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = make_session_factory(app.state.engine)
     app.state.jobs = JobSystem(app.state.session_factory, clock)
     app.state.adapters = AdapterFactory.from_settings(settings, clock)
+    register_render(app.state.jobs, app.state.adapters, settings.media_dir)
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")

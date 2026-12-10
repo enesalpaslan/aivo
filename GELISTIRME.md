@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 6 — Video üretimi (render) ve kota |
-| Şu anki görev | T6.2 Render işi |
-| Son biten görev | T6.1 Kota servisi |
-| Sıradaki görev | T6.2 Render işi (FR-08) |
+| Şu anki görev | — |
+| Son biten görev | T6.2 Render işi |
+| Sıradaki görev | T6.3 Video servis etme |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -49,6 +49,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Senaryo (T5.3): kurallar `app/rules/script.py` (`normalize_script`, `script_errors` → `title`/`scenes`/`scenes.<i>.narration` alan anahtarları, `banned_word_fields`); kayıt `app/services/scripts.py` `save_script` (önceki sahneleri siler). T5.4/T5.5 bunları yeniden kullanmalı (T5.4: `manual_script`, `split_paragraphs`; hata alanları `title`/`text`, K-27). T5.5 düzenleme: `services/scripts.edit_script` (K-28; FR-07d aktif yayın kontrolü T9.5'te buraya eklenecek). Proje sahipliği `services/projects.get_project` (başkasınınki 404). Kullanıcı gözden geçirmeli: **K-26**.
 - Proje API özeti (T5.2–T5.6, frontend için): `POST /api/projects` (201), `GET /api/projects?status&platform&created_from&created_to&page` → `{items, page, page_size, total}` (K-29), `GET /api/projects/{id}` (sahnelerle), `POST /{id}/script` (AI), `POST /{id}/script/manual` `{title, text}`, `PUT /{id}/script` `{title, scenes:[{narration, visual_description}]}`. Hata alanları: K-25…K-28.
 - Kota (T6.1): `RenderJob` (`app/models/render_job.py`, durum QUEUED/RUNNING/SUCCEEDED/FAILED), `services/quota.py` → `get_quota`, `ensure_quota` (render başlatmadan önce çağır; QUOTA_EXCEEDED). `GET /api/me/quota` → `{plan, used, limit, period_start}`. **Kullanıcı gözden geçirmeli: K-30.**
+- Render (T6.2): `services/render.py` — `start_render` (durum → kota → RenderJob + RENDERING + `enqueue("render")`), `run_render` (worker; `produce_video` ayrı iş parçacığında, 10 dk sınırı; hata kodları K-31), kayıt `register_render` (`main.py`). Video yolu `project.video_path` media klasörüne göreli (`videos/project_<id>/render_<iş>.mp4`). Proje yanıtında `render_error`. Testte işi çalıştırmak: `client.app.state.jobs.drain()`. Zaman aşımında arka plandaki iş parçacığı bitene kadar çalışmaya devam eder (yetim dosya kalabilir). **Kullanıcı gözden geçirmeli: K-31.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -138,7 +139,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 6 — Video üretimi (render) ve kota
 
 - [x] **T6.1 Kota servisi (BR-03).** 👤 Malik Enes Alpaslan — Kullanım = bu takvim ayında (İstanbul, ayın 1'i 00:00) başlatılmış ve başarısız olmamış render işleri (elle + seri). Free 10 / Pro 100. `GET /api/me/quota`. Testler: 9/10/11. iş, başarısız işin sayılmaması, ay geçişi (31 Ocak 23:59 → 1 Şubat 00:00 İstanbul, UTC farkıyla).
-- [ ] **T6.2 Render işi (FR-08).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/render`: durum kontrolü → kota kontrolü → `RenderJob` + proje RENDERING → arka plan işi. İş hattı: her sahne TTS + görsel → birleştirme → RENDERED + gerçek süre; herhangi bir hata veya 10 dk aşımı → RENDER_FAILED + neden. Bildirim: RENDER_SUCCEEDED / RENDER_FAILED.
+- [x] **T6.2 Render işi (FR-08).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/render`: durum kontrolü → kota kontrolü → `RenderJob` + proje RENDERING → arka plan işi. İş hattı: her sahne TTS + görsel → birleştirme → RENDERED + gerçek süre; herhangi bir hata veya 10 dk aşımı → RENDER_FAILED + neden. Bildirim: RENDER_SUCCEEDED / RENDER_FAILED.
 - [ ] **T6.3 Video servis etme.** `GET /api/projects/{id}/video`: sahiplik kontrolü, tarayıcıda oynatılabilir (Range desteği), geçersiz video için 404/409.
 - [ ] **T6.4 Frontend: Render ve önizleme.** "Videoyu oluştur" butonu, kota göstergesi (ör. 3/10), RENDERING sırasında durum takibi (periyodik sorgu), video oynatıcı, hata nedeni gösterimi, `QUOTA_EXCEEDED` mesajı.
 - [ ] **🧪 MT-05 — Video üretimi ve oynatma (ilk gerçek MP4!)**
