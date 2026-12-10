@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 8 — Sosyal medya hesabı bağlama |
-| Şu anki görev | 🧪 MT-07 tarayıcı testi |
-| Son biten görev | T8.3 Frontend: Sosyal hesaplar ekranı |
-| Sıradaki görev | 🧪 MT-07 Sosyal hesap bağlama ve kaldırma |
-| Bekleyen manuel test | MT-07 |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-07 (Geçti, 2. deneme; D-003 düzeltildi) — Faz 8 tamam |
+| Sıradaki görev | T9.1 Planlı yayın modeli + durum makinesi (Şekil 3) |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -42,7 +42,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Mock görsel (T4.4): `app/adapters/mock/visual.py` — Pillow ile 1080×1920 PNG; font `find_font(settings.font_path)` (FONT_PATH → macOS Arial → Linux DejaVu; K-22). Altyazı (T4.5) için de aynı font kullanılabilir. INVALID_OUTPUT → 100×100 görsel; render bunu yakalamalı.
 - Video birleştirici (T4.5): `app/adapters/ffmpeg/composer.py` `FfmpegVideoComposer.compose(ComposeRequest(scenes, output_path, cta))` → `ComposedVideo(path, duration_s)` (ffprobe, 0,1 sn). Hata: `ComposeError` (geçersiz girdi/FFmpeg), `AdapterTimeout` (10 dk). Altyazı/CTA Pillow ile (K-23). Kare yerleşimi: `render_frame`. Metin satırlama ortak: `app/adapters/text_layout.py`. Uygulama `ffmpeg`'i PATH'te arar (Mac: `/opt/homebrew/bin`).
 - Sandbox platform (T4.6): `app/adapters/sandbox/publisher.py` (`SandboxPlatformPublisher`; `make_code(platform, ad)` testte OAuth kodu üretir; `publisher.uploads` yapılan yüklemeler). Onay sayfası `app/routers/sandbox.py` (herkese açık, erişim matrisinde PUBLIC). Fabrika artık uygulama saatini alır: `AdapterFactory.from_settings(settings, clock)`, adaptörde `f.clock`. K-24 kullanıcı gözden geçirmeli.
-- Claude in Chrome 10.12.2026 T4.6 kontrolünde ve 11.12.2026 MT-04/MT-05/MT-06'da bağlı değildi; yerleşik tarayıcıyla devam edildi.
+- Claude in Chrome 10.12.2026 T4.6 kontrolünde ve 11.12.2026 MT-04…MT-07'de bağlı değildi; yerleşik tarayıcıyla devam edildi.
 - Adaptör çağrısı (T4.7): servisler adaptörü **her zaman** `app/adapters/guard.py` üzerinden çağırır: `call_ai(gen.generate_script, topic=..., ...)` (30 sn; `AI_SERVICE_UNAVAILABLE` / `AI_INVALID_OUTPUT`), `call_platform(publisher.upload, ...)` (60 sn; sonuç ya başarı ya `PublishError(error_code, transient)` — BR-09). Testte kısa süre için `timeout_s=` verilebilir. Mock'un döndürdüğü kurala aykırı çıktı (boş başlık vb.) yine servis doğrulamasıyla `AI_INVALID_OUTPUT` olmalı (T5.3).
 - Proje (T5.1): modeller `app/models/project.py` (`VideoProject`, `Scene`; sahne sırası `position` 1'den başlar, `project.scenes` sıralı ve listeden çıkarılan sahne silinir; senaryo başlığı `script_title`). Durum değişikliği **yalnızca** `app/rules/project_states.py` `next_status(status, ProjectEvent.X)` ile (izinsiz geçiş → `PROJECT_STATE_INVALID`). RENDERED → SCRIPT_READY'deki [aktif yayın yok] koşulu servis katmanında (T9.5).
 - Proje oluşturma (T5.2): `POST /api/projects` → 201 + proje (`ProjectOut`, `app/schemas/project.py`). Girdi kuralları `app/rules/project.py` (`validate_project_input`, `duration_bounds` profilden). Kullanıcı gözden geçirmeli: **K-25** (30.0 süresi reddedilir vb.).
@@ -166,7 +166,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T8.2 Hesap kaldırma (FR-04d).** 👤 Malik Enes Alpaslan — `DELETE /api/social-accounts/{id}`. Yayın iptali ve seri duraklatma kancaları; yayın ve seri modelleri henüz yoksa **T9.5** ve **T11.2**'de bağlanır.
 - [x] **T8.3 Frontend: Sosyal hesaplar ekranı.** 👤 Malik Enes Alpaslan — Platform başına "Bağla" butonu → sandbox onay sayfası → geri dönüş, hesap listesi (platform, kullanıcı adı, ACTIVE/EXPIRED), kaldırma onay penceresi.
 - [x] **T8.F1 — Düzelt D-003: OAuth kodu/state erişim logunda açık.** 👤 Malik Enes Alpaslan — `app/logging.py` URL sorgusundaki `code`/`state` maskelenir; regresyon testi `test_logging.py` "d003".
-- [ ] **🧪 MT-07 — Sosyal hesap bağlama (sandbox) ve kaldırma**
+- [x] **🧪 MT-07 — Sosyal hesap bağlama (sandbox) ve kaldırma**
 
 ### Faz 9 — Elle yayın planlama
 

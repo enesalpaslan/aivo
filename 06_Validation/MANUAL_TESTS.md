@@ -94,6 +94,8 @@ Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullan�
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Kaldı | Ekran adımları 1–6 geçti; NFR-03 incelemesinde erişim logunda OAuth `code`/`state` açık → D-003, düzeltme `f7e9991` |
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 2. deneme: 1–2 Instagram izin → @modakahve Aktif · 3 tekrar → "Bu sosyal medya hesabı zaten bağlı." · 4 TikTok @modakahve_tt Aktif · 5 Reddet → "Bağlantı iptal edildi.", kayıt yok · 6 onay penceresiyle kaldırma → listeden kalktı. API'de/DB'de/logda belirteç ve kod yok (D-003 doğrulandı). Kanıt: `evidence/MT-07_sosyal-hesap.md` |
 
 ## MT-08 — Yayın planlama kuralları
 1. Videosu hazır projeden "Yayın planla": Instagram hesabı, 1 saat sonrası → planlandı, "Yaklaşan yayınlar"da görünür.
