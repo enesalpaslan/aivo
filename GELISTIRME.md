@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | — |
+| Şu anki görev | T1.6 Kriptografi yardımcıları |
 | Son biten görev | T1.5 Güvenli loglama |
 | Sıradaki görev | T1.6 Kriptografi yardımcıları |
 | Bekleyen manuel test | — |
@@ -63,7 +63,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T1.3 Saat soyutlaması (C-06).** 👤 Malik Enes Alpaslan — `Clock` arayüzü, `SystemClock`, `FakeClock` (ayarlanabilir, ileri alınabilir). Tüm servislere bağımlılık olarak verilir. Yardımcılar: İstanbul saatine çevirme, takvim ayı başlangıcı (BR-03), dakika hassasiyeti kontrolü. Testler: ay sınırı, yıl sınırı.
 - [x] **T1.4 Hata altyapısı (SRS 6.5, NFR-05).** 👤 Malik Enes Alpaslan — `AppError(code, http_status, fields)`; SRS 6.5'teki **tüm** hata kodları tek bir katalogda (kod → HTTP → Türkçe mesaj). Global işleyiciler: Pydantic doğrulama hatası → 400 `VALIDATION_ERROR` + `fields`; beklenmeyen hata → 500 `INTERNAL_ERROR` (yığın izi, SQL, dosya yolu yok). Yanıt biçimi SRS 6.5 JSON'u. Testler: katalog SRS tablosuyla birebir.
 - [x] **T1.5 Güvenli loglama (NFR-03c).** 👤 Malik Enes Alpaslan — Yapılandırılmış log + maskeleme filtresi (`Authorization`, `password`, `token`, `access_token`, `api_key` alanları ve Bearer değerleri `***`). Log dosyası `logs/app.log`. Test: maskeleme.
-- [ ] **T1.6 Kriptografi yardımcıları (NFR-03).** Parola: bcrypt maliyet 12. Belirteç şifreleme: AES-256-GCM (rastgele nonce, anahtar `ENCRYPTION_KEY`'den). Testler: tur atma, yanlış anahtarla çözülememe, aynı metnin farklı şifreli çıktısı.
+- [ ] **T1.6 Kriptografi yardımcıları (NFR-03).** 👤 Malik Enes Alpaslan — Parola: bcrypt maliyet 12. Belirteç şifreleme: AES-256-GCM (rastgele nonce, anahtar `ENCRYPTION_KEY`'den). Testler: tur atma, yanlış anahtarla çözülememe, aynı metnin farklı şifreli çıktısı.
 - [ ] **T1.7 Arka plan iş altyapısı.** DB tabanlı `jobs` tablosu + uygulama süreciyle başlayan worker (thread) + en fazla 60 sn'de bir çalışan zamanlayıcı "tick"i (FR-12a). İşin atomik sahiplenilmesi (aynı iş iki kez çalışmaz, FR-12e). Başlangıçta çalışan "kurtarma" kancası (içi NFR-06 fazında dolacak). Testlerde worker senkron çalıştırılabilir.
 - [ ] **T1.8 Bildirim servisi temeli (FR-13b).** `Notification` modeli + `notify(user, type, related_id)` servisi; bildirim tipleri enum'u (SRS FR-13b'deki 9 tip). Uç noktalar Faz 14'te.
 - [ ] **T1.9 Frontend temeli.** Router, ana yerleşim (üst çubuk + menü), API istemcisi (Bearer başlığı, 401'de girişe yönlendirme, hata kodu → Türkçe mesaj sözlüğü), form alanlarının yanında hata gösterimi (SRS 6.1), yükleniyor/boş/hata durum bileşenleri, tarih gösterimi Europe/Istanbul.
