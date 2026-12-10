@@ -1,5 +1,7 @@
 # AIVO — Sosyal Medya Platformları İçin AI Video Otomasyonu
 
+[![CI](https://github.com/enesalpaslan/aivo/actions/workflows/ci.yml/badge.svg)](https://github.com/enesalpaslan/aivo/actions/workflows/ci.yml)
+
 KOBİ'ler için, işletmenin marka profiline göre yapay zekâ ile kısa dikey videolar üreten ve bunları içerik serileri hâlinde, onay akışıyla YouTube Shorts, TikTok ve Instagram Reels'te zamanlanmış olarak yayınlayan web uygulaması.
 
 Yazılım Doğrulama ve Geçerleme dersi (2026–2027 Güz) projesi.
