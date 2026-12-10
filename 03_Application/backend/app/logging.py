@@ -31,6 +31,9 @@ _KV_RE = re.compile(
     re.IGNORECASE,
 )
 _BEARER_RE = re.compile(r"(?P<p>\bbearer\s+)[A-Za-z0-9._~+/=-]+", re.IGNORECASE)
+# URL sorgu dizesindeki OAuth yetkilendirme kodu ve state (D-003, UC-01 E2). Yalnızca
+# `?`/`&` sonrası eşleşir; JSON'daki hata `code` alanı etkilenmez.
+_OAUTH_QUERY_RE = re.compile(r"(?P<p>[?&](?:code|state)=)[^\s&#\"']+", re.IGNORECASE)
 
 # LogRecord'un standart alanları; bunların dışındakiler `extra` ile gelmiştir.
 _STANDARD_ATTRS = set(vars(logging.makeLogRecord({}))) | {"message", "asctime"}
@@ -43,6 +46,7 @@ def is_sensitive_key(key: str) -> bool:
 
 def mask_text(text: str) -> str:
     text = _KV_RE.sub(lambda m: f"{m.group('key')}{m.group('q')}{MASK}", text)
+    text = _OAUTH_QUERY_RE.sub(lambda m: f"{m.group('p')}{MASK}", text)
     return _BEARER_RE.sub(lambda m: f"{m.group('p')}{MASK}", text)
 
 

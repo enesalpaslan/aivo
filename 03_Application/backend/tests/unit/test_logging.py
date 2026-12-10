@@ -191,3 +191,28 @@ def test_uvicorn_default_handlers_are_replaced(tmp_path: Path) -> None:
         assert SECRET not in _read(tmp_path / "app.log")
     finally:
         configure_logging(None)
+
+
+@pytest.mark.req("NFR-03", "FR-04")
+@pytest.mark.parametrize(
+    "line",
+    [
+        f'127.0.0.1 - "GET /api/social-accounts/callback?code={SECRET}&state=s1 HTTP/1.1" 200',
+        f'127.0.0.1 - "GET /api/social-accounts/callback?state=s1&code={SECRET} HTTP/1.1" 409',
+        f'127.0.0.1 - "GET /sosyal-hesaplar/geri-donus?code=c1&state={SECRET} HTTP/1.1" 200',
+        f'127.0.0.1 - "GET /api/sandbox/oauth/authorize?platform=TIKTOK&state={SECRET} HTTP/1.1"',
+    ],
+)
+def test_d003_oauth_code_and_state_masked_in_urls(line: str) -> None:
+    """D-003 (MT-07): OAuth yetkilendirme kodu ve state erişim logunda açık yazılmamalı."""
+    masked = mask_text(line)
+    assert SECRET not in masked
+    assert "c1" not in masked and "s1" not in masked
+    assert "/api/" in masked or "/sosyal-hesaplar/" in masked
+
+
+@pytest.mark.req("NFR-03")
+def test_error_code_field_not_masked() -> None:
+    """Hata yanıtlarındaki `code` alanı (ör. VALIDATION_ERROR) maskelenmez."""
+    text = '{"error": {"code": "VALIDATION_ERROR"}} errorcode=5'
+    assert mask_text(text) == text
