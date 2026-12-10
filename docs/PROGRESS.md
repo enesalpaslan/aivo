@@ -7,9 +7,9 @@
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 0 — Geliştirme ortamı ve proje iskeleti |
-| Şu anki görev | T0.2 Monorepo iskeleti |
-| Son biten görev | T0.1 Araçların kurulumu |
-| Sıradaki görev | T0.3 Backend araç zinciri |
+| Şu anki görev | T0.3 Backend araç zinciri |
+| Son biten görev | T0.2 Monorepo iskeleti |
+| Sıradaki görev | T0.4 Frontend araç zinciri |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
