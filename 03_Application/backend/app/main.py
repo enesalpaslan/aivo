@@ -14,6 +14,7 @@ from fastapi import FastAPI
 from app.clock import Clock, FakeClock, SystemClock
 from app.config import Settings, get_settings, load_platform_profiles
 from app.db import create_db_engine, make_session_factory
+from app.errors import register_error_handlers
 from app.routers import health
 
 
@@ -33,5 +34,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.clock = clock
     app.state.engine = create_db_engine(settings.database_url)
     app.state.session_factory = make_session_factory(app.state.engine)
+    register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     return app
