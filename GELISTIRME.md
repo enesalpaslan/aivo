@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | — |
+| Şu anki görev | T1.9 Frontend temeli |
 | Son biten görev | T1.8 Bildirim servisi temeli |
 | Sıradaki görev | T1.9 Frontend temeli |
 | Bekleyen manuel test | — |
@@ -69,11 +69,11 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T1.6 Kriptografi yardımcıları (NFR-03).** 👤 Malik Enes Alpaslan — Parola: bcrypt maliyet 12. Belirteç şifreleme: AES-256-GCM (rastgele nonce, anahtar `ENCRYPTION_KEY`'den). Testler: tur atma, yanlış anahtarla çözülememe, aynı metnin farklı şifreli çıktısı.
 - [x] **T1.7 Arka plan iş altyapısı.** 👤 Malik Enes Alpaslan — DB tabanlı `jobs` tablosu + uygulama süreciyle başlayan worker (thread) + en fazla 60 sn'de bir çalışan zamanlayıcı "tick"i (FR-12a). İşin atomik sahiplenilmesi (aynı iş iki kez çalışmaz, FR-12e). Başlangıçta çalışan "kurtarma" kancası (içi NFR-06 fazında dolacak). Testlerde worker senkron çalıştırılabilir.
 - [x] **T1.8 Bildirim servisi temeli (FR-13b).** 👤 Malik Enes Alpaslan — `Notification` modeli + `notify(user, type, related_id)` servisi; bildirim tipleri enum'u (SRS FR-13b'deki 9 tip). Uç noktalar Faz 14'te.
-- [ ] **T1.9 Frontend temeli.** Router, ana yerleşim (üst çubuk + menü), API istemcisi (Bearer başlığı, 401'de girişe yönlendirme, hata kodu → Türkçe mesaj sözlüğü), form alanlarının yanında hata gösterimi (SRS 6.1), yükleniyor/boş/hata durum bileşenleri, tarih gösterimi Europe/Istanbul.
+- [ ] **T1.9 Frontend temeli.** 👤 Malik Enes Alpaslan — Router, ana yerleşim (üst çubuk + menü), API istemcisi (Bearer başlığı, 401'de girişe yönlendirme, hata kodu → Türkçe mesaj sözlüğü), form alanlarının yanında hata gösterimi (SRS 6.1), yükleniyor/boş/hata durum bileşenleri, tarih gösterimi Europe/Istanbul.
 
 ### Faz 2 — Hesap, giriş ve yetkilendirme
 
-- [ ] **T2.1 Kullanıcı modeli ve yönetici oluşturma.** `User` (SRS 6.4) + migration. `python -m app.cli create-admin` komutu (A4; parola komut satırında sorulur, ekrana basılmaz). Kayıt ekranından ADMIN oluşturulamaz.
+- [ ] **T2.1 Kullanıcı modeli ve yönetici oluşturma.** `User` (SRS 6.4) + migration. `python -m app.cli create-admin` komutu (A4; parola komut satırında sorulur, ekrana basılmaz). Kayıt ekranından ADMIN oluşturulamaz. Aynı göçte `notifications.user_id` → `users.id` yabancı anahtarı eklenir (T1.8 notu).
 - [ ] **T2.2 Kayıt (FR-01, BR-11).** `POST /api/auth/register`. Testler: e-posta biçimi ve 254/255 karakter sınırı, büyük/küçük harf duyarsız benzersizlik (`EMAIL_ALREADY_EXISTS`), parola 7/8/64/65 karakter ve büyük harf/küçük harf/rakam eksikliği, yeni hesabın BUSINESS/Free/ACTIVE olması, hatalı girdide kayıt oluşmaması, `fields` içeriği.
 - [ ] **T2.3 Giriş, çıkış, kilitleme (FR-02, BR-10).** Opak oturum belirteci (DB'de özeti saklanır), 60 dk geçerlilik. Aynı `INVALID_CREDENTIALS` yanıtı (hesap var/yok ayrımı sızmaz). 5 ardışık hatada 15 dk kilit (`ACCOUNT_LOCKED`, 423), kilitte doğru parola da reddedilir ve kilit uzamaz, başarılı giriş/kilit bitişi sayacı sıfırlar. SUSPENDED → `ACCOUNT_SUSPENDED`. Çıkışta belirteç sunucuda geçersiz. Tüm süre testleri `FakeClock` ile (59. dk / 60. dk, 14:59 / 15:00).
 - [ ] **T2.4 Yetkilendirme altyapısı (FR-03, NFR-04).** `current_user`, `require_business`, `require_admin` bağımlılıkları. 401 (belirteç yok/geçersiz/süresi dolmuş/çıkış yapılmış), 403 (rol uyuşmazlığı), 404 (başka hesabın kaynağı — `get_owned_or_404` yardımcısı). SUSPENDED kullanıcının mevcut belirteci → `ACCOUNT_SUSPENDED`.
