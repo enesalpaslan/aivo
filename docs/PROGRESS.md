@@ -7,15 +7,17 @@
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 0 — Geliştirme ortamı ve proje iskeleti |
-| Şu anki görev | T0.5 Çalıştırma ve kontrol betikleri |
-| Son biten görev | T0.4 Frontend araç zinciri |
-| Sıradaki görev | T0.6 Sürekli entegrasyon |
+| Şu anki görev | T0.6 Sürekli entegrasyon |
+| Son biten görev | T0.5 Çalıştırma ve kontrol betikleri |
+| Sıradaki görev | T0.7 README kurulum bölümü |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## Açık sorunlar ve notlar
 
 - Ortam (10.12.2026): Mac M1, 8 GB RAM. Homebrew 7.0, Node 26.15, FFmpeg/ffprobe 9.1, uv 0.13 (Homebrew, `/opt/homebrew/bin`), Python 3.12.16 (uv ile). Sistem Python'u 3.15 — **kullanılmaz**, her şey `uv run` ile.
+- Claude'un `preview_start` aracı Masaüstü klasörüne erişemiyor (macOS izni, "Operation not permitted"). Uygulamayı denemek için: `scripts/dev.sh`'ı Bash'te arka planda çalıştır, sonra tarayıcı aracıyla `http://localhost:5173`'e git; iş bitince arka plan görevini durdur.
+- macOS bash 3.2: betiklerde `wait -n`, ilişkisel dizi gibi bash 4+ özellikleri kullanılmaz.
 - Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
 
 ## Oturum günlüğü

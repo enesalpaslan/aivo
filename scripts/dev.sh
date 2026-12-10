@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# AIVO — geliştirme sunucularını birlikte başlatır.
+#   backend : http://localhost:8000  (FastAPI, kod değişince yeniden yüklenir)
+#   frontend: http://localhost:5173  (Vite; /api istekleri backend'e gider)
+# Ctrl+C ikisini birden kapatır.
+#
+# Kök dizindeki .env dosyası varsa ortam değişkeni olarak yüklenir.
+# Test modu için: TEST_MODE=true scripts/dev.sh
+
+set -euo pipefail
+export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [ -f "$ROOT/.env" ]; then
+  set -a
+  # shellcheck disable=SC1091
+  source "$ROOT/.env"
+  set +a
+fi
+
+for port in 8000 5173; do
+  if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
+    echo "Port $port kullanımda. Önceki sunucuyu kapatın (lsof -nP -iTCP:$port -sTCP:LISTEN)."
+    exit 1
+  fi
+done
+
+if [ ! -d "$ROOT/frontend/node_modules" ]; then
+  (cd "$ROOT/frontend" && npm ci)
+fi
+
+pids=()
+cleanup() {
+  for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done
+  wait 2>/dev/null || true
+}
+trap cleanup EXIT INT TERM
+
+(cd "$ROOT/backend" && exec uv run uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload) &
+pids+=($!)
+
+(cd "$ROOT/frontend" && exec npx vite --port 5173 --strictPort) &
+pids+=($!)
+
+echo
+echo "AIVO çalışıyor →  http://localhost:5173   (API: http://localhost:8000/api/health)"
+echo "Kapatmak için Ctrl+C"
+echo
+
+# macOS'un bash 3.2'sinde "wait -n" yok: biri kapanana kadar bekle, sonra diğerini de kapat.
+while kill -0 "${pids[0]}" 2>/dev/null && kill -0 "${pids[1]}" 2>/dev/null; do
+  sleep 1
+done
+echo "Sunuculardan biri kapandı; diğeri de durduruluyor."
