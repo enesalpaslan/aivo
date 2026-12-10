@@ -1,0 +1,91 @@
+"""Senaryo servisi: AI ile üretim (FR-06a–d, BR-13).
+
+Sıra: durum denetimi → (en fazla 3 deneme) adaptör çağrısı → yapı denetimi →
+yasaklı kelime denetimi → kayıt. Hata hâlinde projeye dokunulmadan istisna fırlar
+ve istek oturumu geri alınır; proje durumu ve önceki senaryo korunur (FR-06d).
+"""
+
+import logging
+
+from sqlalchemy.orm import Session
+
+from app.adapters.base import LLM_TIMEOUT_S, BrandContext, ScriptGenerator
+from app.adapters.guard import call_ai
+from app.clock import Clock
+from app.errors import AppError
+from app.models.brand_profile import BrandProfile
+from app.models.project import Scene, VideoProject
+from app.rules.project_states import ProjectEvent, next_status
+from app.rules.script import ScriptText, banned_word_fields, normalize_script, script_errors
+
+log = logging.getLogger("aivo.scripts")
+
+AI_ATTEMPTS = 3  # BR-13: ilk deneme + en fazla 2 tekrar
+
+
+def brand_context(profile: BrandProfile) -> BrandContext:
+    """FR-15c: AI'ya giden bağlam, o anki marka profilidir."""
+    return BrandContext(
+        business_name=profile.business_name,
+        sector=profile.sector,
+        audience=profile.audience,
+        tone=profile.tone,
+        cta=profile.cta,
+        banned_words=tuple(profile.banned_words),
+    )
+
+
+def save_script(session: Session, clock: Clock, project: VideoProject, script: ScriptText) -> None:
+    """Önceki senaryonun yerine yazar (sahne sırası 1'den)."""
+    project.scenes.clear()
+    session.flush()  # eski sahneler silinsin; (project_id, position) benzersiz
+    project.scenes = [
+        Scene(position=i, narration=s.narration, visual_description=s.visual_description)
+        for i, s in enumerate(script.scenes, start=1)
+    ]
+    project.script_title = script.title
+    project.updated_at = clock.now()
+    session.flush()
+
+
+def _ai_script(
+    generator: ScriptGenerator, project: VideoProject, brand: BrandContext, timeout_s: float
+) -> ScriptText:
+    for attempt in range(1, AI_ATTEMPTS + 1):
+        raw = call_ai(
+            generator.generate_script,
+            timeout_s=timeout_s,
+            topic=project.topic,
+            language=project.language,
+            target_duration_s=project.target_duration,
+            brand=brand,
+        )
+        script = normalize_script(
+            raw.title, [(s.narration, s.visual_description) for s in raw.scenes]
+        )
+        if script_errors(script):
+            log.warning("AI senaryosu FR-06b'ye uymuyor", extra={"project_id": project.id})
+            raise AppError("AI_INVALID_OUTPUT")
+        if not banned_word_fields(script, brand.banned_words):
+            return script
+        log.info(
+            "AI senaryosunda yasaklı kelime",
+            extra={"project_id": project.id, "attempt": attempt},
+        )
+    raise AppError("AI_INVALID_OUTPUT")
+
+
+def generate_script(
+    session: Session,
+    clock: Clock,
+    project: VideoProject,
+    profile: BrandProfile,
+    generator: ScriptGenerator,
+    *,
+    timeout_s: float = LLM_TIMEOUT_S,
+) -> VideoProject:
+    new_status = next_status(project.status, ProjectEvent.SCRIPT_GENERATED)
+    script = _ai_script(generator, project, brand_context(profile), timeout_s)
+    save_script(session, clock, project, script)
+    project.status = new_status
+    return project

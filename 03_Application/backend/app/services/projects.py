@@ -3,6 +3,7 @@
 from collections.abc import Mapping
 from typing import Any
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.clock import Clock
@@ -40,4 +41,14 @@ def create_project(
     )
     session.add(project)
     session.flush()
+    return project
+
+
+def get_project(session: Session, user: User, project_id: int) -> VideoProject:
+    """Kullanıcının projesi; yoksa veya başkasınınsa 404 (NFR-04b: varlık sızmaz)."""
+    project = session.scalar(
+        select(VideoProject).where(VideoProject.id == project_id, VideoProject.user_id == user.id)
+    )
+    if project is None:
+        raise AppError("NOT_FOUND")
     return project
