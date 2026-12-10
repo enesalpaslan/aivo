@@ -1,0 +1,144 @@
+"""T9.2 — POST /api/posts (FR-10) uç noktası: yanıt biçimi, gövde doğrulama, sahiplik."""
+
+from datetime import UTC, datetime, timedelta
+from typing import Any
+
+import pytest
+from fastapi.testclient import TestClient
+from sqlalchemy.orm import Session, sessionmaker
+
+from app.clock import FakeClock, get_clock
+from app.enums import Language, Platform, ProjectStatus, VisualStyle, Voice
+from app.models.brand_profile import BrandProfile
+from app.models.project import VideoProject
+from app.models.social_account import SocialAccount
+from tests.factories import add_user, auth_header
+
+T0 = datetime(2027, 1, 10, 9, 0, tzinfo=UTC)
+pytestmark = pytest.mark.req("FR-10")
+
+
+@pytest.fixture
+def setup(client: TestClient) -> dict[str, Any]:
+    clock = FakeClock(T0)
+    client.app.dependency_overrides[get_clock] = lambda: clock  # type: ignore[attr-defined]
+    uid = add_user(client, "elif@kahveci.test")
+    factory: sessionmaker[Session] = client.app.state.session_factory  # type: ignore[attr-defined]
+    with factory() as s:
+        s.add(
+            BrandProfile(
+                user_id=uid,
+                business_name="Moda Kahve",
+                sector="FOOD_BEVERAGE",
+                audience="Kadıköy kahve severler",
+                tone="FRIENDLY",
+                cta=None,
+                banned_words=["ucuz"],
+                created_at=T0,
+                updated_at=T0,
+            )
+        )
+        project = VideoProject(
+            user_id=uid,
+            topic="Filtre kahve nasıl demlenir?",
+            target_platforms=[Platform.YOUTUBE_SHORTS],
+            language=Language.TR,
+            voice=Voice.TR_FEMALE,
+            visual_style=VisualStyle.MINIMAL,
+            target_duration=30,
+            status=ProjectStatus.RENDERED,
+            video_path="videos/x.mp4",
+            video_duration=45.0,
+            created_at=T0,
+            updated_at=T0,
+        )
+        account = SocialAccount(
+            user_id=uid,
+            platform=Platform.YOUTUBE_SHORTS,
+            platform_account_id="yt-modakahve",
+            handle="@modakahve",
+            token_encrypted="v1:x",
+            token_expires_at=T0 + timedelta(days=60),
+            created_at=T0,
+        )
+        s.add_all([project, account])
+        s.commit()
+        return {
+            "h": auth_header(client, "elif@kahveci.test"),
+            "project_id": project.id,
+            "account_id": account.id,
+        }
+
+
+def _body(setup: dict[str, Any], **over: Any) -> dict[str, Any]:
+    body = {
+        "project_id": setup["project_id"],
+        "social_account_id": setup["account_id"],
+        "scheduled_at": "2027-01-11T12:00:00+03:00",
+        "caption": {"text": "Kış menümüz", "hashtags": ["#kahve"]},
+    }
+    body.update(over)
+    return body
+
+
+def test_create_post_201(client: TestClient, setup: dict[str, Any]) -> None:
+    resp = client.post("/api/posts", json=_body(setup), headers=setup["h"])
+    assert resp.status_code == 201, resp.text
+    data = resp.json()
+    assert data == {
+        "id": data["id"],
+        "project_id": setup["project_id"],
+        "social_account_id": setup["account_id"],
+        "platform": "YOUTUBE_SHORTS",
+        "account_handle": "@modakahve",
+        "scheduled_at": "2027-01-11T09:00:00Z",
+        "caption_text": "Kış menümüz #kahve",
+        "status": "SCHEDULED",
+        "attempt_count": 0,
+        "next_attempt_at": None,
+        "platform_post_id": None,
+        "platform_url": None,
+        "created_at": "2027-01-10T09:00:00Z",
+    }
+
+
+def test_caption_optional(client: TestClient, setup: dict[str, Any]) -> None:
+    body = _body(setup)
+    del body["caption"]
+    resp = client.post("/api/posts", json=body, headers=setup["h"])
+    assert resp.status_code == 400
+    assert resp.json()["error"] == {
+        "code": "CAPTION_INVALID",
+        "message": "Açıklama veya hashtag'ler platform kurallarına uymuyor.",
+        "fields": {"caption.text": "CAPTION_INVALID"},
+    }
+
+
+@pytest.mark.req("BR-13")
+def test_banned_word(client: TestClient, setup: dict[str, Any]) -> None:
+    body = _body(setup, caption={"text": "En ucuz kahve", "hashtags": []})
+    resp = client.post("/api/posts", json=body, headers=setup["h"])
+    assert resp.status_code == 400
+    assert resp.json()["error"]["fields"] == {"caption.text": "BRAND_WORD_VIOLATION"}
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"scheduled_at": "2027-01-11T12:00:30+03:00"},
+        {"scheduled_at": "2027-01-11T12:00:00"},
+        {"scheduled_at": "yarın"},
+        {"project_id": "x"},
+        {"caption": {"text": "a", "hashtags": "#a"}},
+    ],
+)
+def test_invalid_body(client: TestClient, setup: dict[str, Any], over: dict[str, Any]) -> None:
+    resp = client.post("/api/posts", json=_body(setup, **over), headers=setup["h"])
+    assert resp.status_code == 400
+    assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.parametrize("field", ["project_id", "social_account_id"])
+def test_unknown_ids_404(client: TestClient, setup: dict[str, Any], field: str) -> None:
+    resp = client.post("/api/posts", json=_body(setup, **{field: 999}), headers=setup["h"])
+    assert resp.status_code == 404

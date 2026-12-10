@@ -1,0 +1,69 @@
+"""Planlı yayın uçları (SRS 6.2; FR-10 …)."""
+
+from datetime import datetime
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, Request
+from pydantic import BaseModel, Field
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.clock import Clock, get_clock
+from app.db import get_db
+from app.deps import require_business
+from app.enums import Platform, PostStatus
+from app.models.brand_profile import BrandProfile
+from app.models.post import ScheduledPost
+from app.models.user import User
+from app.services.posts import CaptionInput, PostRequest, schedule_post
+
+router = APIRouter(prefix="/posts", tags=["posts"])
+
+
+class CaptionIn(BaseModel):
+    text: str = Field(max_length=5000)
+    hashtags: list[str] = Field(default_factory=list, max_length=100)
+
+
+class PostIn(BaseModel):
+    project_id: int
+    social_account_id: int
+    scheduled_at: datetime
+    caption: CaptionIn | None = None
+
+
+class PostOut(BaseModel):
+    id: int
+    project_id: int
+    social_account_id: int | None
+    platform: Platform
+    account_handle: str
+    scheduled_at: datetime
+    caption_text: str
+    status: PostStatus
+    attempt_count: int
+    next_attempt_at: datetime | None
+    platform_post_id: str | None
+    platform_url: str | None
+    created_at: datetime
+
+
+def post_out(post: ScheduledPost) -> PostOut:
+    return PostOut.model_validate(post, from_attributes=True)
+
+
+@router.post("", status_code=201)
+def create_post(
+    body: PostIn,
+    request: Request,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> PostOut:
+    """FR-10: SRS 5.3 karar tablosu; kabulde SCHEDULED."""
+    profile = db.scalar(select(BrandProfile).where(BrandProfile.user_id == user.id))
+    banned = list(profile.banned_words) if profile else []
+    caption = CaptionInput(body.caption.text, list(body.caption.hashtags)) if body.caption else None
+    req = PostRequest(body.project_id, body.social_account_id, body.scheduled_at, caption)
+    post = schedule_post(db, clock, user, request.app.state.platform_profiles, banned, req)
+    return post_out(post)
