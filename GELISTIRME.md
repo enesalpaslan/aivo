@@ -247,8 +247,12 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ## 4. Oturum günlüğü
 
-- **10.12.2026 (6)** — Claude (Malik Enes Alpaslan oturumu, /loop): T3.2–T3.4 + 🧪 MT-03 (Geçti), Faz 4 tamamı (T4.1–T4.7: adaptör arayüzleri/fabrika/hata enjeksiyonu, mock metin/ses/görsel, FFmpeg birleştirici, sandbox platform + onay sayfası, zaman aşımı sarmalayıcısı). Kullanıcı gözden geçirmeli varsayımlar: K-19…K-24. Claude in Chrome T4.6'da bağlı değildi (yerleşik tarayıcı kullanıldı).
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
+
+### 10.12.2026 (6) — Malik Enes Alpaslan (Claude, /loop)
+- **Faz 3 tamamlandı:** T3.2 yasaklı kelime denetleyicisi, T3.3 profil zorunluluğu, T3.4 marka profili ekranı, 🧪 MT-03 (ilk denemede geçti).
+- **Faz 4 tamamlandı:** adaptör arayüzleri/fabrika/hata enjeksiyonu, mock senaryo/açıklama/konu, mock ses ve görsel, gerçek FFmpeg birleştirici, sandbox platform + onay sayfası, zaman aşımı sarmalayıcısı.
+- Gözden geçirilecek varsayımlar: K-19…K-24. Claude in Chrome T4.6'da bağlı değildi; yerleşik tarayıcı kullanıldı.
 
 ### 10.12.2026 (5) — Malik Enes Alpaslan (Claude, /loop)
 - **Faz 2 tamamlandı:** T2.1 kullanıcı + create-admin, T2.2 kayıt, T2.3 giriş/çıkış/kilit, T2.4 yetkilendirme + NFR-04 erişim matrisi, T2.5 ekranlar, T2.6 demo veri, 🧪 MT-02 (2. denemede geçti).
