@@ -7,9 +7,9 @@
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | T1.1 Yapılandırma |
-| Son biten görev | 🧪 MT-01 (geçti) — Faz 0 tamamlandı |
-| Sıradaki görev | T1.1 Yapılandırma |
+| Şu anki görev | — |
+| Son biten görev | T1.1 Yapılandırma |
+| Sıradaki görev | T1.2 Veritabanı |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -19,6 +19,8 @@
 - Ortam (10.12.2026): Mac M1, 8 GB RAM. Homebrew 7.0, Node 26.15, FFmpeg/ffprobe 9.1, uv 0.13 (Homebrew, `/opt/homebrew/bin`), Python 3.12.16 (uv ile). Sistem Python'u 3.15 — **kullanılmaz**, her şey `uv run` ile.
 - Claude'un `preview_start` aracı Masaüstü klasörüne erişemiyor (macOS izni, "Operation not permitted"). Uygulamayı denemek için: `scripts/dev.sh`'ı Bash'te arka planda çalıştır, sonra tarayıcı aracıyla `http://localhost:5173`'e git; iş bitince arka plan görevini durdur.
 - macOS bash 3.2: betiklerde `wait -n`, ilişkisel dizi gibi bash 4+ özellikleri kullanılmaz.
+- T1.1'den itibaren uygulama `.env` olmadan açılmaz (SECRET_KEY, ENCRYPTION_KEY zorunlu). Bu makinede kök `.env` rastgele anahtarlarla oluşturuldu (gitignore'da). Ekip arkadaşı kendi `.env`'ini README §4'teki gibi üretmeli.
+- Testler `tests/conftest.py`'deki `settings` fikstürünü / `make_settings()` kullanır; kabuktaki AIVO ortam değişkenleri otomatik temizlenir.
 - Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
 
 ## Oturum günlüğü

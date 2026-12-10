@@ -32,7 +32,8 @@ backend/
   app/
     main.py              # FastAPI uygulaması, router kaydı, başlangıç/kapanış (worker, kurtarma)
     cli.py               # create-admin vb. komutlar
-    config.py            # Settings (pydantic-settings)
+    config.py            # Settings (pydantic-settings), platform profilleri yükleyici
+    enums.py             # katmanlar arası paylaşılan enum'lar (Platform …)
     db.py                # engine, session, Base
     clock.py             # Clock, SystemClock, FakeClock, saat dilimi yardımcıları
     errors.py            # AppError, hata kodu kataloğu, Türkçe mesajlar, işleyiciler

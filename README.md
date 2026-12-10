@@ -42,7 +42,7 @@ Gerekenler: Homebrew, Node.js ≥ 20, FFmpeg, uv. Python 3.12'yi uv kendisi indi
    ```bash
    cp .env.example .env
    ```
-   `SECRET_KEY` ve `ENCRYPTION_KEY` için dosyadaki komutla yeni değer üretip yaz.
+   `SECRET_KEY` ve `ENCRYPTION_KEY` için dosyadaki komutlarla yeni değer üretip yaz. Örnek dosyadaki sahte değerlerle uygulama açılmaz; hangi değişkenin hatalı olduğunu Türkçe bir mesajla söyler.
 
 Windows veya Linux'ta aynı araçları kendi paket yöneticinle kurman yeterli. Betikler bash gerektirir (Windows'ta WSL ya da Git Bash).
 

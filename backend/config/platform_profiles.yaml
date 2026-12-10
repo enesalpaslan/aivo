@@ -1,0 +1,20 @@
+# Platform profilleri — SRS v1.1 §5.2 (C-05: değerler koda gömülmez, buradan okunur).
+# Gerçek platform limitleri değişirse yalnızca bu dosya güncellenir.
+#   min_duration_s / max_duration_s : video süresi sınırları (saniye, dâhil)
+#   caption_max_length              : yayın metni azami uzunluğu (karakter)
+#   max_hashtags                    : azami hashtag sayısı
+YOUTUBE_SHORTS:
+  min_duration_s: 15
+  max_duration_s: 60
+  caption_max_length: 100
+  max_hashtags: 30
+TIKTOK:
+  min_duration_s: 15
+  max_duration_s: 180
+  caption_max_length: 2200
+  max_hashtags: 30
+INSTAGRAM_REELS:
+  min_duration_s: 15
+  max_duration_s: 90
+  caption_max_length: 2200
+  max_hashtags: 30

@@ -1,0 +1,198 @@
+"""Uygulama yapılandırması (SRS C-02, C-05, C-07).
+
+Gizli değerler yalnızca ortam değişkenlerinden (veya gitignore'daki kök `.env`
+dosyasından) okunur. Zorunlu bir değer eksik ya da geçersizse uygulama
+açılmaz ve hangi değişkenin düzeltileceğini Türkçe olarak söyleyen
+`ConfigError` fırlatılır.
+"""
+
+import base64
+import binascii
+from dataclasses import dataclass
+from enum import StrEnum
+from functools import lru_cache
+from pathlib import Path
+from typing import Any
+
+import yaml
+from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.enums import Platform
+
+BACKEND_DIR = Path(__file__).resolve().parent.parent
+ROOT_DIR = BACKEND_DIR.parent
+DEFAULT_PLATFORM_PROFILES = BACKEND_DIR / "config" / "platform_profiles.yaml"
+
+SECRET_KEY_MIN_LENGTH = 32
+ENCRYPTION_KEY_BYTES = 32  # AES-256 (NFR-03)
+
+
+class ConfigError(RuntimeError):
+    """Yapılandırma eksik veya geçersiz; uygulama başlatılamaz."""
+
+
+class AdapterMode(StrEnum):
+    MOCK = "mock"  # v1.0'da tek seçenek (DECISIONS K-02)
+
+
+class TextFault(StrEnum):
+    """Metin/ses/görsel mock adaptörlerine enjekte edilecek hata (C-01, NFR-05d)."""
+
+    NONE = "none"
+    TIMEOUT = "timeout"
+    SERVER_ERROR = "server_error"
+    INVALID_OUTPUT = "invalid_output"
+    BANNED_WORD = "banned_word"
+
+
+class PublishFault(StrEnum):
+    """Sandbox platform yükleyicisine enjekte edilecek hata (BR-09)."""
+
+    NONE = "none"
+    TIMEOUT = "timeout"
+    SERVER_ERROR = "server_error"  # geçici (5xx)
+    RATE_LIMIT = "rate_limit"  # geçici (429)
+    PERMANENT = "permanent"  # kalıcı (4xx)
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=ROOT_DIR / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        frozen=True,
+    )
+
+    database_url: str = f"sqlite:///{BACKEND_DIR / 'aivo.db'}"
+    secret_key: SecretStr
+    encryption_key: SecretStr
+    test_mode: bool = False  # C-07: varsayılan kapalı
+    media_dir: Path = ROOT_DIR / "media"
+    log_dir: Path = ROOT_DIR / "logs"
+    platform_profiles_path: Path = DEFAULT_PLATFORM_PROFILES
+    adapter_mode: AdapterMode = AdapterMode.MOCK
+
+    # Mock hata enjeksiyonu (yalnızca manuel test; otomatik testler fikstürle açar)
+    fault_llm: TextFault = TextFault.NONE
+    fault_tts: TextFault = TextFault.NONE
+    fault_visual: TextFault = TextFault.NONE
+    fault_publish: PublishFault = PublishFault.NONE
+    fault_latency_ms: int = Field(default=0, ge=0, le=120_000)
+
+    @field_validator("secret_key")
+    @classmethod
+    def _secret_key_long_enough(cls, value: SecretStr) -> SecretStr:
+        if len(value.get_secret_value()) < SECRET_KEY_MIN_LENGTH:
+            raise ValueError(f"en az {SECRET_KEY_MIN_LENGTH} karakter olmalı")
+        return value
+
+    @field_validator("encryption_key")
+    @classmethod
+    def _encryption_key_is_32_bytes(cls, value: SecretStr) -> SecretStr:
+        try:
+            raw = base64.b64decode(value.get_secret_value(), validate=True)
+        except (binascii.Error, ValueError):
+            raise ValueError("geçerli bir base64 metni değil") from None
+        if len(raw) != ENCRYPTION_KEY_BYTES:
+            raise ValueError(f"base64 çözülünce tam {ENCRYPTION_KEY_BYTES} bayt olmalı")
+        return value
+
+    @field_validator("media_dir", "log_dir", "platform_profiles_path")
+    @classmethod
+    def _resolve_relative_to_root(cls, value: Path) -> Path:
+        return value if value.is_absolute() else (ROOT_DIR / value).resolve()
+
+    @field_validator("database_url")
+    @classmethod
+    def _resolve_sqlite_path(cls, value: str) -> str:
+        prefix = "sqlite:///"
+        if value.startswith(prefix) and not value.startswith(prefix + "/"):
+            relative = value.removeprefix(prefix)
+            if relative and relative != ":memory:":
+                return prefix + str((ROOT_DIR / relative).resolve())
+        return value
+
+    @property
+    def encryption_key_bytes(self) -> bytes:
+        return base64.b64decode(self.encryption_key.get_secret_value())
+
+
+@dataclass(frozen=True)
+class PlatformProfile:
+    """SRS 5.2'deki bir platform satırı."""
+
+    min_duration_s: int
+    max_duration_s: int
+    caption_max_length: int
+    max_hashtags: int
+
+
+_PROFILE_FIELDS = ("min_duration_s", "max_duration_s", "caption_max_length", "max_hashtags")
+
+
+def _parse_profile(name: str, raw: Any) -> PlatformProfile:
+    if not isinstance(raw, dict) or set(raw) != set(_PROFILE_FIELDS):
+        raise ConfigError(
+            f"Platform profili {name}: alanlar tam olarak {', '.join(_PROFILE_FIELDS)} olmalı."
+        )
+    values: dict[str, int] = {}
+    for field in _PROFILE_FIELDS:
+        number = raw[field]
+        if type(number) is not int or number <= 0:
+            raise ConfigError(f"Platform profili {name}.{field}: pozitif tamsayı olmalı.")
+        values[field] = number
+    profile = PlatformProfile(**values)
+    if profile.min_duration_s > profile.max_duration_s:
+        raise ConfigError(f"Platform profili {name}: asgari süre azami süreden büyük olamaz.")
+    return profile
+
+
+def load_platform_profiles(path: Path) -> dict[Platform, PlatformProfile]:
+    """YAML'dan SRS 5.2 profillerini okur; her platform tam bir kez tanımlı olmalıdır."""
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise ConfigError(f"Platform profili dosyası okunamadı: {path} ({exc.strerror})") from None
+    except yaml.YAMLError:
+        raise ConfigError(f"Platform profili dosyası geçerli YAML değil: {path}") from None
+    if not isinstance(data, dict):
+        raise ConfigError(f"Platform profili dosyası bir eşleme (mapping) olmalı: {path}")
+
+    expected = {p.value for p in Platform}
+    missing = sorted(expected - set(data))
+    unknown = sorted(set(data) - expected)
+    if missing or unknown:
+        raise ConfigError(
+            "Platform profilleri hatalı."
+            + (f" Eksik: {', '.join(missing)}." if missing else "")
+            + (f" Bilinmeyen: {', '.join(map(str, unknown))}." if unknown else "")
+        )
+    return {Platform(name): _parse_profile(name, data[name]) for name in sorted(expected)}
+
+
+def _format_validation_error(exc: ValidationError) -> str:
+    lines = []
+    for err in exc.errors():
+        env_name = "_".join(str(part) for part in err["loc"]).upper()
+        if err["type"] == "missing":
+            lines.append(f"  - {env_name}: zorunlu ama tanımlı değil")
+        else:
+            lines.append(f"  - {env_name}: {err['msg'].removeprefix('Value error, ')}")
+    return (
+        "Yapılandırma hatası — uygulama başlatılamadı. Şu ortam değişkenlerini düzeltin "
+        "(kök dizindeki .env dosyası; örnek: .env.example):\n" + "\n".join(lines)
+    )
+
+
+def load_settings(**overrides: Any) -> Settings:
+    """Ortamdan `Settings` üretir; hata varsa okunabilir `ConfigError` fırlatır."""
+    try:
+        return Settings(**overrides)
+    except ValidationError as exc:
+        raise ConfigError(_format_validation_error(exc)) from None
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return load_settings()
