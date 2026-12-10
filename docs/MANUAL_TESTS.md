@@ -16,6 +16,7 @@ Her 🧪 MT kapısında Claude durur ve kullanıcıdan bu adımları tarayıcıd
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 10.12.2026 | Malik Enes Alpaslan | Geçti | Ana sayfa, /api/health ve CI rozeti/Actions yeşil. |
 
 ## MT-02 — Kayıt, giriş, çıkış ve hesap kilitleme
 1. Kayıt ekranında zayıf parola dene (ör. `abc`) → parola alanının yanında Türkçe hata.

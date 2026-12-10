@@ -39,6 +39,20 @@ Kullanıcı "devam et", "kaldığımız yerden devam et" veya benzerini söyledi
    - otomatik kontroller 3 denemede düzelmiyor,
    - kullanıcı başka bir şey istedi.
 
+### 3.1. Döngü modu (`/loop kaldığımız yerden devam et`)
+
+Kullanıcı süreci `/loop` ile başlattıysa (oturum kendi kendini yeniden uyandırıyorsa) aynı protokol uygulanır, şu farklarla:
+
+- Her uyanışta bir veya birden fazla görevi bitir; durma koşulu yoksa bir sonraki uyanışı **kısa** aralıkla (60–120 sn) planla.
+- **Durma koşuluna gelindiğinde** (🧪 MT kapısı, `[KULLANICI]` görevi, belirsizlik, 3 denemede düzelmeyen kontrol):
+  1. Kullanıcıya Bölüm 5'teki biçimde mesajı yaz ve `PROGRESS.md`'yi güncelleyip push et.
+  2. Bilgisayarda bildirim gönder (PushNotification aracı varsa): "AIVO: MT-xx testi seni bekliyor".
+  3. Sonraki uyanışı **uzun** aralıkla (1800 sn) planla, `noop: true`.
+  4. Sonraki uyanışlarda kullanıcıdan yeni bir cevap yoksa **hiçbir şey yapma** (kapıdan sonraki görevlere geçmek yasak), tekrar uzun aralıkla bekle. Kullanıcı cevap verince normal akışa dön.
+- Aynı kapı için bildirimi en fazla bir kez gönder; her uyanışta tekrar etme.
+- Kullanıcı "dur", "döngüyü bitir" derse veya `docs/TASKS.md`'de işaretlenmemiş görev kalmadıysa döngüyü sonlandır (ScheduleWakeup `stop: true`).
+- Uzun bir oturumda bağlam sıkıştırılabilir; sıkıştırmadan sonra bu dosyayı ve `PROGRESS.md`'yi yeniden oku.
+
 ## 4. Görev döngüsü (her görev için)
 
 1. **Sahiplen:** `TASKS.md`'de görevin sonuna `👤 <git user.name>` ekle, `PROGRESS.md` "Şu anki görev"i güncelle, commit + push et (`chore: T5.3 başladı`). Böylece ekip arkadaşının Claude'u aynı işe girmez.

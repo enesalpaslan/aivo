@@ -6,11 +6,11 @@
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 0 — Geliştirme ortamı ve proje iskeleti |
-| Şu anki görev | 🧪 MT-01 — kullanıcı testi bekleniyor |
-| Son biten görev | T0.7 README kurulum bölümü |
-| Sıradaki görev | T1.1 Yapılandırma (MT-01 geçince) |
-| Bekleyen manuel test | MT-01 — Uygulama iskeleti açılıyor mu? |
+| Aktif faz | Faz 1 — Çekirdek altyapı |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-01 (geçti) — Faz 0 tamamlandı |
+| Sıradaki görev | T1.1 Yapılandırma |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## Açık sorunlar ve notlar
@@ -24,6 +24,10 @@
 ## Oturum günlüğü
 
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
+
+### 10.12.2026 (2) — Malik Enes Alpaslan
+- Faz 0 bitti: T0.1–T0.7, MT-01 geçti. CI yeşil.
+- GitHub token'ına `workflow` izni eklendi (CI dosyası push edilebiliyor).
 
 ### 10.12.2026 — Malik Enes Alpaslan
 - Gereksinimler okundu; teknoloji (FastAPI + React), mock stratejisi ve v1.1 değişiklik talebi kararlaştırıldı.
