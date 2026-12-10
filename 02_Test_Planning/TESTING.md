@@ -13,6 +13,7 @@ Bu bir doğrulama ve geçerleme dersi projesidir: **testler ürünün kendisi ka
 | Frontend | `03_Application/frontend/src/**/*.test.tsx` | Form doğrulama, hata gösterimi, kritik bileşenler (Vitest + Testing Library) | ms |
 | Performans | `tools/perf/` | NFR-01, NFR-02, NFR-08 — **check.sh'ta çalışmaz**, Faz 16'da elle koşulur | dk |
 | Tarayıcı kabul (🧪) | `06_Validation/MANUAL_TESTS.md` | Uçtan uca kullanıcı senaryoları; **Claude, Claude in Chrome ile kendisi yürütür** (CLAUDE.md §5), kanıt `06_Validation/evidence/` | dk |
+| Erişim matrisi (NFR-04) | `backend/tests/api/test_access_matrix.py` | OpenAPI'deki **her** uç nokta `PUBLIC` veya `ROLES` tablosunda olmalı; her korumalı uç nokta için belirteçsiz → 401, yanlış rol → 403 otomatik denenir. Başka hesabın kaynağı → 404 testi her kaynak uç noktasının kendi testinde yazılır. | sn |
 
 ## 2. Test tasarım teknikleri (hangi kural için hangisi)
 
