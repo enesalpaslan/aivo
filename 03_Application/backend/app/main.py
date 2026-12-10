@@ -15,6 +15,7 @@ from app.clock import Clock, FakeClock, SystemClock
 from app.config import Settings, get_settings, load_platform_profiles
 from app.db import create_db_engine, make_session_factory
 from app.errors import register_error_handlers
+from app.logging import configure_logging
 from app.routers import health
 
 
@@ -26,6 +27,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
+    configure_logging(settings.log_dir)
     app = FastAPI(title="AIVO API", version="0.1.0", lifespan=_lifespan)
     app.state.settings = settings
     app.state.platform_profiles = load_platform_profiles(settings.platform_profiles_path)

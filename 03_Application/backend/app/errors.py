@@ -15,7 +15,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-logger = logging.getLogger("aivo.errors")
+logger = logging.getLogger("aivo.errors")  # app/logging.py maskeler
 
 
 @dataclass(frozen=True)

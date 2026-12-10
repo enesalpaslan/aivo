@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | T1.5 Güvenli loglama |
-| Son biten görev | T1.4 Hata altyapısı |
-| Sıradaki görev | T1.5 Güvenli loglama |
+| Şu anki görev | — |
+| Son biten görev | T1.5 Güvenli loglama |
+| Sıradaki görev | T1.6 Kriptografi yardımcıları |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -26,6 +26,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Veritabanı (T1.2): zaman sütunları `Mapped[datetime]` yazılır, otomatik `UtcDateTime` olur (naive datetime reddedilir). Yeni model eklenince `app/models/__init__.py`'de içe aktar ve `cd 03_Application/backend && uv run alembic revision --autogenerate -m "<ad>"` ile göç üret; `test_migrations.py` model–göç uyumsuzluğunu yakalar. Testlerde `db` / `db_engine` fikstürleri temiz bellek-içi DB verir. `tools/dev.sh` başlarken `alembic upgrade head` çalıştırır.
 - Saat (T1.3): servisler `Clock`'u parametre alır; router'da `Depends(get_clock)`. Ay hesabı `month_start_utc` / `next_month_start_utc` (İstanbul takvimi, BR-03). `app.state.clock` test modunda `FakeClock`. `test_time_discipline.py`, `app/` içinde `datetime.now(`/`date.today(`/`time.time(` görürse (clock.py hariç) testi düşürür.
 - Hatalar (T1.4): yalnızca `raise AppError("KOD", fields=...)`; HTTP kodu/mesaj `app/errors.py` kataloğundan. Katalog testi SRS.md 6.5 tablosunu doğrudan okur. **Kullanıcı gözden geçirmeli: K-13** (405→404 vb. eşleme varsayımı).
+- Loglama (T1.5): `logging.getLogger("aivo.<modül>")` kullan; `logs/app.log` JSON satırları. Parola/belirteç/API anahtarı adlı alanlar ve `Bearer` değerleri otomatik `***`. Uvicorn'un kendi (maskesiz) log işleyicileri `configure_logging` ile değiştirilir — erişim logunda sorgu dizesindeki `access_token` vb. de maskelenir.
 - Testler `tests/conftest.py`'deki `settings` fikstürünü / `make_settings()` kullanır; kabuktaki AIVO ortam değişkenleri otomatik temizlenir.
 - Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
 
@@ -61,7 +62,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T1.2 Veritabanı.** 👤 Malik Enes Alpaslan — SQLAlchemy 2 + Alembic, SQLite (WAL modu, foreign keys açık). İstek başına oturum (session). Tüm zaman sütunları UTC ve timezone-aware (C-04). Test için her testte temiz veritabanı fikstürü.
 - [x] **T1.3 Saat soyutlaması (C-06).** 👤 Malik Enes Alpaslan — `Clock` arayüzü, `SystemClock`, `FakeClock` (ayarlanabilir, ileri alınabilir). Tüm servislere bağımlılık olarak verilir. Yardımcılar: İstanbul saatine çevirme, takvim ayı başlangıcı (BR-03), dakika hassasiyeti kontrolü. Testler: ay sınırı, yıl sınırı.
 - [x] **T1.4 Hata altyapısı (SRS 6.5, NFR-05).** 👤 Malik Enes Alpaslan — `AppError(code, http_status, fields)`; SRS 6.5'teki **tüm** hata kodları tek bir katalogda (kod → HTTP → Türkçe mesaj). Global işleyiciler: Pydantic doğrulama hatası → 400 `VALIDATION_ERROR` + `fields`; beklenmeyen hata → 500 `INTERNAL_ERROR` (yığın izi, SQL, dosya yolu yok). Yanıt biçimi SRS 6.5 JSON'u. Testler: katalog SRS tablosuyla birebir.
-- [ ] **T1.5 Güvenli loglama (NFR-03c).** 👤 Malik Enes Alpaslan — Yapılandırılmış log + maskeleme filtresi (`Authorization`, `password`, `token`, `access_token`, `api_key` alanları ve Bearer değerleri `***`). Log dosyası `logs/app.log`. Test: maskeleme.
+- [x] **T1.5 Güvenli loglama (NFR-03c).** 👤 Malik Enes Alpaslan — Yapılandırılmış log + maskeleme filtresi (`Authorization`, `password`, `token`, `access_token`, `api_key` alanları ve Bearer değerleri `***`). Log dosyası `logs/app.log`. Test: maskeleme.
 - [ ] **T1.6 Kriptografi yardımcıları (NFR-03).** Parola: bcrypt maliyet 12. Belirteç şifreleme: AES-256-GCM (rastgele nonce, anahtar `ENCRYPTION_KEY`'den). Testler: tur atma, yanlış anahtarla çözülememe, aynı metnin farklı şifreli çıktısı.
 - [ ] **T1.7 Arka plan iş altyapısı.** DB tabanlı `jobs` tablosu + uygulama süreciyle başlayan worker (thread) + en fazla 60 sn'de bir çalışan zamanlayıcı "tick"i (FR-12a). İşin atomik sahiplenilmesi (aynı iş iki kez çalışmaz, FR-12e). Başlangıçta çalışan "kurtarma" kancası (içi NFR-06 fazında dolacak). Testlerde worker senkron çalıştırılabilir.
 - [ ] **T1.8 Bildirim servisi temeli (FR-13b).** `Notification` modeli + `notify(user, type, related_id)` servisi; bildirim tipleri enum'u (SRS FR-13b'deki 9 tip). Uç noktalar Faz 14'te.
