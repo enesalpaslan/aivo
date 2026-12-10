@@ -45,6 +45,7 @@ Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullan�
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 10.12.2026 | Claude (Chrome) | Geçti | 1: yeni hesap → /marka-profili, karşılama notu · 2: ad ve hedef kitle (ayrıca boş sektör/ton) alan yanında hata, istek gitmedi · 3: geçerli profil → "Marka profili kaydedildi." · 4: yenilemede tüm alanlar ve "ucuz" etiketi korunmuş · 5: "çok ucuz" → "boşluk içeremez" hatası, eklenmedi. Konsol hatasız. Kanıt: `evidence/MT-03_marka-profili.md` |
 
 ## MT-04 — Proje, AI senaryo, elle senaryo ve düzenleme
 1. Yeni proje: konu "Filtre kahve nasıl demlenir?", platform Instagram + TikTok, dil TR, ses TR_FEMALE, stil MINIMAL, süre 45 → proje "Taslak" durumunda.

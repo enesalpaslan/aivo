@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | 🧪 MT-03 Marka profili |
-| Son biten görev | T3.4 Frontend: Marka profili ekranı |
-| Sıradaki görev | 🧪 MT-03 |
-| Bekleyen manuel test | MT-03 |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-03 Marka profili (Geçti) |
+| Sıradaki görev | T4.1 Adaptör arayüzleri ve fabrika |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -98,7 +98,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T3.2 Yasaklı kelime denetleyicisi (BR-13).** 👤 Malik Enes Alpaslan — Bağımsız, saf bir modül: **Türkçe büyük/küçük harf duyarsız** (`İ→i`, `I→ı` — Python `lower()` yetmez, bkz. ARCHITECTURE §8), **kelime başı** eşleşmesi. SRS örnekleri birebir test: yasaklı "ucuz" → "ucuza", "ucuzluk", "en ucuz", "UCUZ" ihlal; "kucuz" ihlal değil. Noktalama ve hashtag (`#ucuzkahve`) davranışı test edilir ve DECISIONS'a yazılır.
 - [x] **T3.3 Marka profili zorunluluğu (FR-15b).** 👤 Malik Enes Alpaslan — Proje ve seri oluşturma uçlarında kullanılacak `require_brand_profile` bağımlılığı → `BRAND_PROFILE_REQUIRED` (409).
 - [x] **T3.4 Frontend: Marka profili ekranı.** 👤 Malik Enes Alpaslan — İlk girişte profil yoksa buraya yönlendirme. Sektör/ton seçimi, yasaklı kelimeler için etiket girişi, karakter sayaçları.
-- [ ] **🧪 MT-03 — Marka profili oluşturma ve doğrulama mesajları**
+- [x] **🧪 MT-03 — Marka profili oluşturma ve doğrulama mesajları**
 
 ### Faz 4 — Dış servis adaptörleri (hepsi mock / sandbox)
 
