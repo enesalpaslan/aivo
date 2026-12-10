@@ -256,3 +256,38 @@ def test_old_states_of_user_are_pruned(db: Session) -> None:
     clock.advance(STATE_TTL + timedelta(seconds=1))
     _begin(db, clock, user, pub)
     assert len(db.scalars(select(OAuthState)).all()) == 1
+
+
+# --- Kaldırma (FR-04d) -------------------------------------------------------
+
+
+def test_remove_runs_hooks_before_delete(db: Session) -> None:
+    from app.services.social_accounts import REMOVAL_HOOKS, remove_account
+
+    clock, cipher = FakeClock(T0), TokenCipher(KEY)
+    user = _user(db, "elif@kahveci.test")
+    account = connect_account(db, clock, cipher, user, Platform.INSTAGRAM_REELS, _auth())
+    seen: list[tuple[int, datetime]] = []
+
+    def hook(session: Session, acc: SocialAccount, now: datetime) -> None:
+        assert session.get(SocialAccount, acc.id) is not None  # henüz silinmedi
+        seen.append((acc.id, now))
+
+    REMOVAL_HOOKS.append(hook)
+    try:
+        remove_account(db, clock, account)
+    finally:
+        REMOVAL_HOOKS.remove(hook)
+    assert seen == [(account.id, T0)]
+    assert db.scalars(select(SocialAccount)).all() == []
+
+
+def test_removed_account_can_be_connected_again(db: Session) -> None:
+    from app.services.social_accounts import remove_account
+
+    clock, cipher = FakeClock(T0), TokenCipher(KEY)
+    user = _user(db, "elif@kahveci.test")
+    account = connect_account(db, clock, cipher, user, Platform.INSTAGRAM_REELS, _auth())
+    remove_account(db, clock, account)
+    other = _user(db, "b@x.test")
+    assert connect_account(db, clock, cipher, other, Platform.INSTAGRAM_REELS, _auth()).id

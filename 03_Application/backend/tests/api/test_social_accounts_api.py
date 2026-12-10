@@ -155,3 +155,30 @@ def test_connect_validates_platform(client: TestClient, clock: FakeClock) -> Non
         headers=auth_header(client, "elif@kahveci.test"),
     )
     assert resp.status_code == 400
+
+
+def test_delete_own_account(client: TestClient, clock: FakeClock) -> None:
+    """FR-04d / AC-03.4 (yayın ve seri etkileri T9.5 / T11.2 kancalarıyla)."""
+    add_user(client, "elif@kahveci.test")
+    h = auth_header(client, "elif@kahveci.test")
+    _, body = _connect(client, h)
+    resp = client.delete(f"/api/social-accounts/{body['id']}", headers=h)
+    assert resp.status_code == 204
+    assert resp.content == b""
+    assert client.get("/api/social-accounts", headers=h).json() == []
+    assert _accounts(client) == []
+    again = client.delete(f"/api/social-accounts/{body['id']}", headers=h)
+    assert again.status_code == 404
+
+
+def test_delete_other_users_account_is_404(client: TestClient, clock: FakeClock) -> None:
+    """NFR-04b: başkasının hesabı yok gibi davranır."""
+    add_user(client, "elif@kahveci.test")
+    add_user(client, "baska@x.test")
+    _, body = _connect(client, auth_header(client, "elif@kahveci.test"))
+    resp = client.delete(
+        f"/api/social-accounts/{body['id']}", headers=auth_header(client, "baska@x.test")
+    )
+    assert resp.status_code == 404
+    assert resp.json()["error"]["code"] == "NOT_FOUND"
+    assert len(_accounts(client)) == 1

@@ -8,6 +8,7 @@ Kararlar: K-35.
 """
 
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta
 
 from sqlalchemy import delete, select
@@ -133,3 +134,20 @@ def complete_connect(
     platform = _consume_state(session, clock, user, state)
     auth = _exchange(publisher, platform, code)
     return connect_account(session, clock, cipher, user, platform, auth)
+
+
+# --- Kaldırma (FR-04d) -------------------------------------------------------
+
+RemovalHook = Callable[[Session, SocialAccount, datetime], None]
+
+# Hesap silinmeden önce, aynı işlemde çalışır. T9.5: hesabın PUBLISHING dışındaki aktif
+# yayınlarını CANCELLED + bildirim; T11.2: hesabı kullanan serileri PAUSED + bildirim.
+REMOVAL_HOOKS: list[RemovalHook] = []
+
+
+def remove_account(session: Session, clock: Clock, account: SocialAccount) -> None:
+    now = clock.now()
+    for hook in REMOVAL_HOOKS:
+        hook(session, account, now)
+    session.delete(account)
+    session.flush()

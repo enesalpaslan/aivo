@@ -3,14 +3,14 @@
 from datetime import datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Query, Request
+from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
 from app.adapters.factory import AdapterFactory, get_adapters
 from app.clock import Clock, get_clock
 from app.db import get_db
-from app.deps import require_business
+from app.deps import get_owned_or_404, require_business
 from app.enums import AccountStatus, Platform
 from app.models.social_account import SocialAccount
 from app.models.user import User
@@ -20,6 +20,7 @@ from app.services.social_accounts import (
     begin_connect,
     complete_connect,
     list_accounts,
+    remove_account,
 )
 
 router = APIRouter(prefix="/social-accounts", tags=["social-accounts"])
@@ -93,3 +94,15 @@ def callback(
         db, clock, cipher, adapters.platform_publisher(), user, code=code, state=state
     )
     return _out(account, clock.now())
+
+
+@router.delete("/{account_id}", status_code=204)
+def delete_account(
+    account_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> Response:
+    """FR-04d: bağlantıyı kaldır (yayın/seri etkileri `REMOVAL_HOOKS` ile)."""
+    remove_account(db, clock, get_owned_or_404(db, SocialAccount, account_id, user))
+    return Response(status_code=204)
