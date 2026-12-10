@@ -81,6 +81,8 @@ Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullan�
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Kaldı | 1–4 geçti; 5: kayıt kalıcı ama "Açıklama kaydedildi." mesajı görünmedi → D-002, düzeltme `ad216db` |
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 2. deneme (yeni proje): 1: iki sekmede öneri (68/100, 68/2200) · 2: 112/100 kırmızı, kayıt hatası · 3: `#Kahve #kahve` tekrar hatası · 4: "Ucuza" yasaklı kelime işaretlendi · 5: "Açıklama kaydedildi." + yenilemede kalıcı (D-002 doğrulandı). Kanıt: `evidence/MT-06_aciklama-hashtag.md` |
 
 ## MT-07 — Sosyal hesap bağlama (sandbox)
 1. Sosyal hesaplar → Instagram "Bağla" → sahte platform onay sayfası açılır → "İzin ver".

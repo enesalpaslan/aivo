@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 7 — Açıklama ve hashtag |
-| Şu anki görev | 🧪 MT-06 tarayıcı testi |
-| Son biten görev | T7.3 Frontend: Açıklama / hashtag düzenleyici |
-| Sıradaki görev | 🧪 MT-06 Açıklama ve hashtag |
-| Bekleyen manuel test | MT-06 |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-06 (Geçti, 2. deneme; D-002 düzeltildi) — Faz 7 tamam |
+| Sıradaki görev | T8.1 Hesap bağlama (FR-04a–c, NFR-03b) |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -42,7 +42,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Mock görsel (T4.4): `app/adapters/mock/visual.py` — Pillow ile 1080×1920 PNG; font `find_font(settings.font_path)` (FONT_PATH → macOS Arial → Linux DejaVu; K-22). Altyazı (T4.5) için de aynı font kullanılabilir. INVALID_OUTPUT → 100×100 görsel; render bunu yakalamalı.
 - Video birleştirici (T4.5): `app/adapters/ffmpeg/composer.py` `FfmpegVideoComposer.compose(ComposeRequest(scenes, output_path, cta))` → `ComposedVideo(path, duration_s)` (ffprobe, 0,1 sn). Hata: `ComposeError` (geçersiz girdi/FFmpeg), `AdapterTimeout` (10 dk). Altyazı/CTA Pillow ile (K-23). Kare yerleşimi: `render_frame`. Metin satırlama ortak: `app/adapters/text_layout.py`. Uygulama `ffmpeg`'i PATH'te arar (Mac: `/opt/homebrew/bin`).
 - Sandbox platform (T4.6): `app/adapters/sandbox/publisher.py` (`SandboxPlatformPublisher`; `make_code(platform, ad)` testte OAuth kodu üretir; `publisher.uploads` yapılan yüklemeler). Onay sayfası `app/routers/sandbox.py` (herkese açık, erişim matrisinde PUBLIC). Fabrika artık uygulama saatini alır: `AdapterFactory.from_settings(settings, clock)`, adaptörde `f.clock`. K-24 kullanıcı gözden geçirmeli.
-- Claude in Chrome 10.12.2026 T4.6 kontrolünde ve 11.12.2026 MT-04/MT-05'te bağlı değildi; yerleşik tarayıcıyla devam edildi.
+- Claude in Chrome 10.12.2026 T4.6 kontrolünde ve 11.12.2026 MT-04/MT-05/MT-06'da bağlı değildi; yerleşik tarayıcıyla devam edildi.
 - Adaptör çağrısı (T4.7): servisler adaptörü **her zaman** `app/adapters/guard.py` üzerinden çağırır: `call_ai(gen.generate_script, topic=..., ...)` (30 sn; `AI_SERVICE_UNAVAILABLE` / `AI_INVALID_OUTPUT`), `call_platform(publisher.upload, ...)` (60 sn; sonuç ya başarı ya `PublishError(error_code, transient)` — BR-09). Testte kısa süre için `timeout_s=` verilebilir. Mock'un döndürdüğü kurala aykırı çıktı (boş başlık vb.) yine servis doğrulamasıyla `AI_INVALID_OUTPUT` olmalı (T5.3).
 - Proje (T5.1): modeller `app/models/project.py` (`VideoProject`, `Scene`; sahne sırası `position` 1'den başlar, `project.scenes` sıralı ve listeden çıkarılan sahne silinir; senaryo başlığı `script_title`). Durum değişikliği **yalnızca** `app/rules/project_states.py` `next_status(status, ProjectEvent.X)` ile (izinsiz geçiş → `PROJECT_STATE_INVALID`). RENDERED → SCRIPT_READY'deki [aktif yayın yok] koşulu servis katmanında (T9.5).
 - Proje oluşturma (T5.2): `POST /api/projects` → 201 + proje (`ProjectOut`, `app/schemas/project.py`). Girdi kuralları `app/rules/project.py` (`validate_project_input`, `duration_bounds` profilden). Kullanıcı gözden geçirmeli: **K-25** (30.0 süresi reddedilir vb.).
@@ -155,7 +155,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T7.2 Açıklama üretme ve kaydetme (FR-09).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/captions/generate` (her hedef platform için), `PUT /api/projects/{id}/captions/{platform}`. BR-07 + BR-13; AI hatasında mevcut açıklamalar değişmez.
 - [x] **T7.3 Frontend: Açıklama / hashtag düzenleyici.** 👤 Malik Enes Alpaslan — Platform sekmeleri, canlı karakter sayacı (platform sınırına göre), hashtag sayacı, "Öneri üret" butonu.
 - [x] **T7.F1 — Düzelt D-002: açıklama kaydında onay mesajı görünmüyor.** 👤 Malik Enes Alpaslan — kayıt durumu düzenleyici bileşeninde tutulur; regresyon testi `captions.test.tsx` "D-002".
-- [ ] **🧪 MT-06 — Açıklama ve hashtag önerisi, düzenleme, sınır uyarıları**
+- [x] **🧪 MT-06 — Açıklama ve hashtag önerisi, düzenleme, sınır uyarıları**
 
 ### Faz 8 — Sosyal medya hesabı bağlama
 
