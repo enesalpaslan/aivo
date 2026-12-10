@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | — |
+| Şu anki görev | T4.1 Adaptör arayüzleri ve fabrika |
 | Son biten görev | 🧪 MT-03 Marka profili (Geçti) |
 | Sıradaki görev | T4.1 Adaptör arayüzleri ve fabrika |
 | Bekleyen manuel test | — |
@@ -102,7 +102,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 4 — Dış servis adaptörleri (hepsi mock / sandbox)
 
-- [ ] **T4.1 Adaptör arayüzleri ve fabrika (C-01, SRS 6.3).** `ScriptGenerator`, `CaptionGenerator`, `TopicSuggester`, `SpeechSynthesizer`, `VisualProvider`, `PlatformPublisher`, `VideoComposer` arayüzleri (Protocol). Fabrika, yapılandırmaya göre uygulamayı seçer. Fabrika ileride **kullanıcı bazlı** seçim yapabilecek şekilde tasarlanır (v1.1, DECISIONS K-03). Hata enjeksiyonu (zaman aşımı, 5xx, geçersiz çıktı, yasaklı kelime) yapılandırma ve test fikstürüyle açılır.
+- [ ] **T4.1 Adaptör arayüzleri ve fabrika (C-01, SRS 6.3).** 👤 Malik Enes Alpaslan — `ScriptGenerator`, `CaptionGenerator`, `TopicSuggester`, `SpeechSynthesizer`, `VisualProvider`, `PlatformPublisher`, `VideoComposer` arayüzleri (Protocol). Fabrika, yapılandırmaya göre uygulamayı seçer. Fabrika ileride **kullanıcı bazlı** seçim yapabilecek şekilde tasarlanır (v1.1, DECISIONS K-03). Hata enjeksiyonu (zaman aşımı, 5xx, geçersiz çıktı, yasaklı kelime) yapılandırma ve test fikstürüyle açılır.
 - [ ] **T4.2 Mock metin adaptörleri.** `MockScriptGenerator` (konu + marka profilinden deterministik başlık ve 3–8 sahne; hedef süreye göre sahne sayısı/uzunluğu), `MockCaptionGenerator` (platform metin sınırına uygun açıklama + hashtag), `MockTopicSuggester` (içerik başlığından 5 deterministik konu, hariç tutulanları atlar). Aynı girdi → aynı çıktı testi.
 - [ ] **T4.3 Mock seslendirme (SRS 2.7).** Kelime başına 0,4 sn süreli sessiz WAV (Python `wave` modülü). Süre doğrudan hesaplanabilir olmalı (test: 10 kelime → 4,0 sn).
 - [ ] **T4.4 Mock görsel.** Pillow ile 1080×1920 PNG: görsel stile göre renk (REALISTIC / ILLUSTRATION / MINIMAL), ortada görsel tanımı metni. Türkçe karakterleri gösteren bir font (repoya lisansı uygun bir font eklenir veya sistem fontu).
