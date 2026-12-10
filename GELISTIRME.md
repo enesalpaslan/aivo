@@ -8,8 +8,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 7 — Açıklama ve hashtag |
-| Şu anki görev | — |
+| Aktif faz | Faz 8 — Sosyal medya hesabı bağlama |
+| Şu anki görev | T8.1 Hesap bağlama |
 | Son biten görev | 🧪 MT-06 (Geçti, 2. deneme; D-002 düzeltildi) — Faz 7 tamam |
 | Sıradaki görev | T8.1 Hesap bağlama (FR-04a–c, NFR-03b) |
 | Bekleyen manuel test | — |
@@ -159,7 +159,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 8 — Sosyal medya hesabı bağlama
 
-- [ ] **T8.1 Hesap bağlama (FR-04a–c, NFR-03b).** `SocialAccount` modeli. `POST /api/social-accounts/connect` (state üretir, yetkilendirme URL'si döner), `GET /api/social-accounts/callback` (state doğrulama; uyuşmazlıkta bağlantı yok), belirteç AES-GCM ile şifreli + son geçerlilik. EXPIRED türetimi (Clock ile). `ACCOUNT_ALREADY_CONNECTED`; aynı kullanıcıya EXPIRED bağlıysa yeniden bağlama → belirteç güncellenir, ACTIVE. `GET /api/social-accounts` (belirteç asla yanıtta yok).
+- [ ] **T8.1 Hesap bağlama (FR-04a–c, NFR-03b).** 👤 Malik Enes Alpaslan — `SocialAccount` modeli. `POST /api/social-accounts/connect` (state üretir, yetkilendirme URL'si döner), `GET /api/social-accounts/callback` (state doğrulama; uyuşmazlıkta bağlantı yok), belirteç AES-GCM ile şifreli + son geçerlilik. EXPIRED türetimi (Clock ile). `ACCOUNT_ALREADY_CONNECTED`; aynı kullanıcıya EXPIRED bağlıysa yeniden bağlama → belirteç güncellenir, ACTIVE. `GET /api/social-accounts` (belirteç asla yanıtta yok).
 - [ ] **T8.2 Hesap kaldırma (FR-04d).** `DELETE /api/social-accounts/{id}`. Yayın iptali ve seri duraklatma kancaları; yayın ve seri modelleri henüz yoksa **T9.5** ve **T11.2**'de bağlanır.
 - [ ] **T8.3 Frontend: Sosyal hesaplar ekranı.** Platform başına "Bağla" butonu → sandbox onay sayfası → geri dönüş, hesap listesi (platform, kullanıcı adı, ACTIVE/EXPIRED), kaldırma onay penceresi.
 - [ ] **🧪 MT-07 — Sosyal hesap bağlama (sandbox) ve kaldırma**
