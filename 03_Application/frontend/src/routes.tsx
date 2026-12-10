@@ -11,6 +11,8 @@ import { NewProjectPage } from './pages/projects/NewProjectPage'
 import { ProjectDetailPage } from './pages/projects/ProjectDetailPage'
 import { ProjectListPage } from './pages/projects/ProjectListPage'
 import { RegisterPage } from './pages/register/RegisterPage'
+import { ConnectCallbackPage } from './pages/social-accounts/ConnectCallbackPage'
+import { SocialAccountsPage } from './pages/social-accounts/SocialAccountsPage'
 
 /** Girişsiz açılabilen sayfalar; buradayken 401 yönlendirme yapmaz (D-001). */
 export const PUBLIC_PATHS = ['/giris', '/kayit']
@@ -50,6 +52,8 @@ export const routes: RouteObject[] = [
           { path: 'projeler', element: <ProjectListPage /> },
           { path: 'projeler/yeni', element: <NewProjectPage /> },
           { path: 'projeler/:id', element: <ProjectDetailPage /> },
+          { path: 'sosyal-hesaplar', element: <SocialAccountsPage /> },
+          { path: 'sosyal-hesaplar/geri-donus', element: <ConnectCallbackPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

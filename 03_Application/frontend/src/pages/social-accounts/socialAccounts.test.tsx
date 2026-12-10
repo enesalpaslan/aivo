@@ -1,0 +1,171 @@
+import { render, screen, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { createMemoryRouter } from 'react-router'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { setToken } from '../../api/client'
+import { browser } from '../../api/socialAccounts'
+import App from '../../App'
+import { routes } from '../../routes'
+import { apiError, BUSINESS_USER, MODA_PROFILE, mockApi } from '../../test/fetchMock'
+
+function renderAt(path: string) {
+  const router = createMemoryRouter(routes, { initialEntries: [path] })
+  render(<App router={router} />)
+  return router
+}
+
+const IG = {
+  id: 3,
+  platform: 'INSTAGRAM_REELS',
+  handle: '@modakahve',
+  status: 'ACTIVE',
+  token_expires_at: '2027-03-11T09:00:00Z',
+  created_at: '2027-01-10T09:00:00Z',
+}
+const TT = { ...IG, id: 2, platform: 'TIKTOK', handle: '@eski', status: 'EXPIRED' }
+const BASE = {
+  'GET /api/auth/me': { status: 200, body: BUSINESS_USER },
+  'GET /api/brand-profile': { status: 200, body: MODA_PROFILE },
+}
+
+beforeEach(() => {
+  localStorage.clear()
+  setToken('tok')
+})
+afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
+})
+
+describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
+  it('bağlı hesapları durumuyla listeler; belirteç gösterilmez (AC-03.1)', async () => {
+    mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [IG, TT] } })
+    renderAt('/sosyal-hesaplar')
+    const ig = await screen.findByTestId('account-3')
+    expect(ig).toHaveTextContent('Instagram Reels')
+    expect(ig).toHaveTextContent('@modakahve')
+    expect(ig).toHaveTextContent('Aktif')
+    expect(ig).toHaveTextContent('11.03.2027 12:00')
+    expect(screen.getByTestId('account-2')).toHaveTextContent('Süresi doldu')
+    expect(document.body.textContent).not.toMatch(/sbx-tok|token/)
+  })
+
+  it('hesap yoksa boş durum gösterir', async () => {
+    mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [] } })
+    renderAt('/sosyal-hesaplar')
+    expect(await screen.findByText('Henüz bağlı hesabınız yok.')).toBeInTheDocument()
+  })
+
+  it('"Bağla" bağlamayı başlatır ve izin sayfasına gider', async () => {
+    const go = vi.spyOn(browser, 'go').mockImplementation(() => {})
+    const url = '/api/sandbox/oauth/authorize?platform=TIKTOK&state=s&redirect_uri=%2Fx'
+    const calls = mockApi({
+      ...BASE,
+      'GET /api/social-accounts': { status: 200, body: [] },
+      'POST /api/social-accounts/connect': { status: 200, body: { authorization_url: url } },
+    })
+    renderAt('/sosyal-hesaplar')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'TikTok bağla' }))
+    await vi.waitFor(() => expect(go).toHaveBeenCalledWith(url))
+    expect(calls.find((c) => c.key.startsWith('POST'))?.body).toEqual({ platform: 'TIKTOK' })
+  })
+
+  it('kaldırma uygulama içi onay ister; vazgeçince istek gitmez', async () => {
+    const calls = mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [IG] } })
+    renderAt('/sosyal-hesaplar')
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole('button', { name: 'Instagram Reels @modakahve bağlantısını kaldır' }),
+    )
+    const dialog = screen.getByRole('dialog', { name: 'Hesap bağlantısı kaldırılsın mı?' })
+    expect(dialog).toHaveTextContent('yayınlar iptal edilir')
+    expect(dialog).toHaveTextContent('seriler duraklatılır')
+    await user.click(within(dialog).getByRole('button', { name: 'Vazgeç' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(calls.some((c) => c.key.startsWith('DELETE'))).toBe(false)
+  })
+
+  it('Escape onay penceresini kapatır', async () => {
+    mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [IG] } })
+    renderAt('/sosyal-hesaplar')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: /bağlantısını kaldır/ }))
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
+  it('onaylanınca hesap listeden kalkar (AC-03.4)', async () => {
+    const calls = mockApi({
+      ...BASE,
+      'GET /api/social-accounts': { status: 200, body: [IG, TT] },
+      'DELETE /api/social-accounts/3': { status: 204 },
+    })
+    renderAt('/sosyal-hesaplar')
+    const user = userEvent.setup()
+    await user.click(
+      await screen.findByRole('button', { name: 'Instagram Reels @modakahve bağlantısını kaldır' }),
+    )
+    await user.click(screen.getByRole('button', { name: 'Bağlantıyı kaldır' }))
+    expect(
+      await screen.findByText('Hesap bağlantısı kaldırıldı: Instagram Reels @modakahve'),
+    ).toBeInTheDocument()
+    expect(screen.queryByTestId('account-3')).not.toBeInTheDocument()
+    expect(screen.getByTestId('account-2')).toBeInTheDocument()
+    expect(calls.filter((c) => c.key === 'DELETE /api/social-accounts/3')).toHaveLength(1)
+  })
+
+  it('kaldırma hatası pencerede gösterilir', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/social-accounts': { status: 200, body: [IG] },
+      'DELETE /api/social-accounts/3': apiError(404, 'NOT_FOUND'),
+    })
+    renderAt('/sosyal-hesaplar')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: /bağlantısını kaldır/ }))
+    await user.click(screen.getByRole('button', { name: 'Bağlantıyı kaldır' }))
+    expect(await within(screen.getByRole('dialog')).findByRole('alert')).toBeInTheDocument()
+  })
+})
+
+describe('platform geri dönüşü (UC-01)', () => {
+  const CB = '/api/social-accounts/callback?code=sbx.kod&state=st'
+
+  it('başarıda listeye döner ve bağlanan hesabı bildirir', async () => {
+    const calls = mockApi({
+      ...BASE,
+      [`GET ${CB}`]: { status: 200, body: IG },
+      'GET /api/social-accounts': { status: 200, body: [IG] },
+    })
+    const router = renderAt('/sosyal-hesaplar/geri-donus?code=sbx.kod&state=st')
+    expect(await screen.findByText('Hesap bağlandı: @modakahve')).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe('/sosyal-hesaplar')
+    expect(calls.filter((c) => c.key === `GET ${CB}`)).toHaveLength(1)
+    expect(calls.find((c) => c.key === `GET ${CB}`)?.auth).toBe('Bearer tok')
+  })
+
+  it('reddedilen izin: "Bağlantı iptal edildi", istek gitmez (E1)', async () => {
+    const calls = mockApi(BASE)
+    renderAt('/sosyal-hesaplar/geri-donus?error=access_denied&state=st')
+    expect(await screen.findByText('Bağlantı iptal edildi.')).toBeInTheDocument()
+    expect(calls.some((c) => c.key.includes('callback'))).toBe(false)
+    expect(screen.getByRole('link', { name: 'Sosyal hesaplara dön' })).toBeInTheDocument()
+  })
+
+  it.each([
+    ['ACCOUNT_ALREADY_CONNECTED', 409, 'Bu sosyal medya hesabı zaten bağlı.'],
+    ['VALIDATION_ERROR', 400, 'Bağlantı doğrulanamadı'],
+    ['INTERNAL_ERROR', 500, 'Platforma şu an ulaşılamıyor'],
+  ])('%s hatası anlaşılır mesajla gösterilir', async (code, status, text) => {
+    mockApi({ ...BASE, [`GET ${CB}`]: apiError(status, code) })
+    renderAt('/sosyal-hesaplar/geri-donus?code=sbx.kod&state=st')
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+  })
+
+  it('ağ hatası da platforma ulaşılamıyor sayılır', async () => {
+    mockApi(BASE) // callback taklidi yok → fetch reddedilir (NETWORK_ERROR)
+    renderAt('/sosyal-hesaplar/geri-donus?code=sbx.kod&state=st')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Platforma şu an ulaşılamıyor')
+  })
+})

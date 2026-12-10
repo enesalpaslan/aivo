@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 8 — Sosyal medya hesabı bağlama |
-| Şu anki görev | T8.3 Frontend: Sosyal hesaplar ekranı |
-| Son biten görev | T8.2 Hesap kaldırma |
-| Sıradaki görev | T8.3 Frontend: Sosyal hesaplar ekranı |
-| Bekleyen manuel test | — |
+| Şu anki görev | 🧪 MT-07 tarayıcı testi |
+| Son biten görev | T8.3 Frontend: Sosyal hesaplar ekranı |
+| Sıradaki görev | 🧪 MT-07 Sosyal hesap bağlama ve kaldırma |
+| Bekleyen manuel test | MT-07 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -57,6 +57,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Açıklama ekranı (T7.3): `pages/projects/CaptionEditor.tsx` (senaryolu, DRAFT olmayan projelerde; düzenleme yalnızca SCRIPT_READY/RENDERED). İstemci BR-07 kopyası `lib/validation.ts` → `captionErrors`, `publishLength`, `parseHashtags`; platform sınırları `PLATFORMS[].captionMax/maxHashtags` (sunucu profiliyle aynı tutulmalı).
 - Sosyal hesaplar (T8.1): model `SocialAccount` + `OAuthState` (`app/models/social_account.py`), servis `services/social_accounts.py` (`begin_connect`, `complete_connect`, `connect_account`, `account_status(account, now)` — durum saklanmaz, Clock ile türetilir). Uçlar `GET /api/social-accounts`, `POST /connect` `{platform}` → `{authorization_url}`, `GET /callback?code&state` (frontend `/sosyal-hesaplar/geri-donus` sayfası çağırır). Belirteç çözmek için `TokenCipher.from_settings`; yayın (T9.x) ACTIVE kontrolünü `account_status` ile yapmalı. **Kullanıcı gözden geçirmeli: K-35.**
 - Hesap kaldırma (T8.2): `DELETE /api/social-accounts/{id}` (204, kalıcı silme). **T9.5 ve T11.2 mutlaka** `services/social_accounts.REMOVAL_HOOKS`'a kanca eklemeli (yayın iptali / seri duraklatma + bildirim; hesap silinmeden önce çalışır). Yayın/seri modellerinde hesap FK'si `ondelete="SET NULL"`, boş bırakılabilir olmalı. **Kullanıcı gözden geçirmeli: K-36.**
+- Sosyal hesaplar ekranı (T8.3): `/sosyal-hesaplar` (`pages/social-accounts/SocialAccountsPage.tsx`) ve platform dönüş sayfası `/sosyal-hesaplar/geri-donus` (`ConnectCallbackPage.tsx`; callback'i tek kez çağırır, başarıda listeye `state.connected` ile döner). Kancalar `api/socialAccounts.ts` (`browser.go` testte taklit edilir). **Onay pencereleri için ortak `components/ConfirmDialog.tsx`** (role=dialog, Escape kapatır) — yayın/seri iptallerinde de bunu kullan.
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -163,7 +164,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 - [x] **T8.1 Hesap bağlama (FR-04a–c, NFR-03b).** 👤 Malik Enes Alpaslan — `SocialAccount` modeli. `POST /api/social-accounts/connect` (state üretir, yetkilendirme URL'si döner), `GET /api/social-accounts/callback` (state doğrulama; uyuşmazlıkta bağlantı yok), belirteç AES-GCM ile şifreli + son geçerlilik. EXPIRED türetimi (Clock ile). `ACCOUNT_ALREADY_CONNECTED`; aynı kullanıcıya EXPIRED bağlıysa yeniden bağlama → belirteç güncellenir, ACTIVE. `GET /api/social-accounts` (belirteç asla yanıtta yok).
 - [x] **T8.2 Hesap kaldırma (FR-04d).** 👤 Malik Enes Alpaslan — `DELETE /api/social-accounts/{id}`. Yayın iptali ve seri duraklatma kancaları; yayın ve seri modelleri henüz yoksa **T9.5** ve **T11.2**'de bağlanır.
-- [ ] **T8.3 Frontend: Sosyal hesaplar ekranı.** 👤 Malik Enes Alpaslan — Platform başına "Bağla" butonu → sandbox onay sayfası → geri dönüş, hesap listesi (platform, kullanıcı adı, ACTIVE/EXPIRED), kaldırma onay penceresi.
+- [x] **T8.3 Frontend: Sosyal hesaplar ekranı.** 👤 Malik Enes Alpaslan — Platform başına "Bağla" butonu → sandbox onay sayfası → geri dönüş, hesap listesi (platform, kullanıcı adı, ACTIVE/EXPIRED), kaldırma onay penceresi.
 - [ ] **🧪 MT-07 — Sosyal hesap bağlama (sandbox) ve kaldırma**
 
 ### Faz 9 — Elle yayın planlama
