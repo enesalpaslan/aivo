@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 5 — Video projesi ve senaryo |
-| Şu anki görev | — |
+| Şu anki görev | 🧪 MT-04 tarayıcı testi |
 | Son biten görev | T5.7 Frontend: proje ekranları |
 | Sıradaki görev | 🧪 MT-04 Proje, AI senaryo, elle senaryo ve düzenleme |
-| Bekleyen manuel test | — |
+| Bekleyen manuel test | MT-04 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
