@@ -1,33 +1,39 @@
 import { NavLink, Outlet } from 'react-router'
+import { useCurrentUser, useLogout } from '../auth/session'
+import type { MenuItem } from './menus'
 
-const MENU = [
-  { to: '/', label: 'Pano' },
-  { to: '/projeler', label: 'Projeler' },
-  { to: '/seriler', label: 'Seriler' },
-  { to: '/onay-bekleyenler', label: 'Onay bekleyenler' },
-  { to: '/sosyal-hesaplar', label: 'Sosyal hesaplar' },
-  { to: '/bildirimler', label: 'Bildirimler' },
-  { to: '/marka-profili', label: 'Marka profili' },
-]
-
-export function Layout() {
+export function Layout({ menu }: { menu: MenuItem[] }) {
+  const me = useCurrentUser()
+  const logout = useLogout()
+  const home = menu[0].to
   return (
     <div className="layout">
       <header className="topbar">
-        <NavLink to="/" className="brand">
+        <NavLink to={home} className="brand">
           AIVO
         </NavLink>
         <nav aria-label="Ana menü">
           <ul>
-            {MENU.map((item) => (
+            {menu.map((item) => (
               <li key={item.to}>
-                <NavLink to={item.to} end={item.to === '/'}>
+                <NavLink to={item.to} end={item.to === home}>
                   {item.label}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
+        <div className="account">
+          {me.data && <span data-testid="current-user">{me.data.email}</span>}
+          <button
+            type="button"
+            className="link-button"
+            onClick={() => logout.mutate()}
+            disabled={logout.isPending}
+          >
+            Çıkış
+          </button>
+        </div>
       </header>
       <main className="content">
         <Outlet />

@@ -1,18 +1,47 @@
 import type { RouteObject } from 'react-router'
+import { RedirectIfLoggedIn, RequireRole } from './auth/RequireRole'
 import { Layout } from './components/Layout'
+import { ADMIN_MENU, BUSINESS_MENU } from './components/menus'
+import { AdminHomePage } from './pages/admin/AdminHomePage'
 import { HomePage } from './pages/home/HomePage'
 import { LoginPage } from './pages/login/LoginPage'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
+import { RegisterPage } from './pages/register/RegisterPage'
 
 // Ekranlar SRS 6.1 listesine göre ilgili fazlarda eklenir.
+// BUSINESS → "/" altı, ADMIN → "/yonetim" altı (FR-03, rol bazlı yönlendirme).
 export const routes: RouteObject[] = [
-  { path: '/giris', element: <LoginPage /> },
+  {
+    element: <RedirectIfLoggedIn />,
+    children: [
+      { path: '/giris', element: <LoginPage /> },
+      { path: '/kayit', element: <RegisterPage /> },
+    ],
+  },
+  {
+    path: '/yonetim',
+    element: <RequireRole role="ADMIN" />,
+    children: [
+      {
+        element: <Layout menu={ADMIN_MENU} />,
+        children: [
+          { index: true, element: <AdminHomePage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
+    ],
+  },
   {
     path: '/',
-    element: <Layout />,
+    element: <RequireRole role="BUSINESS" />,
     children: [
-      { index: true, element: <HomePage /> },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        element: <Layout menu={BUSINESS_MENU} />,
+        children: [
+          { index: true, element: <HomePage /> },
+          { path: '*', element: <NotFoundPage /> },
+        ],
+      },
     ],
   },
 ]

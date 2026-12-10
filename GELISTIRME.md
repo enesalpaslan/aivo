@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 2 — Hesap ve kimlik doğrulama |
-| Şu anki görev | T2.5 Frontend: Kayıt / Giriş / Çıkış |
-| Son biten görev | T2.4 Yetkilendirme altyapısı |
-| Sıradaki görev | T2.5 Frontend: Kayıt / Giriş / Çıkış |
+| Şu anki görev | — |
+| Son biten görev | T2.5 Frontend: Kayıt / Giriş / Çıkış |
+| Sıradaki görev | T2.6 Demo veri betiği, ardından 🧪 MT-02 |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -32,6 +32,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Bildirimler (T1.8): olayı üreten serviste aynı işlem içinde `notify(session, clock, user_id=..., type=NotificationType.X, related_id=...)`. Bildirim artık var olan bir kullanıcıya bağlı olmalı (yabancı anahtar, T2.1'de eklendi); testlerde önce `User` oluştur.
 - Frontend (T1.9): sunucu verisi yalnızca TanStack Query + `apiFetch` (`src/api/client.ts`) ile; hata → `ApiError` (`.message` Türkçe, `.fieldMessage(alan)`), formlarda `<FormField error={err}>`. Yeni ekran: `src/pages/<ad>/` + `src/routes.tsx`. Tarih: `formatDateTime`, `istanbulInputToUtcIso`. Menüdeki henüz olmayan sayfalar şimdilik "Sayfa bulunamadı" gösterir. Hata sözlüğü testi SRS.md'yi `?raw` ile okur.
 - Kullanıcı (T2.1): e-posta küçük harfle saklanır (`normalize_email`); kurallar `app/rules/account.py` (`is_valid_email`, `is_valid_password` — BR-11). Kayıt (T2.2): `create_business_user`; yanıt 201 + `UserOut` (K-15, kullanıcı gözden geçirmeli). Giriş/çıkış (T2.3): `services/auth` (`login`, `resolve_session`, `logout`), tablo `auth_sessions` (belirteç özeti); `app/deps.py` → `current_session` (401). **Yetkilendirme (T2.4):** her yeni uç nokta `require_business` / `require_admin` / `current_user` kullanır ve `tests/api/test_access_matrix.py` içindeki `ROLES` tablosuna yazılır (yazılmazsa test kırmızı). Başka hesabın kaydı: `get_owned_or_404(db, Model, id, user)`. API testlerinde kullanıcı/belirteç: `tests/factories.py` (`add_user`, `auth_header`). BR-10 ayrıntıları K-16 (kullanıcı gözden geçirmeli). `services/auth` hata yanıtından önce açıkça commit eder (sayaç kalıcı olsun diye).
+- Frontend oturum (T2.5): `auth/session.ts` (`useCurrentUser`, `useLogin`, `useLogout`, `homeFor`), rota korumaları `auth/RequireRole.tsx` (BUSINESS → `/`, ADMIN → `/yonetim`), menüler `components/menus.ts`, istemci doğrulama `lib/validation.ts`. Testlerde fetch taklidi: `src/test/fetchMock.ts` (`mockApi`, `apiError`). Ön deneme: MT-02'nin 5 adımı geçici veritabanıyla Chrome'da geçti (10.12.2026); resmî MT-02 T2.6 demo verisiyle koşulacak.
+- `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
 - 10.12.2026: T2.3 sırasında `tools/check.sh` bir kez pytest'i kırmızı gösterdi, sonraki 7 koşuda tekrar etmedi (nedeni bulunamadı). Tekrar görülürse kararsız (flaky) test olarak incele.
 - Testler `tests/conftest.py`'deki `settings` fikstürünü / `make_settings()` kullanır; kabuktaki AIVO ortam değişkenleri otomatik temizlenir.
 - Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
@@ -80,7 +82,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T2.2 Kayıt (FR-01, BR-11).** 👤 Malik Enes Alpaslan — `POST /api/auth/register`. Testler: e-posta biçimi ve 254/255 karakter sınırı, büyük/küçük harf duyarsız benzersizlik (`EMAIL_ALREADY_EXISTS`), parola 7/8/64/65 karakter ve büyük harf/küçük harf/rakam eksikliği, yeni hesabın BUSINESS/Free/ACTIVE olması, hatalı girdide kayıt oluşmaması, `fields` içeriği.
 - [x] **T2.3 Giriş, çıkış, kilitleme (FR-02, BR-10).** 👤 Malik Enes Alpaslan — Opak oturum belirteci (DB'de özeti saklanır), 60 dk geçerlilik. Aynı `INVALID_CREDENTIALS` yanıtı (hesap var/yok ayrımı sızmaz). 5 ardışık hatada 15 dk kilit (`ACCOUNT_LOCKED`, 423), kilitte doğru parola da reddedilir ve kilit uzamaz, başarılı giriş/kilit bitişi sayacı sıfırlar. SUSPENDED → `ACCOUNT_SUSPENDED`. Çıkışta belirteç sunucuda geçersiz. Tüm süre testleri `FakeClock` ile (59. dk / 60. dk, 14:59 / 15:00).
 - [x] **T2.4 Yetkilendirme altyapısı (FR-03, NFR-04).** 👤 Malik Enes Alpaslan — `current_user`, `require_business`, `require_admin` bağımlılıkları. 401 (belirteç yok/geçersiz/süresi dolmuş/çıkış yapılmış), 403 (rol uyuşmazlığı), 404 (başka hesabın kaynağı — `get_owned_or_404` yardımcısı). SUSPENDED kullanıcının mevcut belirteci → `ACCOUNT_SUSPENDED`.
-- [ ] **T2.5 Frontend: Kayıt / Giriş / Çıkış.** 👤 Malik Enes Alpaslan — Formlar, istemci tarafı ön doğrulama (sunucu yine doğrular), hata mesajları alan yanında, kilit mesajı, rol bazlı yönlendirme (BUSINESS → Pano, ADMIN → Yönetim), korumalı rotalar.
+- [x] **T2.5 Frontend: Kayıt / Giriş / Çıkış.** 👤 Malik Enes Alpaslan — Formlar, istemci tarafı ön doğrulama (sunucu yine doğrular), hata mesajları alan yanında, kilit mesajı, rol bazlı yönlendirme (BUSINESS → Pano, ADMIN → Yönetim), korumalı rotalar.
 - [ ] **T2.6 Demo veri betiği (ilk sürüm).** `tools/seed_demo.py`: 1 admin, 1 işletme kullanıcısı (kurgusal "Elif'in Kahvecisi"). Test parolaları `.env.example`'daki `DEMO_*` değişkenlerinden okunur; README'de yazılı. Her fazda gerekirse genişletilir.
 - [ ] **🧪 MT-02 — Kayıt, giriş, çıkış ve hesap kilitleme**
 
