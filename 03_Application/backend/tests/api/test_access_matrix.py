@@ -17,6 +17,9 @@ PUBLIC = {
     ("GET", "/api/health"),
     ("POST", "/api/auth/register"),
     ("POST", "/api/auth/login"),
+    # Sandbox platformunun sahte onay sayfası: platformun sayfasıdır, AIVO oturumu istemez (T4.6)
+    ("GET", "/api/sandbox/oauth/authorize"),
+    ("GET", "/api/sandbox/oauth/decision"),
 }
 BOTH = frozenset({Role.BUSINESS, Role.ADMIN})
 ROLES: dict[tuple[str, str], frozenset[Role]] = {

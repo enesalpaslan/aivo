@@ -7,6 +7,7 @@ from app.adapters.ffmpeg.composer import FfmpegVideoComposer
 from app.adapters.mock.speech import MockSpeechSynthesizer
 from app.adapters.mock.text import MockCaptionGenerator, MockScriptGenerator, MockTopicSuggester
 from app.adapters.mock.visual import MockVisualProvider, find_font
+from app.adapters.sandbox.publisher import SandboxPlatformPublisher
 from app.config import load_platform_profiles
 
 if TYPE_CHECKING:
@@ -38,6 +39,10 @@ def _composer(f: "AdapterFactory") -> Any:
     return FfmpegVideoComposer(find_font(f.settings.font_path))
 
 
+def _publisher(f: "AdapterFactory") -> Any:
+    return SandboxPlatformPublisher(f.faults, f.clock)
+
+
 MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.SCRIPT: _script,
     AdapterKind.CAPTION: _caption,
@@ -45,4 +50,5 @@ MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.SPEECH: _speech,
     AdapterKind.VISUAL: _visual,
     AdapterKind.COMPOSER: _composer,
+    AdapterKind.PUBLISHER: _publisher,
 }

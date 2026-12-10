@@ -18,7 +18,7 @@ from app.db import create_db_engine, make_session_factory
 from app.errors import register_error_handlers
 from app.jobs.worker import BackgroundLoop, JobSystem
 from app.logging import configure_logging
-from app.routers import auth, brand_profile, health
+from app.routers import auth, brand_profile, health, sandbox
 
 
 @asynccontextmanager
@@ -49,9 +49,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = create_db_engine(settings.database_url)
     app.state.session_factory = make_session_factory(app.state.engine)
     app.state.jobs = JobSystem(app.state.session_factory, clock)
-    app.state.adapters = AdapterFactory.from_settings(settings)
+    app.state.adapters = AdapterFactory.from_settings(settings, clock)
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
     app.include_router(brand_profile.router, prefix="/api")
+    app.include_router(sandbox.router, prefix="/api")  # v1.0: platformlar yalnızca sandbox (X4)
     return app

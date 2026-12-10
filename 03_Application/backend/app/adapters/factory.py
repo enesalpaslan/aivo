@@ -25,6 +25,7 @@ from app.adapters.base import (
     VisualProvider,
 )
 from app.adapters.faults import FaultInjector
+from app.clock import Clock, SystemClock
 from app.config import AdapterMode, Settings
 from app.models.user import User
 
@@ -47,16 +48,19 @@ class AdapterFactory:
         *,
         settings: Settings,
         faults: FaultInjector,
+        clock: Clock | None = None,
         builders: Mapping[AdapterKind, Builder] | None = None,
     ) -> None:
         self.settings = settings
         self.faults = faults
+        self.clock: Clock = clock or SystemClock()
         self._builders = builders if builders is not None else _builders_for(settings.adapter_mode)
         self._cache: dict[AdapterKind, Any] = {}
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> "AdapterFactory":
-        return cls(settings=settings, faults=FaultInjector.from_settings(settings, time.sleep))
+    def from_settings(cls, settings: Settings, clock: Clock | None = None) -> "AdapterFactory":
+        faults = FaultInjector.from_settings(settings, time.sleep)
+        return cls(settings=settings, faults=faults, clock=clock)
 
     def _get(self, kind: AdapterKind) -> Any:
         if kind not in self._cache:
