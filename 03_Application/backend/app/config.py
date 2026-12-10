@@ -69,6 +69,7 @@ class Settings(BaseSettings):
     secret_key: SecretStr
     encryption_key: SecretStr
     test_mode: bool = False  # C-07: varsayılan kapalı
+    background_worker: bool = True  # arka plan iş thread'i (testlerde kapalı, K-04)
     media_dir: Path = ROOT_DIR / "media"
     log_dir: Path = ROOT_DIR / "logs"
     platform_profiles_path: Path = DEFAULT_PLATFORM_PROFILES

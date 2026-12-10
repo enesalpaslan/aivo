@@ -5,5 +5,6 @@ tanır (Alembic autogenerate ve testler bu modüle dayanır).
 """
 
 from app.db import Base
+from app.models.job import Job
 
-__all__ = ["Base"]
+__all__ = ["Base", "Job"]

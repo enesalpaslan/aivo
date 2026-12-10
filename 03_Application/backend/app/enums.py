@@ -7,3 +7,12 @@ class Platform(StrEnum):
     YOUTUBE_SHORTS = "YOUTUBE_SHORTS"
     TIKTOK = "TIKTOK"
     INSTAGRAM_REELS = "INSTAGRAM_REELS"
+
+
+class JobStatus(StrEnum):
+    """Arka plan işi durumu (altyapı; SRS'teki iş durumlarından bağımsız)."""
+
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    DONE = "DONE"
+    FAILED = "FAILED"

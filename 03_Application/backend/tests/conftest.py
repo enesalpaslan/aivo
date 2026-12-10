@@ -49,6 +49,7 @@ def make_settings(tmp_path: Path, **overrides: object) -> Settings:
         "database_url": "sqlite:///:memory:",
         "media_dir": tmp_path / "media",
         "log_dir": tmp_path / "logs",
+        "background_worker": False,  # testler işleri senkron çalıştırır
     }
     values.update(overrides)
     return Settings(**values)  # type: ignore[arg-type]
