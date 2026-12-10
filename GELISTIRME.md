@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | — |
+| Şu anki görev | T4.7 Zaman aşımı ve hata eşleme |
 | Son biten görev | T4.6 Sandbox platform yayıncısı |
 | Sıradaki görev | T4.7 Zaman aşımı ve hata eşleme |
 | Bekleyen manuel test | — |
@@ -115,7 +115,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T4.4 Mock görsel.** 👤 Malik Enes Alpaslan — Pillow ile 1080×1920 PNG: görsel stile göre renk (REALISTIC / ILLUSTRATION / MINIMAL), ortada görsel tanımı metni. Türkçe karakterleri gösteren bir font (repoya lisansı uygun bir font eklenir veya sistem fontu).
 - [x] **T4.5 Video birleştirici — gerçek FFmpeg (FR-08b–d).** 👤 Malik Enes Alpaslan — Sahne görüntüsü + sesi + gömülü altyazı (sahne anlatımı), son sahnede CTA metni; çıktı MP4 H.264 + AAC, 1080×1920, 30 fps. Gerçek süre `ffprobe` ile 0,1 sn hassasiyetle. Testler (ffmpeg gerektiren testler `@pytest.mark.ffmpeg`): çözünürlük, fps, codec, süre ≈ sahne sürelerinin toplamı.
 - [x] **T4.6 Sandbox platform yayıncısı (FR-04, FR-12, X4).** 👤 Malik Enes Alpaslan — `authorize_url` / `exchange_code` / `upload`. Uygulama içinde sahte bir "platform onay sayfası" (`/sandbox/oauth/...`): kullanıcı "İzin ver"e basınca kod ile geri dönüş. `upload` senaryoları yapılandırılabilir: başarı (sahte gönderi kimliği + URL), geçici hata (5xx, 429, zaman aşımı), kalıcı hata (4xx); test için "sıradaki N çağrı şunu dönsün" kuyruğu.
-- [ ] **T4.7 Zaman aşımı ve hata eşleme (NFR-05d).** Ortak sarmalayıcı: LLM 30 sn (FR-06d), platform 60 sn (BR-09). Zaman aşımı/5xx/geçersiz çıktı → tanımlı hata kodu; uygulama sonraki isteklere yanıt vermeye devam eder (test).
+- [ ] **T4.7 Zaman aşımı ve hata eşleme (NFR-05d).** 👤 Malik Enes Alpaslan — Ortak sarmalayıcı: LLM 30 sn (FR-06d), platform 60 sn (BR-09). Zaman aşımı/5xx/geçersiz çıktı → tanımlı hata kodu; uygulama sonraki isteklere yanıt vermeye devam eder (test).
 
 ### Faz 5 — Video projesi ve senaryo
 
