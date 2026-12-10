@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 5 — Video projesi ve senaryo |
-| Şu anki görev | — |
+| Şu anki görev | T5.5 Senaryo düzenleme |
 | Son biten görev | T5.4 Kendi senaryosunu girme |
 | Sıradaki görev | T5.5 Senaryo düzenleme |
 | Bekleyen manuel test | — |
@@ -127,7 +127,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T5.2 Proje oluşturma (FR-05, BR-01, BR-02, BR-18).** 👤 Malik Enes Alpaslan — `POST /api/projects`. Testler: konu kırpma sonrası 9/10/500/501, 0/1/3/4 platform ve tekrar eden platform, süre 14/15/en küçük azami/+1 (ör. {YT, TT} → 60/61), tamsayı olmayan süre, ses–dil uyuşmazlığı, marka profili yokken `BRAND_PROFILE_REQUIRED`, geçerli istekte DRAFT.
 - [x] **T5.3 AI ile senaryo üretimi (FR-06a–d, BR-13).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/script`. Marka profili bağlam olarak gider. Çıktı doğrulama (başlık 1–100, 3–8 sahne, anlatım 1–300, görsel 1–200). Yasaklı kelimede en fazla 2 tekrar, sonra `AI_INVALID_OUTPUT`. Zaman aşımı/hata → `AI_SERVICE_UNAVAILABLE`. Hatada proje durumu ve önceki senaryo değişmez (test).
 - [x] **T5.4 Kendi senaryosunu girme (FR-06e).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/script/manual`. Paragraf bölme kuralları (yalnızca boşluk içeren satır = boş satır, ardışık boş satır tek ayırıcı, kırpma, görsel tanımı = ilk 200 karakter). Testler: metin 49/50/1600/1601, 2/3/8/9 paragraf, 300/301 karakterlik paragraf, yasaklı kelime.
-- [ ] **T5.5 Senaryo düzenleme (FR-07).** `PUT /api/projects/{id}/script`. İzinli durumlar SCRIPT_READY/RENDERED/RENDER_FAILED; RENDERED/RENDER_FAILED → SCRIPT_READY, mevcut video geçersiz. (d) maddesi (aktif yayın kontrolü) yayın modeli olmadığı için burada yapılmaz; **T9.5**'te bağlanır.
+- [ ] **T5.5 Senaryo düzenleme (FR-07).** 👤 Malik Enes Alpaslan — `PUT /api/projects/{id}/script`. İzinli durumlar SCRIPT_READY/RENDERED/RENDER_FAILED; RENDERED/RENDER_FAILED → SCRIPT_READY, mevcut video geçersiz. (d) maddesi (aktif yayın kontrolü) yayın modeli olmadığı için burada yapılmaz; **T9.5**'te bağlanır.
 - [ ] **T5.6 Proje listeleme ve detay (FR-13a).** `GET /api/projects` (durum, platform, tarih aralığı filtreleri; en yeniden eskiye; sayfa başı 20), `GET /api/projects/{id}`.
 - [ ] **T5.7 Frontend: Proje oluşturma, senaryo, düzenleme.** Proje oluşturma formu (dil seçimine göre ses listesi filtrelenir), proje detay sayfası, "AI ile senaryo üret" / "Kendi senaryomu gir" seçenekleri, sahne düzenleyici (ekle, sil, sırala, karakter sayaçları), proje listesi.
 - [ ] **🧪 MT-04 — Proje oluşturma, AI senaryo, elle senaryo ve düzenleme**
