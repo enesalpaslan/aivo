@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING, Any
 from app.adapters.base import AdapterKind
 from app.adapters.mock.speech import MockSpeechSynthesizer
 from app.adapters.mock.text import MockCaptionGenerator, MockScriptGenerator, MockTopicSuggester
+from app.adapters.mock.visual import MockVisualProvider, find_font
 from app.config import load_platform_profiles
 
 if TYPE_CHECKING:
@@ -27,9 +28,14 @@ def _speech(f: "AdapterFactory") -> Any:
     return MockSpeechSynthesizer(f.faults)
 
 
+def _visual(f: "AdapterFactory") -> Any:
+    return MockVisualProvider(f.faults, find_font(f.settings.font_path))
+
+
 MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.SCRIPT: _script,
     AdapterKind.CAPTION: _caption,
     AdapterKind.TOPIC: _topic,
     AdapterKind.SPEECH: _speech,
+    AdapterKind.VISUAL: _visual,
 }

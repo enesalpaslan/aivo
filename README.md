@@ -35,6 +35,7 @@ Gerekenler: Homebrew, Node.js ≥ 20, FFmpeg, uv. Python 3.12'yi uv kendisi indi
    ```bash
    brew install node ffmpeg uv
    ```
+   Videodaki Türkçe yazılar için macOS'taki Arial fontu otomatik kullanılır. Linux'ta `sudo apt install fonts-dejavu-core` kurun ya da `.env`'de `FONT_PATH` ile bir `.ttf` dosyası verin.
 3. Repoyu indir ve bağımlılıkları kur:
    ```bash
    git clone https://github.com/enesalpaslan/aivo.git && cd aivo

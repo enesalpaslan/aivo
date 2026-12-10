@@ -74,6 +74,8 @@ class Settings(BaseSettings):
     log_dir: Path = ROOT_DIR / "logs"
     platform_profiles_path: Path = DEFAULT_PLATFORM_PROFILES
     adapter_mode: AdapterMode = AdapterMode.MOCK
+    # Türkçe karakter içeren TrueType font (mock görsel, altyazı). Boşsa sistem fontu aranır.
+    font_path: Path | None = None
 
     # Mock hata enjeksiyonu (yalnızca manuel test; otomatik testler fikstürle açar)
     fault_llm: TextFault = TextFault.NONE
@@ -100,9 +102,16 @@ class Settings(BaseSettings):
             raise ValueError(f"base64 çözülünce tam {ENCRYPTION_KEY_BYTES} bayt olmalı")
         return value
 
-    @field_validator("media_dir", "log_dir", "platform_profiles_path")
+    @field_validator("font_path", mode="before")
     @classmethod
-    def _resolve_relative_to_root(cls, value: Path) -> Path:
+    def _empty_font_path_is_none(cls, value: object) -> object:
+        return None if value == "" else value
+
+    @field_validator("media_dir", "log_dir", "platform_profiles_path", "font_path")
+    @classmethod
+    def _resolve_relative_to_root(cls, value: Path | None) -> Path | None:
+        if value is None:
+            return None
         return value if value.is_absolute() else (ROOT_DIR / value).resolve()
 
     @field_validator("database_url")
