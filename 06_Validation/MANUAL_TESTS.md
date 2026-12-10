@@ -70,6 +70,7 @@ Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullan�
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1: hazırlanıyor → ~9 sn'de Video hazır, 45,2 sn · 2: 1080×1920, altyazı, son sahnede CTA · 3: kota 0/10 → 1/10 · 4: indirme bağlantısı + API dosyası aynı (455.830 bayt), FFmpeg hatasız çözdü (tarayıcı indirmesi izin gerektirdiği için) · 5: düzenleme → Senaryo hazır, video kalktı · 6: 10/10 → "kotanız doldu", buton pasif, 409. Kanıt: `evidence/MT-05_video-uretimi.md` |
 
 ## MT-06 — Açıklama ve hashtag
 1. Videosu hazır projede "Öneri üret" → her platform sekmesinde açıklama + hashtag'ler.
