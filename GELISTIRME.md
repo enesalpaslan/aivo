@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 7 — Açıklama ve hashtag |
-| Şu anki görev | — |
+| Şu anki görev | T7.2 Açıklama üretme ve kaydetme |
 | Son biten görev | T7.1 Yayın metni doğrulayıcı |
 | Sıradaki görev | T7.2 Açıklama üretme ve kaydetme (FR-09) |
 | Bekleyen manuel test | — |
@@ -150,7 +150,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 7 — Açıklama ve hashtag
 
 - [x] **T7.1 Yayın metni doğrulayıcı (BR-07).** 👤 Malik Enes Alpaslan — Saf modül: açıklama ≥ 1, hashtag deseni `#` + 1–49 harf/rakam/alt çizgi (Türkçe harfler dâhil), 0–30 adet, büyük/küçük harf duyarsız tekrar yasağı, yayın metni = açıklama + boşluk + hashtag'ler ve platform azami uzunluğu (YT 100 / TT 2200 / IG 2200). Testler sınır değerlerle (99/100/101 karakter, 30/31 hashtag, 49/50 karakter hashtag).
-- [ ] **T7.2 Açıklama üretme ve kaydetme (FR-09).** `POST /api/projects/{id}/captions/generate` (her hedef platform için), `PUT /api/projects/{id}/captions/{platform}`. BR-07 + BR-13; AI hatasında mevcut açıklamalar değişmez.
+- [ ] **T7.2 Açıklama üretme ve kaydetme (FR-09).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/captions/generate` (her hedef platform için), `PUT /api/projects/{id}/captions/{platform}`. BR-07 + BR-13; AI hatasında mevcut açıklamalar değişmez.
 - [ ] **T7.3 Frontend: Açıklama / hashtag düzenleyici.** Platform sekmeleri, canlı karakter sayacı (platform sınırına göre), hashtag sayacı, "Öneri üret" butonu.
 - [ ] **🧪 MT-06 — Açıklama ve hashtag önerisi, düzenleme, sınır uyarıları**
 
