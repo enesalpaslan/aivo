@@ -16,6 +16,11 @@ class ProjectIn(BaseModel):
     target_duration: Any = None
 
 
+class ManualScriptIn(BaseModel):
+    title: Any = None
+    text: Any = None
+
+
 class SceneOut(BaseModel):
     position: int
     narration: str

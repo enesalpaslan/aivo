@@ -64,3 +64,56 @@ def banned_word_fields(script: ScriptText, banned_words: Sequence[str]) -> dict[
         for field, text in texts.items()
         if find_violations(text, list(banned_words))
     }
+
+
+MANUAL_TEXT_LENGTH = (50, 1600)
+VISUAL_FROM_PARAGRAPH = 200
+
+
+def split_paragraphs(text: str) -> list[str]:
+    """FR-06e: boş satırlar (yalnızca boşluk içerenler dâhil) paragraf ayırıcıdır;
+    ardışık boş satırlar tek ayırıcı sayılır; her paragraf kırpılır."""
+    paragraphs: list[str] = []
+    current: list[str] = []
+    for line in text.splitlines():
+        if line.strip():
+            current.append(line)
+        elif current:
+            paragraphs.append("\n".join(current).strip())
+            current = []
+    if current:
+        paragraphs.append("\n".join(current).strip())
+    return paragraphs
+
+
+def manual_script(title: str, text: str) -> ScriptText:
+    """Her paragraf bir sahne; görsel tanımı paragrafın ilk 200 karakteri."""
+    return normalize_script(title, [(p, p[:VISUAL_FROM_PARAGRAPH]) for p in split_paragraphs(text)])
+
+
+def manual_script_errors(title: object, text: object) -> dict[str, str]:
+    """Kendi senaryosu → {"title" | "text": "VALIDATION_ERROR"} (K-27).
+
+    Metin uzunluğu, paragraf (sahne) sayısı ve paragraf uzunluğu hataları `text`
+    alanında bildirilir; formda tek metin kutusu vardır.
+    """
+    if not isinstance(title, str) or not isinstance(text, str):
+        return {
+            field: "VALIDATION_ERROR"
+            for field, value in (("title", title), ("text", text))
+            if not isinstance(value, str)
+        }
+    errors: dict[str, str] = {}
+    if not _between(title.strip(), TITLE_LENGTH):
+        errors["title"] = "VALIDATION_ERROR"
+    if not _between(text.strip(), MANUAL_TEXT_LENGTH) or script_errors(manual_script("-", text)):
+        errors["text"] = "VALIDATION_ERROR"
+    return errors
+
+
+def manual_banned_fields(script: ScriptText, banned_words: Sequence[str]) -> dict[str, str]:
+    """BR-13 ihlali kendi senaryosunda `title` / `text` alanlarına eşlenir."""
+    return {
+        ("title" if field == "title" else "text"): code
+        for field, code in banned_word_fields(script, banned_words).items()
+    }

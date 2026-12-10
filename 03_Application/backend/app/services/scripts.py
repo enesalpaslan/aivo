@@ -16,7 +16,15 @@ from app.errors import AppError
 from app.models.brand_profile import BrandProfile
 from app.models.project import Scene, VideoProject
 from app.rules.project_states import ProjectEvent, next_status
-from app.rules.script import ScriptText, banned_word_fields, normalize_script, script_errors
+from app.rules.script import (
+    ScriptText,
+    banned_word_fields,
+    manual_banned_fields,
+    manual_script,
+    manual_script_errors,
+    normalize_script,
+    script_errors,
+)
 
 log = logging.getLogger("aivo.scripts")
 
@@ -86,6 +94,31 @@ def generate_script(
 ) -> VideoProject:
     new_status = next_status(project.status, ProjectEvent.SCRIPT_GENERATED)
     script = _ai_script(generator, project, brand_context(profile), timeout_s)
+    save_script(session, clock, project, script)
+    project.status = new_status
+    return project
+
+
+def enter_manual_script(
+    session: Session,
+    clock: Clock,
+    project: VideoProject,
+    profile: BrandProfile,
+    title: object,
+    text: object,
+) -> VideoProject:
+    """FR-06e: DRAFT/SCRIPT_READY projede kullanıcının kendi senaryosu.
+
+    Sıra: durum → biçim (VALIDATION_ERROR) → yasaklı kelime (BRAND_WORD_VIOLATION).
+    """
+    new_status = next_status(project.status, ProjectEvent.SCRIPT_GENERATED)
+    errors = manual_script_errors(title, text)
+    if errors:
+        raise AppError("VALIDATION_ERROR", fields=errors)
+    script = manual_script(str(title), str(text))  # biçim denetiminden geçti: ikisi de metin
+    violations = manual_banned_fields(script, profile.banned_words)
+    if violations:
+        raise AppError("BRAND_WORD_VIOLATION", fields=violations)
     save_script(session, clock, project, script)
     project.status = new_status
     return project

@@ -11,7 +11,7 @@ from app.db import get_db
 from app.deps import require_brand_profile, require_business
 from app.models.brand_profile import BrandProfile
 from app.models.user import User
-from app.schemas.project import ProjectIn, ProjectOut
+from app.schemas.project import ManualScriptIn, ProjectIn, ProjectOut
 from app.services import projects as service
 from app.services import scripts
 
@@ -46,4 +46,19 @@ def generate_script(
     project = service.get_project(db, user, project_id)
     generator = adapters.script_generator(user)
     scripts.generate_script(db, clock, project, profile, generator)
+    return ProjectOut.model_validate(project, from_attributes=True)
+
+
+@router.post("/{project_id}/script/manual")
+def enter_manual_script(
+    project_id: int,
+    body: ManualScriptIn,
+    user: Annotated[User, Depends(require_business)],
+    profile: Annotated[BrandProfile, Depends(require_brand_profile)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> ProjectOut:
+    """FR-06e: kendi senaryosunu girer; proje SCRIPT_READY olur."""
+    project = service.get_project(db, user, project_id)
+    scripts.enter_manual_script(db, clock, project, profile, body.title, body.text)
     return ProjectOut.model_validate(project, from_attributes=True)
