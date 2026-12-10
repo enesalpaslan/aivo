@@ -20,6 +20,44 @@ Yazılım Doğrulama ve Geçerleme dersi (2026–2027 Güz) projesi.
 | `01_Requirements/src/` | Dokümanların Markdown kaynakları ve diyagramlar |
 | `AIVO_Yardimci_Repolar.pdf` | Kullanılabilecek açık kaynak repoların değerlendirmesi |
 
+## Kurulum (sıfırdan, macOS)
+
+Gerekenler: Homebrew, Node.js ≥ 20, FFmpeg, uv. Python 3.12'yi uv kendisi indirir.
+
+1. Homebrew yoksa kur (Mac şifresi ister) ve terminale tanıt:
+   ```bash
+   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+   echo 'eval "$(/opt/homebrew/bin/brew shellenv)"' >> ~/.zprofile && eval "$(/opt/homebrew/bin/brew shellenv)"
+   ```
+2. Araçları kur:
+   ```bash
+   brew install node ffmpeg uv
+   ```
+3. Repoyu indir ve bağımlılıkları kur:
+   ```bash
+   git clone https://github.com/enesalpaslan/aivo.git && cd aivo
+   (cd backend && uv sync) && (cd frontend && npm ci)
+   ```
+4. Ortam dosyasını hazırla. `.env` asla repoya eklenmez:
+   ```bash
+   cp .env.example .env
+   ```
+   `SECRET_KEY` ve `ENCRYPTION_KEY` için dosyadaki komutla yeni değer üretip yaz.
+
+Windows veya Linux'ta aynı araçları kendi paket yöneticinle kurman yeterli. Betikler bash gerektirir (Windows'ta WSL ya da Git Bash).
+
+## Çalıştırma ve test
+
+| Komut | Ne yapar |
+|---|---|
+| `scripts/dev.sh` | Uygulamayı başlatır: http://localhost:5173 (API: http://localhost:8000/api/health). Ctrl+C ile kapanır. |
+| `TEST_MODE=true scripts/dev.sh` | Test modunda başlatır (saat ileri alma, seriyi hemen çalıştırma; C-07). |
+| `scripts/check.sh` | Tüm otomatik kontroller: lint, tip, testler, coverage, karmaşıklık, build, gizli bilgi taraması. |
+| `scripts/check.sh backend` / `frontend` | Yalnızca bir tarafın kontrolleri. |
+| `cd backend && uv run pytest -k <ad>` | Tek bir testi çalıştırır. |
+
+Demo hesaplar (`scripts/seed_demo.py` ile oluşturulur, Faz 2'den itibaren) `.env.example` içindeki `DEMO_*` değerleridir. Bunlar yalnızca yerel test içindir.
+
 ## Temel teknik kararlar
 
 - **Teknoloji yığını:** Backend Python + FastAPI, frontend React (Vite), testler pytest.

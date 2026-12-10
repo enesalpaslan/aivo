@@ -21,8 +21,8 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [x] **T0.3 Backend araç zinciri.** ruff (lint + format), mypy (temel), pytest, pytest-cov, radon (karmaşıklık), bandit (güvenlik statik analizi). Ayarlar `pyproject.toml`'da. Özel pytest işareti `req` tanımlı (`docs/TESTING.md` §3).
 - [x] **T0.4 Frontend araç zinciri.** oxlint (ESLint yerine, DECISIONS K-08), Prettier, Vitest + Testing Library, `tsc --noEmit`. Vite dev sunucusu `/api` isteklerini `localhost:8000`'e yönlendirir (proxy).
 - [x] **T0.5 Çalıştırma ve kontrol betikleri.** `scripts/check.sh` (`docs/TESTING.md` §4'teki adımların hepsi; ilk hata da sonuna kadar çalışır, özet basar, hata varsa çıkış kodu ≠ 0), `scripts/dev.sh` (backend + frontend birlikte, Ctrl+C ikisini de kapatır), `.env.example` (tüm değişkenler, sahte değerler), `.claude/launch.json` (Claude'un önizleme için sunucuları başlatabilmesi).
-- [ ] **T0.6 Sürekli entegrasyon.** `.github/workflows/ci.yml`: push ve PR'da Ubuntu'da ffmpeg kurulumu + `scripts/check.sh`. README'ye CI rozeti.
-- [ ] **T0.7 README kurulum bölümü.** Sıfırdan kurulum (arkadaşın bilgisayarı için), `.env` hazırlama, çalıştırma, test etme.
+- [x] **T0.6 Sürekli entegrasyon.** `.github/workflows/ci.yml`: push ve PR'da Ubuntu'da ffmpeg kurulumu + `scripts/check.sh`. README'ye CI rozeti.
+- [x] **T0.7 README kurulum bölümü.** Sıfırdan kurulum (arkadaşın bilgisayarı için), `.env` hazırlama, çalıştırma, test etme.
 - [ ] **🧪 MT-01 — Uygulama iskeleti açılıyor mu?**
 
 ## Faz 1 — Çekirdek altyapı
