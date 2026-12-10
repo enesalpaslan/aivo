@@ -18,7 +18,7 @@ from app.db import create_db_engine, make_session_factory
 from app.errors import register_error_handlers
 from app.jobs.worker import BackgroundLoop, JobSystem
 from app.logging import configure_logging
-from app.routers import auth, brand_profile, health, projects, sandbox
+from app.routers import auth, brand_profile, health, me, projects, sandbox
 
 
 @asynccontextmanager
@@ -55,5 +55,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(auth.router, prefix="/api")
     app.include_router(brand_profile.router, prefix="/api")
     app.include_router(projects.router, prefix="/api")
+    app.include_router(me.router, prefix="/api")
     app.include_router(sandbox.router, prefix="/api")  # v1.0: platformlar yalnızca sandbox (X4)
     return app

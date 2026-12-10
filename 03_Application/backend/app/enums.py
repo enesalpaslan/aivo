@@ -107,3 +107,12 @@ class ProjectStatus(StrEnum):
     RENDERING = "RENDERING"
     RENDERED = "RENDERED"
     RENDER_FAILED = "RENDER_FAILED"
+
+
+class RenderJobStatus(StrEnum):
+    """Render işi durumu (SRS 6.4 RenderJob; BR-03'te FAILED dışındakiler kotaya sayılır)."""
+
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    SUCCEEDED = "SUCCEEDED"
+    FAILED = "FAILED"

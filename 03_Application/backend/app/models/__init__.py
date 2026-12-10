@@ -10,6 +10,7 @@ from app.models.brand_profile import BrandProfile
 from app.models.job import Job
 from app.models.notification import Notification
 from app.models.project import Scene, VideoProject
+from app.models.render_job import RenderJob
 from app.models.user import User
 
 __all__ = [
@@ -18,6 +19,7 @@ __all__ = [
     "BrandProfile",
     "Job",
     "Notification",
+    "RenderJob",
     "Scene",
     "User",
     "VideoProject",
