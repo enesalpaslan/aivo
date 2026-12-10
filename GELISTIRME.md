@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | — |
-| Son biten görev | T1.1 Yapılandırma |
-| Sıradaki görev | T0.8 [KULLANICI] Claude in Chrome kurulumu (engelleyici değil), ardından T1.2 Veritabanı |
+| Şu anki görev | T1.2 Veritabanı |
+| Son biten görev | T0.8 Claude in Chrome kurulumu |
+| Sıradaki görev | T1.2 Veritabanı |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -50,12 +50,12 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T0.6 Sürekli entegrasyon.** `.github/workflows/ci.yml`: push ve PR'da Ubuntu'da ffmpeg kurulumu + `tools/check.sh`. README'ye CI rozeti.
 - [x] **T0.7 README kurulum bölümü.** Sıfırdan kurulum (arkadaşın bilgisayarı için), `.env` hazırlama, çalıştırma, test etme.
 - [x] **🧪 MT-01 — Uygulama iskeleti açılıyor mu?**
-- [ ] **T0.8 [KULLANICI] Claude in Chrome kurulumu (engelleyici değil).** Kullanıcı Chrome'a Claude eklentisini kurar ve Claude hesabıyla bağlar (README §"Claude in Chrome"). Claude `list_connected_browsers` ile bağlantıyı doğrular, `localhost:5173`'te bir sekme açıp kapatarak dener → `[x]`. **Bağlı değilse durmaz:** §2'ye not düşer, 🧪 testleri yerleşik tarayıcıyla yürütür ve bir sonraki 🧪 testte bağlantıyı yeniden dener.
+- [x] **T0.8 [KULLANICI] Claude in Chrome kurulumu (engelleyici değil).** Kullanıcı Chrome'a Claude eklentisini kurar ve Claude hesabıyla bağlar (README §"Claude in Chrome"). Claude `list_connected_browsers` ile bağlantıyı doğrular, `localhost:5173`'te bir sekme açıp kapatarak dener → `[x]`. **Bağlı değilse durmaz:** §2'ye not düşer, 🧪 testleri yerleşik tarayıcıyla yürütür ve bir sonraki 🧪 testte bağlantıyı yeniden dener.
 
 ### Faz 1 — Çekirdek altyapı
 
 - [x] **T1.1 Yapılandırma.** pydantic-settings ile ortam değişkenleri: `DATABASE_URL`, `SECRET_KEY` (oturum), `ENCRYPTION_KEY` (AES-256, base64), `TEST_MODE` (varsayılan `false`, C-07), `MEDIA_DIR`, adaptör seçimi (`ADAPTER_MODE=mock`), mock hata enjeksiyon ayarları. Eksik zorunlu değişkende anlaşılır hata ile açılmama. Platform profilleri `03_Application/backend/config/platform_profiles.yaml` dosyasından okunur (SRS 5.2, C-05). 👤 Malik Enes Alpaslan
-- [ ] **T1.2 Veritabanı.** SQLAlchemy 2 + Alembic, SQLite (WAL modu, foreign keys açık). İstek başına oturum (session). Tüm zaman sütunları UTC ve timezone-aware (C-04). Test için her testte temiz veritabanı fikstürü.
+- [ ] **T1.2 Veritabanı.** 👤 Malik Enes Alpaslan — SQLAlchemy 2 + Alembic, SQLite (WAL modu, foreign keys açık). İstek başına oturum (session). Tüm zaman sütunları UTC ve timezone-aware (C-04). Test için her testte temiz veritabanı fikstürü.
 - [ ] **T1.3 Saat soyutlaması (C-06).** `Clock` arayüzü, `SystemClock`, `FakeClock` (ayarlanabilir, ileri alınabilir). Tüm servislere bağımlılık olarak verilir. Yardımcılar: İstanbul saatine çevirme, takvim ayı başlangıcı (BR-03), dakika hassasiyeti kontrolü. Testler: ay sınırı, yıl sınırı.
 - [ ] **T1.4 Hata altyapısı (SRS 6.5, NFR-05).** `AppError(code, http_status, fields)`; SRS 6.5'teki **tüm** hata kodları tek bir katalogda (kod → HTTP → Türkçe mesaj). Global işleyiciler: Pydantic doğrulama hatası → 400 `VALIDATION_ERROR` + `fields`; beklenmeyen hata → 500 `INTERNAL_ERROR` (yığın izi, SQL, dosya yolu yok). Yanıt biçimi SRS 6.5 JSON'u. Testler: katalog SRS tablosuyla birebir.
 - [ ] **T1.5 Güvenli loglama (NFR-03c).** Yapılandırılmış log + maskeleme filtresi (`Authorization`, `password`, `token`, `access_token`, `api_key` alanları ve Bearer değerleri `***`). Log dosyası `logs/app.log`. Test: maskeleme.
