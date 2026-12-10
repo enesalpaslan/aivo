@@ -7,7 +7,7 @@
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 0 — Geliştirme ortamı ve proje iskeleti |
-| Şu anki görev | — |
+| Şu anki görev | T0.1 [KULLANICI] Araçların kurulumu — kullanıcı kurulum komutlarını çalıştırıyor |
 | Son biten görev | — (planlama tamamlandı) |
 | Sıradaki görev | T0.1 [KULLANICI] Araçların kurulumu |
 | Bekleyen manuel test | — |
