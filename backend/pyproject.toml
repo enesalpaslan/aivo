@@ -16,10 +16,59 @@ testpaths = ["tests"]
 addopts = "-ra --strict-markers"
 markers = [
     "req(*ids): doğrulanan SRS maddeleri (FR-xx, NFR-xx, BR-xx, C-xx)",
+    "ffmpeg: gerçek ffmpeg/ffprobe gerektirir (yoksa atlanır)",
 ]
+
+[tool.coverage.run]
+source = ["app"]
+branch = true
+omit = ["app/cli.py"]  # etkileşimli komut satırı; gerekçe: TESTING.md §4
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+exclude_also = [
+    "if TYPE_CHECKING:",
+    "raise NotImplementedError",
+    "\\.\\.\\.",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+extend-exclude = ["migrations"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W", "F",   # pycodestyle, pyflakes
+    "I",             # import sırası
+    "B",             # bugbear
+    "UP",            # pyupgrade
+    "S",             # güvenlik (bandit kuralları)
+    "DTZ",           # timezone'suz datetime yasak (C-04, C-06)
+    "SIM", "RUF",
+]
+ignore = ["RUF001", "RUF002", "RUF003"]  # Türkçe metinlerde belirsiz karakter uyarıları
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106"]  # assert ve test parolaları
+
+[tool.mypy]
+python_version = "3.12"
+files = ["app"]
+strict = true
+ignore_missing_imports = true
+
+[tool.bandit]
+exclude_dirs = ["tests", ".venv"]
 
 [dependency-groups]
 dev = [
+    "bandit>=1.9.4",
     "httpx2>=2.18.1",
+    "mypy>=2.4.1",
     "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "radon>=6.0.1",
+    "ruff>=0.17.6",
 ]
