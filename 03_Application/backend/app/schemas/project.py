@@ -21,6 +21,11 @@ class ManualScriptIn(BaseModel):
     text: Any = None
 
 
+class EditScriptIn(BaseModel):
+    title: Any = None
+    scenes: Any = None
+
+
 class SceneOut(BaseModel):
     position: int
     narration: str

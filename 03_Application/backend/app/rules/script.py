@@ -117,3 +117,27 @@ def manual_banned_fields(script: ScriptText, banned_words: Sequence[str]) -> dic
         ("title" if field == "title" else "text"): code
         for field, code in banned_word_fields(script, banned_words).items()
     }
+
+
+def edited_script(title: object, scenes: object) -> tuple[ScriptText | None, dict[str, str]]:
+    """FR-07 düzenleme girdisi → (senaryo, biçim hataları).
+
+    `scenes` bir liste ve her öğe `narration` ve `visual_description` metinleri olan
+    bir nesne olmalıdır; aksi hâlde ilgili alan VALIDATION_ERROR olur.
+    """
+    errors: dict[str, str] = {}
+    if not isinstance(title, str):
+        errors["title"] = "VALIDATION_ERROR"
+    if not isinstance(scenes, list):
+        errors["scenes"] = "VALIDATION_ERROR"
+        return None, errors
+    pairs: list[tuple[str, str]] = []
+    for i, item in enumerate(scenes, start=1):
+        scene = item if isinstance(item, dict) else {}
+        narration, visual = scene.get("narration"), scene.get("visual_description")
+        for field, value in (("narration", narration), ("visual_description", visual)):
+            if not isinstance(value, str):
+                errors[f"scenes.{i}.{field}"] = "VALIDATION_ERROR"
+        pairs.append((str(narration or ""), str(visual or "")))
+    script = normalize_script(title if isinstance(title, str) else "", pairs)
+    return script, script_errors(script) | errors

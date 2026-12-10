@@ -11,7 +11,7 @@ from app.db import get_db
 from app.deps import require_brand_profile, require_business
 from app.models.brand_profile import BrandProfile
 from app.models.user import User
-from app.schemas.project import ManualScriptIn, ProjectIn, ProjectOut
+from app.schemas.project import EditScriptIn, ManualScriptIn, ProjectIn, ProjectOut
 from app.services import projects as service
 from app.services import scripts
 
@@ -61,4 +61,19 @@ def enter_manual_script(
     """FR-06e: kendi senaryosunu girer; proje SCRIPT_READY olur."""
     project = service.get_project(db, user, project_id)
     scripts.enter_manual_script(db, clock, project, profile, body.title, body.text)
+    return ProjectOut.model_validate(project, from_attributes=True)
+
+
+@router.put("/{project_id}/script")
+def edit_script(
+    project_id: int,
+    body: EditScriptIn,
+    user: Annotated[User, Depends(require_business)],
+    profile: Annotated[BrandProfile, Depends(require_brand_profile)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> ProjectOut:
+    """FR-07: başlık ve sahneleri (ekle/sil/sırala) kaydeder; proje SCRIPT_READY olur."""
+    project = service.get_project(db, user, project_id)
+    scripts.edit_script(db, clock, project, profile, body.title, body.scenes)
     return ProjectOut.model_validate(project, from_attributes=True)

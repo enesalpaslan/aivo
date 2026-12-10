@@ -19,6 +19,7 @@ from app.rules.project_states import ProjectEvent, next_status
 from app.rules.script import (
     ScriptText,
     banned_word_fields,
+    edited_script,
     manual_banned_fields,
     manual_script,
     manual_script_errors,
@@ -121,4 +122,32 @@ def enter_manual_script(
         raise AppError("BRAND_WORD_VIOLATION", fields=violations)
     save_script(session, clock, project, script)
     project.status = new_status
+    return project
+
+
+def edit_script(
+    session: Session,
+    clock: Clock,
+    project: VideoProject,
+    profile: BrandProfile,
+    title: object,
+    scenes: object,
+) -> VideoProject:
+    """FR-07: SCRIPT_READY/RENDERED/RENDER_FAILED projede senaryoyu düzenler.
+
+    Sahne ekleme, silme ve sıralama gönderilen listeyle yapılır (sıra = liste sırası).
+    RENDERED/RENDER_FAILED → SCRIPT_READY; RENDERED projenin videosu geçersiz sayılır
+    (video bilgisi temizlenir). (d) aktif yayın kontrolü T9.5'te bağlanır.
+    """
+    new_status = next_status(project.status, ProjectEvent.SCRIPT_EDITED)
+    script, errors = edited_script(title, scenes)
+    if script is None or errors:
+        raise AppError("VALIDATION_ERROR", fields=errors)
+    violations = banned_word_fields(script, profile.banned_words)
+    if violations:
+        raise AppError("BRAND_WORD_VIOLATION", fields=violations)
+    save_script(session, clock, project, script)
+    project.status = new_status
+    project.video_path = None
+    project.video_duration = None
     return project
