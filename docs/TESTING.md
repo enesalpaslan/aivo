@@ -51,7 +51,7 @@ Görev kapatmadan önce **zorunlu**. Sırasıyla (biri başarısız olsa da heps
 4. `pytest` + coverage: statement ≥ %80, branch ≥ %70 (NFR-09; Faz 6'ya kadar eşik uyarı, sonrasında hata)
 5. `radon cc app -n C` — CC > 10 fonksiyon listesi (gerekçe `docs/DECISIONS.md`'de yoksa hata)
 6. Etiketsiz test taraması (uyarı)
-7. Frontend: `eslint`, `tsc --noEmit`, `vitest run`, `vite build`
+7. Frontend: `oxlint`, `prettier --check`, `tsc -b`, `vitest run`, `vite build`
 8. Gizli bilgi taraması: izlenen dosyalarda anahtar/token kalıpları (`sk-`, `ghp_`, `BEGIN PRIVATE KEY`, `.env` dosyası)
 
 FFmpeg gerektiren testler `@pytest.mark.ffmpeg` ile işaretlidir; ffmpeg yoksa atlanır **ve check.sh bunu kırmızı uyarı olarak gösterir** (CI'da ffmpeg kurulu olduğu için orada çalışır).

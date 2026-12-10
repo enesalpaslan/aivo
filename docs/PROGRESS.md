@@ -7,9 +7,9 @@
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 0 — Geliştirme ortamı ve proje iskeleti |
-| Şu anki görev | T0.4 Frontend araç zinciri |
-| Son biten görev | T0.3 Backend araç zinciri |
-| Sıradaki görev | T0.5 Çalıştırma ve kontrol betikleri |
+| Şu anki görev | T0.5 Çalıştırma ve kontrol betikleri |
+| Son biten görev | T0.4 Frontend araç zinciri |
+| Sıradaki görev | T0.6 Sürekli entegrasyon |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
