@@ -106,7 +106,7 @@ def test_tampered_ciphertext_is_rejected() -> None:
 
 
 @pytest.mark.req("NFR-03")
-@pytest.mark.parametrize("bad", ["", "v1:", "v2:AAAA", "v1:@@@", "v1:" + "A" * 8, "duz-metin"])
+@pytest.mark.parametrize("bad", ["", "v1:", "v2:AAAA", "v1:@@@", "v1:AAAAA", "v1:" + "A" * 8, "duz-metin"])
 def test_malformed_ciphertext_is_rejected(bad: str) -> None:
     with pytest.raises(DecryptionError):
         TokenCipher(KEY).decrypt(bad)
