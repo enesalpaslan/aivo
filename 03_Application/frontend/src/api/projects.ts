@@ -9,10 +9,28 @@ export type ProjectStatus = 'DRAFT' | 'SCRIPT_READY' | 'RENDERING' | 'RENDERED' 
 
 /** Kodlar API'de, etiketler arayüzde. Azami süreler SRS 5.2 platform profillerinin
  * istemci kopyasıdır (yalnızca ön doğrulama; kesin denetim sunucuda, C-05). */
-export const PLATFORMS: { value: Platform; label: string; maxDuration: number }[] = [
-  { value: 'YOUTUBE_SHORTS', label: 'YouTube Shorts', maxDuration: 60 },
-  { value: 'TIKTOK', label: 'TikTok', maxDuration: 180 },
-  { value: 'INSTAGRAM_REELS', label: 'Instagram Reels', maxDuration: 90 },
+export const PLATFORMS: {
+  value: Platform
+  label: string
+  maxDuration: number
+  captionMax: number
+  maxHashtags: number
+}[] = [
+  {
+    value: 'YOUTUBE_SHORTS',
+    label: 'YouTube Shorts',
+    maxDuration: 60,
+    captionMax: 100,
+    maxHashtags: 30,
+  },
+  { value: 'TIKTOK', label: 'TikTok', maxDuration: 180, captionMax: 2200, maxHashtags: 30 },
+  {
+    value: 'INSTAGRAM_REELS',
+    label: 'Instagram Reels',
+    maxDuration: 90,
+    captionMax: 2200,
+    maxHashtags: 30,
+  },
 ]
 export const MIN_DURATION = 15
 
@@ -72,8 +90,15 @@ export interface ProjectSummary extends Omit<NewProject, 'voice'> {
 export interface Project extends ProjectSummary {
   voice: Voice
   scenes: Scene[]
+  captions: Caption[]
   video_duration: number | null
   render_error: string | null
+}
+
+export interface Caption {
+  platform: Platform
+  text: string
+  hashtags: string[]
 }
 
 export interface Quota {
@@ -220,4 +245,18 @@ export function useVideoUrl(id: number, version: string | null) {
     staleTime: Infinity,
     gcTime: 0,
   })
+}
+
+/** FR-09a: her hedef platform için açıklama/hashtag önerisi üret (kaydedilir, K-34). */
+export function useGenerateCaptions(id: number) {
+  return useScriptMutation<void>(id, () =>
+    apiFetch<Project>(`/api/projects/${id}/captions/generate`, { method: 'POST' }),
+  )
+}
+
+/** FR-09b: bir platformun açıklamasını kaydet. */
+export function useSaveCaption(id: number, platform: Platform) {
+  return useScriptMutation<{ text: string; hashtags: string[] }>(id, (body) =>
+    apiFetch<Project>(`/api/projects/${id}/captions/${platform}`, { method: 'PUT', body }),
+  )
 }

@@ -207,3 +207,46 @@ export function bannedWordsIn(text: string, banned: string[]): string[] {
     return folded.some((b) => fw.startsWith(b))
   })
 }
+
+// --- Yayın metni (BR-07, K-33) — sunucudaki app/rules/caption.py'nin istemci kopyası ---
+
+const HASHTAG = /^#[\p{L}\p{N}\p{M}_]{1,49}$/u
+const codePoints = (s: string) => [...s].length
+
+/** Boşluklarla ayrılmış hashtag girişi → liste. */
+export function parseHashtags(input: string): string[] {
+  return input.split(/\s+/).filter(Boolean)
+}
+
+/** Platforma gönderilecek metin: açıklama + (varsa) boşluk + hashtag'ler. */
+export function publishText(text: string, hashtags: string[]): string {
+  return [text.trim(), ...hashtags].join(' ')
+}
+
+export const publishLength = (text: string, hashtags: string[]) =>
+  codePoints(publishText(text, hashtags))
+
+/** Alan anahtarları sunucuyla aynı: text, hashtags, hashtags.<i>. */
+export function captionErrors(
+  text: string,
+  hashtags: string[],
+  limits: { captionMax: number; maxHashtags: number },
+): Record<string, string> {
+  const errors: Record<string, string> = {}
+  if (!text.trim()) errors.text = 'Açıklama boş olamaz.'
+  else if (publishLength(text, hashtags) > limits.captionMax)
+    errors.text = `Açıklama ve hashtag'ler birlikte en fazla ${limits.captionMax} karakter olabilir.`
+  const max = Math.min(30, limits.maxHashtags)
+  if (hashtags.length > max) errors.hashtags = `En fazla ${max} hashtag eklenebilir.`
+  const seen = new Set<string>()
+  hashtags.forEach((tag, i) => {
+    if (!HASHTAG.test(tag)) {
+      errors[`hashtags.${i}`] = `“${tag}”: # ile başlayıp 1–49 harf, rakam veya _ içermeli.`
+      return
+    }
+    const key = trFold(tag)
+    if (seen.has(key)) errors[`hashtags.${i}`] = `“${tag}” birden fazla kez yazılmış.`
+    seen.add(key)
+  })
+  return errors
+}

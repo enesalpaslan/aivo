@@ -462,3 +462,28 @@ video.preview {
   background: #000;
   border-radius: 8px;
 }
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+  border-bottom: 1px solid var(--border);
+  margin: 1rem 0;
+}
+
+.tab {
+  background: transparent;
+  color: inherit;
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 6px 6px 0 0;
+}
+
+.tab.active {
+  border-color: var(--border);
+  font-weight: 600;
+}
+
+.counter.over {
+  color: var(--error);
+  font-weight: 600;
+}

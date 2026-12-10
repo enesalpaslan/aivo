@@ -13,6 +13,7 @@ import {
 } from '../../api/projects'
 import { ErrorState, LoadingState } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
+import { CaptionEditor } from './CaptionEditor'
 import { ManualScriptForm } from './ManualScriptForm'
 import { RenderPanel } from './RenderPanel'
 import { ScriptEditor } from './ScriptEditor'
@@ -110,6 +111,7 @@ function ProjectDetail({ project }: { project: Project }) {
           editable={CAN_EDIT.includes(project.status)}
         />
       )}
+      {hasScript && !manual && project.status !== 'DRAFT' && <CaptionEditor project={project} />}
       {!hasScript && !manual && (
         <p className="state state-empty">
           Bu projenin henüz senaryosu yok. Yapay zekâyla üretin ya da kendiniz yazın.

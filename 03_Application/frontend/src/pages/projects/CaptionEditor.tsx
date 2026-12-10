@@ -1,0 +1,187 @@
+import { useState, type FormEvent } from 'react'
+import { useBrandProfile } from '../../api/brandProfile'
+import { ApiError } from '../../api/client'
+import {
+  PLATFORMS,
+  useGenerateCaptions,
+  useSaveCaption,
+  type Caption,
+  type Platform,
+  type Project,
+} from '../../api/projects'
+import { Field } from '../../components/Field'
+import { ErrorState } from '../../components/StateViews'
+import { errorMessage } from '../../lib/errorMessages'
+import { bannedWordsIn, captionErrors, parseHashtags, publishLength } from '../../lib/validation'
+
+const EDITABLE = ['SCRIPT_READY', 'RENDERED']
+
+/** FR-09: platform sekmeleri, canlı sayaçlar, öneri üretme ve platform bazında kaydetme. */
+export function CaptionEditor({ project }: { project: Project }) {
+  const platforms = PLATFORMS.filter((p) => project.target_platforms.includes(p.value))
+  const [active, setActive] = useState<Platform>(platforms[0].value)
+  const generate = useGenerateCaptions(project.id)
+  const editable = EDITABLE.includes(project.status)
+  const caption = project.captions.find((c) => c.platform === active)
+
+  return (
+    <section className="panel" aria-label="Açıklama ve hashtag'ler">
+      <h2>Açıklama ve hashtag'ler</h2>
+      {editable && (
+        <div className="actions">
+          <button type="button" disabled={generate.isPending} onClick={() => generate.mutate()}>
+            {generate.isPending ? 'Öneri üretiliyor…' : 'Öneri üret'}
+          </button>
+        </div>
+      )}
+      {generate.isError && <ErrorState error={generate.error} />}
+      <div role="tablist" className="tabs" aria-label="Platformlar">
+        {platforms.map((p) => (
+          <button
+            key={p.value}
+            type="button"
+            role="tab"
+            aria-selected={p.value === active}
+            className={p.value === active ? 'tab active' : 'tab'}
+            onClick={() => setActive(p.value)}
+          >
+            {p.label}
+          </button>
+        ))}
+      </div>
+      <CaptionForm
+        key={`${active}:${caption?.text ?? ''}:${caption?.hashtags.join(' ') ?? ''}`}
+        projectId={project.id}
+        platform={active}
+        caption={caption}
+        editable={editable}
+      />
+    </section>
+  )
+}
+
+function CaptionForm({
+  projectId,
+  platform,
+  caption,
+  editable,
+}: {
+  projectId: number
+  platform: Platform
+  caption: Caption | undefined
+  editable: boolean
+}) {
+  const limits = PLATFORMS.find((p) => p.value === platform)!
+  const save = useSaveCaption(projectId, platform)
+  const banned = useBrandProfile().data?.banned_words ?? []
+  const [text, setText] = useState(caption?.text ?? '')
+  const [tagInput, setTagInput] = useState(caption?.hashtags.join(' ') ?? '')
+  const [checked, setChecked] = useState(false)
+  const [saved, setSaved] = useState(false)
+
+  const hashtags = parseHashtags(tagInput)
+  const length = publishLength(text, hashtags)
+  const live = captionErrors(text, hashtags, limits)
+  const errors = checked ? live : {}
+  const serverError = save.error instanceof ApiError ? save.error : null
+  const serverFields = serverError?.fields ?? {}
+  const tagMessages = [
+    errors.hashtags,
+    ...Object.entries(errors)
+      .filter(([k]) => k.startsWith('hashtags.'))
+      .map(([, v]) => v),
+    ...Object.entries(serverFields)
+      .filter(([k]) => k.startsWith('hashtags'))
+      .map(([k, code]) => {
+        const i = Number(k.split('.')[1])
+        return Number.isNaN(i)
+          ? errorMessage(code)
+          : `“${hashtags[i] ?? ''}”: ${errorMessage(code)}`
+      }),
+  ].filter(Boolean)
+  const marked =
+    serverError?.code === 'BRAND_WORD_VIOLATION' ? bannedWordsIn(`${text} ${tagInput}`, banned) : []
+
+  function change(setter: (v: string) => void, value: string) {
+    setter(value)
+    setSaved(false)
+    save.reset()
+  }
+
+  function onSubmit(event: FormEvent) {
+    event.preventDefault()
+    setChecked(true)
+    if (Object.keys(live).length) return
+    save.mutate({ text: text.trim(), hashtags }, { onSuccess: () => setSaved(true) })
+  }
+
+  return (
+    <form role="tabpanel" onSubmit={onSubmit} noValidate aria-label={limits.label}>
+      <Field
+        label="Açıklama"
+        name="text"
+        message={errors.text}
+        error={serverError}
+        hint={
+          <span
+            className={length > limits.captionMax ? 'counter over' : 'counter'}
+            data-testid="caption-length"
+          >
+            Yayın metni: {length}/{limits.captionMax} karakter
+          </span>
+        }
+      >
+        {(p) => (
+          <textarea
+            {...p}
+            rows={4}
+            value={text}
+            readOnly={!editable}
+            onChange={(e) => change(setText, e.target.value)}
+          />
+        )}
+      </Field>
+      <Field
+        label="Hashtag'ler (boşlukla ayırın)"
+        name="hashtag-input"
+        message={tagMessages.length ? tagMessages.join(' ') : undefined}
+        hint={
+          <span
+            className={hashtags.length > limits.maxHashtags ? 'counter over' : 'counter'}
+            data-testid="hashtag-count"
+          >
+            Hashtag: {hashtags.length}/{limits.maxHashtags}
+          </span>
+        }
+      >
+        {(p) => (
+          <input
+            {...p}
+            value={tagInput}
+            readOnly={!editable}
+            placeholder="#kahve #kadıköy"
+            onChange={(e) => change(setTagInput, e.target.value)}
+          />
+        )}
+      </Field>
+      {marked.length > 0 && (
+        <p className="field-error" role="alert">
+          Yasaklı kelime: {marked.map((w) => `“${w}”`).join(', ')}
+        </p>
+      )}
+      {serverError && !Object.keys(serverFields).length && <ErrorState error={serverError} />}
+      {saved && (
+        <p className="state state-success" role="status">
+          Açıklama kaydedildi.
+        </p>
+      )}
+      {editable && (
+        <div className="actions">
+          <button type="submit" disabled={save.isPending}>
+            {save.isPending ? 'Kaydediliyor…' : 'Açıklamayı kaydet'}
+          </button>
+        </div>
+      )}
+    </form>
+  )
+}

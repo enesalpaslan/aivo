@@ -62,6 +62,7 @@ export const DRAFT_PROJECT = {
   status: 'DRAFT',
   script_title: null as string | null,
   scenes: [] as typeof SCENES,
+  captions: [] as { platform: string; text: string; hashtags: string[] }[],
   video_duration: null as number | null,
   render_error: null as string | null,
   created_at: '2026-12-11T07:00:00Z',
