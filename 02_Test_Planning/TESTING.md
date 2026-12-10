@@ -12,7 +12,7 @@ Bu bir doğrulama ve geçerleme dersi projesidir: **testler ürünün kendisi ka
 | Güvenlik | `03_Application/backend/tests/security/` | NFR-03/04/05: erişim matrisi, sızıntı taramaları, enjeksiyon | sn |
 | Frontend | `03_Application/frontend/src/**/*.test.tsx` | Form doğrulama, hata gösterimi, kritik bileşenler (Vitest + Testing Library) | ms |
 | Performans | `tools/perf/` | NFR-01, NFR-02, NFR-08 — **check.sh'ta çalışmaz**, Faz 16'da elle koşulur | dk |
-| Manuel | `06_Validation/MANUAL_TESTS.md` | Kullanıcının tarayıcıda yaptığı kontroller (🧪 kapılar) | — |
+| Tarayıcı kabul (🧪) | `06_Validation/MANUAL_TESTS.md` | Uçtan uca kullanıcı senaryoları; **Claude, Claude in Chrome ile kendisi yürütür** (CLAUDE.md §5), kanıt `06_Validation/evidence/` | dk |
 
 ## 2. Test tasarım teknikleri (hangi kural için hangisi)
 

@@ -1,18 +1,24 @@
-# AIVO — Manuel Test Kapıları
+# AIVO — Tarayıcı Kabul Testleri (🧪 MT)
 
-Her 🧪 MT kapısında Claude durur ve kullanıcıdan bu adımları tarayıcıda denemesini ister (`CLAUDE.md` §5). Adımlar o fazın sonunda Claude tarafından gerekirse netleştirilir (ör. demo hesap bilgisi, tam adres).
+Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullanıcının yapacağı işlemler **gerçek bir tarayıcıda** uçtan uca denenir. Bu testleri **Claude kendisi yürütür**: Claude in Chrome eklentisiyle (yoksa yerleşik tarayıcıyla) sayfaları açar, formları doldurur, butonlara basar ve her adımın sonucunu beklenenle karşılaştırır. Yürütme kuralları `CLAUDE.md` §5'tedir.
 
-**Genel hazırlık** (her MT için): Claude `tools/dev.sh` ile uygulamayı başlatır ve gerekiyorsa `tools/seed_demo.py` ile demo verisini kurar. Uygulama adresi: http://localhost:5173. Demo hesap bilgileri README'de yazılıdır.
+İstisna: `[KULLANICI]` etiketli testler (MT-17: gerçek API anahtarı gerektirir) yalnızca kullanıcı tarafından yapılır.
 
-**Sonuç kaydı:** Her MT'nin altındaki tabloya Claude yazar. Kaldı ise her sorun `07_Defect_Management/Defect_Log.md`'ye kaydedilir ve `GELISTIRME.md`'ye düzeltme görevi olarak eklenir ve test tekrarlanır (yeni satır).
+**Hazırlık (her MT):** Claude `tools/dev.sh`'ı arka planda başlatır (test modu gereken MT'lerde `TEST_MODE=true`), gerekiyorsa `tools/seed_demo.py` ile demo veriyi kurar. Adres: http://localhost:5173. Demo hesaplar: `.env`'deki `DEMO_*` değerleri.
+
+**Doğrulama:** Her adımda sayfa metni/erişilebilirlik ağacı okunur, beklenen metin ve durum aranır; tarayıcı konsolunda hata olmamalıdır. "Beklenen"de veri durumu varsa (ör. kota, yayın durumu) API ile ayrıca doğrulanır.
+
+**Kanıt:** Mümkünse testin GIF kaydı `06_Validation/evidence/MT-xx_<ad>.gif`; her durumda sonuç tablosunda her adımın gözlenen sonucu kısa olarak yazılır.
+
+**Sonuç kaydı:** Her MT'nin altındaki tabloya yeni satır eklenir (`Test eden`: `Claude (Chrome)` / `Claude (yerleşik tarayıcı)` / kişi adı). Kaldı ise her sorun `07_Defect_Management/Defect_Log.md`'ye kaydedilir, `GELISTIRME.md`'ye düzeltme görevi eklenir, düzeltmeden sonra test baştan tekrarlanır (yeni satır).
 
 ---
 
 ## MT-01 — Uygulama iskeleti açılıyor mu?
-1. Terminalde `tools/dev.sh` çalıştır (veya Claude çalıştırır).
+1. `tools/dev.sh` ile uygulamayı başlat.
 2. http://localhost:5173 adresini aç → AIVO başlıklı boş bir ana sayfa görünür.
 3. http://localhost:8000/api/health adresini aç → `{"status":"ok"}`.
-4. GitHub'da repo sayfasında **Actions** sekmesi → son çalıştırma yeşil ✓.
+4. GitHub Actions'ta son çalıştırma yeşil ✓ (Claude: `api.github.com/repos/enesalpaslan/aivo/actions/runs` ile doğrular).
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
@@ -146,7 +152,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 
 ## MT-14 — Yönetici işlemleri
 1. Yönetici girişi → hesap listesi: e-posta, işletme adı, plan, durum, kota kullanımı, aktif seri sayısı.
-2. Demo işletmeyi askıya al → (başka bir tarayıcı/gizli pencerede açık olan) işletme oturumu bir sonraki işlemde "Hesabınız askıya alındı"; planlı yayınları iptal, serileri duraklatılmış.
+2. Demo işletmeyi askıya al → (ikinci tarayıcıda — Claude: işletme oturumu yerleşik tarayıcıda, yönetici Chrome'da — açık olan) işletme oturumu bir sonraki işlemde "Hesabınız askıya alındı"; planlı yayınları iptal, serileri duraklatılmış.
 3. Yönetici kendi hesabını askıya almayı dener → hata.
 4. Hesabı tekrar aktifleştir → giriş yapılabilir; iptal edilen yayınlar geri gelmez.
 5. Pro planlı ve 2 aktif serisi olan hesabı Free'ye düşür → tüm serileri duraklatılır, bildirim alır.
@@ -166,7 +172,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 |---|---|---|---|
 
 ## MT-16 — v1.0 son kontrol: temiz kurulum
-1. Repoyu **yeni bir klasöre** `git clone` et (ya da arkadaşının bilgisayarında).
+1. Repoyu **geçici yeni bir klasöre** `git clone` et (Claude: scratchpad klasörüne; test sonunda siler).
 2. README'deki kurulum adımlarını harfiyen uygula.
 3. Uygulama açılıyor, demo veriyle MT-05 ve MT-11'in kısa hâli çalışıyor.
 4. GitHub Actions yeşil, `v1.0.0` sürümü Releases sayfasında.
@@ -174,7 +180,8 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
 
-## MT-17 — Kendi API anahtarıyla gerçek yapay zekâ (v1.1)
+## MT-17 — [KULLANICI] Kendi API anahtarıyla gerçek yapay zekâ (v1.1)
+Bu testi **kullanıcı** yapar: Claude gerçek bir API anahtarını hiçbir alana giremez. Claude uygulamayı hazırlar, adımları verir ve sonucu kaydeder.
 Not: Bu test, sağlayıcıya göre birkaç kuruşluk ücret doğurur. Anahtarı **yalnızca uygulamanın Ayarlar ekranına** gir; sohbete yazma.
 1. Ayarlar → Yapay zekâ: geçersiz bir anahtar gir → "Anahtar doğrulanamadı", kaydedilmez.
 2. Geçerli anahtarını gir → kaydedildi, yalnızca son 4 karakteri görünür; rozet "Yapay zekâ".

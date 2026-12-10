@@ -137,3 +137,4 @@ media/  logs/            # çalışma zamanı çıktıları (kökte, gitignore)
 - Tüm tarih/saat gösterimi ve girişi Europe/Istanbul; API'ye UTC ISO gönderilir.
 - Formlar sunucu hatalarını `fields` üzerinden alan yanında gösterir; genel hata üstte bir uyarı kutusunda.
 - Metinler Türkçe; erişilebilirlik için form alanlarında `label`.
+- **Tarayıcı otomasyonu uyumu (CLAUDE.md §5):** `window.alert/confirm/prompt` kullanılmaz — tarayıcı otomasyonunu kilitler; onay ve uyarılar uygulama içi pencere (modal) bileşeniyle yapılır. Önemli butonlar, form alanları ve durum metinleri erişilebilir ad (`label`, `aria-label`, görünür metin) taşır; otomasyonun güvenilir bulması gereken öğelere `data-testid` verilir.

@@ -33,27 +33,29 @@ Kullanıcı "devam et", "kaldığımız yerden devam et" veya benzerini söyledi
 1. `git pull --rebase` (ekip arkadaşının değişikliklerini al). Çakışma varsa dur, kullanıcıya anlat.
 2. `git status` — commit edilmemiş değişiklik varsa önceki oturum yarıda kalmıştır: `GELISTIRME.md` §1 "Şu anki görev" ile karşılaştır, tamamla veya kullanıcıya sor.
 3. `GELISTIRME.md` §1 ve §2'yi oku.
-   - **"Bekleyen manuel test" doluysa** önce kullanıcıya o testin sonucunu sor (Bölüm 5). Sonuç gelmeden o kapıdan sonraki görevlere geçme.
+   - **"Bekleyen manuel test" doluysa** o 🧪 testi Bölüm 5'e göre **kendin** yürüt (veya kaldığı yerden tamamla). Test geçmeden kapıdan sonraki görevlere geçme.
    - "Açık sorunlar" varsa önce onları değerlendir.
 4. `GELISTIRME.md` §3'te **işaretlenmemiş (`- [ ]`) ve başkası tarafından sahiplenilmemiş ilk görevi** bul. Kullanıcıya tek cümleyle "Sıradaki görev: T5.3 — AI ile senaryo üretimi" de ve başla.
-5. Görevi Bölüm 4'teki döngüyle yap. Bir görev bitince durmadan sıradakine geç; **yalnızca** şu durumlarda dur:
-   - bir 🧪 manuel test kapısına geldin,
-   - görev `[KULLANICI]` etiketli (kullanıcının yapması gereken bir iş),
-   - SRS'te çözemediğin bir belirsizlik var,
-   - otomatik kontroller 3 denemede düzelmiyor,
+5. Görevi Bölüm 4'teki döngüyle yap. Bir görev bitince **durmadan** sıradakine geç. 🧪 kapılar dâhil her şeyi kendin yaparsın; **yalnızca** şu durumlarda dur:
+   - görev `[KULLANICI]` etiketli (yalnızca bir insanın yapabileceği iş: şifre/sudo, gerçek API anahtarı girme, gerçek kişilerle kullanılabilirlik testi),
+   - otomatik kontroller veya bir 🧪 tarayıcı testi 3 düzeltme denemesinde geçmiyor,
+   - tarayıcı aracı çalışmıyor (Bölüm 5.3'teki yedek de çalışmıyorsa),
+   - yapılacak iş `01_Requirements/`'ı değiştirmeyi, veri silmeyi veya güvenlik kuralını gevşetmeyi gerektiriyor,
    - kullanıcı başka bir şey istedi.
+
+   **Belirsizlikte durma:** SRS'te açıkça yazmayan bir nokta çıkarsa SRS'in geri kalanıyla en tutarlı, en dar yorumu seç; `03_Application/DECISIONS.md`'ye `VARSAYIM` etiketiyle yaz (ne, neden, alternatif); `GELISTIRME.md` §2'ye "kullanıcı gözden geçirmeli: K-xx" notu düş ve devam et.
 
 ### 3.1. Döngü modu (`/loop kaldığımız yerden devam et`)
 
 Kullanıcı süreci `/loop` ile başlattıysa (oturum kendi kendini yeniden uyandırıyorsa) aynı protokol uygulanır, şu farklarla:
 
-- Her uyanışta bir veya birden fazla görevi bitir; durma koşulu yoksa bir sonraki uyanışı **kısa** aralıkla (60–120 sn) planla.
-- **Durma koşuluna gelindiğinde** (🧪 MT kapısı, `[KULLANICI]` görevi, belirsizlik, 3 denemede düzelmeyen kontrol):
-  1. Kullanıcıya Bölüm 5'teki biçimde mesajı yaz, `GELISTIRME.md`'yi güncelleyip push et.
-  2. Bilgisayarda bildirim gönder (PushNotification aracı varsa): "AIVO: MT-xx testi seni bekliyor".
+- Her uyanışta mümkün olduğunca çok görev bitir (🧪 tarayıcı testleri dâhil); durma koşulu yoksa bir sonraki uyanışı **kısa** aralıkla (60–120 sn) planla.
+- **Durma koşuluna gelindiğinde** (Bölüm 3 madde 5'teki liste):
+  1. Kullanıcıya neyin beklendiğini kısa ve adım adım yaz, `GELISTIRME.md` §1'i (Şu anki görev: "BEKLİYOR — <neden>") güncelleyip push et.
+  2. Bilgisayarda bildirim gönder (PushNotification aracı varsa): "AIVO: <görev> seni bekliyor".
   3. Sonraki uyanışı **uzun** aralıkla (1800 sn) planla, `noop: true`.
-  4. Sonraki uyanışlarda kullanıcıdan yeni bir cevap yoksa **hiçbir şey yapma** (kapıdan sonraki görevlere geçmek yasak), tekrar uzun aralıkla bekle. Kullanıcı cevap verince normal akışa dön.
-- Aynı kapı için bildirimi en fazla bir kez gönder; her uyanışta tekrar etme.
+  4. Sonraki uyanışlarda kullanıcıdan yeni bir cevap yoksa **hiçbir şey yapma** (bekleyen işten sonraki görevlere geçmek yasak), tekrar uzun aralıkla bekle. Kullanıcı cevap verince normal akışa dön.
+- Aynı bekleme için bildirimi en fazla bir kez gönder; her uyanışta tekrar etme.
 - Kullanıcı "dur", "döngüyü bitir" derse veya `GELISTIRME.md` §3'te işaretlenmemiş görev kalmadıysa döngüyü sonlandır (ScheduleWakeup `stop: true`).
 - Aynı anda yalnızca **bir** oturum görev yürütür. Başka bir oturumun son birkaç dakikada commit attığını görürsen (git log) kullanıcıya sor.
 - Uzun bir oturumda bağlam sıkıştırılabilir; sıkıştırmadan sonra bu dosyayı ve `GELISTIRME.md`'yi yeniden oku.
@@ -67,27 +69,34 @@ Kullanıcı süreci `/loop` ile başlattıysa (oturum kendi kendini yeniden uyan
 5. **Kontrol et:** `tools/check.sh` çalıştır (lint, tip, test, coverage, karmaşıklık, frontend build). **Yeşil olmadan görev bitmez.** UI değiştiyse uygulamayı başlatıp tarayıcıda kendin aç ve ekranın çalıştığını gör (Claude Browser araçlarıyla; §2 notlarına bak).
 6. **Kapat:** §3'te `- [x]` yap (👤 etiketi kalabilir), §1'i güncelle (Bölüm 6), tek commit at, push et.
 
-## 5. 🧪 Manuel test kapıları
+## 5. 🧪 Tarayıcı kabul testleri (Claude kendisi yürütür)
 
-`GELISTIRME.md` §3'teki `🧪 MT-xx` maddeleri, kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde **kullanıcının kendi gözüyle denemesi gereken** noktalardır. Adımlar `06_Validation/MANUAL_TESTS.md`'dedir.
+`GELISTIRME.md` §3'teki `🧪 MT-xx` maddeleri, kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde **gerçek bir tarayıcıda, bir kullanıcı gibi** denenmesi gereken noktalardır. Bu testleri **Claude kendisi** yürütür; kullanıcıya "git test et" denmez (istisna: `[KULLANICI]` etiketli MT'ler). Adımlar ve beklenen sonuçlar `06_Validation/MANUAL_TESTS.md`'dedir.
 
-Bir MT kapısına geldiğinde:
+### 5.1. Yürütme
+
 1. Kapıdan önceki tüm görevlerin `[x]` ve `tools/check.sh`'in yeşil olduğundan emin ol.
-2. Uygulamayı kullanıcı için çalışır hâle getir (`tools/dev.sh`) ve gerekiyorsa test verisini hazırla (`tools/seed_demo.py`).
-3. `GELISTIRME.md` §1 → "Bekleyen manuel test" alanına MT ID'sini yaz, commit + push et.
-4. Kullanıcıya **tam olarak şu biçimde** yaz ve **dur**:
+2. `GELISTIRME.md` §1 → "Bekleyen manuel test" alanına MT ID'sini yaz, commit + push et.
+3. Uygulamayı başlat: `tools/dev.sh`'ı Bash'te **arka planda** çalıştır (MT gerektiriyorsa `TEST_MODE=true tools/dev.sh`), `curl -sf localhost:5173/api/health` ile hazır olmasını bekle. Gerekiyorsa demo veriyi kur (`tools/seed_demo.py`).
+4. Tarayıcı aracını aç (Bölüm 5.3), **yeni bir sekme** oluştur ve `http://localhost:5173`'e git.
+5. `MANUAL_TESTS.md`'deki adımları sırayla uygula. Her adımdan sonra sayfayı oku (`read_page` / `get_page_text`, gerekiyorsa ekran görüntüsü) ve **beklenen sonuçla karşılaştır**. Tarayıcı konsolunda hata var mı bak. Bir adımın "beklenen"i API veya veritabanı durumu gerektiriyorsa `curl` veya test betiğiyle doğrula.
+6. Mümkünse testin tamamını GIF olarak kaydet (`gif_creator`, ad: `MT-xx_<kısa-ad>.gif`) ve `06_Validation/evidence/`'a koy; kaydedilemiyorsa metin kanıtı yeterlidir.
+7. Açtığın sekmeleri kapat, arka plandaki `dev.sh`'ı durdur.
 
-   > ## 🧪 MANUEL TEST ZAMANI — MT-xx: <başlık>
-   > **Ne hazır:** <tek cümle>
-   > **Nasıl açarsın:** <adres veya komut>
-   > **Adımlar:** <MANUAL_TESTS.md'deki adımlar, numaralı>
-   > **Beklenen:** <her adımın beklenen sonucu>
-   > Bitince "MT-xx geçti" ya da gördüğün sorunu yaz.
+### 5.2. Sonuç
 
-5. Kullanıcı sonucu bildirince `06_Validation/MANUAL_TESTS.md`'deki sonuç tablosuna tarih, kişi, Geçti/Kaldı ve notu yaz.
-   - **Geçti:** MT maddesini `[x]` yap, "Bekleyen manuel test"i temizle, devam et.
-   - **Kaldı:** Her sorunu `07_Defect_Management/Defect_Log.md`'ye `D-xxx` olarak kaydet (Bölüm 6.1), kapının hemen önüne `T<faz>.F<n> — Düzelt D-xxx: <sorun>` görevi ekle, düzelt, aynı MT'yi tekrar iste.
-   - Kullanıcı "atla" derse: MT'yi `[x] (ATLANDI — <tarih>)` yap ve §2 "Açık sorunlar"a not düş.
+`06_Validation/MANUAL_TESTS.md`'deki sonuç tablosuna yaz: tarih, `Claude (Chrome)` veya `Claude (yerleşik tarayıcı)`, Geçti/Kaldı, **her adım için gözlenen sonuç** (kısa), kanıt dosyası.
+- **Geçti:** MT maddesini `[x]` yap, "Bekleyen manuel test"i temizle, commit + push, **durmadan** sıradaki göreve geç.
+- **Kaldı:** Her sorunu `07_Defect_Management/Defect_Log.md`'ye `D-xxx` olarak kaydet (Bölüm 6.1), kapının hemen önüne `T<faz>.F<n> — Düzelt D-xxx: <sorun>` görevi ekle, düzelt (önce sorunu yakalayan otomatik test), aynı MT'yi baştan tekrar yürüt. **3 düzeltme turunda geçmezse dur** ve kullanıcıya bildir (Bölüm 3.1).
+- Testin kendisi SRS'e göre yanlışsa (adım hatalı yazılmışsa) adımı düzelt, `DECISIONS.md`'ye gerekçesini yaz; testi gevşeterek geçirmek yasak.
+
+### 5.3. Hangi tarayıcı?
+
+- **Öncelik: Claude in Chrome** (`mcp__claude-in-chrome__*`). Araçları tek bir ToolSearch ile yükle (`tabs_context_mcp, tabs_create_mcp, navigate, computer, read_page, find, form_input, get_page_text, read_console_messages, gif_creator, tabs_close_mcp`), önce `tabs_context_mcp`, sonra kendi yeni sekmen. Kullanıcının kendi sekmelerine dokunma.
+- **Yedek: yerleşik tarayıcı** (`mcp__Claude_Browser__*`). Chrome eklentisi bağlı değilse veya yanıt vermiyorsa bununla devam et; §2'ye not düş. İki ayrı oturum gereken adımlarda (ör. MT-14: yönetici + işletme aynı anda) biri Chrome'da, diğeri yerleşik tarayıcıda açılır.
+- `preview_start` Masaüstü klasörüne erişemediği için kullanılmaz (§2 notu).
+- Uygulamada tarayıcının yerel `alert/confirm/prompt` pencereleri **kullanılmaz** (otomasyonu kilitler); onaylar uygulama içi pencerelerle yapılır (ARCHITECTURE §9).
+- Sadece `localhost` üzerinde çalış; test sırasında başka sitelere gitme. Test hesapları yalnızca `.env`'deki `DEMO_*` değerleri veya test içinde üretilen sahte hesaplardır.
 
 ## 6. GELISTIRME.md güncelleme kuralları
 
@@ -109,7 +118,8 @@ Manuel testte, UAT'de veya kendi kontrolünde bulunan ve o görevin kapsamında 
 - Kod tanımlayıcıları İngilizce; arayüz metinleri, hata mesajları, dokümanlar ve commit mesajları Türkçe.
 - Commit mesajı biçimi: `<tip>: T<id> <özet>` (tip: feat, fix, test, docs, chore, refactor). Gereksinim ID'si varsa gövdeye yaz.
 - `main` dalında çalışılır; her görev sonunda commit + push. **Force push, `git reset --hard`, geçmiş yeniden yazma yasak.**
-- Kullanıcının yapması gereken işler (`[KULLANICI]`): şifre/sudo gerektiren kurulumlar, hesap açma, token oluşturma. Bunları kendin yapmaya çalışma; adım adım anlat ve bekle.
+- Kullanıcının yapması gereken işler (`[KULLANICI]`): şifre/sudo gerektiren kurulumlar, hesap açma, token oluşturma, gerçek API anahtarı girme, gerçek kişilerle kullanılabilirlik testi. Bunları kendin yapmaya çalışma; adım adım anlat ve bekle.
+- İzin istemleri (permission prompt) ve tarayıcı site izinleri kullanıcıya aittir: Claude bunları kendisi onaylamaz, izin ayarlarını değiştirmez. Bir izin bekleniyorsa kullanıcıya bildir ve bekle.
 
 ## 8. Sık kullanılan komutlar
 

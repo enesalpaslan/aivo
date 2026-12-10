@@ -11,12 +11,13 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Aktif faz | Faz 1 — Çekirdek altyapı |
 | Şu anki görev | — |
 | Son biten görev | T1.1 Yapılandırma |
-| Sıradaki görev | T1.2 Veritabanı |
+| Sıradaki görev | T0.8 [KULLANICI] Claude in Chrome kurulumu (engelleyici değil), ardından T1.2 Veritabanı |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
 
+- **Tarayıcı testleri (10.12.2026):** 🧪 MT'leri artık Claude kendisi yürütür (CLAUDE.md §5, DECISIONS K-11). Belirsizlikte durulmaz, `VARSAYIM` kaydıyla devam edilir (K-12). Döngüde yalnızca `[KULLANICI]` görevlerinde, 3 turda düzelmeyen hatada veya tarayıcı aracı tamamen çalışmazsa durulur.
 - **Klasör yapısı (10.12.2026):** Repo ders yönergesindeki aşama numaralı yapıya taşındı (CLAUDE.md §2, DECISIONS K-10). Kod `03_Application/`, betikler `tools/`. Eski `docs/`, `scripts/`, `backend/`, `frontend/` yolları artık yok.
 - Ortam (10.12.2026): Mac M1, 8 GB RAM. Homebrew 7.0, Node 26.15, FFmpeg/ffprobe 9.1, uv 0.13 (Homebrew, `/opt/homebrew/bin`), Python 3.12.16 (uv ile). Sistem Python'u 3.15 — **kullanılmaz**, her şey `uv run` ile.
 - Claude'un `preview_start` aracı Masaüstü klasörüne erişemiyor (macOS izni, "Operation not permitted"). Uygulamayı denemek için: `tools/dev.sh`'ı Bash'te arka planda çalıştır, sonra tarayıcı aracıyla `http://localhost:5173`'e git; iş bitince arka plan görevini durdur.
@@ -30,7 +31,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 **İşaretler**
 - `- [ ]` bekliyor · `- [x]` bitti · `👤 Ad` görevi o kişi sahiplendi (başkası alma)
 - `[KULLANICI]` kullanıcının kendisinin yapması gereken iş: Claude adım adım anlatır ve bekler
-- `🧪 MT-xx` **manuel test kapısı**: Claude durur, kullanıcıya "git test et" der (adımlar `06_Validation/MANUAL_TESTS.md`'de)
+- `🧪 MT-xx` **tarayıcı kabul testi**: Claude uygulamayı başlatır ve testi Claude in Chrome (yoksa yerleşik tarayıcı) ile **kendisi** yürütür, sonucu kaydeder; geçmezse hata kaydı açıp düzeltir ve tekrarlar (adımlar `06_Validation/MANUAL_TESTS.md`, kurallar `CLAUDE.md` §5). Kullanıcıyı beklemez.
 - Parantez içindeki ID'ler SRS v1.1 maddeleridir: FR (fonksiyonel), NFR (fonksiyonel olmayan), BR (iş kuralı), C (kısıt)
 
 **Her görev için "bitti" tanımı** (`02_Test_Planning/TESTING.md` §5): testler yazıldı ve `@pytest.mark.req` ile etiketlendi, `tools/check.sh` yeşil, UI değiştiyse tarayıcıda açılıp denendi, bu dosya güncellendi, commit + push yapıldı.
@@ -49,6 +50,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T0.6 Sürekli entegrasyon.** `.github/workflows/ci.yml`: push ve PR'da Ubuntu'da ffmpeg kurulumu + `tools/check.sh`. README'ye CI rozeti.
 - [x] **T0.7 README kurulum bölümü.** Sıfırdan kurulum (arkadaşın bilgisayarı için), `.env` hazırlama, çalıştırma, test etme.
 - [x] **🧪 MT-01 — Uygulama iskeleti açılıyor mu?**
+- [ ] **T0.8 [KULLANICI] Claude in Chrome kurulumu (engelleyici değil).** Kullanıcı Chrome'a Claude eklentisini kurar ve Claude hesabıyla bağlar (README §"Claude in Chrome"). Claude `list_connected_browsers` ile bağlantıyı doğrular, `localhost:5173`'te bir sekme açıp kapatarak dener → `[x]`. **Bağlı değilse durmaz:** §2'ye not düşer, 🧪 testleri yerleşik tarayıcıyla yürütür ve bir sonraki 🧪 testte bağlantıyı yeniden dener.
 
 ### Faz 1 — Çekirdek altyapı
 
@@ -214,7 +216,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [ ] **T18.3 Gerçek LLM adaptörleri.** Script/Caption/Topic arayüzlerinin gerçek uygulaması (sağlayıcı ve model seçimi bu görevde DECISIONS'a yazılır; Claude API kullanılacaksa `claude-api` becerisi okunur). Fabrika: anahtar varsa gerçek, yoksa mock. **LLM hatasında sessizce mock'a düşülmez** → `AI_SERVICE_UNAVAILABLE`. Testler HTTP katmanı taklit edilerek (ağa çıkmadan).
 - [ ] **T18.4 Frontend: Ayarlar → Yapay zekâ.** Sağlayıcı seçimi, anahtar girişi, doğrulama sonucu, maskeli gösterim, silme; hangi modda çalışıldığını gösteren rozet ("Demo içerik" / "Yapay zekâ").
 - [ ] **T18.5 Regresyon ve UAT düzeltmeleri.** v1.0 UAT'den gelen onaylı hatalar (`07_Defect_Management/Defect_Log.md`) burada alt görev olarak eklenir; tam `tools/check.sh` + ilgili manuel testlerin tekrarı.
-- [ ] **🧪 MT-17 — Kendi API anahtarıyla gerçek yapay zekâ senaryosu**
+- [ ] **🧪 MT-17 [KULLANICI] — Kendi API anahtarıyla gerçek yapay zekâ senaryosu** (gerçek anahtarı yalnızca kullanıcı girer; Claude uygulamayı hazırlar ve bekler)
 - [ ] **T18.6 v1.1 sürümü.** Test raporu güncellemesi (`05_Dynamic_Testing/Test_Report_v1.1.md`, regresyon sonuçları), `08_Final_Assessment/Release_Notes.md` ve `Final_Report.md` güncellemesi, `git tag v1.1.0`, Release.
 
 ## 4. Oturum günlüğü
