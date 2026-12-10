@@ -50,6 +50,10 @@ class AdapterInvalidOutput(AdapterError):
     """Servis yanıtı beklenen biçimde değil (ayrıştırılamadı)."""
 
 
+class ComposeError(AdapterError):
+    """Video birleştirme başarısız (geçersiz girdi veya FFmpeg hatası)."""
+
+
 class PublishError(AdapterError):
     """Platform yüklemesi başarısız; `transient` BR-09 yeniden deneme sınıfıdır."""
 

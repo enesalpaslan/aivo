@@ -3,6 +3,7 @@
 from typing import TYPE_CHECKING, Any
 
 from app.adapters.base import AdapterKind
+from app.adapters.ffmpeg.composer import FfmpegVideoComposer
 from app.adapters.mock.speech import MockSpeechSynthesizer
 from app.adapters.mock.text import MockCaptionGenerator, MockScriptGenerator, MockTopicSuggester
 from app.adapters.mock.visual import MockVisualProvider, find_font
@@ -32,10 +33,16 @@ def _visual(f: "AdapterFactory") -> Any:
     return MockVisualProvider(f.faults, find_font(f.settings.font_path))
 
 
+def _composer(f: "AdapterFactory") -> Any:
+    # v1.0'da birleştirme mock değil, gerçek FFmpeg'dir (K-02).
+    return FfmpegVideoComposer(find_font(f.settings.font_path))
+
+
 MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.SCRIPT: _script,
     AdapterKind.CAPTION: _caption,
     AdapterKind.TOPIC: _topic,
     AdapterKind.SPEECH: _speech,
     AdapterKind.VISUAL: _visual,
+    AdapterKind.COMPOSER: _composer,
 }

@@ -1,0 +1,232 @@
+"""T4.5 — FFmpeg video birleştirici (FR-08b–e)."""
+
+import json
+import subprocess
+from pathlib import Path
+from typing import Any
+
+import pytest
+from PIL import Image
+
+from app.adapters.base import (
+    AdapterTimeout,
+    ComposeError,
+    ComposeRequest,
+    ComposeScene,
+)
+from app.adapters.factory import AdapterFactory
+from app.adapters.faults import FaultInjector
+from app.adapters.ffmpeg.composer import WIDTH, FfmpegVideoComposer
+from app.adapters.mock.speech import MockSpeechSynthesizer
+from app.adapters.mock.visual import MockVisualProvider, find_font
+from app.config import Settings
+from app.enums import VisualStyle, Voice
+
+FONT = find_font(None)
+NARRATIONS = (
+    "Kış geldi, sıcak çikolata zamanı.",
+    "İSTANBUL'un en ılık köşesinde şekerli bir mola.",
+    "Bu hafta her bardakta bir kurabiye bizden.",
+)
+CTA = "Siparişler için profildeki linke tıklayın"
+
+
+def _scenes(tmp_path: Path, count: int = 3) -> tuple[ComposeScene, ...]:
+    faults = FaultInjector()
+    tts = MockSpeechSynthesizer(faults)
+    visual = MockVisualProvider(faults, FONT)
+    scenes = []
+    for i, text in enumerate(NARRATIONS[:count], start=1):
+        image = visual.get_visual(
+            description=f"Sahne {i}", style=VisualStyle.MINIMAL, output_path=tmp_path / f"{i}.png"
+        )
+        audio = tts.synthesize(text=text, voice=Voice.TR_FEMALE, output_path=tmp_path / f"{i}.wav")
+        scenes.append(ComposeScene(image_path=image, audio_path=audio.path, subtitle=text))
+    return tuple(scenes)
+
+
+def _probe(path: Path) -> dict[str, Any]:
+    out = subprocess.run(  # noqa: S603
+        ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-of", "json", str(path)],  # noqa: S607
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout
+    return dict(json.loads(out))
+
+
+# --- gerçek FFmpeg ---
+
+
+@pytest.mark.ffmpeg
+@pytest.mark.req("FR-08")
+def test_compose_real_video(tmp_path: Path) -> None:
+    scenes = _scenes(tmp_path)
+    expected = sum(len(n.split()) for n in NARRATIONS) * 0.4  # mock TTS (SRS 2.7)
+    out = tmp_path / "cikti" / "video.mp4"
+    video = FfmpegVideoComposer(FONT).compose(
+        ComposeRequest(scenes=scenes, output_path=out, cta=CTA)
+    )
+    assert video.path == out
+    assert out.is_file()
+    info = _probe(out)
+    v = next(s for s in info["streams"] if s["codec_type"] == "video")
+    a = next(s for s in info["streams"] if s["codec_type"] == "audio")
+    assert (v["codec_name"], v["width"], v["height"]) == ("h264", 1080, 1920)  # FR-08d
+    assert v["r_frame_rate"] == "30/1"
+    assert v["pix_fmt"] == "yuv420p"
+    assert a["codec_name"] == "aac"
+    assert "mp4" in info["format"]["format_name"]
+    assert video.duration_s == pytest.approx(expected, abs=0.1)  # FR-08b, e
+    assert video.duration_s == round(video.duration_s, 1)
+    assert [p.name for p in out.parent.iterdir()] == ["video.mp4"]  # geçici kareler silindi
+
+
+@pytest.mark.ffmpeg
+@pytest.mark.req("FR-08")
+def test_broken_audio_fails(tmp_path: Path) -> None:
+    scenes = list(_scenes(tmp_path, 1))
+    bad = tmp_path / "bozuk.wav"
+    bad.write_bytes(b"not a wav file")
+    scenes[0] = ComposeScene(scenes[0].image_path, bad, "x")
+    with pytest.raises(ComposeError, match="ffprobe"):
+        FfmpegVideoComposer(FONT).compose(
+            ComposeRequest(scenes=tuple(scenes), output_path=tmp_path / "v.mp4")
+        )
+
+
+# --- kareler (altyazı ve CTA) ---
+
+
+def _region_changed(a: Image.Image, b: Image.Image, box: tuple[int, int, int, int]) -> bool:
+    return a.crop(box).tobytes() != b.crop(box).tobytes()
+
+
+@pytest.mark.req("FR-08")
+def test_frame_has_subtitle_and_cta_only_when_given(tmp_path: Path) -> None:
+    scene = _scenes(tmp_path, 1)[0]
+    composer = FfmpegVideoComposer(FONT)
+    base = Image.open(scene.image_path).convert("RGB")
+    plain = composer.render_frame(scene.image_path, "", None)
+    with_sub = composer.render_frame(scene.image_path, NARRATIONS[0], None)
+    with_cta = composer.render_frame(scene.image_path, NARRATIONS[0], CTA)
+    bottom, top = (0, 1300, WIDTH, 1700), (0, 200, WIDTH, 500)
+    assert plain.tobytes() == base.tobytes()
+    assert _region_changed(base, with_sub, bottom)  # FR-08b altyazı
+    assert not _region_changed(base, with_sub, top)
+    assert _region_changed(with_sub, with_cta, top)  # FR-08c CTA
+    assert composer.render_frame(scene.image_path, NARRATIONS[0], "  ").tobytes() == (
+        with_sub.tobytes()
+    )
+
+
+@pytest.mark.req("FR-08")
+def test_wrong_size_image_is_rejected(tmp_path: Path) -> None:
+    small = tmp_path / "k.png"
+    Image.new("RGB", (100, 100)).save(small)
+    with pytest.raises(ComposeError, match="1080"):
+        FfmpegVideoComposer(FONT).render_frame(small, "x", None)
+
+
+@pytest.mark.req("FR-08")
+def test_unreadable_image_is_rejected(tmp_path: Path) -> None:
+    bad = tmp_path / "k.png"
+    bad.write_bytes(b"x")
+    with pytest.raises(ComposeError, match="okunamadı"):
+        FfmpegVideoComposer(FONT).render_frame(bad, "x", None)
+    with pytest.raises(ComposeError, match="okunamadı"):
+        FfmpegVideoComposer(FONT).render_frame(tmp_path / "yok.png", "x", None)
+
+
+# --- hata yolları (sahte çalıştırıcı) ---
+
+
+class FakeRun:
+    def __init__(self, *results: object) -> None:
+        self.results = list(results)
+        self.calls: list[list[str]] = []
+
+    def __call__(self, args: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        self.calls.append(args)
+        result = self.results.pop(0)
+        if isinstance(result, BaseException):
+            raise result
+        assert isinstance(result, subprocess.CompletedProcess)
+        return result
+
+
+def _ok(stdout: str = "") -> subprocess.CompletedProcess[str]:
+    return subprocess.CompletedProcess([], 0, stdout, "")
+
+
+@pytest.mark.req("FR-08")
+def test_no_scenes_is_error(tmp_path: Path) -> None:
+    with pytest.raises(ComposeError, match="sahne yok"):
+        FfmpegVideoComposer(FONT).compose(ComposeRequest(scenes=(), output_path=tmp_path / "v"))
+
+
+@pytest.mark.req("FR-08", "NFR-05")
+def test_timeout_maps_to_adapter_timeout(tmp_path: Path) -> None:
+    run = FakeRun(_ok("1.2"), subprocess.TimeoutExpired("ffmpeg", 600))
+    composer = FfmpegVideoComposer(FONT, run=run, timeout_s=600)
+    with pytest.raises(AdapterTimeout):
+        composer.compose(ComposeRequest(scenes=_scenes(tmp_path, 1), output_path=tmp_path / "v"))
+
+
+@pytest.mark.req("FR-08")
+def test_ffmpeg_failure_reports_last_stderr_line(tmp_path: Path) -> None:
+    failed = subprocess.CompletedProcess([], 1, "", "uyarı\nEncoder bulunamadı\n")
+    run = FakeRun(_ok("1.2"), failed)
+    composer = FfmpegVideoComposer(FONT, run=run)
+    with pytest.raises(ComposeError, match="ffmpeg hata kodu 1: Encoder bulunamadı"):
+        composer.compose(ComposeRequest(scenes=_scenes(tmp_path, 1), output_path=tmp_path / "v"))
+
+
+@pytest.mark.req("FR-08")
+def test_failure_without_stderr(tmp_path: Path) -> None:
+    run = FakeRun(subprocess.CompletedProcess([], 2, "", ""))
+    with pytest.raises(ComposeError, match="ffprobe hata kodu 2"):
+        FfmpegVideoComposer(FONT, run=run).probe_duration(tmp_path / "x.wav")
+
+
+@pytest.mark.req("FR-08")
+def test_missing_binary(tmp_path: Path) -> None:
+    run = FakeRun(FileNotFoundError())
+    with pytest.raises(ComposeError, match="ffprobe bulunamadı"):
+        FfmpegVideoComposer(FONT, run=run).probe_duration(tmp_path / "x.wav")
+
+
+@pytest.mark.req("FR-08")
+@pytest.mark.parametrize(("stdout", "seconds"), [("12.34\n", 12.3), ("4.05", 4.0), ("4.06", 4.1)])
+def test_probe_rounds_to_tenth(tmp_path: Path, stdout: str, seconds: float) -> None:
+    composer = FfmpegVideoComposer(FONT, run=FakeRun(_ok(stdout)))
+    assert composer.probe_duration(tmp_path / "x") == seconds
+
+
+@pytest.mark.req("FR-08")
+def test_unparsable_probe_output(tmp_path: Path) -> None:
+    composer = FfmpegVideoComposer(FONT, run=FakeRun(_ok("N/A")))
+    with pytest.raises(ComposeError, match="süre okunamadı"):
+        composer.probe_duration(tmp_path / "x")
+
+
+@pytest.mark.req("FR-08")
+def test_ffmpeg_command_shape(tmp_path: Path) -> None:
+    run = FakeRun(_ok("1.2"), _ok("2.0"), _ok(), _ok("3.2"))
+    composer = FfmpegVideoComposer(FONT, ffmpeg="ff", ffprobe="fp", run=run)
+    scenes = _scenes(tmp_path, 2)
+    video = composer.compose(ComposeRequest(scenes=scenes, output_path=tmp_path / "v.mp4"))
+    assert video.duration_s == 3.2
+    cmd = run.calls[2]
+    assert cmd[0] == "ff"
+    assert cmd[cmd.index("-c:v") + 1] == "libx264"
+    assert cmd[cmd.index("-c:a") + 1] == "aac"
+    assert cmd.count("-loop") == 2
+    assert [cmd[i + 1] for i, a in enumerate(cmd) if a == "-t"] == ["1.200", "2.000"]
+    assert "concat=n=2:v=1:a=1" in cmd[cmd.index("-filter_complex") + 1]
+
+
+@pytest.mark.req("C-01")
+def test_factory_returns_ffmpeg_composer(settings: Settings) -> None:
+    factory = AdapterFactory.from_settings(settings)
+    assert isinstance(factory.video_composer(), FfmpegVideoComposer)

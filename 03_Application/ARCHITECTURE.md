@@ -128,7 +128,7 @@ media/  logs/            # çalışma zamanı çıktıları (kökte, gitignore)
 - **SQLite ve eşzamanlılık:** iş sahiplenme `UPDATE ... WHERE status='queued' AND id=?` ile atomik yapılır, etkilenen satır sayısı kontrol edilir.
 - **Kırpma:** BR-01 ve BR-15 kırpılmış metin üzerinde; uzunluk karakter (Unicode kod noktası) sayısıdır.
 - **Sınırlar dâhildir** (SRS 1.5) aksi yazılmadıkça.
-- FFmpeg altyazısında Türkçe karakter ve özel karakter (`:`, `'`, `%`) kaçışı gerekir; `drawtext` yerine ASS/SRT altyazı dosyası tercih edilir.
+- Altyazı ve kapanış çağrısı FFmpeg filtresiyle değil, Pillow ile karelere çizilir (Homebrew FFmpeg'de `subtitles`/`drawtext` yok; DECISIONS K-23). Türkçe font K-22.
 
 ## 9. Frontend kuralları
 

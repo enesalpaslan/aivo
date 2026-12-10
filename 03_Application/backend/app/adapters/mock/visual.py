@@ -14,6 +14,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 from app.adapters.base import AdapterKind
 from app.adapters.faults import FaultInjector
+from app.adapters.text_layout import wrap
 from app.config import TextFault
 from app.enums import VisualStyle
 
@@ -21,7 +22,6 @@ WIDTH, HEIGHT = 1080, 1920
 MARGIN = 90
 FONT_SIZE = 64
 LINE_SPACING = 1.3
-MAX_LINES = 14
 INVALID_SIZE = (100, 100)
 
 FONT_CANDIDATES = (
@@ -63,30 +63,6 @@ PALETTES = {
     VisualStyle.ILLUSTRATION: Palette("#F4A259", "#1B1B1E"),
     VisualStyle.MINIMAL: Palette("#F5F5F5", "#222222"),
 }
-
-
-def wrap(text: str, font: ImageFont.FreeTypeFont, max_width: int) -> list[str]:
-    """Kelime sınırından satırlara böler; satırdan uzun kelimeyi harf harf böler."""
-    lines: list[str] = []
-    current = ""
-    for word in text.split():
-        candidate = f"{current} {word}".strip()
-        if font.getlength(candidate) <= max_width:
-            current = candidate
-            continue
-        if current:
-            lines.append(current)
-        current = ""
-        for char in word:
-            if font.getlength(current + char) > max_width:
-                lines.append(current)
-                current = ""
-            current += char
-    if current:
-        lines.append(current)
-    if len(lines) > MAX_LINES:
-        lines = [*lines[: MAX_LINES - 1], lines[MAX_LINES - 1] + "…"]
-    return lines
 
 
 class MockVisualProvider:

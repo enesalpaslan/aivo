@@ -10,13 +10,12 @@ from app.adapters.factory import AdapterFactory
 from app.adapters.faults import FaultInjector
 from app.adapters.mock.visual import (
     FONT_SIZE,
-    MAX_LINES,
     PALETTES,
     FontNotFound,
     MockVisualProvider,
     find_font,
-    wrap,
 )
+from app.adapters.text_layout import MAX_LINES, wrap
 from app.config import Settings, TextFault
 from app.enums import VisualStyle
 from tests.conftest import make_settings
