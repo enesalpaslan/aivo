@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | T3.2 Yasaklı kelime denetleyicisi |
-| Son biten görev | T3.1 Marka profili API'si |
-| Sıradaki görev | T3.2 Yasaklı kelime denetleyicisi |
+| Şu anki görev | — |
+| Son biten görev | T3.2 Yasaklı kelime denetleyicisi |
+| Sıradaki görev | T3.3 Marka profili zorunluluğu |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -34,6 +34,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Kullanıcı (T2.1): e-posta küçük harfle saklanır (`normalize_email`); kurallar `app/rules/account.py` (`is_valid_email`, `is_valid_password` — BR-11). Kayıt (T2.2): `create_business_user`; yanıt 201 + `UserOut` (K-15, kullanıcı gözden geçirmeli). Giriş/çıkış (T2.3): `services/auth` (`login`, `resolve_session`, `logout`), tablo `auth_sessions` (belirteç özeti); `app/deps.py` → `current_session` (401). **Yetkilendirme (T2.4):** her yeni uç nokta `require_business` / `require_admin` / `current_user` kullanır ve `tests/api/test_access_matrix.py` içindeki `ROLES` tablosuna yazılır (yazılmazsa test kırmızı). Başka hesabın kaydı: `get_owned_or_404(db, Model, id, user)`. API testlerinde kullanıcı/belirteç: `tests/factories.py` (`add_user`, `auth_header`). BR-10 ayrıntıları K-16 (kullanıcı gözden geçirmeli). `services/auth` hata yanıtından önce açıkça commit eder (sayaç kalıcı olsun diye).
 - Frontend oturum (T2.5): `auth/session.ts` (`useCurrentUser`, `useLogin`, `useLogout`, `homeFor`), rota korumaları `auth/RequireRole.tsx` (BUSINESS → `/`, ADMIN → `/yonetim`), menüler `components/menus.ts`, istemci doğrulama `lib/validation.ts`. Testlerde fetch taklidi: `src/test/fetchMock.ts` (`mockApi`, `apiError`).
 - Marka profili (T3.1): kurallar `app/rules/brand.py` (BR-12), servis `services/brand_profile.py` (`get_profile`, `save_profile`), uç nokta GET/PUT `/api/brand-profile` (yoksa `null`; K-18, kullanıcı gözden geçirmeli). Sektör/ton enum'ları `app/enums.py` (`Sector`, `Tone`).
+- Yasaklı kelime (T3.2): `app/rules/banned_words.py` → `find_violations(text, words)` (konumlu `Violation` listesi), `ensure_no_banned_words({alan: metin}, words)` → `BRAND_WORD_VIOLATION` + `fields`. Türkçe harf: `app/rules/text.py` `tr_casefold`. Kelime sınırı kararları K-19 (kullanıcı gözden geçirmeli). AI çıktısı için 1+2 deneme kuralı (AC-12.6) senaryo/açıklama üretiminde bu modülle yapılacak.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
@@ -93,7 +94,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 3 — Marka profili
 
 - [x] **T3.1 Marka profili API'si (FR-15a, BR-12).** 👤 Malik Enes Alpaslan — `BrandProfile` modeli, `GET/PUT /api/brand-profile` (hesap başına tek profil). Testler: işletme adı 1/2/80/81, hedef kitle 9/10/300/301, CTA 0/80/81, yasaklı kelime sayısı 50/51, kelime 1/2/30/31 karakter ve boşluk içerme, geçersiz sektör/ton.
-- [ ] **T3.2 Yasaklı kelime denetleyicisi (BR-13).** 👤 Malik Enes Alpaslan — Bağımsız, saf bir modül: **Türkçe büyük/küçük harf duyarsız** (`İ→i`, `I→ı` — Python `lower()` yetmez, bkz. ARCHITECTURE §8), **kelime başı** eşleşmesi. SRS örnekleri birebir test: yasaklı "ucuz" → "ucuza", "ucuzluk", "en ucuz", "UCUZ" ihlal; "kucuz" ihlal değil. Noktalama ve hashtag (`#ucuzkahve`) davranışı test edilir ve DECISIONS'a yazılır.
+- [x] **T3.2 Yasaklı kelime denetleyicisi (BR-13).** 👤 Malik Enes Alpaslan — Bağımsız, saf bir modül: **Türkçe büyük/küçük harf duyarsız** (`İ→i`, `I→ı` — Python `lower()` yetmez, bkz. ARCHITECTURE §8), **kelime başı** eşleşmesi. SRS örnekleri birebir test: yasaklı "ucuz" → "ucuza", "ucuzluk", "en ucuz", "UCUZ" ihlal; "kucuz" ihlal değil. Noktalama ve hashtag (`#ucuzkahve`) davranışı test edilir ve DECISIONS'a yazılır.
 - [ ] **T3.3 Marka profili zorunluluğu (FR-15b).** Proje ve seri oluşturma uçlarında kullanılacak `require_brand_profile` bağımlılığı → `BRAND_PROFILE_REQUIRED` (409).
 - [ ] **T3.4 Frontend: Marka profili ekranı.** İlk girişte profil yoksa buraya yönlendirme. Sektör/ton seçimi, yasaklı kelimeler için etiket girişi, karakter sayaçları.
 - [ ] **🧪 MT-03 — Marka profili oluşturma ve doğrulama mesajları**
