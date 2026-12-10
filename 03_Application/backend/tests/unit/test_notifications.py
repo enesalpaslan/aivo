@@ -6,7 +6,8 @@ import pytest
 from sqlalchemy.orm import Session
 
 from app.clock import FakeClock
-from app.enums import NotificationType
+from app.enums import NotificationType, Role
+from app.models.user import User
 from app.services.notifications import list_for_user, mark_read, notify, unread_count
 
 T0 = datetime(2026, 6, 1, 10, 0, tzinfo=UTC)
@@ -15,6 +16,16 @@ T0 = datetime(2026, 6, 1, 10, 0, tzinfo=UTC)
 @pytest.fixture
 def clock() -> FakeClock:
     return FakeClock(T0)
+
+
+@pytest.fixture(autouse=True)
+def _users(db: Session) -> None:
+    """Bildirimler var olan kullanıcıya bağlıdır (yabancı anahtar, T2.1)."""
+    db.add_all(
+        User(id=i, email=f"u{i}@aivo.test", password_hash="-", role=Role.BUSINESS, created_at=T0)
+        for i in (1, 2, 3)
+    )
+    db.commit()
 
 
 @pytest.mark.req("FR-13")

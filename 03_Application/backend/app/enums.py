@@ -30,3 +30,24 @@ class NotificationType(StrEnum):
     POST_EXPIRED = "POST_EXPIRED"
     SERIES_RUN_SKIPPED = "SERIES_RUN_SKIPPED"
     SERIES_PAUSED_BY_SYSTEM = "SERIES_PAUSED_BY_SYSTEM"
+
+
+class Role(StrEnum):
+    """SRS 2.3 kullanıcı sınıfları."""
+
+    BUSINESS = "BUSINESS"
+    ADMIN = "ADMIN"
+
+
+class Plan(StrEnum):
+    """SRS 2.3: Free (varsayılan) veya Pro; kotalar BR-03, BR-14."""
+
+    FREE = "FREE"
+    PRO = "PRO"
+
+
+class UserStatus(StrEnum):
+    """FR-14: hesap durumu."""
+
+    ACTIVE = "ACTIVE"
+    SUSPENDED = "SUSPENDED"
