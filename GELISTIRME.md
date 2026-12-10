@@ -154,6 +154,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T7.1 Yayın metni doğrulayıcı (BR-07).** 👤 Malik Enes Alpaslan — Saf modül: açıklama ≥ 1, hashtag deseni `#` + 1–49 harf/rakam/alt çizgi (Türkçe harfler dâhil), 0–30 adet, büyük/küçük harf duyarsız tekrar yasağı, yayın metni = açıklama + boşluk + hashtag'ler ve platform azami uzunluğu (YT 100 / TT 2200 / IG 2200). Testler sınır değerlerle (99/100/101 karakter, 30/31 hashtag, 49/50 karakter hashtag).
 - [x] **T7.2 Açıklama üretme ve kaydetme (FR-09).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/captions/generate` (her hedef platform için), `PUT /api/projects/{id}/captions/{platform}`. BR-07 + BR-13; AI hatasında mevcut açıklamalar değişmez.
 - [x] **T7.3 Frontend: Açıklama / hashtag düzenleyici.** 👤 Malik Enes Alpaslan — Platform sekmeleri, canlı karakter sayacı (platform sınırına göre), hashtag sayacı, "Öneri üret" butonu.
+- [x] **T7.F1 — Düzelt D-002: açıklama kaydında onay mesajı görünmüyor.** 👤 Malik Enes Alpaslan — kayıt durumu düzenleyici bileşeninde tutulur; regresyon testi `captions.test.tsx` "D-002".
 - [ ] **🧪 MT-06 — Açıklama ve hashtag önerisi, düzenleme, sınır uyarıları**
 
 ### Faz 8 — Sosyal medya hesabı bağlama

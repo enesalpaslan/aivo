@@ -196,6 +196,8 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     const put = calls.find((c) => c.key.startsWith('PUT'))
     expect(put?.body).toEqual({ text: 'Kış menümüz', hashtags: ['#kahve', '#çay'] })
     expect(await screen.findByLabelText('Açıklama')).toHaveValue('Kış menümüz')
+    // D-002: form yeni içerikle yeniden kurulsa da onay mesajı görünür
+    expect(await screen.findByText('Açıklama kaydedildi.')).toBeInTheDocument()
     const panel = screen.getByRole('tabpanel')
     expect(within(panel).getByLabelText(/Hashtag'ler/)).toHaveValue('#kahve #çay')
   })
@@ -209,5 +211,28 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     expect(await screen.findByLabelText('Açıklama')).toHaveAttribute('readonly')
     expect(screen.queryByRole('button', { name: 'Açıklamayı kaydet' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Öneri üret' })).not.toBeInTheDocument()
+  })
+
+  it('D-002: onay mesajı düzenlemeye başlayınca ve sekme değişince kalkar', async () => {
+    const saved = {
+      ...PROJECT,
+      captions: [{ platform: 'YOUTUBE_SHORTS', text: 'Kış menümüz', hashtags: [] }],
+    }
+    mockApi({
+      ...BASE,
+      'GET /api/projects/7': { status: 200, body: PROJECT },
+      'PUT /api/projects/7/captions/YOUTUBE_SHORTS': { status: 200, body: saved },
+    })
+    renderAt('/projeler/7')
+    const user = userEvent.setup()
+    await user.type(await screen.findByLabelText('Açıklama'), 'Kış menümüz')
+    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
+    expect(await screen.findByText('Açıklama kaydedildi.')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Açıklama'), '!')
+    expect(screen.queryByText('Açıklama kaydedildi.')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
+    expect(await screen.findByText('Açıklama kaydedildi.')).toBeInTheDocument()
+    await user.click(screen.getByRole('tab', { name: 'TikTok' }))
+    expect(screen.queryByText('Açıklama kaydedildi.')).not.toBeInTheDocument()
   })
 })

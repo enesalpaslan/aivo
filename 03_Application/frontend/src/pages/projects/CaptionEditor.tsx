@@ -23,6 +23,8 @@ export function CaptionEditor({ project }: { project: Project }) {
   const generate = useGenerateCaptions(project.id)
   const editable = EDITABLE.includes(project.status)
   const caption = project.captions.find((c) => c.platform === active)
+  // Kayıt yanıtı formu yeni içerikle yeniden kurar; onay mesajı burada tutulur (D-002).
+  const [savedPlatform, setSavedPlatform] = useState<Platform>()
 
   return (
     <section className="panel" aria-label="Açıklama ve hashtag'ler">
@@ -43,7 +45,10 @@ export function CaptionEditor({ project }: { project: Project }) {
             role="tab"
             aria-selected={p.value === active}
             className={p.value === active ? 'tab active' : 'tab'}
-            onClick={() => setActive(p.value)}
+            onClick={() => {
+              setActive(p.value)
+              setSavedPlatform(undefined)
+            }}
           >
             {p.label}
           </button>
@@ -55,6 +60,9 @@ export function CaptionEditor({ project }: { project: Project }) {
         platform={active}
         caption={caption}
         editable={editable}
+        saved={savedPlatform === active}
+        onSaved={() => setSavedPlatform(active)}
+        onEdit={() => setSavedPlatform(undefined)}
       />
     </section>
   )
@@ -65,11 +73,17 @@ function CaptionForm({
   platform,
   caption,
   editable,
+  saved,
+  onSaved,
+  onEdit,
 }: {
   projectId: number
   platform: Platform
   caption: Caption | undefined
   editable: boolean
+  saved: boolean
+  onSaved: () => void
+  onEdit: () => void
 }) {
   const limits = PLATFORMS.find((p) => p.value === platform)!
   const save = useSaveCaption(projectId, platform)
@@ -77,7 +91,6 @@ function CaptionForm({
   const [text, setText] = useState(caption?.text ?? '')
   const [tagInput, setTagInput] = useState(caption?.hashtags.join(' ') ?? '')
   const [checked, setChecked] = useState(false)
-  const [saved, setSaved] = useState(false)
 
   const hashtags = parseHashtags(tagInput)
   const length = publishLength(text, hashtags)
@@ -104,7 +117,7 @@ function CaptionForm({
 
   function change(setter: (v: string) => void, value: string) {
     setter(value)
-    setSaved(false)
+    onEdit()
     save.reset()
   }
 
@@ -112,7 +125,7 @@ function CaptionForm({
     event.preventDefault()
     setChecked(true)
     if (Object.keys(live).length) return
-    save.mutate({ text: text.trim(), hashtags }, { onSuccess: () => setSaved(true) })
+    save.mutate({ text: text.trim(), hashtags }, { onSuccess: onSaved })
   }
 
   return (
