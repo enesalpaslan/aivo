@@ -9,6 +9,7 @@ from sqlalchemy import Engine
 from sqlalchemy.orm import Session
 
 import app.models  # noqa: F401  — tüm tabloları metadata'ya kaydeder
+from app.adapters.faults import FaultInjector
 from app.config import Settings
 from app.db import Base, create_db_engine, make_session_factory
 from app.main import create_app
@@ -90,3 +91,9 @@ def _isolate_env(monkeypatch: pytest.MonkeyPatch) -> None:
     """Geliştiricinin kabuğundaki AIVO ortam değişkenleri testleri etkilemesin."""
     for name in Settings.model_fields:
         monkeypatch.delenv(name.upper(), raising=False)
+
+
+@pytest.fixture
+def faults() -> FaultInjector:
+    """Temiz hata enjektörü; mock adaptör testlerinde `faults.set_text(...)` ile açılır."""
+    return FaultInjector()

@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.adapters.factory import AdapterFactory
 from app.clock import Clock, FakeClock, SystemClock
 from app.config import Settings, get_settings, load_platform_profiles
 from app.db import create_db_engine, make_session_factory
@@ -48,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.engine = create_db_engine(settings.database_url)
     app.state.session_factory = make_session_factory(app.state.engine)
     app.state.jobs = JobSystem(app.state.session_factory, clock)
+    app.state.adapters = AdapterFactory.from_settings(settings)
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")

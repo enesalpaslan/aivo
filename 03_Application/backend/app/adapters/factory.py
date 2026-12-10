@@ -1,0 +1,97 @@
+"""Adaptör fabrikası (C-01, ARCHITECTURE §5).
+
+v1.0: uygulama `ADAPTER_MODE`'a göre seçilir (yalnızca `mock`, K-02). Her metot
+`user` parametresini kabul eder; v1.1'de kullanıcının kendi LLM anahtarı varsa
+gerçek adaptör seçilecek (K-03). Bugün `user` kullanılmaz.
+
+Uygulamalar `Builder` kayıtlarıyla bağlanır: her mod için `AdapterKind → builder`
+sözlüğü. Mock uygulamaları `app/adapters/mock` paketi `MOCK_BUILDERS`'a ekler (T4.2–T4.5).
+"""
+
+import time
+from collections.abc import Callable, Mapping
+from typing import Any, cast
+
+from fastapi import Request
+
+from app.adapters.base import (
+    AdapterKind,
+    CaptionGenerator,
+    PlatformPublisher,
+    ScriptGenerator,
+    SpeechSynthesizer,
+    TopicSuggester,
+    VideoComposer,
+    VisualProvider,
+)
+from app.adapters.faults import FaultInjector
+from app.config import AdapterMode, Settings
+from app.models.user import User
+
+Builder = Callable[["AdapterFactory"], Any]
+
+
+class AdapterNotAvailable(RuntimeError):
+    """Seçilen mod için bu adaptörün uygulaması kayıtlı değil (yapılandırma/geliştirme hatası)."""
+
+
+def _builders_for(mode: AdapterMode) -> Mapping[AdapterKind, Builder]:
+    from app.adapters.mock import MOCK_BUILDERS
+
+    return {AdapterMode.MOCK: MOCK_BUILDERS}[mode]
+
+
+class AdapterFactory:
+    def __init__(
+        self,
+        *,
+        settings: Settings,
+        faults: FaultInjector,
+        builders: Mapping[AdapterKind, Builder] | None = None,
+    ) -> None:
+        self.settings = settings
+        self.faults = faults
+        self._builders = builders if builders is not None else _builders_for(settings.adapter_mode)
+        self._cache: dict[AdapterKind, Any] = {}
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> "AdapterFactory":
+        return cls(settings=settings, faults=FaultInjector.from_settings(settings, time.sleep))
+
+    def _get(self, kind: AdapterKind) -> Any:
+        if kind not in self._cache:
+            builder = self._builders.get(kind)
+            if builder is None:
+                raise AdapterNotAvailable(
+                    f"'{self.settings.adapter_mode}' modunda {kind} adaptörü yok"
+                )
+            self._cache[kind] = builder(self)
+        return self._cache[kind]
+
+    # `user`: v1.1'de kullanıcı bazlı seçim için (K-03); v1.0'da kullanılmaz.
+    def script_generator(self, user: User | None = None) -> ScriptGenerator:
+        return cast(ScriptGenerator, self._get(AdapterKind.SCRIPT))
+
+    def caption_generator(self, user: User | None = None) -> CaptionGenerator:
+        return cast(CaptionGenerator, self._get(AdapterKind.CAPTION))
+
+    def topic_suggester(self, user: User | None = None) -> TopicSuggester:
+        return cast(TopicSuggester, self._get(AdapterKind.TOPIC))
+
+    def speech_synthesizer(self) -> SpeechSynthesizer:
+        return cast(SpeechSynthesizer, self._get(AdapterKind.SPEECH))
+
+    def visual_provider(self) -> VisualProvider:
+        return cast(VisualProvider, self._get(AdapterKind.VISUAL))
+
+    def platform_publisher(self) -> PlatformPublisher:
+        return cast(PlatformPublisher, self._get(AdapterKind.PUBLISHER))
+
+    def video_composer(self) -> VideoComposer:
+        return cast(VideoComposer, self._get(AdapterKind.COMPOSER))
+
+
+def get_adapters(request: Request) -> AdapterFactory:
+    """FastAPI bağımlılığı: uygulamanın adaptör fabrikası."""
+    factory: AdapterFactory = request.app.state.adapters
+    return factory

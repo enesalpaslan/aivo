@@ -73,3 +73,27 @@ class Tone(StrEnum):
     ENTERTAINING = "ENTERTAINING"
     PERSUASIVE = "PERSUASIVE"
     FRIENDLY = "FRIENDLY"
+
+
+class Language(StrEnum):
+    """Video dili (FR-05)."""
+
+    TR = "TR"
+    EN = "EN"
+
+
+class Voice(StrEnum):
+    """Seslendirme sesi (FR-05, BR-18)."""
+
+    TR_FEMALE = "TR_FEMALE"
+    TR_MALE = "TR_MALE"
+    EN_FEMALE = "EN_FEMALE"
+    EN_MALE = "EN_MALE"
+
+
+class VisualStyle(StrEnum):
+    """Görsel stil (FR-05)."""
+
+    REALISTIC = "REALISTIC"
+    ILLUSTRATION = "ILLUSTRATION"
+    MINIMAL = "MINIMAL"

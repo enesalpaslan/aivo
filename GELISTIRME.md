@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | T4.1 Adaptör arayüzleri ve fabrika |
-| Son biten görev | 🧪 MT-03 Marka profili (Geçti) |
-| Sıradaki görev | T4.1 Adaptör arayüzleri ve fabrika |
+| Şu anki görev | — |
+| Son biten görev | T4.1 Adaptör arayüzleri ve fabrika |
+| Sıradaki görev | T4.2 Mock metin adaptörleri |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -36,6 +36,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Marka profili (T3.1): kurallar `app/rules/brand.py` (BR-12), servis `services/brand_profile.py` (`get_profile`, `save_profile`), uç nokta GET/PUT `/api/brand-profile` (yoksa `null`; K-18, kullanıcı gözden geçirmeli). **Proje ve seri oluşturan her uç nokta `Depends(require_brand_profile)` kullanmalı** (409 `BRAND_PROFILE_REQUIRED`; dönen profil AI bağlamı ve BR-13 için kullanılır) ve kendi testinde 409 durumu denenmeli. Sektör/ton enum'ları `app/enums.py` (`Sector`, `Tone`).
 - Yasaklı kelime (T3.2): `app/rules/banned_words.py` → `find_violations(text, words)` (konumlu `Violation` listesi), `ensure_no_banned_words({alan: metin}, words)` → `BRAND_WORD_VIOLATION` + `fields`. Türkçe harf: `app/rules/text.py` `tr_casefold`. Kelime sınırı kararları K-19 (kullanıcı gözden geçirmeli). AI çıktısı için 1+2 deneme kuralı (AC-12.6) senaryo/açıklama üretiminde bu modülle yapılacak.
 - Marka profili ekranı (T3.4): `pages/brand-profile/`, API kancaları `api/brandProfile.ts` (`useBrandProfile`, `useSaveBrandProfile`, `SECTORS`/`TONES` Türkçe etiketleri), select/textarea için `components/Field.tsx`. Profilsiz hesap Pano'dan `/marka-profili`'ye yönlenir (diğer sayfalar engellenmez; proje/seri uçları zaten 409 verir).
+- Adaptörler (T4.1): arayüzler ve veri tipleri `app/adapters/base.py` (Protocol'ler, `BrandContext`, `Script`…, istisnalar; zaman aşımı sabitleri). Fabrika `app.state.adapters` (`AdapterFactory`; router'da `Depends(get_adapters)`), metin adaptörleri `user` alır (v1.1 için). Yeni mock: `app/adapters/mock/<ad>.py` yaz, `MOCK_BUILDERS[AdapterKind.X] = lambda f: MockX(f.faults)` ile kaydet. Mock çağrının başında `faults.text_fault(kind)` (zaman aşımı/5xx fırlatır; INVALID_OUTPUT/BANNED_WORD dönerse çıktıyı boz); sandbox yükleme `faults.check_publish()`. Testlerde `faults` fikstürü. Hata kodu çevirisi servis katmanında (K-20, kullanıcı gözden geçirmeli).
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
@@ -102,7 +103,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 4 — Dış servis adaptörleri (hepsi mock / sandbox)
 
-- [ ] **T4.1 Adaptör arayüzleri ve fabrika (C-01, SRS 6.3).** 👤 Malik Enes Alpaslan — `ScriptGenerator`, `CaptionGenerator`, `TopicSuggester`, `SpeechSynthesizer`, `VisualProvider`, `PlatformPublisher`, `VideoComposer` arayüzleri (Protocol). Fabrika, yapılandırmaya göre uygulamayı seçer. Fabrika ileride **kullanıcı bazlı** seçim yapabilecek şekilde tasarlanır (v1.1, DECISIONS K-03). Hata enjeksiyonu (zaman aşımı, 5xx, geçersiz çıktı, yasaklı kelime) yapılandırma ve test fikstürüyle açılır.
+- [x] **T4.1 Adaptör arayüzleri ve fabrika (C-01, SRS 6.3).** 👤 Malik Enes Alpaslan — `ScriptGenerator`, `CaptionGenerator`, `TopicSuggester`, `SpeechSynthesizer`, `VisualProvider`, `PlatformPublisher`, `VideoComposer` arayüzleri (Protocol). Fabrika, yapılandırmaya göre uygulamayı seçer. Fabrika ileride **kullanıcı bazlı** seçim yapabilecek şekilde tasarlanır (v1.1, DECISIONS K-03). Hata enjeksiyonu (zaman aşımı, 5xx, geçersiz çıktı, yasaklı kelime) yapılandırma ve test fikstürüyle açılır.
 - [ ] **T4.2 Mock metin adaptörleri.** `MockScriptGenerator` (konu + marka profilinden deterministik başlık ve 3–8 sahne; hedef süreye göre sahne sayısı/uzunluğu), `MockCaptionGenerator` (platform metin sınırına uygun açıklama + hashtag), `MockTopicSuggester` (içerik başlığından 5 deterministik konu, hariç tutulanları atlar). Aynı girdi → aynı çıktı testi.
 - [ ] **T4.3 Mock seslendirme (SRS 2.7).** Kelime başına 0,4 sn süreli sessiz WAV (Python `wave` modülü). Süre doğrudan hesaplanabilir olmalı (test: 10 kelime → 4,0 sn).
 - [ ] **T4.4 Mock görsel.** Pillow ile 1080×1920 PNG: görsel stile göre renk (REALISTIC / ILLUSTRATION / MINIMAL), ortada görsel tanımı metni. Türkçe karakterleri gösteren bir font (repoya lisansı uygun bir font eklenir veya sistem fontu).
