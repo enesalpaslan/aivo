@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.clock import Clock, FakeClock, SystemClock
 from app.config import Settings, get_settings, load_platform_profiles
 from app.db import create_db_engine, make_session_factory
 from app.routers import health
@@ -27,6 +28,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app = FastAPI(title="AIVO API", version="0.1.0", lifespan=_lifespan)
     app.state.settings = settings
     app.state.platform_profiles = load_platform_profiles(settings.platform_profiles_path)
+    # Test modunda saat ileri alınabilir (C-07); aksi hâlde sistem saati.
+    clock: Clock = FakeClock() if settings.test_mode else SystemClock()
+    app.state.clock = clock
     app.state.engine = create_db_engine(settings.database_url)
     app.state.session_factory = make_session_factory(app.state.engine)
     app.include_router(health.router, prefix="/api")

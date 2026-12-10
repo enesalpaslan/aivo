@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | T1.3 Saat soyutlaması |
-| Son biten görev | T1.2 Veritabanı |
-| Sıradaki görev | T1.3 Saat soyutlaması |
+| Şu anki görev | — |
+| Son biten görev | T1.3 Saat soyutlaması |
+| Sıradaki görev | T1.4 Hata altyapısı |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -24,6 +24,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - macOS bash 3.2: betiklerde `wait -n`, ilişkisel dizi gibi bash 4+ özellikleri kullanılmaz.
 - T1.1'den itibaren uygulama `.env` olmadan açılmaz (SECRET_KEY, ENCRYPTION_KEY zorunlu). Bu makinede kök `.env` rastgele anahtarlarla oluşturuldu (gitignore'da). Ekip arkadaşı kendi `.env`'ini README §4'teki gibi üretmeli.
 - Veritabanı (T1.2): zaman sütunları `Mapped[datetime]` yazılır, otomatik `UtcDateTime` olur (naive datetime reddedilir). Yeni model eklenince `app/models/__init__.py`'de içe aktar ve `cd 03_Application/backend && uv run alembic revision --autogenerate -m "<ad>"` ile göç üret; `test_migrations.py` model–göç uyumsuzluğunu yakalar. Testlerde `db` / `db_engine` fikstürleri temiz bellek-içi DB verir. `tools/dev.sh` başlarken `alembic upgrade head` çalıştırır.
+- Saat (T1.3): servisler `Clock`'u parametre alır; router'da `Depends(get_clock)`. Ay hesabı `month_start_utc` / `next_month_start_utc` (İstanbul takvimi, BR-03). `app.state.clock` test modunda `FakeClock`. `test_time_discipline.py`, `app/` içinde `datetime.now(`/`date.today(`/`time.time(` görürse (clock.py hariç) testi düşürür.
 - Testler `tests/conftest.py`'deki `settings` fikstürünü / `make_settings()` kullanır; kabuktaki AIVO ortam değişkenleri otomatik temizlenir.
 - Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
 
@@ -57,7 +58,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 - [x] **T1.1 Yapılandırma.** pydantic-settings ile ortam değişkenleri: `DATABASE_URL`, `SECRET_KEY` (oturum), `ENCRYPTION_KEY` (AES-256, base64), `TEST_MODE` (varsayılan `false`, C-07), `MEDIA_DIR`, adaptör seçimi (`ADAPTER_MODE=mock`), mock hata enjeksiyon ayarları. Eksik zorunlu değişkende anlaşılır hata ile açılmama. Platform profilleri `03_Application/backend/config/platform_profiles.yaml` dosyasından okunur (SRS 5.2, C-05). 👤 Malik Enes Alpaslan
 - [x] **T1.2 Veritabanı.** 👤 Malik Enes Alpaslan — SQLAlchemy 2 + Alembic, SQLite (WAL modu, foreign keys açık). İstek başına oturum (session). Tüm zaman sütunları UTC ve timezone-aware (C-04). Test için her testte temiz veritabanı fikstürü.
-- [ ] **T1.3 Saat soyutlaması (C-06).** 👤 Malik Enes Alpaslan — `Clock` arayüzü, `SystemClock`, `FakeClock` (ayarlanabilir, ileri alınabilir). Tüm servislere bağımlılık olarak verilir. Yardımcılar: İstanbul saatine çevirme, takvim ayı başlangıcı (BR-03), dakika hassasiyeti kontrolü. Testler: ay sınırı, yıl sınırı.
+- [x] **T1.3 Saat soyutlaması (C-06).** 👤 Malik Enes Alpaslan — `Clock` arayüzü, `SystemClock`, `FakeClock` (ayarlanabilir, ileri alınabilir). Tüm servislere bağımlılık olarak verilir. Yardımcılar: İstanbul saatine çevirme, takvim ayı başlangıcı (BR-03), dakika hassasiyeti kontrolü. Testler: ay sınırı, yıl sınırı.
 - [ ] **T1.4 Hata altyapısı (SRS 6.5, NFR-05).** `AppError(code, http_status, fields)`; SRS 6.5'teki **tüm** hata kodları tek bir katalogda (kod → HTTP → Türkçe mesaj). Global işleyiciler: Pydantic doğrulama hatası → 400 `VALIDATION_ERROR` + `fields`; beklenmeyen hata → 500 `INTERNAL_ERROR` (yığın izi, SQL, dosya yolu yok). Yanıt biçimi SRS 6.5 JSON'u. Testler: katalog SRS tablosuyla birebir.
 - [ ] **T1.5 Güvenli loglama (NFR-03c).** Yapılandırılmış log + maskeleme filtresi (`Authorization`, `password`, `token`, `access_token`, `api_key` alanları ve Bearer değerleri `***`). Log dosyası `logs/app.log`. Test: maskeleme.
 - [ ] **T1.6 Kriptografi yardımcıları (NFR-03).** Parola: bcrypt maliyet 12. Belirteç şifreleme: AES-256-GCM (rastgele nonce, anahtar `ENCRYPTION_KEY`'den). Testler: tur atma, yanlış anahtarla çözülememe, aynı metnin farklı şifreli çıktısı.
