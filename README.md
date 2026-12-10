@@ -8,6 +8,12 @@ Yazılım Doğrulama ve Geçerleme dersi (2026–2027 Güz) projesi.
 
 | Klasör / dosya | İçerik |
 |---|---|
+| `CLAUDE.md` | Claude Code'un proje hafızası ve çalışma protokolü |
+| `docs/PROGRESS.md` | Nerede kalındı, sıradaki iş |
+| `docs/TASKS.md` | Tüm yapılacaklar ve manuel test kapıları |
+| `docs/ARCHITECTURE.md`, `docs/TESTING.md` | Mimari, kod ve test kuralları |
+| `docs/MANUAL_TESTS.md` | Manuel test adımları ve sonuçları |
+| `docs/DECISIONS.md` | Alınan kararlar |
 | `01_Requirements/` | Project Vision, SRS v1.1 (geliştirmeye esas), User Stories, Use Case Specs, Requirements Review ve inceleme kanıtları |
 | `01_Requirements/src/` | Dokümanların Markdown kaynakları ve diyagramlar |
 | `AIVO_Yardimci_Repolar.pdf` | Kullanılabilecek açık kaynak repoların değerlendirmesi |
@@ -22,7 +28,10 @@ Yazılım Doğrulama ve Geçerleme dersi (2026–2027 Güz) projesi.
 
 ## Çalışma düzeni
 
-1. `main` dalına doğrudan push yapılmaz.
-2. Her iş için ayrı bir dal açılır: `feature/<kısa-ad>`, `fix/<kısa-ad>`.
-3. İş bitince Pull Request açılır ve diğer ekip üyesi inceleyip onaylar.
-4. Commit mesajlarında mümkünse ilgili gereksinim ID'si yazılır (ör. `FR-15: marka profili API`).
+Geliştirme Claude Code ile yürütülür. Claude Code'u bu klasörde açıp **"kaldığımız yerden devam et"** demek yeterlidir; Claude `docs/PROGRESS.md` ve `docs/TASKS.md`'ye bakarak sıradaki görevi bulur.
+
+1. Başlamadan önce `git pull` (Claude bunu kendisi yapar).
+2. Görevler `docs/TASKS.md`'de sırayla ilerler; başlanan görev `👤 Ad` ile sahiplenilir, böylece iki ekip üyesi aynı işe girmez.
+3. Her görev sonunda otomatik kontroller (`scripts/check.sh`) yeşil olmalı; ardından tek commit + push (`main` dalı).
+4. 🧪 işaretli noktalarda Claude durur ve tarayıcıda manuel test ister (`docs/MANUAL_TESTS.md`).
+5. Commit mesajı biçimi: `<tip>: T<id> <özet>` (ör. `feat: T3.1 marka profili API'si`).
