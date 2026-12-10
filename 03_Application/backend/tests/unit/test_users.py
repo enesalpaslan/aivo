@@ -3,7 +3,7 @@
 from datetime import UTC, datetime
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -13,7 +13,8 @@ from app.errors import AppError
 from app.models.notification import Notification
 from app.models.user import User
 from app.security import verify_password
-from app.services.users import create_admin
+from app.services import users as users_service
+from app.services.users import create_admin, create_business_user
 
 T0 = datetime(2026, 6, 1, 9, 0, tzinfo=UTC)
 PASSWORD = "GucluParola1"
@@ -103,3 +104,24 @@ def test_notification_for_existing_user_is_accepted(db: Session, clock: FakeCloc
         )
     )
     db.commit()
+
+
+@pytest.mark.req("FR-01")
+def test_create_business_user(db: Session, clock: FakeClock) -> None:
+    user = create_business_user(db, clock, email="elif@kahveci.test", password=PASSWORD)
+    assert (user.role, user.plan, user.status) == (Role.BUSINESS, Plan.FREE, UserStatus.ACTIVE)
+
+
+@pytest.mark.req("FR-01")
+def test_concurrent_duplicate_maps_to_email_already_exists(
+    db: Session, clock: FakeClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ön kontrolü iki istek aynı anda geçerse benzersizlik kısıtı yine yakalanır."""
+    create_business_user(db, clock, email="elif@kahveci.test", password=PASSWORD)
+    db.commit()
+    monkeypatch.setattr(users_service, "_email_taken", lambda _s, _e: False)
+    with pytest.raises(AppError) as exc:
+        create_business_user(db, clock, email="elif@kahveci.test", password=PASSWORD)
+    assert exc.value.code == "EMAIL_ALREADY_EXISTS"
+    db.rollback()
+    assert db.scalar(select(func.count()).select_from(User)) == 1

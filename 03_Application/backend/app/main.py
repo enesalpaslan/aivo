@@ -17,7 +17,7 @@ from app.db import create_db_engine, make_session_factory
 from app.errors import register_error_handlers
 from app.jobs.worker import BackgroundLoop, JobSystem
 from app.logging import configure_logging
-from app.routers import health
+from app.routers import auth, health
 
 
 @asynccontextmanager
@@ -50,4 +50,5 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.jobs = JobSystem(app.state.session_factory, clock)
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
+    app.include_router(auth.router, prefix="/api")
     return app
