@@ -10,6 +10,7 @@ from app.models.brand_profile import BrandProfile
 from app.models.caption import Caption
 from app.models.job import Job
 from app.models.notification import Notification
+from app.models.post import PublishAttempt, ScheduledPost
 from app.models.project import Scene, VideoProject
 from app.models.render_job import RenderJob
 from app.models.social_account import OAuthState, SocialAccount
@@ -23,8 +24,10 @@ __all__ = [
     "Job",
     "Notification",
     "OAuthState",
+    "PublishAttempt",
     "RenderJob",
     "Scene",
+    "ScheduledPost",
     "SocialAccount",
     "User",
     "VideoProject",

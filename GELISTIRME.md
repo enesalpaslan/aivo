@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | T9.1 Planlı yayın modeli + durum makinesi |
-| Son biten görev | 🧪 MT-07 (Geçti, 2. deneme; D-003 düzeltildi) — Faz 8 tamam |
-| Sıradaki görev | T9.1 Planlı yayın modeli + durum makinesi (Şekil 3) |
+| Şu anki görev | — |
+| Son biten görev | T9.1 Planlı yayın modeli + durum makinesi |
+| Sıradaki görev | T9.2 Yayın planlama (FR-10, SRS 5.3 karar tablosu) |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -58,6 +58,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Sosyal hesaplar (T8.1): model `SocialAccount` + `OAuthState` (`app/models/social_account.py`), servis `services/social_accounts.py` (`begin_connect`, `complete_connect`, `connect_account`, `account_status(account, now)` — durum saklanmaz, Clock ile türetilir). Uçlar `GET /api/social-accounts`, `POST /connect` `{platform}` → `{authorization_url}`, `GET /callback?code&state` (frontend `/sosyal-hesaplar/geri-donus` sayfası çağırır). Belirteç çözmek için `TokenCipher.from_settings`; yayın (T9.x) ACTIVE kontrolünü `account_status` ile yapmalı. **Kullanıcı gözden geçirmeli: K-35.**
 - Hesap kaldırma (T8.2): `DELETE /api/social-accounts/{id}` (204, kalıcı silme). **T9.5 ve T11.2 mutlaka** `services/social_accounts.REMOVAL_HOOKS`'a kanca eklemeli (yayın iptali / seri duraklatma + bildirim; hesap silinmeden önce çalışır). Yayın/seri modellerinde hesap FK'si `ondelete="SET NULL"`, boş bırakılabilir olmalı. **Kullanıcı gözden geçirmeli: K-36.**
 - Sosyal hesaplar ekranı (T8.3): `/sosyal-hesaplar` (`pages/social-accounts/SocialAccountsPage.tsx`) ve platform dönüş sayfası `/sosyal-hesaplar/geri-donus` (`ConnectCallbackPage.tsx`; callback'i tek kez çağırır, başarıda listeye `state.connected` ile döner). Kancalar `api/socialAccounts.ts` (`browser.go` testte taklit edilir). **Onay pencereleri için ortak `components/ConfirmDialog.tsx`** (role=dialog, Escape kapatır) — yayın/seri iptallerinde de bunu kullan.
+- Planlı yayın (T9.1): modeller `app/models/post.py` (`ScheduledPost`, `PublishAttempt`; hesap FK `SET NULL`, platform/kullanıcı adı kopyası). Durum değişikliği **yalnızca** `app/rules/post_states.next_status(status, PostEvent.X)`; `ACTIVE_STATUSES`/`is_active` (SRS 1.3), `SLOT_STATUSES` (BR-06 kapsamı), `failure_outcome(deneme, transient=)` (BR-09: 1/5/15 dk, 4. deneme FAILED). **Kullanıcı gözden geçirmeli: K-37.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -170,7 +171,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 9 — Elle yayın planlama
 
-- [ ] **T9.1 Planlı yayın modeli + durum makinesi (Şekil 3).** 👤 Malik Enes Alpaslan — `ScheduledPost`, `PublishAttempt`. Tüm durumlar (PENDING_APPROVAL, SCHEDULED, RETRY_WAIT, PUBLISHING, PUBLISHED, FAILED, CANCELLED, REJECTED, EXPIRED) ve izinli geçişler tek yerde; "aktif yayın" tanımı (SRS 1.3) yardımcı fonksiyon.
+- [x] **T9.1 Planlı yayın modeli + durum makinesi (Şekil 3).** 👤 Malik Enes Alpaslan — `ScheduledPost`, `PublishAttempt`. Tüm durumlar (PENDING_APPROVAL, SCHEDULED, RETRY_WAIT, PUBLISHING, PUBLISHED, FAILED, CANCELLED, REJECTED, EXPIRED) ve izinli geçişler tek yerde; "aktif yayın" tanımı (SRS 1.3) yardımcı fonksiyon.
 - [ ] **T9.2 Yayın planlama (FR-10, SRS 5.3 karar tablosu).** `POST /api/posts`. Önce sahiplik (404), sonra C1→C7 sırasıyla; ilk sağlanmayan koşulun kodu. Açıklama verilmezse kayıtlı açıklama, o da yoksa boş (→ C7 `CAPTION_INVALID`). Testler: **R1–R8 her kural için en az bir test** + sınırlar: BR-05 14/15 dk ve 43.200/43.201 dk, saniye bileşeni ≠ 0; BR-06 59/60 dk ve hariç tutulan durumlar; BR-04 süre sınırları.
 - [ ] **T9.3 İptal ve yeniden zamanlama (FR-11, BR-08).** `POST /api/posts/{id}/cancel`, `PATCH /api/posts/{id}`. Planlanan − 5 dk sınırı (dâhil), SCHEDULED dışı → `POST_STATE_INVALID`, yeni zamanda BR-05/BR-06 (yayının kendisi hariç).
 - [ ] **T9.4 Yayın listeleme (FR-13a).** `GET /api/posts`: durum, platform, seri, planlanan zaman aralığı filtreleri, sayfa başı 20.

@@ -123,3 +123,25 @@ class AccountStatus(StrEnum):
 
     ACTIVE = "ACTIVE"
     EXPIRED = "EXPIRED"
+
+
+class PostStatus(StrEnum):
+    """Planlı yayın durumu (SRS 5.4 Şekil 3)."""
+
+    PENDING_APPROVAL = "PENDING_APPROVAL"
+    SCHEDULED = "SCHEDULED"
+    RETRY_WAIT = "RETRY_WAIT"
+    PUBLISHING = "PUBLISHING"
+    PUBLISHED = "PUBLISHED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+    REJECTED = "REJECTED"
+    EXPIRED = "EXPIRED"
+
+
+class AttemptResult(StrEnum):
+    """Yayın denemesinin sonucu (SRS 6.4 PublishAttempt.result; BR-09 sınıfları, K-37)."""
+
+    SUCCEEDED = "SUCCEEDED"
+    TRANSIENT_ERROR = "TRANSIENT_ERROR"
+    PERMANENT_ERROR = "PERMANENT_ERROR"
