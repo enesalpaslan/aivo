@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 5 — Video projesi ve senaryo |
-| Şu anki görev | T5.2 Proje oluşturma |
-| Son biten görev | T5.1 Proje ve sahne modelleri + durum makinesi |
-| Sıradaki görev | T5.2 Proje oluşturma |
+| Şu anki görev | — |
+| Son biten görev | T5.2 Proje oluşturma |
+| Sıradaki görev | T5.3 AI ile senaryo üretimi |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -45,6 +45,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Claude in Chrome 10.12.2026 T4.6 kontrolünde bağlı değildi; yerleşik tarayıcıyla devam edildi.
 - Adaptör çağrısı (T4.7): servisler adaptörü **her zaman** `app/adapters/guard.py` üzerinden çağırır: `call_ai(gen.generate_script, topic=..., ...)` (30 sn; `AI_SERVICE_UNAVAILABLE` / `AI_INVALID_OUTPUT`), `call_platform(publisher.upload, ...)` (60 sn; sonuç ya başarı ya `PublishError(error_code, transient)` — BR-09). Testte kısa süre için `timeout_s=` verilebilir. Mock'un döndürdüğü kurala aykırı çıktı (boş başlık vb.) yine servis doğrulamasıyla `AI_INVALID_OUTPUT` olmalı (T5.3).
 - Proje (T5.1): modeller `app/models/project.py` (`VideoProject`, `Scene`; sahne sırası `position` 1'den başlar, `project.scenes` sıralı ve listeden çıkarılan sahne silinir; senaryo başlığı `script_title`). Durum değişikliği **yalnızca** `app/rules/project_states.py` `next_status(status, ProjectEvent.X)` ile (izinsiz geçiş → `PROJECT_STATE_INVALID`). RENDERED → SCRIPT_READY'deki [aktif yayın yok] koşulu servis katmanında (T9.5).
+- Proje oluşturma (T5.2): `POST /api/projects` → 201 + proje (`ProjectOut`, `app/schemas/project.py`). Girdi kuralları `app/rules/project.py` (`validate_project_input`, `duration_bounds` profilden). Kullanıcı gözden geçirmeli: **K-25** (30.0 süresi reddedilir vb.).
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
@@ -122,7 +123,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 5 — Video projesi ve senaryo
 
 - [x] **T5.1 Proje ve sahne modelleri + durum makinesi (Şekil 2).** 👤 Malik Enes Alpaslan — `VideoProject`, `Scene`. Durum geçişleri tek bir yerde tanımlı; izin verilmeyen geçiş → `PROJECT_STATE_INVALID`. Durum geçiş testleri (tüm geçerli ve en az bir geçersiz geçiş).
-- [ ] **T5.2 Proje oluşturma (FR-05, BR-01, BR-02, BR-18).** 👤 Malik Enes Alpaslan — `POST /api/projects`. Testler: konu kırpma sonrası 9/10/500/501, 0/1/3/4 platform ve tekrar eden platform, süre 14/15/en küçük azami/+1 (ör. {YT, TT} → 60/61), tamsayı olmayan süre, ses–dil uyuşmazlığı, marka profili yokken `BRAND_PROFILE_REQUIRED`, geçerli istekte DRAFT.
+- [x] **T5.2 Proje oluşturma (FR-05, BR-01, BR-02, BR-18).** 👤 Malik Enes Alpaslan — `POST /api/projects`. Testler: konu kırpma sonrası 9/10/500/501, 0/1/3/4 platform ve tekrar eden platform, süre 14/15/en küçük azami/+1 (ör. {YT, TT} → 60/61), tamsayı olmayan süre, ses–dil uyuşmazlığı, marka profili yokken `BRAND_PROFILE_REQUIRED`, geçerli istekte DRAFT.
 - [ ] **T5.3 AI ile senaryo üretimi (FR-06a–d, BR-13).** `POST /api/projects/{id}/script`. Marka profili bağlam olarak gider. Çıktı doğrulama (başlık 1–100, 3–8 sahne, anlatım 1–300, görsel 1–200). Yasaklı kelimede en fazla 2 tekrar, sonra `AI_INVALID_OUTPUT`. Zaman aşımı/hata → `AI_SERVICE_UNAVAILABLE`. Hatada proje durumu ve önceki senaryo değişmez (test).
 - [ ] **T5.4 Kendi senaryosunu girme (FR-06e).** `POST /api/projects/{id}/script/manual`. Paragraf bölme kuralları (yalnızca boşluk içeren satır = boş satır, ardışık boş satır tek ayırıcı, kırpma, görsel tanımı = ilk 200 karakter). Testler: metin 49/50/1600/1601, 2/3/8/9 paragraf, 300/301 karakterlik paragraf, yasaklı kelime.
 - [ ] **T5.5 Senaryo düzenleme (FR-07).** `PUT /api/projects/{id}/script`. İzinli durumlar SCRIPT_READY/RENDERED/RENDER_FAILED; RENDERED/RENDER_FAILED → SCRIPT_READY, mevcut video geçersiz. (d) maddesi (aktif yayın kontrolü) yayın modeli olmadığı için burada yapılmaz; **T9.5**'te bağlanır.

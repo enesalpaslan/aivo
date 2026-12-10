@@ -1,0 +1,38 @@
+"""Proje istek/yanıt şemaları. Girdi alanları serviste (BR-01/02/18) denetlenir ki
+tüm hatalı alanlar tek yanıtta dönsün; tür zorlaması yapılmaz (\"30\" ≠ 30)."""
+
+from datetime import datetime
+from typing import Any
+
+from pydantic import BaseModel
+
+
+class ProjectIn(BaseModel):
+    topic: Any = None
+    target_platforms: Any = None
+    language: Any = None
+    voice: Any = None
+    visual_style: Any = None
+    target_duration: Any = None
+
+
+class SceneOut(BaseModel):
+    position: int
+    narration: str
+    visual_description: str
+
+
+class ProjectOut(BaseModel):
+    id: int
+    topic: str
+    target_platforms: list[str]
+    language: str
+    voice: str
+    visual_style: str
+    target_duration: int
+    status: str
+    script_title: str | None
+    scenes: list[SceneOut]
+    video_duration: float | None
+    created_at: datetime
+    updated_at: datetime

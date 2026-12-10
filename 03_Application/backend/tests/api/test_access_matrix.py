@@ -27,6 +27,7 @@ ROLES: dict[tuple[str, str], frozenset[Role]] = {
     ("GET", "/api/auth/me"): BOTH,
     ("GET", "/api/brand-profile"): frozenset({Role.BUSINESS}),
     ("PUT", "/api/brand-profile"): frozenset({Role.BUSINESS}),
+    ("POST", "/api/projects"): frozenset({Role.BUSINESS}),
 }
 EMAILS = {Role.BUSINESS: "elif@kahveci.test", Role.ADMIN: "admin@aivo.test"}
 
