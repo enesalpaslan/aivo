@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | T1.8 Bildirim servisi temeli |
-| Son biten görev | T1.7 Arka plan iş altyapısı |
-| Sıradaki görev | T1.8 Bildirim servisi temeli |
+| Şu anki görev | — |
+| Son biten görev | T1.8 Bildirim servisi temeli |
+| Sıradaki görev | T1.9 Frontend temeli |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -29,6 +29,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Loglama (T1.5): `logging.getLogger("aivo.<modül>")` kullan; `logs/app.log` JSON satırları. Parola/belirteç/API anahtarı adlı alanlar ve `Bearer` değerleri otomatik `***`. Uvicorn'un kendi (maskesiz) log işleyicileri `configure_logging` ile değiştirilir — erişim logunda sorgu dizesindeki `access_token` vb. de maskelenir.
 - Güvenlik (T1.6): `app/security.py` → `hash_password`/`verify_password` (bcrypt 12; testlerde `rounds=4` ile hızlandır), `TokenCipher.from_settings(settings)` ile AES-256-GCM, `new_session_token`/`hash_session_token`. Çözülemeyen şifreli metin `DecryptionError`.
 - Arka plan işleri (T1.7): `app.state.jobs` (`JobSystem`). İş eklemek: `enqueue(session, clock, "tür", payload, run_after=..., dedupe_key=...)` çağıranın işleminde. İşleyici: `jobs.register("tür", fn(session, payload))`; periyodik görev: `jobs.add_tick_task(ad, fn(session, now))`; NFR-06 kurtarması: `jobs.add_recovery_hook(ad, fn(session, now))`. Testlerde thread yok (`background_worker=False`); `jobs.run_pending()` / `drain()` ile senkron çalıştır. İşleyicideki hata işi FAILED yapar ve işleyicinin DB değişikliklerini geri alır — yeniden deneme (BR-09) alan mantığında yazılır.
+- Bildirimler (T1.8): olayı üreten serviste aynı işlem içinde `notify(session, clock, user_id=..., type=NotificationType.X, related_id=...)`. **T2.1'de yapılacak:** `notifications.user_id` için `users.id`'ye yabancı anahtar ekleyen göç (users tablosu henüz yoktu).
 - Testler `tests/conftest.py`'deki `settings` fikstürünü / `make_settings()` kullanır; kabuktaki AIVO ortam değişkenleri otomatik temizlenir.
 - Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
 
@@ -67,7 +68,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T1.5 Güvenli loglama (NFR-03c).** 👤 Malik Enes Alpaslan — Yapılandırılmış log + maskeleme filtresi (`Authorization`, `password`, `token`, `access_token`, `api_key` alanları ve Bearer değerleri `***`). Log dosyası `logs/app.log`. Test: maskeleme.
 - [x] **T1.6 Kriptografi yardımcıları (NFR-03).** 👤 Malik Enes Alpaslan — Parola: bcrypt maliyet 12. Belirteç şifreleme: AES-256-GCM (rastgele nonce, anahtar `ENCRYPTION_KEY`'den). Testler: tur atma, yanlış anahtarla çözülememe, aynı metnin farklı şifreli çıktısı.
 - [x] **T1.7 Arka plan iş altyapısı.** 👤 Malik Enes Alpaslan — DB tabanlı `jobs` tablosu + uygulama süreciyle başlayan worker (thread) + en fazla 60 sn'de bir çalışan zamanlayıcı "tick"i (FR-12a). İşin atomik sahiplenilmesi (aynı iş iki kez çalışmaz, FR-12e). Başlangıçta çalışan "kurtarma" kancası (içi NFR-06 fazında dolacak). Testlerde worker senkron çalıştırılabilir.
-- [ ] **T1.8 Bildirim servisi temeli (FR-13b).** 👤 Malik Enes Alpaslan — `Notification` modeli + `notify(user, type, related_id)` servisi; bildirim tipleri enum'u (SRS FR-13b'deki 9 tip). Uç noktalar Faz 14'te.
+- [x] **T1.8 Bildirim servisi temeli (FR-13b).** 👤 Malik Enes Alpaslan — `Notification` modeli + `notify(user, type, related_id)` servisi; bildirim tipleri enum'u (SRS FR-13b'deki 9 tip). Uç noktalar Faz 14'te.
 - [ ] **T1.9 Frontend temeli.** Router, ana yerleşim (üst çubuk + menü), API istemcisi (Bearer başlığı, 401'de girişe yönlendirme, hata kodu → Türkçe mesaj sözlüğü), form alanlarının yanında hata gösterimi (SRS 6.1), yükleniyor/boş/hata durum bileşenleri, tarih gösterimi Europe/Istanbul.
 
 ### Faz 2 — Hesap, giriş ve yetkilendirme
