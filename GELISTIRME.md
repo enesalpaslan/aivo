@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 6 — Video üretimi (render) ve kota |
-| Şu anki görev | — |
+| Şu anki görev | T6.2 Render işi |
 | Son biten görev | T6.1 Kota servisi |
 | Sıradaki görev | T6.2 Render işi (FR-08) |
 | Bekleyen manuel test | — |
@@ -138,7 +138,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 6 — Video üretimi (render) ve kota
 
 - [x] **T6.1 Kota servisi (BR-03).** 👤 Malik Enes Alpaslan — Kullanım = bu takvim ayında (İstanbul, ayın 1'i 00:00) başlatılmış ve başarısız olmamış render işleri (elle + seri). Free 10 / Pro 100. `GET /api/me/quota`. Testler: 9/10/11. iş, başarısız işin sayılmaması, ay geçişi (31 Ocak 23:59 → 1 Şubat 00:00 İstanbul, UTC farkıyla).
-- [ ] **T6.2 Render işi (FR-08).** `POST /api/projects/{id}/render`: durum kontrolü → kota kontrolü → `RenderJob` + proje RENDERING → arka plan işi. İş hattı: her sahne TTS + görsel → birleştirme → RENDERED + gerçek süre; herhangi bir hata veya 10 dk aşımı → RENDER_FAILED + neden. Bildirim: RENDER_SUCCEEDED / RENDER_FAILED.
+- [ ] **T6.2 Render işi (FR-08).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/render`: durum kontrolü → kota kontrolü → `RenderJob` + proje RENDERING → arka plan işi. İş hattı: her sahne TTS + görsel → birleştirme → RENDERED + gerçek süre; herhangi bir hata veya 10 dk aşımı → RENDER_FAILED + neden. Bildirim: RENDER_SUCCEEDED / RENDER_FAILED.
 - [ ] **T6.3 Video servis etme.** `GET /api/projects/{id}/video`: sahiplik kontrolü, tarayıcıda oynatılabilir (Range desteği), geçersiz video için 404/409.
 - [ ] **T6.4 Frontend: Render ve önizleme.** "Videoyu oluştur" butonu, kota göstergesi (ör. 3/10), RENDERING sırasında durum takibi (periyodik sorgu), video oynatıcı, hata nedeni gösterimi, `QUOTA_EXCEEDED` mesajı.
 - [ ] **🧪 MT-05 — Video üretimi ve oynatma (ilk gerçek MP4!)**
