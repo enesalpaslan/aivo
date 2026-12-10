@@ -7,6 +7,9 @@ import { BrandProfilePage } from './pages/brand-profile/BrandProfilePage'
 import { HomePage } from './pages/home/HomePage'
 import { LoginPage } from './pages/login/LoginPage'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
+import { NewProjectPage } from './pages/projects/NewProjectPage'
+import { ProjectDetailPage } from './pages/projects/ProjectDetailPage'
+import { ProjectListPage } from './pages/projects/ProjectListPage'
 import { RegisterPage } from './pages/register/RegisterPage'
 
 /** Girişsiz açılabilen sayfalar; buradayken 401 yönlendirme yapmaz (D-001). */
@@ -44,6 +47,9 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, element: <HomePage /> },
           { path: 'marka-profili', element: <BrandProfilePage /> },
+          { path: 'projeler', element: <ProjectListPage /> },
+          { path: 'projeler/yeni', element: <NewProjectPage /> },
+          { path: 'projeler/:id', element: <ProjectDetailPage /> },
           { path: '*', element: <NotFoundPage /> },
         ],
       },

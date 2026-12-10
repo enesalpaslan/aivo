@@ -76,3 +76,134 @@ export function brandProfileErrors(draft: BrandProfileDraft): Record<string, str
   }
   return errors
 }
+
+// --- Proje ve senaryo (FR-05, FR-06, FR-07, BR-01, BR-02, BR-13, BR-18) ---
+
+export const PROJECT_LIMITS = {
+  topic: [10, 500],
+  platforms: [1, 3],
+  title: [1, 100],
+  scenes: [3, 8],
+  narration: [1, 300],
+  visual: [1, 200],
+  manualText: [50, 1600],
+} as const
+
+export interface ProjectDraft {
+  topic: string
+  target_platforms: string[]
+  language: string
+  voice: string
+  visual_style: string
+  target_duration: string
+}
+
+/** BR-02: [15, seçili platformların azami sürelerinin en küçüğü]; platform yoksa null. */
+export function durationBounds(
+  platforms: string[],
+  maxByPlatform: Record<string, number>,
+  min: number,
+): [number, number] | null {
+  if (!platforms.length) return null
+  return [min, Math.min(...platforms.map((p) => maxByPlatform[p] ?? Infinity))]
+}
+
+export function projectErrors(
+  draft: ProjectDraft,
+  maxByPlatform: Record<string, number>,
+  min: number,
+): Record<string, string> {
+  const errors: Record<string, string> = {}
+  const [tMin, tMax] = PROJECT_LIMITS.topic
+  const topic = chars(draft.topic)
+  if (topic < tMin || topic > tMax) errors.topic = `Konu ${tMin}–${tMax} karakter olmalı.`
+  const [pMin, pMax] = PROJECT_LIMITS.platforms
+  const count = draft.target_platforms.length
+  if (count < pMin || count > pMax) errors.target_platforms = `${pMin}–${pMax} platform seçin.`
+  if (!draft.language) errors.language = 'Dil seçin.'
+  if (!draft.voice) errors.voice = 'Ses seçin.'
+  else if (draft.language && !draft.voice.startsWith(`${draft.language}_`)) {
+    errors.voice = 'Ses, seçilen dille aynı dilde olmalı.'
+  }
+  if (!draft.visual_style) errors.visual_style = 'Görsel stil seçin.'
+  const bounds = durationBounds(draft.target_platforms, maxByPlatform, min)
+  const duration = Number(draft.target_duration)
+  if (!/^\d+$/.test(draft.target_duration.trim()) || !Number.isInteger(duration)) {
+    errors.target_duration = 'Süreyi tam saniye olarak girin.'
+  } else if (bounds && (duration < bounds[0] || duration > bounds[1])) {
+    errors.target_duration = `Seçilen platformlar için süre ${bounds[0]}–${bounds[1]} saniye olmalı.`
+  } else if (!bounds && duration < min) {
+    errors.target_duration = `Süre en az ${min} saniye olmalı.`
+  }
+  return errors
+}
+
+/** FR-06e: boş satırlar (yalnızca boşluk içerenler dâhil) paragraf ayırıcıdır. */
+export function splitParagraphs(text: string): string[] {
+  return text
+    .split(/\r?\n(?:[^\S\r\n]*\r?\n)+/)
+    .map((p) => p.trim())
+    .filter(Boolean)
+}
+
+export function manualScriptErrors(title: string, text: string): Record<string, string> {
+  const errors: Record<string, string> = {}
+  const [hMin, hMax] = PROJECT_LIMITS.title
+  const titleLength = chars(title)
+  if (titleLength < hMin || titleLength > hMax)
+    errors.title = `Başlık ${hMin}–${hMax} karakter olmalı.`
+  const [mMin, mMax] = PROJECT_LIMITS.manualText
+  const [sMin, sMax] = PROJECT_LIMITS.scenes
+  const paragraphs = splitParagraphs(text)
+  const length = chars(text)
+  if (length < mMin || length > mMax) errors.text = `Metin ${mMin}–${mMax} karakter olmalı.`
+  else if (paragraphs.length < sMin || paragraphs.length > sMax) {
+    errors.text = `Metni boş satırlarla ${sMin}–${sMax} paragrafa ayırın (şu an ${paragraphs.length}).`
+  } else if (paragraphs.some((p) => [...p].length > PROJECT_LIMITS.narration[1])) {
+    errors.text = `Her paragraf en fazla ${PROJECT_LIMITS.narration[1]} karakter olabilir.`
+  }
+  return errors
+}
+
+export function scriptErrors(script: {
+  title: string
+  scenes: { narration: string; visual_description: string }[]
+}): Record<string, string> {
+  const errors: Record<string, string> = {}
+  const [hMin, hMax] = PROJECT_LIMITS.title
+  const titleLength = chars(script.title)
+  if (titleLength < hMin || titleLength > hMax)
+    errors.title = `Başlık ${hMin}–${hMax} karakter olmalı.`
+  const [sMin, sMax] = PROJECT_LIMITS.scenes
+  if (script.scenes.length < sMin || script.scenes.length > sMax) {
+    errors.scenes = `Senaryoda ${sMin}–${sMax} sahne olmalı.`
+  }
+  const [nMin, nMax] = PROJECT_LIMITS.narration
+  const [vMin, vMax] = PROJECT_LIMITS.visual
+  script.scenes.forEach((s, i) => {
+    const n = chars(s.narration)
+    const v = chars(s.visual_description)
+    if (n < nMin || n > nMax)
+      errors[`scenes.${i + 1}.narration`] = `Anlatım ${nMin}–${nMax} karakter olmalı.`
+    if (v < vMin || v > vMax) {
+      errors[`scenes.${i + 1}.visual_description`] =
+        `Görsel tanımı ${vMin}–${vMax} karakter olmalı.`
+    }
+  })
+  return errors
+}
+
+/** Türkçe küçük harfe çevirme (İ→i, I→ı); uzunluğu korur (K-19). */
+export function trFold(text: string): string {
+  return text.replace(/İ/g, 'i').replace(/I/g, 'ı').toLocaleLowerCase('tr-TR')
+}
+
+/** BR-13 / K-19: yasaklı kelimeyle **başlayan** kelimeler (AC-12.5'te işaretlemek için). */
+export function bannedWordsIn(text: string, banned: string[]): string[] {
+  const words = text.match(/[\p{L}\p{N}]+/gu) ?? []
+  const folded = banned.map(trFold)
+  return words.filter((w) => {
+    const fw = trFold(w)
+    return folded.some((b) => fw.startsWith(b))
+  })
+}

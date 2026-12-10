@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { useEffect, useState } from 'react'
 import { RouterProvider, type createBrowserRouter } from 'react-router'
 import { setUnauthorizedHandler } from './api/client'
+import { shouldRetry } from './api/retry'
 import { ME_KEY } from './auth/session'
 import { PUBLIC_PATHS } from './routes'
 
@@ -9,7 +10,12 @@ type AppRouter = ReturnType<typeof createBrowserRouter>
 
 function App({ router }: { router: AppRouter }) {
   const [queryClient] = useState(
-    () => new QueryClient({ defaultOptions: { queries: { refetchOnWindowFocus: false } } }),
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: { refetchOnWindowFocus: false, retry: shouldRetry },
+        },
+      }),
   )
 
   useEffect(() => {

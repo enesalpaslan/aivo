@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 5 — Video projesi ve senaryo |
-| Şu anki görev | T5.7 Frontend: proje ekranları |
-| Son biten görev | T5.6 Proje listeleme ve detay |
-| Sıradaki görev | T5.7 Frontend: Proje oluşturma, senaryo, düzenleme |
+| Şu anki görev | — |
+| Son biten görev | T5.7 Frontend: proje ekranları |
+| Sıradaki görev | 🧪 MT-04 Proje, AI senaryo, elle senaryo ve düzenleme |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -48,6 +48,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Proje oluşturma (T5.2): `POST /api/projects` → 201 + proje (`ProjectOut`, `app/schemas/project.py`). Girdi kuralları `app/rules/project.py` (`validate_project_input`, `duration_bounds` profilden). Kullanıcı gözden geçirmeli: **K-25** (30.0 süresi reddedilir vb.).
 - Senaryo (T5.3): kurallar `app/rules/script.py` (`normalize_script`, `script_errors` → `title`/`scenes`/`scenes.<i>.narration` alan anahtarları, `banned_word_fields`); kayıt `app/services/scripts.py` `save_script` (önceki sahneleri siler). T5.4/T5.5 bunları yeniden kullanmalı (T5.4: `manual_script`, `split_paragraphs`; hata alanları `title`/`text`, K-27). T5.5 düzenleme: `services/scripts.edit_script` (K-28; FR-07d aktif yayın kontrolü T9.5'te buraya eklenecek). Proje sahipliği `services/projects.get_project` (başkasınınki 404). Kullanıcı gözden geçirmeli: **K-26**.
 - Proje API özeti (T5.2–T5.6, frontend için): `POST /api/projects` (201), `GET /api/projects?status&platform&created_from&created_to&page` → `{items, page, page_size, total}` (K-29), `GET /api/projects/{id}` (sahnelerle), `POST /{id}/script` (AI), `POST /{id}/script/manual` `{title, text}`, `PUT /{id}/script` `{title, scenes:[{narration, visual_description}]}`. Hata alanları: K-25…K-28.
+- Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). Tarayıcı kontrolü MT-04'te yapılacak.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
@@ -130,7 +131,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T5.4 Kendi senaryosunu girme (FR-06e).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/script/manual`. Paragraf bölme kuralları (yalnızca boşluk içeren satır = boş satır, ardışık boş satır tek ayırıcı, kırpma, görsel tanımı = ilk 200 karakter). Testler: metin 49/50/1600/1601, 2/3/8/9 paragraf, 300/301 karakterlik paragraf, yasaklı kelime.
 - [x] **T5.5 Senaryo düzenleme (FR-07).** 👤 Malik Enes Alpaslan — `PUT /api/projects/{id}/script`. İzinli durumlar SCRIPT_READY/RENDERED/RENDER_FAILED; RENDERED/RENDER_FAILED → SCRIPT_READY, mevcut video geçersiz. (d) maddesi (aktif yayın kontrolü) yayın modeli olmadığı için burada yapılmaz; **T9.5**'te bağlanır.
 - [x] **T5.6 Proje listeleme ve detay (FR-13a).** 👤 Malik Enes Alpaslan — `GET /api/projects` (durum, platform, tarih aralığı filtreleri; en yeniden eskiye; sayfa başı 20), `GET /api/projects/{id}`.
-- [ ] **T5.7 Frontend: Proje oluşturma, senaryo, düzenleme.** 👤 Malik Enes Alpaslan — Proje oluşturma formu (dil seçimine göre ses listesi filtrelenir), proje detay sayfası, "AI ile senaryo üret" / "Kendi senaryomu gir" seçenekleri, sahne düzenleyici (ekle, sil, sırala, karakter sayaçları), proje listesi.
+- [x] **T5.7 Frontend: Proje oluşturma, senaryo, düzenleme.** 👤 Malik Enes Alpaslan — Proje oluşturma formu (dil seçimine göre ses listesi filtrelenir), proje detay sayfası, "AI ile senaryo üret" / "Kendi senaryomu gir" seçenekleri, sahne düzenleyici (ekle, sil, sırala, karakter sayaçları), proje listesi.
 - [ ] **🧪 MT-04 — Proje oluşturma, AI senaryo, elle senaryo ve düzenleme**
 
 ### Faz 6 — Video üretimi (render) ve kota

@@ -44,3 +44,33 @@ export const MODA_PROFILE = {
   cta: 'Siparişler için profildeki linke tıklayın',
   banned_words: ['ucuz'],
 }
+
+const SCENES = [1, 2, 3, 4].map((i) => ({
+  position: i,
+  narration: `Sahne ${i} anlatımı`,
+  visual_description: `Görsel ${i}`,
+}))
+
+export const DRAFT_PROJECT = {
+  id: 7,
+  topic: 'Filtre kahve nasıl demlenir?',
+  target_platforms: ['INSTAGRAM_REELS', 'TIKTOK'],
+  language: 'TR',
+  voice: 'TR_FEMALE',
+  visual_style: 'MINIMAL',
+  target_duration: 45,
+  status: 'DRAFT',
+  script_title: null as string | null,
+  scenes: [] as typeof SCENES,
+  video_duration: null,
+  created_at: '2026-12-11T07:00:00Z',
+  updated_at: '2026-12-11T07:00:00Z',
+}
+
+export const READY_PROJECT = {
+  ...DRAFT_PROJECT,
+  status: 'SCRIPT_READY',
+  script_title: 'Filtre kahve rehberi',
+  scenes: SCENES,
+  updated_at: '2026-12-11T07:05:00Z',
+}
