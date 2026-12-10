@@ -34,6 +34,7 @@ Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullan�
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
 | 10.12.2026 | Claude (Chrome) | Kaldı | Hazırlıkta: tarayıcıda önceki denemeden kalan geçersiz belirteçle `/kayit` açılınca `/giris`'e yönlendi → D-001. Adımlara geçilmedi; düzeltme T2.F1. |
+| 10.12.2026 | Claude (Chrome) | Geçti | D-001 koşulu (geçersiz belirteçle /kayit) artık açık kalıyor. 1: alan yanında Türkçe parola hatası · 2: kayıt → Pano, giriş yapılmış · 3: büyük harfli e-posta → "…zaten var" · 4: 5. denemede "Hesap 15 dakika kilitlendi", 6. denemede doğru parola reddedildi (API 423, DB kilitli) · 5: demo yönetici → /yonetim, yalnızca "Hesaplar" menüsü; /projeler → /yonetim. Konsol hatasız. Kanıt: `evidence/MT-02_kayit-giris.md` |
 
 ## MT-03 — Marka profili
 1. Yeni hesapla giriş → marka profili ekranına yönlendirilirsin.

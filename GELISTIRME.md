@@ -8,11 +8,11 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 2 — Hesap ve kimlik doğrulama |
-| Şu anki görev | 🧪 MT-02 (2. deneme) |
-| Son biten görev | T2.6 Demo veri betiği |
-| Sıradaki görev | 🧪 MT-02 |
-| Bekleyen manuel test | MT-02 |
+| Aktif faz | Faz 3 — Marka profili |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-02 (Faz 2 tamamlandı) |
+| Sıradaki görev | T3.1 Marka profili API'si |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -32,8 +32,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Bildirimler (T1.8): olayı üreten serviste aynı işlem içinde `notify(session, clock, user_id=..., type=NotificationType.X, related_id=...)`. Bildirim artık var olan bir kullanıcıya bağlı olmalı (yabancı anahtar, T2.1'de eklendi); testlerde önce `User` oluştur.
 - Frontend (T1.9): sunucu verisi yalnızca TanStack Query + `apiFetch` (`src/api/client.ts`) ile; hata → `ApiError` (`.message` Türkçe, `.fieldMessage(alan)`), formlarda `<FormField error={err}>`. Yeni ekran: `src/pages/<ad>/` + `src/routes.tsx`. Tarih: `formatDateTime`, `istanbulInputToUtcIso`. Menüdeki henüz olmayan sayfalar şimdilik "Sayfa bulunamadı" gösterir. Hata sözlüğü testi SRS.md'yi `?raw` ile okur.
 - Kullanıcı (T2.1): e-posta küçük harfle saklanır (`normalize_email`); kurallar `app/rules/account.py` (`is_valid_email`, `is_valid_password` — BR-11). Kayıt (T2.2): `create_business_user`; yanıt 201 + `UserOut` (K-15, kullanıcı gözden geçirmeli). Giriş/çıkış (T2.3): `services/auth` (`login`, `resolve_session`, `logout`), tablo `auth_sessions` (belirteç özeti); `app/deps.py` → `current_session` (401). **Yetkilendirme (T2.4):** her yeni uç nokta `require_business` / `require_admin` / `current_user` kullanır ve `tests/api/test_access_matrix.py` içindeki `ROLES` tablosuna yazılır (yazılmazsa test kırmızı). Başka hesabın kaydı: `get_owned_or_404(db, Model, id, user)`. API testlerinde kullanıcı/belirteç: `tests/factories.py` (`add_user`, `auth_header`). BR-10 ayrıntıları K-16 (kullanıcı gözden geçirmeli). `services/auth` hata yanıtından önce açıkça commit eder (sayaç kalıcı olsun diye).
-- Frontend oturum (T2.5): `auth/session.ts` (`useCurrentUser`, `useLogin`, `useLogout`, `homeFor`), rota korumaları `auth/RequireRole.tsx` (BUSINESS → `/`, ADMIN → `/yonetim`), menüler `components/menus.ts`, istemci doğrulama `lib/validation.ts`. Testlerde fetch taklidi: `src/test/fetchMock.ts` (`mockApi`, `apiError`). Ön deneme: MT-02'nin 5 adımı geçici veritabanıyla Chrome'da geçti (10.12.2026); resmî MT-02 T2.6 demo verisiyle koşulacak.
+- Frontend oturum (T2.5): `auth/session.ts` (`useCurrentUser`, `useLogin`, `useLogout`, `homeFor`), rota korumaları `auth/RequireRole.tsx` (BUSINESS → `/`, ADMIN → `/yonetim`), menüler `components/menus.ts`, istemci doğrulama `lib/validation.ts`. Testlerde fetch taklidi: `src/test/fetchMock.ts` (`mockApi`, `apiError`).
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
+- MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
 - 10.12.2026: T2.3 sırasında `tools/check.sh` bir kez pytest'i kırmızı gösterdi, sonraki 7 koşuda tekrar etmedi (nedeni bulunamadı). Tekrar görülürse kararsız (flaky) test olarak incele.
 - Testler `tests/conftest.py`'deki `settings` fikstürünü / `make_settings()` kullanır; kabuktaki AIVO ortam değişkenleri otomatik temizlenir.
@@ -86,7 +87,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T2.5 Frontend: Kayıt / Giriş / Çıkış.** 👤 Malik Enes Alpaslan — Formlar, istemci tarafı ön doğrulama (sunucu yine doğrular), hata mesajları alan yanında, kilit mesajı, rol bazlı yönlendirme (BUSINESS → Pano, ADMIN → Yönetim), korumalı rotalar.
 - [x] **T2.6 Demo veri betiği (ilk sürüm).** 👤 Malik Enes Alpaslan — `tools/seed_demo.py`: 1 admin, 1 işletme kullanıcısı (kurgusal "Elif'in Kahvecisi"). Test parolaları `.env.example`'daki `DEMO_*` değişkenlerinden okunur; README'de yazılı. Her fazda gerekirse genişletilir.
 - [x] **T2.F1 — Düzelt D-001: geçersiz belirteçle herkese açık sayfa girişe atıyor.** 👤 Malik Enes Alpaslan — 401 işleyicisi `/giris` ve `/kayit`'te yönlendirme yapmamalı, yalnızca belirteci silmeli. Önce sorunu yakalayan frontend testi.
-- [ ] **🧪 MT-02 — Kayıt, giriş, çıkış ve hesap kilitleme**
+- [x] **🧪 MT-02 — Kayıt, giriş, çıkış ve hesap kilitleme**
 
 ### Faz 3 — Marka profili
 
@@ -236,6 +237,11 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ## 4. Oturum günlüğü
 
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
+
+### 10.12.2026 (5) — Malik Enes Alpaslan (Claude, /loop)
+- **Faz 2 tamamlandı:** T2.1 kullanıcı + create-admin, T2.2 kayıt, T2.3 giriş/çıkış/kilit, T2.4 yetkilendirme + NFR-04 erişim matrisi, T2.5 ekranlar, T2.6 demo veri, 🧪 MT-02 (2. denemede geçti).
+- İlk hata kaydı D-001 (geçersiz belirteçle /kayit → /giris) MT-02'de bulundu, T2.F1'de düzeltildi ve doğrulandı.
+- Gözden geçirilecek varsayımlar: K-15 (kayıt yanıtı), K-16 (BR-10 ayrıntıları), K-17 (/api/auth/me).
 
 ### 10.12.2026 (4) — Malik Enes Alpaslan (Claude, /loop)
 - T0.8 Chrome bağlandı; **Faz 1 tamamlandı**: T1.2 veritabanı, T1.3 saat, T1.4 hata kataloğu, T1.5 maskeli loglama, T1.6 kriptografi, T1.7 arka plan işleri, T1.8 bildirimler, T1.9 frontend iskeleti.
