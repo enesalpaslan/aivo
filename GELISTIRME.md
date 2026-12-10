@@ -8,8 +8,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 8 — Sosyal medya hesabı bağlama |
-| Şu anki görev | — |
+| Aktif faz | Faz 9 — Elle yayın planlama |
+| Şu anki görev | T9.1 Planlı yayın modeli + durum makinesi |
 | Son biten görev | 🧪 MT-07 (Geçti, 2. deneme; D-003 düzeltildi) — Faz 8 tamam |
 | Sıradaki görev | T9.1 Planlı yayın modeli + durum makinesi (Şekil 3) |
 | Bekleyen manuel test | — |
@@ -170,7 +170,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 9 — Elle yayın planlama
 
-- [ ] **T9.1 Planlı yayın modeli + durum makinesi (Şekil 3).** `ScheduledPost`, `PublishAttempt`. Tüm durumlar (PENDING_APPROVAL, SCHEDULED, RETRY_WAIT, PUBLISHING, PUBLISHED, FAILED, CANCELLED, REJECTED, EXPIRED) ve izinli geçişler tek yerde; "aktif yayın" tanımı (SRS 1.3) yardımcı fonksiyon.
+- [ ] **T9.1 Planlı yayın modeli + durum makinesi (Şekil 3).** 👤 Malik Enes Alpaslan — `ScheduledPost`, `PublishAttempt`. Tüm durumlar (PENDING_APPROVAL, SCHEDULED, RETRY_WAIT, PUBLISHING, PUBLISHED, FAILED, CANCELLED, REJECTED, EXPIRED) ve izinli geçişler tek yerde; "aktif yayın" tanımı (SRS 1.3) yardımcı fonksiyon.
 - [ ] **T9.2 Yayın planlama (FR-10, SRS 5.3 karar tablosu).** `POST /api/posts`. Önce sahiplik (404), sonra C1→C7 sırasıyla; ilk sağlanmayan koşulun kodu. Açıklama verilmezse kayıtlı açıklama, o da yoksa boş (→ C7 `CAPTION_INVALID`). Testler: **R1–R8 her kural için en az bir test** + sınırlar: BR-05 14/15 dk ve 43.200/43.201 dk, saniye bileşeni ≠ 0; BR-06 59/60 dk ve hariç tutulan durumlar; BR-04 süre sınırları.
 - [ ] **T9.3 İptal ve yeniden zamanlama (FR-11, BR-08).** `POST /api/posts/{id}/cancel`, `PATCH /api/posts/{id}`. Planlanan − 5 dk sınırı (dâhil), SCHEDULED dışı → `POST_STATE_INVALID`, yeni zamanda BR-05/BR-06 (yayının kendisi hariç).
 - [ ] **T9.4 Yayın listeleme (FR-13a).** `GET /api/posts`: durum, platform, seri, planlanan zaman aralığı filtreleri, sayfa başı 20.
