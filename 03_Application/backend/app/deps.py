@@ -5,6 +5,7 @@ Her korumalı uç nokta şu üçünden birini kullanır (tests/api/test_access_m
 - `require_business`  — içerik işlemleri; ADMIN → 403
 - `require_admin`     — yönetim işlemleri; BUSINESS → 403
 Başka hesabın kaynağı `get_owned_or_404` ile 404 olarak görünür (varlık sızmaz).
+Proje/seri oluşturan uçlar ayrıca `require_brand_profile` kullanır (FR-15b, 409).
 """
 
 from typing import Annotated
@@ -17,8 +18,10 @@ from app.db import Base, get_db
 from app.enums import Role, UserStatus
 from app.errors import AppError
 from app.models.auth_session import AuthSession
+from app.models.brand_profile import BrandProfile
 from app.models.user import User
 from app.services.auth import resolve_session
+from app.services.brand_profile import get_profile
 
 
 def bearer_token(request: Request) -> str:
@@ -61,6 +64,20 @@ def require_admin(user: Annotated[User, Depends(current_user)]) -> User:
     if user.role != Role.ADMIN:
         raise AppError("FORBIDDEN")
     return user
+
+
+def require_brand_profile(
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+) -> BrandProfile:
+    """FR-15b: proje/seri oluşturma uçları için — profil yoksa 409 BRAND_PROFILE_REQUIRED.
+
+    Dönen profil o anki değerdir (FR-15d: güncelleme yalnızca sonraki işlemleri etkiler).
+    """
+    profile = get_profile(db, user)
+    if profile is None:
+        raise AppError("BRAND_PROFILE_REQUIRED")
+    return profile
 
 
 def get_owned_or_404[OwnedT: Base](
