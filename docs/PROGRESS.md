@@ -7,15 +7,15 @@
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 0 — Geliştirme ortamı ve proje iskeleti |
-| Şu anki görev | T0.1 [KULLANICI] Araçların kurulumu — kullanıcı kurulum komutlarını çalıştırıyor |
-| Son biten görev | — (planlama tamamlandı) |
-| Sıradaki görev | T0.1 [KULLANICI] Araçların kurulumu |
+| Şu anki görev | T0.2 Monorepo iskeleti |
+| Son biten görev | T0.1 Araçların kurulumu |
+| Sıradaki görev | T0.3 Backend araç zinciri |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## Açık sorunlar ve notlar
 
-- Ortam (10.12.2026): Mac M1, 8 GB RAM. Python 3.15 (Xcode CLT) var; **Node, FFmpeg, uv, Homebrew yok** → T0.1.
+- Ortam (10.12.2026): Mac M1, 8 GB RAM. Homebrew 7.0, Node 26.15, FFmpeg/ffprobe 9.1, uv 0.13 (Homebrew, `/opt/homebrew/bin`), Python 3.12.16 (uv ile). Sistem Python'u 3.15 — **kullanılmaz**, her şey `uv run` ile.
 - Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
 
 ## Oturum günlüğü

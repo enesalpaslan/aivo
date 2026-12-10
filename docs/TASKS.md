@@ -16,7 +16,7 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 
 ## Faz 0 — Geliştirme ortamı ve proje iskeleti
 
-- [ ] **T0.1 [KULLANICI] Araçların kurulumu.** Homebrew (şifre ister), ardından `brew install node ffmpeg uv`. Claude komutları tek tek verir, kullanıcı çalıştırır. Doğrulama: `node -v` (≥ 20), `ffmpeg -version`, `ffprobe -version`, `uv --version`. Python 3.12'yi `uv python install 3.12` ile Claude kurar (sistemdeki 3.15 bazı paketlerle uyumsuz olabilir). 👤 Malik Enes Alpaslan
+- [x] **T0.1 [KULLANICI] Araçların kurulumu.** Homebrew (şifre ister), ardından `brew install node ffmpeg uv`. Claude komutları tek tek verir, kullanıcı çalıştırır. Doğrulama: `node -v` (≥ 20), `ffmpeg -version`, `ffprobe -version`, `uv --version`. Python 3.12'yi `uv python install 3.12` ile Claude kurar (sistemdeki 3.15 bazı paketlerle uyumsuz olabilir). 👤 Malik Enes Alpaslan
 - [ ] **T0.2 Monorepo iskeleti.** `backend/` (uv projesi, `pyproject.toml`, Python 3.12, FastAPI uygulaması, `GET /api/health` → `{"status":"ok"}`), `frontend/` (Vite + React + TypeScript strict), `scripts/`. Klasör yapısı `docs/ARCHITECTURE.md` §2'deki gibi.
 - [ ] **T0.3 Backend araç zinciri.** ruff (lint + format), mypy (temel), pytest, pytest-cov, radon (karmaşıklık), bandit (güvenlik statik analizi). Ayarlar `pyproject.toml`'da. Özel pytest işareti `req` tanımlı (`docs/TESTING.md` §3).
 - [ ] **T0.4 Frontend araç zinciri.** ESLint, Prettier, Vitest + Testing Library, `tsc --noEmit`. Vite dev sunucusu `/api` isteklerini `localhost:8000`'e yönlendirir (proxy).
