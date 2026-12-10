@@ -51,3 +51,25 @@ class UserStatus(StrEnum):
 
     ACTIVE = "ACTIVE"
     SUSPENDED = "SUSPENDED"
+
+
+class Sector(StrEnum):
+    """FR-15a sektör listesi (arayüz etiketleri Türkçe; K-18)."""
+
+    FOOD_BEVERAGE = "FOOD_BEVERAGE"  # Yiyecek-İçecek
+    RETAIL = "RETAIL"  # Perakende
+    BEAUTY_CARE = "BEAUTY_CARE"  # Güzellik-Bakım
+    HEALTH_SPORT = "HEALTH_SPORT"  # Sağlık-Spor
+    REAL_ESTATE = "REAL_ESTATE"  # Emlak
+    EDUCATION = "EDUCATION"  # Eğitim
+    SERVICE = "SERVICE"  # Hizmet
+    OTHER = "OTHER"  # Diğer
+
+
+class Tone(StrEnum):
+    """FR-15a ton listesi."""
+
+    INFORMATIVE = "INFORMATIVE"
+    ENTERTAINING = "ENTERTAINING"
+    PERSUASIVE = "PERSUASIVE"
+    FRIENDLY = "FRIENDLY"
