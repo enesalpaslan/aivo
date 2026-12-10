@@ -14,6 +14,7 @@ import {
 import { ErrorState, LoadingState } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
 import { ManualScriptForm } from './ManualScriptForm'
+import { RenderPanel } from './RenderPanel'
 import { ScriptEditor } from './ScriptEditor'
 
 const CAN_GENERATE = ['DRAFT', 'SCRIPT_READY']
@@ -61,6 +62,8 @@ function ProjectDetail({ project }: { project: Project }) {
         <dt>Oluşturulma</dt>
         <dd>{formatDateTime(project.created_at)}</dd>
       </dl>
+
+      {project.status !== 'DRAFT' && <RenderPanel project={project} />}
 
       {CAN_GENERATE.includes(project.status) && (
         <div className="actions">

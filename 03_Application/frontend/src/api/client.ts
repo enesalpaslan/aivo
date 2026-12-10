@@ -56,8 +56,8 @@ async function toApiError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, 'INTERNAL_ERROR')
 }
 
-export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
-  const headers: Record<string, string> = { Accept: 'application/json' }
+async function send(path: string, options: RequestOptions, accept: string): Promise<Response> {
+  const headers: Record<string, string> = { Accept: accept }
   const token = getToken()
   if (token) headers.Authorization = `Bearer ${token}`
   if (options.body !== undefined) headers['Content-Type'] = 'application/json'
@@ -81,6 +81,17 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     }
     throw err
   }
+  return res
+}
+
+export async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const res = await send(path, options, 'application/json')
   if (res.status === 204) return undefined as T
   return (await res.json()) as T
+}
+
+/** Dosya indirme (ör. video): oturum başlığıyla alır, içeriği Blob olarak döner (K-32). */
+export async function apiBlob(path: string): Promise<Blob> {
+  const res = await send(path, {}, '*/*')
+  return res.blob()
 }

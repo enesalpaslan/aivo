@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 6 — Video üretimi (render) ve kota |
-| Şu anki görev | T6.4 Frontend: Render ve önizleme |
-| Son biten görev | T6.3 Video servis etme |
-| Sıradaki görev | T6.4 Frontend: Render ve önizleme |
-| Bekleyen manuel test | — |
+| Şu anki görev | 🧪 MT-05 tarayıcı testi |
+| Son biten görev | T6.4 Frontend: Render ve önizleme |
+| Sıradaki görev | 🧪 MT-05 Video üretimi ve oynatma |
+| Bekleyen manuel test | MT-05 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -51,6 +51,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Kota (T6.1): `RenderJob` (`app/models/render_job.py`, durum QUEUED/RUNNING/SUCCEEDED/FAILED), `services/quota.py` → `get_quota`, `ensure_quota` (render başlatmadan önce çağır; QUOTA_EXCEEDED). `GET /api/me/quota` → `{plan, used, limit, period_start}`. **Kullanıcı gözden geçirmeli: K-30.**
 - Render (T6.2): `services/render.py` — `start_render` (durum → kota → RenderJob + RENDERING + `enqueue("render")`), `run_render` (worker; `produce_video` ayrı iş parçacığında, 10 dk sınırı; hata kodları K-31), kayıt `register_render` (`main.py`). Video yolu `project.video_path` media klasörüne göreli (`videos/project_<id>/render_<iş>.mp4`). Proje yanıtında `render_error`. Testte işi çalıştırmak: `client.app.state.jobs.drain()`. Zaman aşımında arka plandaki iş parçacığı bitene kadar çalışmaya devam eder (yetim dosya kalabilir). **Kullanıcı gözden geçirmeli: K-31.**
 - Video (T6.3): `GET /api/projects/{id}/video` (`render.video_file`; Range destekli). Frontend `<video src>` Authorization başlığı gönderemez → `apiFetch` ile blob alıp `URL.createObjectURL` kullan (K-32). **Kullanıcı gözden geçirmeli: K-32.**
+- Render ekranı (T6.4): `pages/projects/RenderPanel.tsx` (DRAFT dışındaki projelerde; kota `useQuota`, `useStartRender`, RENDERING'de `useProject` 3 sn'de bir sorgular — `RENDER_POLL_MS`; oynatıcı `useVideoUrl` → `apiBlob` + `createObjectURL`). Render hata metinleri `RENDER_ERRORS` (K-31 kodları). Testlerde `URL.createObjectURL` taklit edilmeli (jsdom'da yok).
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -142,7 +143,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T6.1 Kota servisi (BR-03).** 👤 Malik Enes Alpaslan — Kullanım = bu takvim ayında (İstanbul, ayın 1'i 00:00) başlatılmış ve başarısız olmamış render işleri (elle + seri). Free 10 / Pro 100. `GET /api/me/quota`. Testler: 9/10/11. iş, başarısız işin sayılmaması, ay geçişi (31 Ocak 23:59 → 1 Şubat 00:00 İstanbul, UTC farkıyla).
 - [x] **T6.2 Render işi (FR-08).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/render`: durum kontrolü → kota kontrolü → `RenderJob` + proje RENDERING → arka plan işi. İş hattı: her sahne TTS + görsel → birleştirme → RENDERED + gerçek süre; herhangi bir hata veya 10 dk aşımı → RENDER_FAILED + neden. Bildirim: RENDER_SUCCEEDED / RENDER_FAILED.
 - [x] **T6.3 Video servis etme.** 👤 Malik Enes Alpaslan — `GET /api/projects/{id}/video`: sahiplik kontrolü, tarayıcıda oynatılabilir (Range desteği), geçersiz video için 404/409.
-- [ ] **T6.4 Frontend: Render ve önizleme.** 👤 Malik Enes Alpaslan — "Videoyu oluştur" butonu, kota göstergesi (ör. 3/10), RENDERING sırasında durum takibi (periyodik sorgu), video oynatıcı, hata nedeni gösterimi, `QUOTA_EXCEEDED` mesajı.
+- [x] **T6.4 Frontend: Render ve önizleme.** 👤 Malik Enes Alpaslan — "Videoyu oluştur" butonu, kota göstergesi (ör. 3/10), RENDERING sırasında durum takibi (periyodik sorgu), video oynatıcı, hata nedeni gösterimi, `QUOTA_EXCEEDED` mesajı.
 - [ ] **🧪 MT-05 — Video üretimi ve oynatma (ilk gerçek MP4!)**
 
 ### Faz 7 — Açıklama ve hashtag

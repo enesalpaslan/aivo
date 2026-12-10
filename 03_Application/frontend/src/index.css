@@ -449,3 +449,16 @@ table.list td {
 .field input[readonly] {
   background: transparent;
 }
+
+.render-panel h2 {
+  margin-top: 0;
+}
+
+video.preview {
+  display: block;
+  width: 100%;
+  max-width: 270px;
+  aspect-ratio: 9 / 16;
+  background: #000;
+  border-radius: 8px;
+}

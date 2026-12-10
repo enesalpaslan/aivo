@@ -1,5 +1,5 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { apiFetch } from './client'
+import { apiBlob, apiFetch } from './client'
 
 export type Platform = 'YOUTUBE_SHORTS' | 'TIKTOK' | 'INSTAGRAM_REELS'
 export type Language = 'TR' | 'EN'
@@ -73,7 +73,27 @@ export interface Project extends ProjectSummary {
   voice: Voice
   scenes: Scene[]
   video_duration: number | null
+  render_error: string | null
 }
+
+export interface Quota {
+  plan: 'FREE' | 'PRO'
+  used: number
+  limit: number
+  period_start: string
+}
+
+/** FR-08f render hata nedenleri (K-31) → kullanıcı metni. */
+export const RENDER_ERRORS: Record<string, string> = {
+  TTS_FAILED: 'Seslendirme üretilemedi.',
+  VISUAL_FAILED: 'Sahne görseli üretilemedi.',
+  COMPOSE_FAILED: 'Sahneler videoya birleştirilemedi.',
+  RENDER_TIMEOUT: 'Video 10 dakika içinde tamamlanamadı.',
+  INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu.',
+}
+
+/** RENDERING sırasında proje durumunun sorgulanma aralığı (ms). */
+export const RENDER_POLL_MS = 3000
 
 export interface ProjectPage {
   items: ProjectSummary[]
@@ -122,6 +142,8 @@ export function useProject(id: number) {
   return useQuery({
     queryKey: projectKey(id),
     queryFn: () => apiFetch<Project>(`/api/projects/${id}`),
+    // Video hazırlanırken durum periyodik sorgulanır (FR-08, T6.4).
+    refetchInterval: (query) => (query.state.data?.status === 'RENDERING' ? RENDER_POLL_MS : false),
   })
 }
 
@@ -167,4 +189,35 @@ export function useEditScript(id: number) {
   return useScriptMutation<EditedScript>(id, (body) =>
     apiFetch<Project>(`/api/projects/${id}/script`, { method: 'PUT', body }),
   )
+}
+
+export const QUOTA_KEY = ['quota'] as const
+
+/** BR-03: bu ayki render kullanımı. */
+export function useQuota() {
+  return useQuery({ queryKey: QUOTA_KEY, queryFn: () => apiFetch<Quota>('/api/me/quota') })
+}
+
+/** FR-08a: render başlat; proje RENDERING döner, kota yeniden sorgulanır. */
+export function useStartRender(id: number) {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: () => apiFetch<Project>(`/api/projects/${id}/render`, { method: 'POST' }),
+    onSuccess: (project) => {
+      queryClient.setQueryData(projectKey(id), project)
+      void queryClient.invalidateQueries({ queryKey: QUOTA_KEY })
+      void queryClient.invalidateQueries({ queryKey: [...PROJECTS_KEY, 'list'] })
+    },
+  })
+}
+
+/** Videoyu indirip oynatılabilir nesne URL'si verir (K-32). `version` değişince yeniden alır. */
+export function useVideoUrl(id: number, version: string | null) {
+  return useQuery({
+    queryKey: [...PROJECTS_KEY, 'video', id, version],
+    queryFn: async () => URL.createObjectURL(await apiBlob(`/api/projects/${id}/video`)),
+    enabled: version !== null,
+    staleTime: Infinity,
+    gcTime: 0,
+  })
 }
