@@ -7,7 +7,7 @@
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | — |
+| Şu anki görev | T1.1 Yapılandırma |
 | Son biten görev | 🧪 MT-01 (geçti) — Faz 0 tamamlandı |
 | Sıradaki görev | T1.1 Yapılandırma |
 | Bekleyen manuel test | — |
