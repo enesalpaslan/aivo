@@ -8,10 +8,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 1 — Çekirdek altyapı |
-| Şu anki görev | T1.9 Frontend temeli |
-| Son biten görev | T1.8 Bildirim servisi temeli |
-| Sıradaki görev | T1.9 Frontend temeli |
+| Aktif faz | Faz 2 — Hesap ve kimlik doğrulama |
+| Şu anki görev | — |
+| Son biten görev | T1.9 Frontend temeli (Faz 1 tamamlandı) |
+| Sıradaki görev | T2.1 Kullanıcı modeli ve yönetici oluşturma |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -30,6 +30,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Güvenlik (T1.6): `app/security.py` → `hash_password`/`verify_password` (bcrypt 12; testlerde `rounds=4` ile hızlandır), `TokenCipher.from_settings(settings)` ile AES-256-GCM, `new_session_token`/`hash_session_token`. Çözülemeyen şifreli metin `DecryptionError`.
 - Arka plan işleri (T1.7): `app.state.jobs` (`JobSystem`). İş eklemek: `enqueue(session, clock, "tür", payload, run_after=..., dedupe_key=...)` çağıranın işleminde. İşleyici: `jobs.register("tür", fn(session, payload))`; periyodik görev: `jobs.add_tick_task(ad, fn(session, now))`; NFR-06 kurtarması: `jobs.add_recovery_hook(ad, fn(session, now))`. Testlerde thread yok (`background_worker=False`); `jobs.run_pending()` / `drain()` ile senkron çalıştır. İşleyicideki hata işi FAILED yapar ve işleyicinin DB değişikliklerini geri alır — yeniden deneme (BR-09) alan mantığında yazılır.
 - Bildirimler (T1.8): olayı üreten serviste aynı işlem içinde `notify(session, clock, user_id=..., type=NotificationType.X, related_id=...)`. **T2.1'de yapılacak:** `notifications.user_id` için `users.id`'ye yabancı anahtar ekleyen göç (users tablosu henüz yoktu).
+- Frontend (T1.9): sunucu verisi yalnızca TanStack Query + `apiFetch` (`src/api/client.ts`) ile; hata → `ApiError` (`.message` Türkçe, `.fieldMessage(alan)`), formlarda `<FormField error={err}>`. Yeni ekran: `src/pages/<ad>/` + `src/routes.tsx`. Tarih: `formatDateTime`, `istanbulInputToUtcIso`. Menüdeki henüz olmayan sayfalar şimdilik "Sayfa bulunamadı" gösterir. Hata sözlüğü testi SRS.md'yi `?raw` ile okur.
 - Testler `tests/conftest.py`'deki `settings` fikstürünü / `make_settings()` kullanır; kabuktaki AIVO ortam değişkenleri otomatik temizlenir.
 - Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
 
@@ -69,7 +70,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T1.6 Kriptografi yardımcıları (NFR-03).** 👤 Malik Enes Alpaslan — Parola: bcrypt maliyet 12. Belirteç şifreleme: AES-256-GCM (rastgele nonce, anahtar `ENCRYPTION_KEY`'den). Testler: tur atma, yanlış anahtarla çözülememe, aynı metnin farklı şifreli çıktısı.
 - [x] **T1.7 Arka plan iş altyapısı.** 👤 Malik Enes Alpaslan — DB tabanlı `jobs` tablosu + uygulama süreciyle başlayan worker (thread) + en fazla 60 sn'de bir çalışan zamanlayıcı "tick"i (FR-12a). İşin atomik sahiplenilmesi (aynı iş iki kez çalışmaz, FR-12e). Başlangıçta çalışan "kurtarma" kancası (içi NFR-06 fazında dolacak). Testlerde worker senkron çalıştırılabilir.
 - [x] **T1.8 Bildirim servisi temeli (FR-13b).** 👤 Malik Enes Alpaslan — `Notification` modeli + `notify(user, type, related_id)` servisi; bildirim tipleri enum'u (SRS FR-13b'deki 9 tip). Uç noktalar Faz 14'te.
-- [ ] **T1.9 Frontend temeli.** 👤 Malik Enes Alpaslan — Router, ana yerleşim (üst çubuk + menü), API istemcisi (Bearer başlığı, 401'de girişe yönlendirme, hata kodu → Türkçe mesaj sözlüğü), form alanlarının yanında hata gösterimi (SRS 6.1), yükleniyor/boş/hata durum bileşenleri, tarih gösterimi Europe/Istanbul.
+- [x] **T1.9 Frontend temeli.** 👤 Malik Enes Alpaslan — Router, ana yerleşim (üst çubuk + menü), API istemcisi (Bearer başlığı, 401'de girişe yönlendirme, hata kodu → Türkçe mesaj sözlüğü), form alanlarının yanında hata gösterimi (SRS 6.1), yükleniyor/boş/hata durum bileşenleri, tarih gösterimi Europe/Istanbul.
 
 ### Faz 2 — Hesap, giriş ve yetkilendirme
 
@@ -229,6 +230,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ## 4. Oturum günlüğü
 
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
+
+### 10.12.2026 (4) — Malik Enes Alpaslan (Claude, /loop)
+- T0.8 Chrome bağlandı; **Faz 1 tamamlandı**: T1.2 veritabanı, T1.3 saat, T1.4 hata kataloğu, T1.5 maskeli loglama, T1.6 kriptografi, T1.7 arka plan işleri, T1.8 bildirimler, T1.9 frontend iskeleti.
+- Gözden geçirilecek varsayımlar: K-13 (405→404), K-14 (uzun parola ön özetleme). Not: küçük düzeltmeler dahil her commit'ten önce `tools/check.sh` (1068ee4'te atlanınca CI kırıldı).
 
 ### 10.12.2026 (3) — Malik Enes Alpaslan
 - Repo aşama numaralı klasör yapısına taşındı (K-10): kod `03_Application/`, betikler `tools/`, TASKS + PROGRESS → `GELISTIRME.md`; 02/04/05/06/07/08 klasörleri ve `Defect_Log.md` açıldı; T17.8 (final rapor) eklendi.
