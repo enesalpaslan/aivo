@@ -3,6 +3,7 @@
 from typing import TYPE_CHECKING, Any
 
 from app.adapters.base import AdapterKind
+from app.adapters.mock.speech import MockSpeechSynthesizer
 from app.adapters.mock.text import MockCaptionGenerator, MockScriptGenerator, MockTopicSuggester
 from app.config import load_platform_profiles
 
@@ -22,8 +23,13 @@ def _topic(f: "AdapterFactory") -> Any:
     return MockTopicSuggester(f.faults)
 
 
+def _speech(f: "AdapterFactory") -> Any:
+    return MockSpeechSynthesizer(f.faults)
+
+
 MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.SCRIPT: _script,
     AdapterKind.CAPTION: _caption,
     AdapterKind.TOPIC: _topic,
+    AdapterKind.SPEECH: _speech,
 }

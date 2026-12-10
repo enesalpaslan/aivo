@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | T4.3 Mock seslendirme |
-| Son biten görev | T4.2 Mock metin adaptörleri |
-| Sıradaki görev | T4.3 Mock seslendirme |
+| Şu anki görev | — |
+| Son biten görev | T4.3 Mock seslendirme |
+| Sıradaki görev | T4.4 Mock görsel |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -38,6 +38,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Marka profili ekranı (T3.4): `pages/brand-profile/`, API kancaları `api/brandProfile.ts` (`useBrandProfile`, `useSaveBrandProfile`, `SECTORS`/`TONES` Türkçe etiketleri), select/textarea için `components/Field.tsx`. Profilsiz hesap Pano'dan `/marka-profili`'ye yönlenir (diğer sayfalar engellenmez; proje/seri uçları zaten 409 verir).
 - Adaptörler (T4.1): arayüzler ve veri tipleri `app/adapters/base.py` (Protocol'ler, `BrandContext`, `Script`…, istisnalar; zaman aşımı sabitleri). Fabrika `app.state.adapters` (`AdapterFactory`; router'da `Depends(get_adapters)`), metin adaptörleri `user` alır (v1.1 için). Yeni mock: `app/adapters/mock/<ad>.py` yaz, `app/adapters/mock/__init__.py`'de bir kurucu fonksiyonla `MOCK_BUILDERS`'a ekle (lambda mypy'de tip hatası veriyor). Mock çağrının başında `faults.text_fault(kind)` (zaman aşımı/5xx fırlatır; INVALID_OUTPUT/BANNED_WORD dönerse çıktıyı boz); sandbox yükleme `faults.check_publish()`. Testlerde `faults` fikstürü. Hata kodu çevirisi servis katmanında (K-20, kullanıcı gözden geçirmeli).
 - Mock metin (T4.2): `app/adapters/mock/text.py` — `MockScriptGenerator` (süre planı `scene_plan`, K-21), `MockCaptionGenerator` (platform profillerini alır), `MockTopicSuggester`; `publish_text(caption)` SRS'teki "yayın metni"ni üretir (BR-07 uzunluk kontrolünde kullanılabilir). Mock'lar geçersiz çıktıyı **döndürür**, doğrulamaz: FR-06b/BR-07/BR-13 kontrolü servis katmanında yazılmalı. K-21 kullanıcı gözden geçirmeli.
+- Mock TTS (T4.3): `app/adapters/mock/speech.py` — sessiz mono 22.050 Hz WAV, süre `speech_duration(text)` = kelime × 0,4 sn (boş metin 1 kelime). INVALID_OUTPUT hatası WAV olmayan dosya + 0 sn döner; render (FR-08) bunu yakalamalı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
@@ -106,7 +107,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 - [x] **T4.1 Adaptör arayüzleri ve fabrika (C-01, SRS 6.3).** 👤 Malik Enes Alpaslan — `ScriptGenerator`, `CaptionGenerator`, `TopicSuggester`, `SpeechSynthesizer`, `VisualProvider`, `PlatformPublisher`, `VideoComposer` arayüzleri (Protocol). Fabrika, yapılandırmaya göre uygulamayı seçer. Fabrika ileride **kullanıcı bazlı** seçim yapabilecek şekilde tasarlanır (v1.1, DECISIONS K-03). Hata enjeksiyonu (zaman aşımı, 5xx, geçersiz çıktı, yasaklı kelime) yapılandırma ve test fikstürüyle açılır.
 - [x] **T4.2 Mock metin adaptörleri.** 👤 Malik Enes Alpaslan — `MockScriptGenerator` (konu + marka profilinden deterministik başlık ve 3–8 sahne; hedef süreye göre sahne sayısı/uzunluğu), `MockCaptionGenerator` (platform metin sınırına uygun açıklama + hashtag), `MockTopicSuggester` (içerik başlığından 5 deterministik konu, hariç tutulanları atlar). Aynı girdi → aynı çıktı testi.
-- [ ] **T4.3 Mock seslendirme (SRS 2.7).** 👤 Malik Enes Alpaslan — Kelime başına 0,4 sn süreli sessiz WAV (Python `wave` modülü). Süre doğrudan hesaplanabilir olmalı (test: 10 kelime → 4,0 sn).
+- [x] **T4.3 Mock seslendirme (SRS 2.7).** 👤 Malik Enes Alpaslan — Kelime başına 0,4 sn süreli sessiz WAV (Python `wave` modülü). Süre doğrudan hesaplanabilir olmalı (test: 10 kelime → 4,0 sn).
 - [ ] **T4.4 Mock görsel.** Pillow ile 1080×1920 PNG: görsel stile göre renk (REALISTIC / ILLUSTRATION / MINIMAL), ortada görsel tanımı metni. Türkçe karakterleri gösteren bir font (repoya lisansı uygun bir font eklenir veya sistem fontu).
 - [ ] **T4.5 Video birleştirici — gerçek FFmpeg (FR-08b–d).** Sahne görüntüsü + sesi + gömülü altyazı (sahne anlatımı), son sahnede CTA metni; çıktı MP4 H.264 + AAC, 1080×1920, 30 fps. Gerçek süre `ffprobe` ile 0,1 sn hassasiyetle. Testler (ffmpeg gerektiren testler `@pytest.mark.ffmpeg`): çözünürlük, fps, codec, süre ≈ sahne sürelerinin toplamı.
 - [ ] **T4.6 Sandbox platform yayıncısı (FR-04, FR-12, X4).** `authorize_url` / `exchange_code` / `upload`. Uygulama içinde sahte bir "platform onay sayfası" (`/sandbox/oauth/...`): kullanıcı "İzin ver"e basınca kod ile geri dönüş. `upload` senaryoları yapılandırılabilir: başarı (sahte gönderi kimliği + URL), geçici hata (5xx, 429, zaman aşımı), kalıcı hata (4xx); test için "sıradaki N çağrı şunu dönsün" kuyruğu.
