@@ -9,6 +9,16 @@ from app.models.auth_session import AuthSession
 from app.models.brand_profile import BrandProfile
 from app.models.job import Job
 from app.models.notification import Notification
+from app.models.project import Scene, VideoProject
 from app.models.user import User
 
-__all__ = ["AuthSession", "Base", "BrandProfile", "Job", "Notification", "User"]
+__all__ = [
+    "AuthSession",
+    "Base",
+    "BrandProfile",
+    "Job",
+    "Notification",
+    "Scene",
+    "User",
+    "VideoProject",
+]

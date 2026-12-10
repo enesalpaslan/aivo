@@ -97,3 +97,13 @@ class VisualStyle(StrEnum):
     REALISTIC = "REALISTIC"
     ILLUSTRATION = "ILLUSTRATION"
     MINIMAL = "MINIMAL"
+
+
+class ProjectStatus(StrEnum):
+    """Video projesi durumu (SRS 5.4 Şekil 2)."""
+
+    DRAFT = "DRAFT"
+    SCRIPT_READY = "SCRIPT_READY"
+    RENDERING = "RENDERING"
+    RENDERED = "RENDERED"
+    RENDER_FAILED = "RENDER_FAILED"
