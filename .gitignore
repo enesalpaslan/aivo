@@ -1,0 +1,42 @@
+# macOS
+.DS_Store
+
+# Gizli bilgiler (SRS C-02: depoda API anahtarı / parola / token olmamalı)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node / frontend
+node_modules/
+dist/
+build/
+.vite/
+coverage/
+
+# Uygulama çıktıları (üretilen videolar, ses, görseller, yerel veritabanı, loglar)
+media/
+storage/
+*.mp4
+*.wav
+*.mp3
+*.sqlite3
+*.db
+logs/
+*.log
+
+# Editör
+.vscode/
+.idea/

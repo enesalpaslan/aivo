@@ -1,0 +1,16 @@
+digraph project_states {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.8, ranksep=0.6];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#e6eef5", color="#0b3d63"];
+  edge  [fontname="Helvetica", fontsize=9];
+  start [shape=point, width=0.15, fillcolor=black];
+  start -> DRAFT [label="proje oluştur"];
+  DRAFT -> SCRIPT_READY [label="senaryo üretimi\nbaşarılı"];
+  DRAFT -> DRAFT [label="senaryo üretimi\nbaşarısız"];
+  SCRIPT_READY -> SCRIPT_READY [label="senaryo düzenle /\nyeniden üret"];
+  SCRIPT_READY -> RENDERING [label="render başlat\n[kota uygun]"];
+  RENDERING -> RENDERED [label="render başarılı"];
+  RENDERING -> RENDER_FAILED [label="render hatası /\nzaman aşımı /\nyeniden başlatma"];
+  RENDER_FAILED -> RENDERING [label="yeniden render\n[kota uygun]"];
+  RENDER_FAILED -> SCRIPT_READY [label="senaryo düzenle"];
+  RENDERED -> SCRIPT_READY [label="senaryo düzenle\n[aktif yayın yok]"];
+}

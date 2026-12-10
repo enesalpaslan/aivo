@@ -1,0 +1,12 @@
+digraph series_states {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.7, ranksep=1.2];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#e6eef5", color="#0b3d63"];
+  edge  [fontname="Helvetica", fontsize=9];
+  start [shape=point, width=0.15, fillcolor=black];
+  start -> PAUSED [label="seri oluştur"];
+  PAUSED -> ACTIVE [label="aktifleştir\n[kuyruk ≥ 1, hesap ACTIVE,\nseri limiti uygun,\nsaat çakışması yok]"];
+  ACTIVE -> PAUSED [label="kullanıcı duraklatır /\nsistem duraklatır\n(kuyruk boş, kota dolu,\nhesap kullanılamaz,\nplan düşürme, askıya alma)\n— kendiliğinden devam etmez"];
+  ACTIVE -> STOPPED [label="durdur"];
+  PAUSED -> STOPPED [label="durdur"];
+  STOPPED [fillcolor="#eeeeee", color="#666666"];
+}

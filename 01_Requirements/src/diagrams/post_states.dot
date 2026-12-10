@@ -1,0 +1,27 @@
+digraph post_states {
+  graph [rankdir=TB, fontname="Helvetica", nodesep=0.8, ranksep=0.6];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#e6eef5", color="#0b3d63"];
+  edge  [fontname="Helvetica", fontsize=9];
+  start  [shape=point, width=0.15, fillcolor=black];
+  start2 [shape=point, width=0.15, fillcolor=black];
+  start  -> SCHEDULED [label="elle planla [karar tablosu: kabul]\nveya seri üretimi (AUTO_PUBLISH)"];
+  start2 -> PENDING_APPROVAL [label="seri üretimi\n(MANUAL_APPROVAL)"];
+  PENDING_APPROVAL -> SCHEDULED [label="onayla\n[≥ 60 dk önce]"];
+  PENDING_APPROVAL -> REJECTED [label="reddet"];
+  PENDING_APPROVAL -> EXPIRED [label="60 dk kala\nonaylanmadı"];
+  PENDING_APPROVAL -> CANCELLED [label="sistem iptali /\nseri durduruldu"];
+  SCHEDULED -> SCHEDULED [label="yeniden zamanla\n[≥ 5 dk önce]"];
+  SCHEDULED -> CANCELLED [label="iptal [≥ 5 dk önce]\nveya sistem iptali"];
+  SCHEDULED -> PUBLISHING [label="zamanı geldi"];
+  PUBLISHING -> PUBLISHED [label="yükleme başarılı"];
+  PUBLISHING -> RETRY_WAIT [label="geçici hata\n[deneme < 4]"];
+  RETRY_WAIT -> PUBLISHING [label="bekleme süresi doldu"];
+  RETRY_WAIT -> CANCELLED [label="sistem iptali\n(hesap kaldırıldı /\nkullanıcı askıya alındı)"];
+  PUBLISHING -> FAILED [label="kalıcı hata veya\n4. deneme başarısız\nveya yeniden başlatma"];
+  PUBLISHED [fillcolor="#dff3e4", color="#1e7b34"];
+  FAILED [fillcolor="#fde2e1", color="#b42318"];
+  CANCELLED [fillcolor="#eeeeee", color="#666666"];
+  REJECTED [fillcolor="#eeeeee", color="#666666"];
+  EXPIRED [fillcolor="#eeeeee", color="#666666"];
+  PENDING_APPROVAL [fillcolor="#fff8e6", color="#b7791f"];
+}

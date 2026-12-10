@@ -1,0 +1,37 @@
+digraph use_cases {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.25, ranksep=1.3, newrank=true];
+  node  [fontname="Helvetica", fontsize=11];
+  edge  [fontname="Helvetica", fontsize=9, arrowhead=none, color="#444444"];
+
+  admin   [shape=box, style="rounded", label="«aktör»\nSistem Yöneticisi"];
+  biz     [shape=box, style="rounded", label="«aktör»\nİşletme Kullanıcısı"];
+
+  subgraph cluster_sys {
+    label="AIVO"; fontname="Helvetica-Bold"; fontsize=12; style="rounded"; color="#0b3d63";
+    node [shape=ellipse, style=filled, fillcolor="#e6eef5", color="#0b3d63", width=2.6];
+    uc1 [label="UC-01\nSosyal medya hesabı bağla"];
+    uc2 [label="UC-02\nProje oluştur ve\nsenaryo hazırla"];
+    uc3 [label="UC-03\nVideo render et"];
+    uc4 [label="UC-04\nElle yayın planla"];
+    uc7 [label="UC-07\nİçerik serisi kur\nve aktifleştir"];
+    uc9 [label="UC-09\nSeri videosunu\nonayla / reddet"];
+    uc8 [label="UC-08\nSeri videosunu\notomatik üret"];
+    uc5 [label="UC-05\nPlanlı yayını\notomatik yayınla"];
+    uc6 [label="UC-06\nHesabı askıya al"];
+  }
+
+  ai    [shape=box, style="rounded", label="«aktör»\nAI Servisi"];
+  sched [shape=box, style="rounded", label="«aktör»\nZamanlayıcı"];
+  plat  [shape=box, style="rounded", label="«aktör»\nSosyal Medya\nPlatform API"];
+
+  {rank=same; admin; biz;}
+  {rank=same; uc1; uc2; uc3; uc4; uc7; uc9; uc8; uc5; uc6;}
+  {rank=same; ai; sched; plat;}
+
+  biz -> uc1; biz -> uc2; biz -> uc3; biz -> uc4; biz -> uc7; biz -> uc9;
+  admin -> uc6;
+  uc2 -> ai; uc3 -> ai; uc7 -> ai; uc8 -> ai;
+  uc8 -> sched; uc5 -> sched;
+  uc1 -> plat; uc5 -> plat;
+  uc8 -> uc9 [style=dashed, arrowhead=vee, label="onay modunda\nbaşlatır", constraint=false];
+}

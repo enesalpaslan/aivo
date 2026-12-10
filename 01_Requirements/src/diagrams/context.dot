@@ -1,0 +1,30 @@
+digraph context {
+  graph [rankdir=LR, fontname="Helvetica", nodesep=0.5, ranksep=1.1, bgcolor="white"];
+  node  [fontname="Helvetica", fontsize=11, shape=box, style="rounded,filled", fillcolor="#e6eef5", color="#0b3d63"];
+  edge  [fontname="Helvetica", fontsize=9, color="#444444"];
+
+  creator [label="İşletme Kullanıcısı", shape=box, fillcolor="#ffffff"];
+  admin   [label="Sistem Yöneticisi", fillcolor="#ffffff"];
+
+  subgraph cluster_aivo {
+    label="AIVO"; fontname="Helvetica-Bold"; fontsize=12; color="#0b3d63"; style="rounded";
+    web  [label="Web Arayüzü"];
+    api  [label="REST API\n(iş kuralları, doğrulama,\nmarka profili)"];
+    jobs [label="İş Kuyruğu\n(render, seri üretimi, yayın)"];
+    sched[label="Zamanlayıcı"];
+    db   [label="Veritabanı", shape=cylinder];
+    fs   [label="Medya Deposu", shape=cylinder];
+    web -> api; api -> db; api -> jobs; sched -> jobs; jobs -> db; jobs -> fs;
+  }
+
+  ai   [label="AI Servisi\n(LLM, TTS, görsel)\n«adaptör / mock»", fillcolor="#fff8e6", color="#b7791f"];
+  plat [label="Sosyal Medya Platform API\n(YouTube, TikTok, Instagram)\n«adaptör / sandbox»", fillcolor="#fff8e6", color="#b7791f"];
+  ff   [label="FFmpeg", fillcolor="#fff8e6", color="#b7791f"];
+
+  creator -> web; admin -> web;
+  api -> ai [label="senaryo, açıklama,\nkonu önerisi"];
+  jobs -> ai [label="ses, görsel"];
+  jobs -> ff [label="birleştirme"];
+  jobs -> plat [label="video yükleme"];
+  api -> plat [label="OAuth bağlama"];
+}
