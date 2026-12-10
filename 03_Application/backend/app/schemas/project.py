@@ -46,3 +46,25 @@ class ProjectOut(BaseModel):
     video_duration: float | None
     created_at: datetime
     updated_at: datetime
+
+
+class ProjectSummaryOut(BaseModel):
+    """Liste satırı (sahneler hariç)."""
+
+    id: int
+    topic: str
+    target_platforms: list[str]
+    language: str
+    visual_style: str
+    target_duration: int
+    status: str
+    script_title: str | None
+    created_at: datetime
+    updated_at: datetime
+
+
+class ProjectPageOut(BaseModel):
+    items: list[ProjectSummaryOut]
+    page: int
+    page_size: int
+    total: int

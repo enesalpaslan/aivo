@@ -1,21 +1,63 @@
 """Video projesi uç noktaları (SRS 6.2: /api/projects — BUSINESS, marka profili zorunlu)."""
 
+from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy.orm import Session
 
 from app.adapters.factory import AdapterFactory, get_adapters
 from app.clock import Clock, get_clock
 from app.db import get_db
 from app.deps import require_brand_profile, require_business
+from app.enums import Platform, ProjectStatus
 from app.models.brand_profile import BrandProfile
 from app.models.user import User
-from app.schemas.project import EditScriptIn, ManualScriptIn, ProjectIn, ProjectOut
+from app.schemas.project import (
+    EditScriptIn,
+    ManualScriptIn,
+    ProjectIn,
+    ProjectOut,
+    ProjectPageOut,
+    ProjectSummaryOut,
+)
 from app.services import projects as service
 from app.services import scripts
 
 router = APIRouter(prefix="/projects", tags=["projects"])
+
+
+@router.get("")
+def list_projects(
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    status: ProjectStatus | None = None,
+    platform: Platform | None = None,
+    created_from: date | None = None,
+    created_to: date | None = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+) -> ProjectPageOut:
+    """FR-13a: filtreli, en yeniden eskiye, sayfa başına 20 proje."""
+    flt = service.ProjectFilter(status, platform, created_from, created_to)
+    result = service.list_projects(db, user, flt, page)
+    return ProjectPageOut(
+        items=[ProjectSummaryOut.model_validate(p, from_attributes=True) for p in result.items],
+        page=result.page,
+        page_size=result.page_size,
+        total=result.total,
+    )
+
+
+@router.get("/{project_id}")
+def get_project(
+    project_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+) -> ProjectOut:
+    """Proje detayı (sahnelerle); başkasınınki 404."""
+    return ProjectOut.model_validate(
+        service.get_project(db, user, project_id), from_attributes=True
+    )
 
 
 @router.post("", status_code=201)
