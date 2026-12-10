@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# AIVO — tüm otomatik kontroller (docs/TESTING.md §4).
+# AIVO — tüm otomatik kontroller (02_Test_Planning/TESTING.md §4).
 # Görev kapatmadan önce zorunlu. Bir adım başarısız olsa da hepsi çalışır;
 # sonunda özet basılır ve hata varsa çıkış kodu 1 olur.
 #
-# Kullanım: scripts/check.sh            (hepsi)
-#           scripts/check.sh backend    (yalnızca backend adımları)
-#           scripts/check.sh frontend   (yalnızca frontend adımları)
+# Kullanım: tools/check.sh            (hepsi)
+#           tools/check.sh backend    (yalnızca backend adımları)
+#           tools/check.sh frontend   (yalnızca frontend adımları)
 
 set -u
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
@@ -14,7 +14,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCOPE="${1:-all}"
 
 # Coverage eşikleri (NFR-09). COVERAGE_MODE=warn iken eşik altı uyarıdır,
-# error iken hatadır. T6.2 tamamlandığında "error" yapılır (TASKS.md T6.2).
+# error iken hatadır. T6.2 tamamlandığında "error" yapılır (GELISTIRME.md T6.2).
 COVERAGE_MODE="warn"
 MIN_STATEMENT=80
 MIN_BRANCH=70
@@ -51,7 +51,7 @@ run_step() { # $1=ad $2=dizin $3...=komut
 }
 
 backend_checks() {
-  local be="$ROOT/backend"
+  local be="$ROOT/03_Application/backend"
   run_step "ruff lint" "$be" uv run ruff check .
   run_step "ruff format" "$be" uv run ruff format --check .
   run_step "mypy" "$be" uv run mypy
@@ -118,7 +118,7 @@ PY
     done <<<"$complex"
     echo "$complex"
     if [ -n "$unjustified" ]; then
-      record FAIL "radon karmaşıklık" "gerekçesiz CC>10: $unjustified(backend/.radon-allow + DECISIONS.md)"
+      record FAIL "radon karmaşıklık" "gerekçesiz CC>10: $unjustified(03_Application/backend/.radon-allow + DECISIONS.md)"
     else
       record OK "radon karmaşıklık" "CC>10 olanlar gerekçeli"
     fi
@@ -126,7 +126,7 @@ PY
 }
 
 frontend_checks() {
-  local fe="$ROOT/frontend"
+  local fe="$ROOT/03_Application/frontend"
   if [ ! -d "$fe/node_modules" ]; then
     run_step "npm ci" "$fe" npm ci
   fi
@@ -143,7 +143,7 @@ secret_scan() {
   hits="$(cd "$ROOT" && git ls-files -z --cached --others --exclude-standard \
     | xargs -0 grep -nIE \
       'sk-ant-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----' \
-      -- 2>/dev/null | grep -v '^scripts/check.sh:' || true)"
+      -- 2>/dev/null | grep -v '^tools/check.sh:' || true)"
   local envfiles
   envfiles="$(cd "$ROOT" && git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$' || true)"
   if [ -z "$hits" ] && [ -z "$envfiles" ]; then

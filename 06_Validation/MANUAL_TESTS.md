@@ -2,14 +2,14 @@
 
 Her 🧪 MT kapısında Claude durur ve kullanıcıdan bu adımları tarayıcıda denemesini ister (`CLAUDE.md` §5). Adımlar o fazın sonunda Claude tarafından gerekirse netleştirilir (ör. demo hesap bilgisi, tam adres).
 
-**Genel hazırlık** (her MT için): Claude `scripts/dev.sh` ile uygulamayı başlatır ve gerekiyorsa `scripts/seed_demo.py` ile demo verisini kurar. Uygulama adresi: http://localhost:5173. Demo hesap bilgileri README'de yazılıdır.
+**Genel hazırlık** (her MT için): Claude `tools/dev.sh` ile uygulamayı başlatır ve gerekiyorsa `tools/seed_demo.py` ile demo verisini kurar. Uygulama adresi: http://localhost:5173. Demo hesap bilgileri README'de yazılıdır.
 
-**Sonuç kaydı:** Her MT'nin altındaki tabloya Claude yazar. Kaldı ise sorunlar `TASKS.md`'ye düzeltme görevi olarak eklenir ve test tekrarlanır (yeni satır).
+**Sonuç kaydı:** Her MT'nin altındaki tabloya Claude yazar. Kaldı ise her sorun `07_Defect_Management/Defect_Log.md`'ye kaydedilir ve `GELISTIRME.md`'ye düzeltme görevi olarak eklenir ve test tekrarlanır (yeni satır).
 
 ---
 
 ## MT-01 — Uygulama iskeleti açılıyor mu?
-1. Terminalde `scripts/dev.sh` çalıştır (veya Claude çalıştırır).
+1. Terminalde `tools/dev.sh` çalıştır (veya Claude çalıştırır).
 2. http://localhost:5173 adresini aç → AIVO başlıklı boş bir ana sayfa görünür.
 3. http://localhost:8000/api/health adresini aç → `{"status":"ok"}`.
 4. GitHub'da repo sayfasında **Actions** sekmesi → son çalıştırma yeşil ✓.

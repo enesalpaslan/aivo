@@ -1,0 +1,9 @@
+# 05 — Dinamik Test
+
+Kod çalıştırılarak yapılan testlerin sonuçları. Test kodları uygulamayla birlikte `03_Application/backend/tests/` ve `03_Application/frontend/src/` altında durur; bu klasörde **sonuçlar ve raporlar** bulunur.
+
+| Dosya | İçerik | Görev |
+|---|---|---|
+| `Test_Report_v1.0.md` | Test sayıları, geçen/kalan, coverage (NFR-09), bilinen hatalar | T17.3 |
+| `reports/` | Yük testi (NFR-01), render süresi (NFR-02), zamanlayıcı zamanlılığı (NFR-08) ölçümleri | T16.6–T16.8 |
+| `Test_Report_v1.1.md` | v1.1 regresyon sonuçları | T18.6 |

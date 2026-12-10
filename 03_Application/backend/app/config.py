@@ -21,7 +21,8 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 from app.enums import Platform
 
 BACKEND_DIR = Path(__file__).resolve().parent.parent
-ROOT_DIR = BACKEND_DIR.parent
+# Repo kökü: <kök>/03_Application/backend/app/config.py → iki üst dizin (CLAUDE.md §2)
+ROOT_DIR = BACKEND_DIR.parent.parent
 DEFAULT_PLATFORM_PROFILES = BACKEND_DIR / "config" / "platform_profiles.yaml"
 
 SECRET_KEY_MIN_LENGTH = 32

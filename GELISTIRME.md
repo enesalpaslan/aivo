@@ -1,33 +1,58 @@
-# AIVO — Yapılacaklar Listesi
+# AIVO — Geliştirme Planı ve İlerleme
 
-Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ilerler (bkz. `CLAUDE.md` Bölüm 3–5).
+Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her oturumun başında §1–§2'yi okur, §3'te işaretlenmemiş ilk görevden devam eder ve her görev sonunda bu dosyayı günceller (bkz. `CLAUDE.md`).
+
+**İçindekiler:** §1 Durum özeti · §2 Açık sorunlar ve notlar · §3 Görev listesi · §4 Oturum günlüğü
+
+## 1. Durum özeti
+
+| Alan | Değer |
+|---|---|
+| Aktif faz | Faz 1 — Çekirdek altyapı |
+| Şu anki görev | — |
+| Son biten görev | T1.1 Yapılandırma |
+| Sıradaki görev | T1.2 Veritabanı |
+| Bekleyen manuel test | — |
+| Sürüm | Henüz yok (hedef v1.0.0) |
+
+## 2. Açık sorunlar ve notlar
+
+- **Klasör yapısı (10.12.2026):** Repo ders yönergesindeki aşama numaralı yapıya taşındı (CLAUDE.md §2, DECISIONS K-10). Kod `03_Application/`, betikler `tools/`. Eski `docs/`, `scripts/`, `backend/`, `frontend/` yolları artık yok.
+- Ortam (10.12.2026): Mac M1, 8 GB RAM. Homebrew 7.0, Node 26.15, FFmpeg/ffprobe 9.1, uv 0.13 (Homebrew, `/opt/homebrew/bin`), Python 3.12.16 (uv ile). Sistem Python'u 3.15 — **kullanılmaz**, her şey `uv run` ile.
+- Claude'un `preview_start` aracı Masaüstü klasörüne erişemiyor (macOS izni, "Operation not permitted"). Uygulamayı denemek için: `tools/dev.sh`'ı Bash'te arka planda çalıştır, sonra tarayıcı aracıyla `http://localhost:5173`'e git; iş bitince arka plan görevini durdur.
+- macOS bash 3.2: betiklerde `wait -n`, ilişkisel dizi gibi bash 4+ özellikleri kullanılmaz.
+- T1.1'den itibaren uygulama `.env` olmadan açılmaz (SECRET_KEY, ENCRYPTION_KEY zorunlu). Bu makinede kök `.env` rastgele anahtarlarla oluşturuldu (gitignore'da). Ekip arkadaşı kendi `.env`'ini README §4'teki gibi üretmeli.
+- Testler `tests/conftest.py`'deki `settings` fikstürünü / `make_settings()` kullanır; kabuktaki AIVO ortam değişkenleri otomatik temizlenir.
+- Repo public: https://github.com/enesalpaslan/aivo — commit'lerde görünen e-posta kullanıcının tercihiyle olduğu gibi bırakıldı.
+
+## 3. Görev listesi
 
 **İşaretler**
 - `- [ ]` bekliyor · `- [x]` bitti · `👤 Ad` görevi o kişi sahiplendi (başkası alma)
 - `[KULLANICI]` kullanıcının kendisinin yapması gereken iş: Claude adım adım anlatır ve bekler
-- `🧪 MT-xx` **manuel test kapısı**: Claude durur, kullanıcıya "git test et" der (adımlar `MANUAL_TESTS.md`'de)
+- `🧪 MT-xx` **manuel test kapısı**: Claude durur, kullanıcıya "git test et" der (adımlar `06_Validation/MANUAL_TESTS.md`'de)
 - Parantez içindeki ID'ler SRS v1.1 maddeleridir: FR (fonksiyonel), NFR (fonksiyonel olmayan), BR (iş kuralı), C (kısıt)
 
-**Her görev için "bitti" tanımı** (`docs/TESTING.md` §5): testler yazıldı ve `@pytest.mark.req` ile etiketlendi, `scripts/check.sh` yeşil, UI değiştiyse tarayıcıda açılıp denendi, `PROGRESS.md` güncellendi, commit + push yapıldı.
+**Her görev için "bitti" tanımı** (`02_Test_Planning/TESTING.md` §5): testler yazıldı ve `@pytest.mark.req` ile etiketlendi, `tools/check.sh` yeşil, UI değiştiyse tarayıcıda açılıp denendi, bu dosya güncellendi, commit + push yapıldı.
 
 **Faz sırası neden böyle?** Her faz, bir önceki fazın üzerine kurulur ve sonunda kullanıcının tarayıcıda deneyebileceği bir parça bırakır. Backend + otomatik testler + o özelliğin ekranı aynı fazda yapılır; böylece manuel test kapısı anlamlı olur.
 
----
+**Çıktıların klasörleri:** kod `03_Application/`, test planı ve izlenebilirlik `02_Test_Planning/`, statik analiz raporları `04_Static_Verification/`, test ve performans raporları `05_Dynamic_Testing/`, manuel test / UAT / kullanılabilirlik `06_Validation/`, hata kayıtları ve değişiklik talepleri `07_Defect_Management/`, final rapor `08_Final_Assessment/`, betikler `tools/`.
 
-## Faz 0 — Geliştirme ortamı ve proje iskeleti
+### Faz 0 — Geliştirme ortamı ve proje iskeleti
 
 - [x] **T0.1 [KULLANICI] Araçların kurulumu.** Homebrew (şifre ister), ardından `brew install node ffmpeg uv`. Claude komutları tek tek verir, kullanıcı çalıştırır. Doğrulama: `node -v` (≥ 20), `ffmpeg -version`, `ffprobe -version`, `uv --version`. Python 3.12'yi `uv python install 3.12` ile Claude kurar (sistemdeki 3.15 bazı paketlerle uyumsuz olabilir). 👤 Malik Enes Alpaslan
-- [x] **T0.2 Monorepo iskeleti.** `backend/` (uv projesi, `pyproject.toml`, Python 3.12, FastAPI uygulaması, `GET /api/health` → `{"status":"ok"}`), `frontend/` (Vite + React + TypeScript strict), `scripts/`. Klasör yapısı `docs/ARCHITECTURE.md` §2'deki gibi. 👤 Malik Enes Alpaslan
-- [x] **T0.3 Backend araç zinciri.** ruff (lint + format), mypy (temel), pytest, pytest-cov, radon (karmaşıklık), bandit (güvenlik statik analizi). Ayarlar `pyproject.toml`'da. Özel pytest işareti `req` tanımlı (`docs/TESTING.md` §3).
+- [x] **T0.2 Monorepo iskeleti.** `03_Application/backend/` (uv projesi, `pyproject.toml`, Python 3.12, FastAPI uygulaması, `GET /api/health` → `{"status":"ok"}`), `03_Application/frontend/` (Vite + React + TypeScript strict), `tools/`. Klasör yapısı `03_Application/ARCHITECTURE.md` §2'deki gibi. 👤 Malik Enes Alpaslan
+- [x] **T0.3 Backend araç zinciri.** ruff (lint + format), mypy (temel), pytest, pytest-cov, radon (karmaşıklık), bandit (güvenlik statik analizi). Ayarlar `pyproject.toml`'da. Özel pytest işareti `req` tanımlı (`02_Test_Planning/TESTING.md` §3).
 - [x] **T0.4 Frontend araç zinciri.** oxlint (ESLint yerine, DECISIONS K-08), Prettier, Vitest + Testing Library, `tsc --noEmit`. Vite dev sunucusu `/api` isteklerini `localhost:8000`'e yönlendirir (proxy).
-- [x] **T0.5 Çalıştırma ve kontrol betikleri.** `scripts/check.sh` (`docs/TESTING.md` §4'teki adımların hepsi; ilk hata da sonuna kadar çalışır, özet basar, hata varsa çıkış kodu ≠ 0), `scripts/dev.sh` (backend + frontend birlikte, Ctrl+C ikisini de kapatır), `.env.example` (tüm değişkenler, sahte değerler), `.claude/launch.json` (Claude'un önizleme için sunucuları başlatabilmesi).
-- [x] **T0.6 Sürekli entegrasyon.** `.github/workflows/ci.yml`: push ve PR'da Ubuntu'da ffmpeg kurulumu + `scripts/check.sh`. README'ye CI rozeti.
+- [x] **T0.5 Çalıştırma ve kontrol betikleri.** `tools/check.sh` (`02_Test_Planning/TESTING.md` §4'teki adımların hepsi; ilk hata da sonuna kadar çalışır, özet basar, hata varsa çıkış kodu ≠ 0), `tools/dev.sh` (backend + frontend birlikte, Ctrl+C ikisini de kapatır), `.env.example` (tüm değişkenler, sahte değerler), `.claude/launch.json` (Claude'un önizleme için sunucuları başlatabilmesi).
+- [x] **T0.6 Sürekli entegrasyon.** `.github/workflows/ci.yml`: push ve PR'da Ubuntu'da ffmpeg kurulumu + `tools/check.sh`. README'ye CI rozeti.
 - [x] **T0.7 README kurulum bölümü.** Sıfırdan kurulum (arkadaşın bilgisayarı için), `.env` hazırlama, çalıştırma, test etme.
 - [x] **🧪 MT-01 — Uygulama iskeleti açılıyor mu?**
 
-## Faz 1 — Çekirdek altyapı
+### Faz 1 — Çekirdek altyapı
 
-- [x] **T1.1 Yapılandırma.** pydantic-settings ile ortam değişkenleri: `DATABASE_URL`, `SECRET_KEY` (oturum), `ENCRYPTION_KEY` (AES-256, base64), `TEST_MODE` (varsayılan `false`, C-07), `MEDIA_DIR`, adaptör seçimi (`ADAPTER_MODE=mock`), mock hata enjeksiyon ayarları. Eksik zorunlu değişkende anlaşılır hata ile açılmama. Platform profilleri `backend/config/platform_profiles.yaml` dosyasından okunur (SRS 5.2, C-05). 👤 Malik Enes Alpaslan
+- [x] **T1.1 Yapılandırma.** pydantic-settings ile ortam değişkenleri: `DATABASE_URL`, `SECRET_KEY` (oturum), `ENCRYPTION_KEY` (AES-256, base64), `TEST_MODE` (varsayılan `false`, C-07), `MEDIA_DIR`, adaptör seçimi (`ADAPTER_MODE=mock`), mock hata enjeksiyon ayarları. Eksik zorunlu değişkende anlaşılır hata ile açılmama. Platform profilleri `03_Application/backend/config/platform_profiles.yaml` dosyasından okunur (SRS 5.2, C-05). 👤 Malik Enes Alpaslan
 - [ ] **T1.2 Veritabanı.** SQLAlchemy 2 + Alembic, SQLite (WAL modu, foreign keys açık). İstek başına oturum (session). Tüm zaman sütunları UTC ve timezone-aware (C-04). Test için her testte temiz veritabanı fikstürü.
 - [ ] **T1.3 Saat soyutlaması (C-06).** `Clock` arayüzü, `SystemClock`, `FakeClock` (ayarlanabilir, ileri alınabilir). Tüm servislere bağımlılık olarak verilir. Yardımcılar: İstanbul saatine çevirme, takvim ayı başlangıcı (BR-03), dakika hassasiyeti kontrolü. Testler: ay sınırı, yıl sınırı.
 - [ ] **T1.4 Hata altyapısı (SRS 6.5, NFR-05).** `AppError(code, http_status, fields)`; SRS 6.5'teki **tüm** hata kodları tek bir katalogda (kod → HTTP → Türkçe mesaj). Global işleyiciler: Pydantic doğrulama hatası → 400 `VALIDATION_ERROR` + `fields`; beklenmeyen hata → 500 `INTERNAL_ERROR` (yığın izi, SQL, dosya yolu yok). Yanıt biçimi SRS 6.5 JSON'u. Testler: katalog SRS tablosuyla birebir.
@@ -37,17 +62,17 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T1.8 Bildirim servisi temeli (FR-13b).** `Notification` modeli + `notify(user, type, related_id)` servisi; bildirim tipleri enum'u (SRS FR-13b'deki 9 tip). Uç noktalar Faz 14'te.
 - [ ] **T1.9 Frontend temeli.** Router, ana yerleşim (üst çubuk + menü), API istemcisi (Bearer başlığı, 401'de girişe yönlendirme, hata kodu → Türkçe mesaj sözlüğü), form alanlarının yanında hata gösterimi (SRS 6.1), yükleniyor/boş/hata durum bileşenleri, tarih gösterimi Europe/Istanbul.
 
-## Faz 2 — Hesap, giriş ve yetkilendirme
+### Faz 2 — Hesap, giriş ve yetkilendirme
 
 - [ ] **T2.1 Kullanıcı modeli ve yönetici oluşturma.** `User` (SRS 6.4) + migration. `python -m app.cli create-admin` komutu (A4; parola komut satırında sorulur, ekrana basılmaz). Kayıt ekranından ADMIN oluşturulamaz.
 - [ ] **T2.2 Kayıt (FR-01, BR-11).** `POST /api/auth/register`. Testler: e-posta biçimi ve 254/255 karakter sınırı, büyük/küçük harf duyarsız benzersizlik (`EMAIL_ALREADY_EXISTS`), parola 7/8/64/65 karakter ve büyük harf/küçük harf/rakam eksikliği, yeni hesabın BUSINESS/Free/ACTIVE olması, hatalı girdide kayıt oluşmaması, `fields` içeriği.
 - [ ] **T2.3 Giriş, çıkış, kilitleme (FR-02, BR-10).** Opak oturum belirteci (DB'de özeti saklanır), 60 dk geçerlilik. Aynı `INVALID_CREDENTIALS` yanıtı (hesap var/yok ayrımı sızmaz). 5 ardışık hatada 15 dk kilit (`ACCOUNT_LOCKED`, 423), kilitte doğru parola da reddedilir ve kilit uzamaz, başarılı giriş/kilit bitişi sayacı sıfırlar. SUSPENDED → `ACCOUNT_SUSPENDED`. Çıkışta belirteç sunucuda geçersiz. Tüm süre testleri `FakeClock` ile (59. dk / 60. dk, 14:59 / 15:00).
 - [ ] **T2.4 Yetkilendirme altyapısı (FR-03, NFR-04).** `current_user`, `require_business`, `require_admin` bağımlılıkları. 401 (belirteç yok/geçersiz/süresi dolmuş/çıkış yapılmış), 403 (rol uyuşmazlığı), 404 (başka hesabın kaynağı — `get_owned_or_404` yardımcısı). SUSPENDED kullanıcının mevcut belirteci → `ACCOUNT_SUSPENDED`.
 - [ ] **T2.5 Frontend: Kayıt / Giriş / Çıkış.** Formlar, istemci tarafı ön doğrulama (sunucu yine doğrular), hata mesajları alan yanında, kilit mesajı, rol bazlı yönlendirme (BUSINESS → Pano, ADMIN → Yönetim), korumalı rotalar.
-- [ ] **T2.6 Demo veri betiği (ilk sürüm).** `scripts/seed_demo.py`: 1 admin, 1 işletme kullanıcısı (kurgusal "Elif'in Kahvecisi"). Test parolaları `.env.example`'daki `DEMO_*` değişkenlerinden okunur; README'de yazılı. Her fazda gerekirse genişletilir.
+- [ ] **T2.6 Demo veri betiği (ilk sürüm).** `tools/seed_demo.py`: 1 admin, 1 işletme kullanıcısı (kurgusal "Elif'in Kahvecisi"). Test parolaları `.env.example`'daki `DEMO_*` değişkenlerinden okunur; README'de yazılı. Her fazda gerekirse genişletilir.
 - [ ] **🧪 MT-02 — Kayıt, giriş, çıkış ve hesap kilitleme**
 
-## Faz 3 — Marka profili
+### Faz 3 — Marka profili
 
 - [ ] **T3.1 Marka profili API'si (FR-15a, BR-12).** `BrandProfile` modeli, `GET/PUT /api/brand-profile` (hesap başına tek profil). Testler: işletme adı 1/2/80/81, hedef kitle 9/10/300/301, CTA 0/80/81, yasaklı kelime sayısı 50/51, kelime 1/2/30/31 karakter ve boşluk içerme, geçersiz sektör/ton.
 - [ ] **T3.2 Yasaklı kelime denetleyicisi (BR-13).** Bağımsız, saf bir modül: **Türkçe büyük/küçük harf duyarsız** (`İ→i`, `I→ı` — Python `lower()` yetmez, bkz. ARCHITECTURE §8), **kelime başı** eşleşmesi. SRS örnekleri birebir test: yasaklı "ucuz" → "ucuza", "ucuzluk", "en ucuz", "UCUZ" ihlal; "kucuz" ihlal değil. Noktalama ve hashtag (`#ucuzkahve`) davranışı test edilir ve DECISIONS'a yazılır.
@@ -55,7 +80,7 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T3.4 Frontend: Marka profili ekranı.** İlk girişte profil yoksa buraya yönlendirme. Sektör/ton seçimi, yasaklı kelimeler için etiket girişi, karakter sayaçları.
 - [ ] **🧪 MT-03 — Marka profili oluşturma ve doğrulama mesajları**
 
-## Faz 4 — Dış servis adaptörleri (hepsi mock / sandbox)
+### Faz 4 — Dış servis adaptörleri (hepsi mock / sandbox)
 
 - [ ] **T4.1 Adaptör arayüzleri ve fabrika (C-01, SRS 6.3).** `ScriptGenerator`, `CaptionGenerator`, `TopicSuggester`, `SpeechSynthesizer`, `VisualProvider`, `PlatformPublisher`, `VideoComposer` arayüzleri (Protocol). Fabrika, yapılandırmaya göre uygulamayı seçer. Fabrika ileride **kullanıcı bazlı** seçim yapabilecek şekilde tasarlanır (v1.1, DECISIONS K-03). Hata enjeksiyonu (zaman aşımı, 5xx, geçersiz çıktı, yasaklı kelime) yapılandırma ve test fikstürüyle açılır.
 - [ ] **T4.2 Mock metin adaptörleri.** `MockScriptGenerator` (konu + marka profilinden deterministik başlık ve 3–8 sahne; hedef süreye göre sahne sayısı/uzunluğu), `MockCaptionGenerator` (platform metin sınırına uygun açıklama + hashtag), `MockTopicSuggester` (içerik başlığından 5 deterministik konu, hariç tutulanları atlar). Aynı girdi → aynı çıktı testi.
@@ -65,7 +90,7 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T4.6 Sandbox platform yayıncısı (FR-04, FR-12, X4).** `authorize_url` / `exchange_code` / `upload`. Uygulama içinde sahte bir "platform onay sayfası" (`/sandbox/oauth/...`): kullanıcı "İzin ver"e basınca kod ile geri dönüş. `upload` senaryoları yapılandırılabilir: başarı (sahte gönderi kimliği + URL), geçici hata (5xx, 429, zaman aşımı), kalıcı hata (4xx); test için "sıradaki N çağrı şunu dönsün" kuyruğu.
 - [ ] **T4.7 Zaman aşımı ve hata eşleme (NFR-05d).** Ortak sarmalayıcı: LLM 30 sn (FR-06d), platform 60 sn (BR-09). Zaman aşımı/5xx/geçersiz çıktı → tanımlı hata kodu; uygulama sonraki isteklere yanıt vermeye devam eder (test).
 
-## Faz 5 — Video projesi ve senaryo
+### Faz 5 — Video projesi ve senaryo
 
 - [ ] **T5.1 Proje ve sahne modelleri + durum makinesi (Şekil 2).** `VideoProject`, `Scene`. Durum geçişleri tek bir yerde tanımlı; izin verilmeyen geçiş → `PROJECT_STATE_INVALID`. Durum geçiş testleri (tüm geçerli ve en az bir geçersiz geçiş).
 - [ ] **T5.2 Proje oluşturma (FR-05, BR-01, BR-02, BR-18).** `POST /api/projects`. Testler: konu kırpma sonrası 9/10/500/501, 0/1/3/4 platform ve tekrar eden platform, süre 14/15/en küçük azami/+1 (ör. {YT, TT} → 60/61), tamsayı olmayan süre, ses–dil uyuşmazlığı, marka profili yokken `BRAND_PROFILE_REQUIRED`, geçerli istekte DRAFT.
@@ -76,7 +101,7 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T5.7 Frontend: Proje oluşturma, senaryo, düzenleme.** Proje oluşturma formu (dil seçimine göre ses listesi filtrelenir), proje detay sayfası, "AI ile senaryo üret" / "Kendi senaryomu gir" seçenekleri, sahne düzenleyici (ekle, sil, sırala, karakter sayaçları), proje listesi.
 - [ ] **🧪 MT-04 — Proje oluşturma, AI senaryo, elle senaryo ve düzenleme**
 
-## Faz 6 — Video üretimi (render) ve kota
+### Faz 6 — Video üretimi (render) ve kota
 
 - [ ] **T6.1 Kota servisi (BR-03).** Kullanım = bu takvim ayında (İstanbul, ayın 1'i 00:00) başlatılmış ve başarısız olmamış render işleri (elle + seri). Free 10 / Pro 100. `GET /api/me/quota`. Testler: 9/10/11. iş, başarısız işin sayılmaması, ay geçişi (31 Ocak 23:59 → 1 Şubat 00:00 İstanbul, UTC farkıyla).
 - [ ] **T6.2 Render işi (FR-08).** `POST /api/projects/{id}/render`: durum kontrolü → kota kontrolü → `RenderJob` + proje RENDERING → arka plan işi. İş hattı: her sahne TTS + görsel → birleştirme → RENDERED + gerçek süre; herhangi bir hata veya 10 dk aşımı → RENDER_FAILED + neden. Bildirim: RENDER_SUCCEEDED / RENDER_FAILED.
@@ -84,21 +109,21 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T6.4 Frontend: Render ve önizleme.** "Videoyu oluştur" butonu, kota göstergesi (ör. 3/10), RENDERING sırasında durum takibi (periyodik sorgu), video oynatıcı, hata nedeni gösterimi, `QUOTA_EXCEEDED` mesajı.
 - [ ] **🧪 MT-05 — Video üretimi ve oynatma (ilk gerçek MP4!)**
 
-## Faz 7 — Açıklama ve hashtag
+### Faz 7 — Açıklama ve hashtag
 
 - [ ] **T7.1 Yayın metni doğrulayıcı (BR-07).** Saf modül: açıklama ≥ 1, hashtag deseni `#` + 1–49 harf/rakam/alt çizgi (Türkçe harfler dâhil), 0–30 adet, büyük/küçük harf duyarsız tekrar yasağı, yayın metni = açıklama + boşluk + hashtag'ler ve platform azami uzunluğu (YT 100 / TT 2200 / IG 2200). Testler sınır değerlerle (99/100/101 karakter, 30/31 hashtag, 49/50 karakter hashtag).
 - [ ] **T7.2 Açıklama üretme ve kaydetme (FR-09).** `POST /api/projects/{id}/captions/generate` (her hedef platform için), `PUT /api/projects/{id}/captions/{platform}`. BR-07 + BR-13; AI hatasında mevcut açıklamalar değişmez.
 - [ ] **T7.3 Frontend: Açıklama / hashtag düzenleyici.** Platform sekmeleri, canlı karakter sayacı (platform sınırına göre), hashtag sayacı, "Öneri üret" butonu.
 - [ ] **🧪 MT-06 — Açıklama ve hashtag önerisi, düzenleme, sınır uyarıları**
 
-## Faz 8 — Sosyal medya hesabı bağlama
+### Faz 8 — Sosyal medya hesabı bağlama
 
 - [ ] **T8.1 Hesap bağlama (FR-04a–c, NFR-03b).** `SocialAccount` modeli. `POST /api/social-accounts/connect` (state üretir, yetkilendirme URL'si döner), `GET /api/social-accounts/callback` (state doğrulama; uyuşmazlıkta bağlantı yok), belirteç AES-GCM ile şifreli + son geçerlilik. EXPIRED türetimi (Clock ile). `ACCOUNT_ALREADY_CONNECTED`; aynı kullanıcıya EXPIRED bağlıysa yeniden bağlama → belirteç güncellenir, ACTIVE. `GET /api/social-accounts` (belirteç asla yanıtta yok).
 - [ ] **T8.2 Hesap kaldırma (FR-04d).** `DELETE /api/social-accounts/{id}`. Yayın iptali ve seri duraklatma kancaları; yayın ve seri modelleri henüz yoksa **T9.5** ve **T11.2**'de bağlanır.
 - [ ] **T8.3 Frontend: Sosyal hesaplar ekranı.** Platform başına "Bağla" butonu → sandbox onay sayfası → geri dönüş, hesap listesi (platform, kullanıcı adı, ACTIVE/EXPIRED), kaldırma onay penceresi.
 - [ ] **🧪 MT-07 — Sosyal hesap bağlama (sandbox) ve kaldırma**
 
-## Faz 9 — Elle yayın planlama
+### Faz 9 — Elle yayın planlama
 
 - [ ] **T9.1 Planlı yayın modeli + durum makinesi (Şekil 3).** `ScheduledPost`, `PublishAttempt`. Tüm durumlar (PENDING_APPROVAL, SCHEDULED, RETRY_WAIT, PUBLISHING, PUBLISHED, FAILED, CANCELLED, REJECTED, EXPIRED) ve izinli geçişler tek yerde; "aktif yayın" tanımı (SRS 1.3) yardımcı fonksiyon.
 - [ ] **T9.2 Yayın planlama (FR-10, SRS 5.3 karar tablosu).** `POST /api/posts`. Önce sahiplik (404), sonra C1→C7 sırasıyla; ilk sağlanmayan koşulun kodu. Açıklama verilmezse kayıtlı açıklama, o da yoksa boş (→ C7 `CAPTION_INVALID`). Testler: **R1–R8 her kural için en az bir test** + sınırlar: BR-05 14/15 dk ve 43.200/43.201 dk, saniye bileşeni ≠ 0; BR-06 59/60 dk ve hariç tutulan durumlar; BR-04 süre sınırları.
@@ -108,7 +133,7 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T9.6 Frontend: Yayın planlama ve yaklaşan yayınlar.** Proje sayfasından "Yayın planla" (hesap seçimi yalnızca hedef platformlardakiler, tarih-saat seçici İstanbul saatiyle, açıklama ön dolu), yayın listesi + filtreler, iptal / yeniden zamanla.
 - [ ] **🧪 MT-08 — Yayın planlama kuralları, iptal ve yeniden zamanlama**
 
-## Faz 10 — Otomatik yayınlama ve test modu
+### Faz 10 — Otomatik yayınlama ve test modu
 
 - [ ] **T10.1 Test modu — saat (C-07b).** `TEST_MODE=true` iken uygulama saati `FakeClock`'a dayanır ve `POST /api/test/clock/advance` (ADMIN) ile ileri alınır; kapalıyken tüm `/api/test/*` uçları 404. Frontend'de test modu açıksa yönetici ekranında "Saati ileri al" kutusu. Testler: kapalıyken 404, açıkken saat ilerler ve zamanlayıcı tetiklenir.
 - [ ] **T10.2 Otomatik yayınlama (FR-12, BR-09).** Zamanlayıcı tick: vadesi gelmiş SCHEDULED ve bekleme süresi dolmuş RETRY_WAIT → PUBLISHING (atomik), deneme kaydı, yükleme. Başarı → PUBLISHED + platform kimliği/URL; geçici hata → RETRY_WAIT (+1 / +5 / +15 dk); kalıcı hata veya 4. başarısız deneme → FAILED. Eş zamanlı çift deneme yok.
@@ -116,7 +141,7 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T10.4 Frontend: Yayın durumu ayrıntısı.** Yayın detayında deneme geçmişi (no, zaman, sonuç, hata kodu), yayınlandıysa platform bağlantısı.
 - [ ] **🧪 MT-09 — Zamanı gelen yayının otomatik paylaşılması ve yeniden deneme**
 
-## Faz 11 — İçerik serisi ve konu kuyruğu
+### Faz 11 — İçerik serisi ve konu kuyruğu
 
 - [ ] **T11.1 Seri modeli, oluşturma ve düzenleme (FR-16a, c; BR-14, BR-02, BR-18).** `Series` modeli, `POST/GET /api/series`, `GET/PATCH /api/series/{id}`. Yeni seri PAUSED, onay modu varsayılan MANUAL_APPROVAL, hedef platform = sosyal hesabın platformu. Ayarlar yalnızca PAUSED'da değişir (`SERIES_STATE_INVALID`). Testler: 0/1/7 gün, saat biçimi, süre sınırları.
 - [ ] **T11.2 Seri durum işlemleri (FR-16b, d, e; Şekil 4).** activate / pause / stop. Aktifleştirme kontrolleri sırasıyla: `QUEUE_EMPTY`, `ACCOUNT_NOT_AVAILABLE`, `SERIES_LIMIT_EXCEEDED` (Free 1 / Pro 5), aynı hesapta ortak günde < 60 dk → `SCHEDULE_CONFLICT`. STOPPED geri dönmez; durdurmada PENDING_APPROVAL ve SCHEDULED yayınlar CANCELLED. Sistem duraklatması `pause_reason` ile kaydedilir ve kendiliğinden ACTIVE olmaz. FR-04d bağlantısı: hesap kaldırılınca seriler PAUSED + SERIES_PAUSED_BY_SYSTEM.
@@ -125,7 +150,7 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T11.5 Frontend: Seriler.** Seri listesi (durum rozetleri, duraklatma nedeni), seri oluşturma/düzenleme formu (gün seçimi, saat, hesap, onay modu), aktifleştir/duraklat/durdur (durdurma için uyarı), konu kuyruğu (ekle, sil, yukarı/aşağı taşı), "Konu öner" → önerilerden seçerek ekleme.
 - [ ] **🧪 MT-10 — Seri kurma, konu kuyruğu, AI önerisi ve aktifleştirme kuralları**
 
-## Faz 12 — Otomatik seri üretimi
+### Faz 12 — Otomatik seri üretimi
 
 - [ ] **T12.1 Slot hesaplama (BR-14, BR-16, C-04).** Seri günleri + saatinden İstanbul saatine göre slotlar; üretim zamanı = slot − 24 saat; aktifleştirme üretim zamanından sonraysa o slot atlanır. Saf fonksiyonlar; testler: hafta geçişi, ay/yıl geçişi, aktifleştirme sınırı.
 - [ ] **T12.2 Seri çalıştırması tetikleme (FR-18a, b; SRS 5.5).** `SeriesRun` modeli; zamanlayıcı, üretim zamanı gelmiş her ACTIVE seri için **(seri, slot) başına tek** çalıştırma (benzersiz kısıt). Karar tablosu S1–S5: S1–S3 → SKIPPED + seri PAUSED + SERIES_PAUSED_BY_SYSTEM; S4 → SKIPPED, seri ACTIVE; S5 → üretim. Her kural için test.
@@ -135,58 +160,76 @@ Bu dosya projenin **tek görev listesidir**. Claude Code yukarıdan aşağı ile
 - [ ] **T12.6 Çalıştırma geçmişi (FR-18e).** `GET /api/series/{id}/runs` + frontend tablo (slot, konu, durum, neden, proje ve yayın bağlantıları).
 - [ ] **🧪 MT-11 — Serinin kendi kendine video üretmesi (test modu ile)**
 
-## Faz 13 — Video onayı
+### Faz 13 — Video onayı
 
 - [ ] **T13.1 Onay ve ret (FR-19a, b; BR-17).** `POST /api/posts/{id}/approve` → SCHEDULED, `/reject` → REJECTED (konu REMOVED). Kontrol sırası: EXPIRED **veya** sunucu zamanı > planlanan − 60 dk → `APPROVAL_WINDOW_CLOSED`; değilse PENDING_APPROVAL olmayan → `POST_STATE_INVALID`. Sınır anında (tam −60 dk) kabul. Testler FakeClock ile.
 - [ ] **T13.2 Süre dolumu (FR-19c, d).** Zamanlayıcı, süresi dolan PENDING_APPROVAL yayınları EXPIRED yapar (≤ 60 sn) + POST_EXPIRED bildirimi + konu kuyruğun başına. Üretim tamamlanınca APPROVAL_REQUIRED bildirimi.
 - [ ] **T13.3 Frontend: Onay bekleyenler.** Liste + detay: video oynatıcı, senaryo, yayın metni, planlanan zaman ve "onay için kalan süre"; Onayla / Reddet (ret için onay penceresi).
 - [ ] **🧪 MT-12 — Seri videosunu onaylama, reddetme ve süre dolumu**
 
-## Faz 14 — Bildirimler ve pano
+### Faz 14 — Bildirimler ve pano
 
 - [ ] **T14.1 Bildirim API'si (FR-13b, c).** `GET /api/notifications` (liste + okunmamış sayısı), `POST /api/notifications/{id}/read`. Dokuz bildirim tipinin hepsinin ilgili olaydan sonra ≤ 1 dk içinde oluştuğunu doğrulayan testler (her tip için bir test).
 - [ ] **T14.2 Frontend: Bildirimler ve pano.** Üst çubukta okunmamış sayısı rozeti, bildirim listesi (ilgili kayda bağlantı, okundu işaretleme). Pano (SRS 6.1): projeler, seriler, onay bekleyen videolar, yaklaşan yayınlar, kota.
 - [ ] **🧪 MT-13 — Bildirimler ve pano**
 
-## Faz 15 — Sistem yöneticisi
+### Faz 15 — Sistem yöneticisi
 
 - [ ] **T15.1 Hesap listeleme (FR-14a).** `GET /api/admin/users?status=`: e-posta, işletme adı, plan, durum, bu ayki kota kullanımı, aktif seri sayısı.
 - [ ] **T15.2 Askıya alma, aktifleştirme, plan (FR-14b–d).** `PATCH /api/admin/users/{id}`. Askıya alma: giriş engeli, mevcut belirteçler `ACCOUNT_SUSPENDED`, PENDING_APPROVAL/SCHEDULED/RETRY_WAIT → CANCELLED, ACTIVE seriler PAUSED; yeniden aktifleştirme bunları geri getirmez. `CANNOT_SUSPEND_SELF`. Plan değişikliği bir sonraki render'dan geçerli; düşürmede limit aşılıyorsa tüm ACTIVE seriler PAUSED + bildirim.
 - [ ] **T15.3 Frontend: Yönetim ekranı.** Hesap tablosu + durum filtresi, askıya al / aktifleştir (onay penceresi), plan değiştir.
 - [ ] **🧪 MT-14 — Yönetici ile askıya alma ve plan değişikliği**
 
-## Faz 16 — Fonksiyonel olmayan gereksinimler ve sağlamlaştırma
+### Faz 16 — Fonksiyonel olmayan gereksinimler ve sağlamlaştırma
 
 - [ ] **T16.1 Yeniden başlatma dayanıklılığı (NFR-06).** Başlangıç kurtarma kancası: RENDERING → RENDER_FAILED (kotadan düşülmez), PUBLISHING → FAILED (INTERRUPTED), RUNNING seri çalıştırması → SKIPPED (INTERRUPTED) + konu başa; her biri için bildirim. Test: süreci zorla sonlandırıp yeniden başlatan entegrasyon testi + önce/sonra kayıt karşılaştırması.
 - [ ] **T16.2 Erişim kontrol matrisi (NFR-04).** FastAPI rota listesinden **otomatik üretilen** test: her korumalı uç nokta × {belirteçsiz, geçersiz, süresi dolmuş, çıkış yapılmış → 401; başka hesabın kaynağı → 404; rol uyuşmazlığı → 403}. Yeni eklenen bir uç nokta matrise girmezse test başarısız olur (kapsam %100).
 - [ ] **T16.3 Hassas veri testleri (NFR-03).** DB'de düz metin parola/belirteç taraması = 0; tüm API yanıtlarında `password`, `password_hash`, `token` alanı yok; tam test koşusu sonrası `logs/` içinde bilinen test belirteci/parolası eşleşmesi = 0.
 - [ ] **T16.4 Girdi güvenliği ve hata dayanıklılığı (NFR-05).** En az 10 SQL enjeksiyonu yükü × metin alanları (500 ve veri sızıntısı yok), beklenmeyen hatada yanıt gövdesi temiz, her adaptör için zaman aşımı/5xx/geçersiz çıktı enjeksiyonu → tanımlı kod + uygulama yanıt vermeye devam eder.
-- [ ] **T16.5 Referans test verisi (SRS 2.6).** `scripts/seed_reference.py`: 50 işletme, 1.000 proje, 100 seri, 2.000 planlı yayın (kurgusal).
-- [ ] **T16.6 Yük testi (NFR-01).** Locust betiği: 20 sanal kullanıcı, 30 sn artış, 5 dk sabit; `GET /api/projects` ve `/api/projects/{id}`. Hedef p95 ≤ 2 sn, hata < %1. Sonuç `docs/qa/reports/`'a.
-- [ ] **T16.7 Render performansı (NFR-02).** 6 sahneli ~60 sn video, 10 ardışık ölçüm, ≥ 9'u ≤ 120 sn. Ölçüm betiği + rapor.
-- [ ] **T16.8 Zamanlayıcı zamanlılığı (NFR-08).** 20 planlı yayın ve 10 slot; ilk deneme / çalıştırma başlangıcı − hedef ≤ 2 dk (%100). Ölçüm betiği + rapor.
-- [ ] **T16.9 Bakım yapılabilirlik (NFR-09).** Statement coverage ≥ %80, branch ≥ %70 (dışlananlar gerekçeli), radon CC ≤ 10 (aşanlar gerekçeli), ruff/bandit'te kritik bulgu yok. Rapor.
+- [ ] **T16.5 Referans test verisi (SRS 2.6).** `tools/seed_reference.py`: 50 işletme, 1.000 proje, 100 seri, 2.000 planlı yayın (kurgusal).
+- [ ] **T16.6 Yük testi (NFR-01).** Locust betiği: 20 sanal kullanıcı, 30 sn artış, 5 dk sabit; `GET /api/projects` ve `/api/projects/{id}`. Hedef p95 ≤ 2 sn, hata < %1. Sonuç `05_Dynamic_Testing/reports/`'a.
+- [ ] **T16.7 Render performansı (NFR-02).** 6 sahneli ~60 sn video, 10 ardışık ölçüm, ≥ 9'u ≤ 120 sn. Ölçüm betiği (`tools/perf/`) + rapor `05_Dynamic_Testing/reports/`.
+- [ ] **T16.8 Zamanlayıcı zamanlılığı (NFR-08).** 20 planlı yayın ve 10 slot; ilk deneme / çalıştırma başlangıcı − hedef ≤ 2 dk (%100). Ölçüm betiği (`tools/perf/`) + rapor `05_Dynamic_Testing/reports/`.
+- [ ] **T16.9 Bakım yapılabilirlik (NFR-09).** Statement coverage ≥ %80, branch ≥ %70 (dışlananlar gerekçeli), radon CC ≤ 10 (aşanlar gerekçeli), ruff/bandit'te kritik bulgu yok. Rapor: `04_Static_Verification/Static_Analysis_Report.md`.
 - [ ] **🧪 MT-15 — Uçtan uca senaryo: "Elif'in Kahvecisi" bir haftası**
 
-## Faz 17 — QA dokümanları ve v1.0 sürümü
+### Faz 17 — QA dokümanları ve v1.0 sürümü
 
 > Ders yönergesinde istenen teslim belgeleri farklıysa kullanıcı bu fazı güncelleyebilir.
 
-- [ ] **T17.1 Test planı.** `docs/qa/Test_Plan.md`: kapsam, yaklaşım (seviyeler ve teknikler), ortam (SRS 2.6), giriş/çıkış ölçütleri, riskler.
-- [ ] **T17.2 İzlenebilirlik matrisi.** `scripts/traceability.py`: `@pytest.mark.req` etiketlerinden FR/NFR/BR → test listesi + sonuç tablosu üretir (`docs/qa/Traceability.md`). Testi olmayan gereksinim kalmamalı (I/A doğrulamalılar gerekçeyle).
-- [ ] **T17.3 Test raporu.** `docs/qa/Test_Report_v1.0.md`: test sayıları, geçen/kalan, coverage, performans sonuçları, manuel test sonuçları (`MANUAL_TESTS.md`'den), bilinen hatalar.
-- [ ] **T17.4 Kullanılabilirlik testi hazırlığı (NFR-07).** Gözlem formu ve görev kartları (G1–G3), süre ölçüm tablosu.
+- [ ] **T17.1 Test planı.** `02_Test_Planning/Test_Plan.md`: kapsam, yaklaşım (seviyeler ve teknikler), ortam (SRS 2.6), giriş/çıkış ölçütleri, riskler.
+- [ ] **T17.2 İzlenebilirlik matrisi.** `tools/traceability.py`: `@pytest.mark.req` etiketlerinden FR/NFR/BR → test listesi + sonuç tablosu üretir (`02_Test_Planning/Traceability.md`). Testi olmayan gereksinim kalmamalı (I/A doğrulamalılar gerekçeyle).
+- [ ] **T17.3 Test raporu.** `05_Dynamic_Testing/Test_Report_v1.0.md`: test sayıları, geçen/kalan, coverage, performans sonuçları, manuel test sonuçları (`MANUAL_TESTS.md`'den), bilinen hatalar.
+- [ ] **T17.4 Kullanılabilirlik testi hazırlığı (NFR-07).** Gözlem formu ve görev kartları (G1–G3), süre ölçüm tablosu: `06_Validation/Usability_Test.md`.
 - [ ] **T17.5 [KULLANICI] Kullanılabilirlik testi.** Geliştirici ekip dışından en az 3 kişiyle; sonuçlar forma işlenir, Claude rapora ekler.
-- [ ] **T17.6 UAT paketi.** `docs/qa/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
-- [ ] **T17.7 v1.0 sürümü.** Tüm Must gereksinimleri karşılandı kontrolü, `CHANGELOG.md`, `git tag v1.0.0`, GitHub Release notları.
+- [ ] **T17.6 UAT paketi.** `06_Validation/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
+- [ ] **T17.7 v1.0 sürümü.** Tüm Must gereksinimleri karşılandı kontrolü, `08_Final_Assessment/Release_Notes.md`, `git tag v1.0.0`, GitHub Release notları.
 - [ ] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma**
+- [ ] **T17.8 Final değerlendirme raporu.** `08_Final_Assessment/Final_Report.md`: gereksinim karşılama durumu (Must/Should), başarı ölçütleri SC-01…SC-09 sonuçları, test/UAT özeti, `07_Defect_Management/Defect_Log.md`'den açık hatalar, öğrenilenler. v1.1 sonrası güncellenir.
 
-## Faz 18 — v1.1: Kullanıcının kendi LLM anahtarı (değişiklik talebi)
+### Faz 18 — v1.1: Kullanıcının kendi LLM anahtarı (değişiklik talebi)
 
-- [ ] **T18.1 Değişiklik talebi belgesi.** `docs/change_requests/CR-01_Kullanici_LLM_Anahtari.md`: gerekçe, etkilenen gereksinimler (yeni FR önerisi, NFR-03 kapsamı, C-02 ile ilişki), etki analizi, kabul kriterleri, regresyon kapsamı. **Kullanıcı onayı alınmadan T18.2'ye geçilmez.**
+- [ ] **T18.1 Değişiklik talebi belgesi.** `07_Defect_Management/CR-01_Kullanici_LLM_Anahtari.md`: gerekçe, etkilenen gereksinimler (yeni FR önerisi, NFR-03 kapsamı, C-02 ile ilişki), etki analizi, kabul kriterleri, regresyon kapsamı. **Kullanıcı onayı alınmadan T18.2'ye geçilmez.**
 - [ ] **T18.2 Anahtar saklama.** `UserAIKey` modeli (AES-GCM şifreli), `GET/PUT/DELETE /api/me/ai-key`: kaydetmeden önce sağlayıcıya küçük bir doğrulama isteği, yanıtlarda yalnızca maskeli hâli (`sk-…a3F9`), loglarda asla.
 - [ ] **T18.3 Gerçek LLM adaptörleri.** Script/Caption/Topic arayüzlerinin gerçek uygulaması (sağlayıcı ve model seçimi bu görevde DECISIONS'a yazılır; Claude API kullanılacaksa `claude-api` becerisi okunur). Fabrika: anahtar varsa gerçek, yoksa mock. **LLM hatasında sessizce mock'a düşülmez** → `AI_SERVICE_UNAVAILABLE`. Testler HTTP katmanı taklit edilerek (ağa çıkmadan).
 - [ ] **T18.4 Frontend: Ayarlar → Yapay zekâ.** Sağlayıcı seçimi, anahtar girişi, doğrulama sonucu, maskeli gösterim, silme; hangi modda çalışıldığını gösteren rozet ("Demo içerik" / "Yapay zekâ").
-- [ ] **T18.5 Regresyon ve UAT düzeltmeleri.** v1.0 UAT'den gelen onaylı hatalar burada alt görev olarak eklenir; tam `scripts/check.sh` + ilgili manuel testlerin tekrarı.
+- [ ] **T18.5 Regresyon ve UAT düzeltmeleri.** v1.0 UAT'den gelen onaylı hatalar (`07_Defect_Management/Defect_Log.md`) burada alt görev olarak eklenir; tam `tools/check.sh` + ilgili manuel testlerin tekrarı.
 - [ ] **🧪 MT-17 — Kendi API anahtarıyla gerçek yapay zekâ senaryosu**
-- [ ] **T18.6 v1.1 sürümü.** Test raporu güncellemesi (`Test_Report_v1.1.md`, regresyon sonuçları), `CHANGELOG.md`, `git tag v1.1.0`, Release.
+- [ ] **T18.6 v1.1 sürümü.** Test raporu güncellemesi (`05_Dynamic_Testing/Test_Report_v1.1.md`, regresyon sonuçları), `08_Final_Assessment/Release_Notes.md` ve `Final_Report.md` güncellemesi, `git tag v1.1.0`, Release.
+
+## 4. Oturum günlüğü
+
+<!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
+
+### 10.12.2026 (3) — Malik Enes Alpaslan
+- Repo aşama numaralı klasör yapısına taşındı (K-10): kod `03_Application/`, betikler `tools/`, TASKS + PROGRESS → `GELISTIRME.md`; 02/04/05/06/07/08 klasörleri ve `Defect_Log.md` açıldı; T17.8 (final rapor) eklendi.
+- `config.ROOT_DIR` yeni yapıya göre düzeltildi; tüm kontroller yeşil, uygulama yeni yerinden açılıyor.
+
+### 10.12.2026 (2) — Malik Enes Alpaslan
+- Faz 0 bitti: T0.1–T0.7, MT-01 geçti. CI yeşil.
+- GitHub token'ına `workflow` izni eklendi (CI dosyası push edilebiliyor).
+
+### 10.12.2026 — Malik Enes Alpaslan
+- Gereksinimler okundu; teknoloji (FastAPI + React), mock stratejisi ve v1.1 değişiklik talebi kararlaştırıldı.
+- Repo oluşturuldu, ilk commit yüklendi.
+- Proje hafızası kuruldu: `CLAUDE.md`, `GELISTIRME.md`, `ARCHITECTURE.md`, `TESTING.md`, `MANUAL_TESTS.md`, `DECISIONS.md`, `PROGRESS.md`.

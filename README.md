@@ -10,15 +10,17 @@ Yazılım Doğrulama ve Geçerleme dersi (2026–2027 Güz) projesi.
 
 | Klasör / dosya | İçerik |
 |---|---|
+| `GELISTIRME.md` | Geliştirme planı: tüm görevler, manuel test kapıları, nerede kalındığı |
 | `CLAUDE.md` | Claude Code'un proje hafızası ve çalışma protokolü |
-| `docs/PROGRESS.md` | Nerede kalındı, sıradaki iş |
-| `docs/TASKS.md` | Tüm yapılacaklar ve manuel test kapıları |
-| `docs/ARCHITECTURE.md`, `docs/TESTING.md` | Mimari, kod ve test kuralları |
-| `docs/MANUAL_TESTS.md` | Manuel test adımları ve sonuçları |
-| `docs/DECISIONS.md` | Alınan kararlar |
-| `01_Requirements/` | Project Vision, SRS v1.1 (geliştirmeye esas), User Stories, Use Case Specs, Requirements Review ve inceleme kanıtları |
-| `01_Requirements/src/` | Dokümanların Markdown kaynakları ve diyagramlar |
-| `AIVO_Yardimci_Repolar.pdf` | Kullanılabilecek açık kaynak repoların değerlendirmesi |
+| `01_Requirements/` | Project Vision, SRS v1.1 (geliştirmeye esas), User Stories, Use Case Specs, Requirements Review, inceleme kanıtları, yardımcı repo değerlendirmesi |
+| `02_Test_Planning/` | Test yaklaşımı ve kuralları (`TESTING.md`), test planı, izlenebilirlik matrisi |
+| `03_Application/` | Uygulama kodu (`backend/` FastAPI, `frontend/` React), mimari (`ARCHITECTURE.md`), karar kaydı (`DECISIONS.md`) |
+| `04_Static_Verification/` | Statik analiz ve kod inceleme raporları |
+| `05_Dynamic_Testing/` | Test koşu, coverage ve performans raporları |
+| `06_Validation/` | Manuel testler (`MANUAL_TESTS.md`), UAT, kullanılabilirlik testi |
+| `07_Defect_Management/` | Hata kaydı (`Defect_Log.md`), değişiklik talepleri |
+| `08_Final_Assessment/` | Final rapor ve sürüm notları |
+| `tools/` | `check.sh` (tüm kontroller), `dev.sh` (uygulamayı başlatır), yardımcı betikler |
 
 ## Kurulum (sıfırdan, macOS)
 
@@ -36,7 +38,7 @@ Gerekenler: Homebrew, Node.js ≥ 20, FFmpeg, uv. Python 3.12'yi uv kendisi indi
 3. Repoyu indir ve bağımlılıkları kur:
    ```bash
    git clone https://github.com/enesalpaslan/aivo.git && cd aivo
-   (cd backend && uv sync) && (cd frontend && npm ci)
+   (cd 03_Application/backend && uv sync) && (cd 03_Application/frontend && npm ci)
    ```
 4. Ortam dosyasını hazırla. `.env` asla repoya eklenmez:
    ```bash
@@ -50,13 +52,13 @@ Windows veya Linux'ta aynı araçları kendi paket yöneticinle kurman yeterli. 
 
 | Komut | Ne yapar |
 |---|---|
-| `scripts/dev.sh` | Uygulamayı başlatır: http://localhost:5173 (API: http://localhost:8000/api/health). Ctrl+C ile kapanır. |
-| `TEST_MODE=true scripts/dev.sh` | Test modunda başlatır (saat ileri alma, seriyi hemen çalıştırma; C-07). |
-| `scripts/check.sh` | Tüm otomatik kontroller: lint, tip, testler, coverage, karmaşıklık, build, gizli bilgi taraması. |
-| `scripts/check.sh backend` / `frontend` | Yalnızca bir tarafın kontrolleri. |
-| `cd backend && uv run pytest -k <ad>` | Tek bir testi çalıştırır. |
+| `tools/dev.sh` | Uygulamayı başlatır: http://localhost:5173 (API: http://localhost:8000/api/health). Ctrl+C ile kapanır. |
+| `TEST_MODE=true tools/dev.sh` | Test modunda başlatır (saat ileri alma, seriyi hemen çalıştırma; C-07). |
+| `tools/check.sh` | Tüm otomatik kontroller: lint, tip, testler, coverage, karmaşıklık, build, gizli bilgi taraması. |
+| `tools/check.sh backend` / `frontend` | Yalnızca bir tarafın kontrolleri. |
+| `cd 03_Application/backend && uv run pytest -k <ad>` | Tek bir testi çalıştırır. |
 
-Demo hesaplar (`scripts/seed_demo.py` ile oluşturulur, Faz 2'den itibaren) `.env.example` içindeki `DEMO_*` değerleridir. Bunlar yalnızca yerel test içindir.
+Demo hesaplar (`tools/seed_demo.py` ile oluşturulur, Faz 2'den itibaren) `.env.example` içindeki `DEMO_*` değerleridir. Bunlar yalnızca yerel test içindir.
 
 ## Temel teknik kararlar
 
@@ -68,10 +70,10 @@ Demo hesaplar (`scripts/seed_demo.py` ile oluşturulur, Faz 2'den itibaren) `.en
 
 ## Çalışma düzeni
 
-Geliştirme Claude Code ile yürütülür. Claude Code'u bu klasörde açıp **"kaldığımız yerden devam et"** demek yeterlidir; Claude `docs/PROGRESS.md` ve `docs/TASKS.md`'ye bakarak sıradaki görevi bulur.
+Geliştirme Claude Code ile yürütülür. Claude Code'u bu klasörde açıp **"kaldığımız yerden devam et"** demek yeterlidir; Claude `GELISTIRME.md`'ye bakarak sıradaki görevi bulur.
 
 1. Başlamadan önce `git pull` (Claude bunu kendisi yapar).
-2. Görevler `docs/TASKS.md`'de sırayla ilerler; başlanan görev `👤 Ad` ile sahiplenilir, böylece iki ekip üyesi aynı işe girmez.
-3. Her görev sonunda otomatik kontroller (`scripts/check.sh`) yeşil olmalı; ardından tek commit + push (`main` dalı).
-4. 🧪 işaretli noktalarda Claude durur ve tarayıcıda manuel test ister (`docs/MANUAL_TESTS.md`).
+2. Görevler `GELISTIRME.md`'de sırayla ilerler; başlanan görev `👤 Ad` ile sahiplenilir, böylece iki ekip üyesi aynı işe girmez.
+3. Her görev sonunda otomatik kontroller (`tools/check.sh`) yeşil olmalı; ardından tek commit + push (`main` dalı).
+4. 🧪 işaretli noktalarda Claude durur ve tarayıcıda manuel test ister (`06_Validation/MANUAL_TESTS.md`).
 5. Commit mesajı biçimi: `<tip>: T<id> <özet>` (ör. `feat: T3.1 marka profili API'si`).

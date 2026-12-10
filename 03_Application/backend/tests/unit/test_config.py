@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from app.config import (
+    BACKEND_DIR,
     DEFAULT_PLATFORM_PROFILES,
     ROOT_DIR,
     AdapterMode,
@@ -137,11 +138,13 @@ def test_invalid_adapter_options_are_rejected(field: str, value: object) -> None
 @pytest.mark.req("C-04")
 def test_relative_paths_resolve_against_repository_root() -> None:
     settings = _load(
-        media_dir="media", log_dir="./logs", database_url="sqlite:///./backend/aivo.db"
+        media_dir="media",
+        log_dir="./logs",
+        database_url="sqlite:///./03_Application/backend/aivo.db",
     )
     assert settings.media_dir == ROOT_DIR / "media"
     assert settings.log_dir == ROOT_DIR / "logs"
-    assert settings.database_url == f"sqlite:///{ROOT_DIR / 'backend' / 'aivo.db'}"
+    assert settings.database_url == f"sqlite:///{BACKEND_DIR / 'aivo.db'}"
 
 
 @pytest.mark.req("C-04")
@@ -227,3 +230,11 @@ def test_invalid_platform_profile_values_are_rejected(
 def test_missing_platform_profile_file_is_reported(tmp_path: Path) -> None:
     with pytest.raises(ConfigError, match="okunamadı"):
         load_platform_profiles(tmp_path / "yok.yaml")
+
+
+@pytest.mark.req("C-02")
+def test_repository_root_contains_env_example_and_requirements() -> None:
+    """ROOT_DIR, aşama klasörlü repo kökünü göstermeli (kök .env burada aranır)."""
+    assert (ROOT_DIR / ".env.example").is_file()
+    assert (ROOT_DIR / "01_Requirements").is_dir()
+    assert BACKEND_DIR == ROOT_DIR / "03_Application" / "backend"

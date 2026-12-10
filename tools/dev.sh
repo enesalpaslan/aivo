@@ -5,7 +5,7 @@
 # Ctrl+C ikisini birden kapatır.
 #
 # Kök dizindeki .env dosyası varsa ortam değişkeni olarak yüklenir.
-# Test modu için: TEST_MODE=true scripts/dev.sh
+# Test modu için: TEST_MODE=true tools/dev.sh
 
 set -euo pipefail
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
@@ -26,8 +26,8 @@ for port in 8000 5173; do
   fi
 done
 
-if [ ! -d "$ROOT/frontend/node_modules" ]; then
-  (cd "$ROOT/frontend" && npm ci)
+if [ ! -d "$ROOT/03_Application/frontend/node_modules" ]; then
+  (cd "$ROOT/03_Application/frontend" && npm ci)
 fi
 
 pids=()
@@ -37,10 +37,10 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-(cd "$ROOT/backend" && exec uv run uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8000 --reload) &
+(cd "$ROOT/03_Application/backend" && exec uv run uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8000 --reload) &
 pids+=($!)
 
-(cd "$ROOT/frontend" && exec npx vite --port 5173 --strictPort) &
+(cd "$ROOT/03_Application/frontend" && exec npx vite --port 5173 --strictPort) &
 pids+=($!)
 
 echo

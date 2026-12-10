@@ -1,6 +1,6 @@
 # AIVO — Mimari ve Kod Kuralları
 
-Kod yazmadan önce okunur. Burada yazmayan bir konuda karar alınırsa `docs/DECISIONS.md`'ye eklenir ve gerekiyorsa bu dosya güncellenir.
+Kod yazmadan önce okunur. Burada yazmayan bir konuda karar alınırsa `03_Application/DECISIONS.md`'ye eklenir ve gerekiyorsa bu dosya güncellenir.
 
 ## 1. Genel görünüm
 
@@ -28,54 +28,58 @@ media/ (videolar, ses, görseller)        Adaptörler (mock / sandbox / ileride 
 ## 2. Klasör yapısı
 
 ```
-backend/
-  app/
-    main.py              # FastAPI uygulaması, router kaydı, başlangıç/kapanış (worker, kurtarma)
-    cli.py               # create-admin vb. komutlar
-    config.py            # Settings (pydantic-settings), platform profilleri yükleyici
-    enums.py             # katmanlar arası paylaşılan enum'lar (Platform …)
-    db.py                # engine, session, Base
-    clock.py             # Clock, SystemClock, FakeClock, saat dilimi yardımcıları
-    errors.py            # AppError, hata kodu kataloğu, Türkçe mesajlar, işleyiciler
-    security.py          # bcrypt, AES-GCM, oturum belirteci
-    logging.py           # log yapılandırması + maskeleme
-    deps.py              # ortak bağımlılıklar (current_user, require_*, get_owned_or_404, clock)
-    models/              # SQLAlchemy modelleri (dosya başına bir varlık grubu)
-    schemas/             # Pydantic istek/yanıt şemaları
-    routers/             # HTTP katmanı — yalnızca girdi/çıktı ve yetki; iş mantığı YOK
-    services/            # İş mantığı (kurallar, durum geçişleri, karar tabloları)
-    rules/               # Saf, yan etkisiz kural fonksiyonları (BR-xx doğrulayıcıları, slot hesabı)
-    adapters/
-      base.py            # Protocol arayüzleri
-      factory.py         # yapılandırmaya (ileride kullanıcıya) göre uygulama seçimi
-      mock/              # mock metin, ses, görsel
-      sandbox/           # sandbox platform + sahte OAuth sayfası
-      ffmpeg/            # gerçek video birleştirici
-    jobs/
-      queue.py           # jobs tablosu, atomik sahiplenme
-      worker.py          # iş döngüsü
-      scheduler.py       # periyodik tick (≤ 60 sn)
-      recovery.py        # NFR-06 başlangıç kurtarması
-  config/
-    platform_profiles.yaml   # SRS 5.2 (C-05)
-  migrations/            # Alembic
-  tests/
-    unit/                # saf kurallar, servisler (DB'li ama hızlı)
-    api/                 # HTTP üzerinden uç nokta testleri
-    integration/         # worker, zamanlayıcı, ffmpeg, yeniden başlatma
-    security/            # NFR-03/04/05
-    conftest.py
-  pyproject.toml
-frontend/
-  src/
-    api/                 # istemci, uç nokta fonksiyonları, tipler
-    components/          # ortak bileşenler
-    pages/               # ekranlar (SRS 6.1 listesi)
-    hooks/  lib/         # yardımcılar (tarih/İstanbul, hata mesajı sözlüğü)
-    routes.tsx  main.tsx
-scripts/                 # check.sh, dev.sh, seed_demo.py, seed_reference.py, traceability.py, perf/
-docs/                    # bu dokümanlar, qa/, change_requests/
-media/  logs/            # çalışma zamanı çıktıları (gitignore)
+(repo kökü — ders yönergesinin aşama numaralı yapısı; ayrıntı: CLAUDE.md §2)
+GELISTIRME.md            # görev listesi + ilerleme
+01_Requirements/ … 08_Final_Assessment/   # aşama klasörleri
+tools/                   # check.sh, dev.sh, seed_demo.py, seed_reference.py, traceability.py, perf/
+media/  logs/            # çalışma zamanı çıktıları (kökte, gitignore)
+03_Application/
+  ARCHITECTURE.md  DECISIONS.md
+  backend/
+    app/
+      main.py              # FastAPI uygulaması, router kaydı, başlangıç/kapanış (worker, kurtarma)
+      cli.py               # create-admin vb. komutlar
+      config.py            # Settings (pydantic-settings), platform profilleri yükleyici
+      enums.py             # katmanlar arası paylaşılan enum'lar (Platform …)
+      db.py                # engine, session, Base
+      clock.py             # Clock, SystemClock, FakeClock, saat dilimi yardımcıları
+      errors.py            # AppError, hata kodu kataloğu, Türkçe mesajlar, işleyiciler
+      security.py          # bcrypt, AES-GCM, oturum belirteci
+      logging.py           # log yapılandırması + maskeleme
+      deps.py              # ortak bağımlılıklar (current_user, require_*, get_owned_or_404, clock)
+      models/              # SQLAlchemy modelleri (dosya başına bir varlık grubu)
+      schemas/             # Pydantic istek/yanıt şemaları
+      routers/             # HTTP katmanı — yalnızca girdi/çıktı ve yetki; iş mantığı YOK
+      services/            # İş mantığı (kurallar, durum geçişleri, karar tabloları)
+      rules/               # Saf, yan etkisiz kural fonksiyonları (BR-xx doğrulayıcıları, slot hesabı)
+      adapters/
+        base.py            # Protocol arayüzleri
+        factory.py         # yapılandırmaya (ileride kullanıcıya) göre uygulama seçimi
+        mock/              # mock metin, ses, görsel
+        sandbox/           # sandbox platform + sahte OAuth sayfası
+        ffmpeg/            # gerçek video birleştirici
+      jobs/
+        queue.py           # jobs tablosu, atomik sahiplenme
+        worker.py          # iş döngüsü
+        scheduler.py       # periyodik tick (≤ 60 sn)
+        recovery.py        # NFR-06 başlangıç kurtarması
+    config/
+      platform_profiles.yaml   # SRS 5.2 (C-05)
+    migrations/            # Alembic
+    tests/
+      unit/                # saf kurallar, servisler (DB'li ama hızlı)
+      api/                 # HTTP üzerinden uç nokta testleri
+      integration/         # worker, zamanlayıcı, ffmpeg, yeniden başlatma
+      security/            # NFR-03/04/05
+      conftest.py
+    pyproject.toml
+  frontend/
+    src/
+      api/                 # istemci, uç nokta fonksiyonları, tipler
+      components/          # ortak bileşenler
+      pages/               # ekranlar (SRS 6.1 listesi)
+      hooks/  lib/         # yardımcılar (tarih/İstanbul, hata mesajı sözlüğü)
+      routes.tsx  main.tsx
 ```
 
 ## 3. Katman kuralları
