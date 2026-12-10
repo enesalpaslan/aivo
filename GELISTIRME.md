@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 2 — Hesap ve kimlik doğrulama |
-| Şu anki görev | — |
+| Şu anki görev | T2.6 Demo veri betiği |
 | Son biten görev | T2.5 Frontend: Kayıt / Giriş / Çıkış |
 | Sıradaki görev | T2.6 Demo veri betiği, ardından 🧪 MT-02 |
 | Bekleyen manuel test | — |
@@ -83,7 +83,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T2.3 Giriş, çıkış, kilitleme (FR-02, BR-10).** 👤 Malik Enes Alpaslan — Opak oturum belirteci (DB'de özeti saklanır), 60 dk geçerlilik. Aynı `INVALID_CREDENTIALS` yanıtı (hesap var/yok ayrımı sızmaz). 5 ardışık hatada 15 dk kilit (`ACCOUNT_LOCKED`, 423), kilitte doğru parola da reddedilir ve kilit uzamaz, başarılı giriş/kilit bitişi sayacı sıfırlar. SUSPENDED → `ACCOUNT_SUSPENDED`. Çıkışta belirteç sunucuda geçersiz. Tüm süre testleri `FakeClock` ile (59. dk / 60. dk, 14:59 / 15:00).
 - [x] **T2.4 Yetkilendirme altyapısı (FR-03, NFR-04).** 👤 Malik Enes Alpaslan — `current_user`, `require_business`, `require_admin` bağımlılıkları. 401 (belirteç yok/geçersiz/süresi dolmuş/çıkış yapılmış), 403 (rol uyuşmazlığı), 404 (başka hesabın kaynağı — `get_owned_or_404` yardımcısı). SUSPENDED kullanıcının mevcut belirteci → `ACCOUNT_SUSPENDED`.
 - [x] **T2.5 Frontend: Kayıt / Giriş / Çıkış.** 👤 Malik Enes Alpaslan — Formlar, istemci tarafı ön doğrulama (sunucu yine doğrular), hata mesajları alan yanında, kilit mesajı, rol bazlı yönlendirme (BUSINESS → Pano, ADMIN → Yönetim), korumalı rotalar.
-- [ ] **T2.6 Demo veri betiği (ilk sürüm).** `tools/seed_demo.py`: 1 admin, 1 işletme kullanıcısı (kurgusal "Elif'in Kahvecisi"). Test parolaları `.env.example`'daki `DEMO_*` değişkenlerinden okunur; README'de yazılı. Her fazda gerekirse genişletilir.
+- [ ] **T2.6 Demo veri betiği (ilk sürüm).** 👤 Malik Enes Alpaslan — `tools/seed_demo.py`: 1 admin, 1 işletme kullanıcısı (kurgusal "Elif'in Kahvecisi"). Test parolaları `.env.example`'daki `DEMO_*` değişkenlerinden okunur; README'de yazılı. Her fazda gerekirse genişletilir.
 - [ ] **🧪 MT-02 — Kayıt, giriş, çıkış ve hesap kilitleme**
 
 ### Faz 3 — Marka profili
