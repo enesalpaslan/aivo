@@ -8,10 +8,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | T4.7 Zaman aşımı ve hata eşleme |
-| Son biten görev | T4.6 Sandbox platform yayıncısı |
-| Sıradaki görev | T4.7 Zaman aşımı ve hata eşleme |
+| Aktif faz | Faz 5 — Video projesi ve senaryo |
+| Şu anki görev | — |
+| Son biten görev | T4.7 Zaman aşımı ve hata eşleme (Faz 4 tamam) |
+| Sıradaki görev | T5.1 Proje ve sahne modelleri + durum makinesi |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -43,6 +43,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Video birleştirici (T4.5): `app/adapters/ffmpeg/composer.py` `FfmpegVideoComposer.compose(ComposeRequest(scenes, output_path, cta))` → `ComposedVideo(path, duration_s)` (ffprobe, 0,1 sn). Hata: `ComposeError` (geçersiz girdi/FFmpeg), `AdapterTimeout` (10 dk). Altyazı/CTA Pillow ile (K-23). Kare yerleşimi: `render_frame`. Metin satırlama ortak: `app/adapters/text_layout.py`. Uygulama `ffmpeg`'i PATH'te arar (Mac: `/opt/homebrew/bin`).
 - Sandbox platform (T4.6): `app/adapters/sandbox/publisher.py` (`SandboxPlatformPublisher`; `make_code(platform, ad)` testte OAuth kodu üretir; `publisher.uploads` yapılan yüklemeler). Onay sayfası `app/routers/sandbox.py` (herkese açık, erişim matrisinde PUBLIC). Fabrika artık uygulama saatini alır: `AdapterFactory.from_settings(settings, clock)`, adaptörde `f.clock`. K-24 kullanıcı gözden geçirmeli.
 - Claude in Chrome 10.12.2026 T4.6 kontrolünde bağlı değildi; yerleşik tarayıcıyla devam edildi.
+- Adaptör çağrısı (T4.7): servisler adaptörü **her zaman** `app/adapters/guard.py` üzerinden çağırır: `call_ai(gen.generate_script, topic=..., ...)` (30 sn; `AI_SERVICE_UNAVAILABLE` / `AI_INVALID_OUTPUT`), `call_platform(publisher.upload, ...)` (60 sn; sonuç ya başarı ya `PublishError(error_code, transient)` — BR-09). Testte kısa süre için `timeout_s=` verilebilir. Mock'un döndürdüğü kurala aykırı çıktı (boş başlık vb.) yine servis doğrulamasıyla `AI_INVALID_OUTPUT` olmalı (T5.3).
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
 - `tools/dev.sh` `.env`'i kaynak aldığı için dışarıdan verilen `DATABASE_URL`'i ezer; geçici veritabanıyla deneme için backend ve vite elle başlatılır.
@@ -115,7 +116,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T4.4 Mock görsel.** 👤 Malik Enes Alpaslan — Pillow ile 1080×1920 PNG: görsel stile göre renk (REALISTIC / ILLUSTRATION / MINIMAL), ortada görsel tanımı metni. Türkçe karakterleri gösteren bir font (repoya lisansı uygun bir font eklenir veya sistem fontu).
 - [x] **T4.5 Video birleştirici — gerçek FFmpeg (FR-08b–d).** 👤 Malik Enes Alpaslan — Sahne görüntüsü + sesi + gömülü altyazı (sahne anlatımı), son sahnede CTA metni; çıktı MP4 H.264 + AAC, 1080×1920, 30 fps. Gerçek süre `ffprobe` ile 0,1 sn hassasiyetle. Testler (ffmpeg gerektiren testler `@pytest.mark.ffmpeg`): çözünürlük, fps, codec, süre ≈ sahne sürelerinin toplamı.
 - [x] **T4.6 Sandbox platform yayıncısı (FR-04, FR-12, X4).** 👤 Malik Enes Alpaslan — `authorize_url` / `exchange_code` / `upload`. Uygulama içinde sahte bir "platform onay sayfası" (`/sandbox/oauth/...`): kullanıcı "İzin ver"e basınca kod ile geri dönüş. `upload` senaryoları yapılandırılabilir: başarı (sahte gönderi kimliği + URL), geçici hata (5xx, 429, zaman aşımı), kalıcı hata (4xx); test için "sıradaki N çağrı şunu dönsün" kuyruğu.
-- [ ] **T4.7 Zaman aşımı ve hata eşleme (NFR-05d).** 👤 Malik Enes Alpaslan — Ortak sarmalayıcı: LLM 30 sn (FR-06d), platform 60 sn (BR-09). Zaman aşımı/5xx/geçersiz çıktı → tanımlı hata kodu; uygulama sonraki isteklere yanıt vermeye devam eder (test).
+- [x] **T4.7 Zaman aşımı ve hata eşleme (NFR-05d).** 👤 Malik Enes Alpaslan — Ortak sarmalayıcı: LLM 30 sn (FR-06d), platform 60 sn (BR-09). Zaman aşımı/5xx/geçersiz çıktı → tanımlı hata kodu; uygulama sonraki isteklere yanıt vermeye devam eder (test).
 
 ### Faz 5 — Video projesi ve senaryo
 
@@ -246,6 +247,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ## 4. Oturum günlüğü
 
+- **10.12.2026 (6)** — Claude (Malik Enes Alpaslan oturumu, /loop): T3.2–T3.4 + 🧪 MT-03 (Geçti), Faz 4 tamamı (T4.1–T4.7: adaptör arayüzleri/fabrika/hata enjeksiyonu, mock metin/ses/görsel, FFmpeg birleştirici, sandbox platform + onay sayfası, zaman aşımı sarmalayıcısı). Kullanıcı gözden geçirmeli varsayımlar: K-19…K-24. Claude in Chrome T4.6'da bağlı değildi (yerleşik tarayıcı kullanıldı).
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
 
 ### 10.12.2026 (5) — Malik Enes Alpaslan (Claude, /loop)
