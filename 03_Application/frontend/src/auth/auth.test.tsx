@@ -202,3 +202,16 @@ describe('çıkış (FR-02e)', () => {
     expect(calls.find((c) => c.key === 'POST /api/auth/logout')?.auth).toBe('Bearer tok')
   })
 })
+
+describe('D-001: geçersiz belirteç herkese açık sayfadan atmaz', () => {
+  it.each(['/kayit', '/giris'])('%s açık kalır ve eski belirteç silinir', async (path) => {
+    setToken('eski')
+    mockApi({ 'GET /api/auth/me': apiError(401, 'UNAUTHENTICATED') })
+    const router = renderAt(path)
+    await waitFor(() => expect(getToken()).toBeNull())
+    expect(router.state.location.pathname).toBe(path)
+    expect(
+      screen.getByRole('heading', { name: path === '/kayit' ? 'Kayıt ol' : 'Giriş' }),
+    ).toBeInTheDocument()
+  })
+})

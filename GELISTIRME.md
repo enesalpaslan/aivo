@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 2 — Hesap ve kimlik doğrulama |
-| Şu anki görev | 🧪 MT-02 Kayıt, giriş, çıkış ve hesap kilitleme |
+| Şu anki görev | 🧪 MT-02 (2. deneme) |
 | Son biten görev | T2.6 Demo veri betiği |
 | Sıradaki görev | 🧪 MT-02 |
 | Bekleyen manuel test | MT-02 |
@@ -85,6 +85,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T2.4 Yetkilendirme altyapısı (FR-03, NFR-04).** 👤 Malik Enes Alpaslan — `current_user`, `require_business`, `require_admin` bağımlılıkları. 401 (belirteç yok/geçersiz/süresi dolmuş/çıkış yapılmış), 403 (rol uyuşmazlığı), 404 (başka hesabın kaynağı — `get_owned_or_404` yardımcısı). SUSPENDED kullanıcının mevcut belirteci → `ACCOUNT_SUSPENDED`.
 - [x] **T2.5 Frontend: Kayıt / Giriş / Çıkış.** 👤 Malik Enes Alpaslan — Formlar, istemci tarafı ön doğrulama (sunucu yine doğrular), hata mesajları alan yanında, kilit mesajı, rol bazlı yönlendirme (BUSINESS → Pano, ADMIN → Yönetim), korumalı rotalar.
 - [x] **T2.6 Demo veri betiği (ilk sürüm).** 👤 Malik Enes Alpaslan — `tools/seed_demo.py`: 1 admin, 1 işletme kullanıcısı (kurgusal "Elif'in Kahvecisi"). Test parolaları `.env.example`'daki `DEMO_*` değişkenlerinden okunur; README'de yazılı. Her fazda gerekirse genişletilir.
+- [x] **T2.F1 — Düzelt D-001: geçersiz belirteçle herkese açık sayfa girişe atıyor.** 👤 Malik Enes Alpaslan — 401 işleyicisi `/giris` ve `/kayit`'te yönlendirme yapmamalı, yalnızca belirteci silmeli. Önce sorunu yakalayan frontend testi.
 - [ ] **🧪 MT-02 — Kayıt, giriş, çıkış ve hesap kilitleme**
 
 ### Faz 3 — Marka profili

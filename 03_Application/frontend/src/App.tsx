@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { RouterProvider, type createBrowserRouter } from 'react-router'
 import { setUnauthorizedHandler } from './api/client'
 import { ME_KEY } from './auth/session'
+import { PUBLIC_PATHS } from './routes'
 
 type AppRouter = ReturnType<typeof createBrowserRouter>
 
@@ -15,7 +16,8 @@ function App({ router }: { router: AppRouter }) {
     // 401 UNAUTHENTICATED → giriş sayfası (belirteç istemcide silinir).
     setUnauthorizedHandler(() => {
       queryClient.removeQueries({ queryKey: ME_KEY })
-      void router.navigate('/giris')
+      // Herkese açık sayfadaysa kal (D-001): yalnızca eski belirteç silinir.
+      if (!PUBLIC_PATHS.includes(router.state.location.pathname)) void router.navigate('/giris')
     })
     return () => setUnauthorizedHandler(null)
   }, [router, queryClient])

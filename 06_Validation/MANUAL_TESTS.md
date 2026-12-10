@@ -33,6 +33,7 @@ Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullan�
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 10.12.2026 | Claude (Chrome) | Kaldı | Hazırlıkta: tarayıcıda önceki denemeden kalan geçersiz belirteçle `/kayit` açılınca `/giris`'e yönlendi → D-001. Adımlara geçilmedi; düzeltme T2.F1. |
 
 ## MT-03 — Marka profili
 1. Yeni hesapla giriş → marka profili ekranına yönlendirilirsin.

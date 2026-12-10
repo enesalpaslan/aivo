@@ -8,6 +8,9 @@ import { LoginPage } from './pages/login/LoginPage'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
 import { RegisterPage } from './pages/register/RegisterPage'
 
+/** Girişsiz açılabilen sayfalar; buradayken 401 yönlendirme yapmaz (D-001). */
+export const PUBLIC_PATHS = ['/giris', '/kayit']
+
 // Ekranlar SRS 6.1 listesine göre ilgili fazlarda eklenir.
 // BUSINESS → "/" altı, ADMIN → "/yonetim" altı (FR-03, rol bazlı yönlendirme).
 export const routes: RouteObject[] = [
