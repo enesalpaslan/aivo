@@ -4,6 +4,7 @@ from datetime import date
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import FileResponse
 from sqlalchemy.orm import Session
 
 from app.adapters.factory import AdapterFactory, get_adapters
@@ -132,3 +133,20 @@ def start_render(
     project = service.get_project(db, user, project_id)
     render.start_render(db, clock, user, project)
     return ProjectOut.model_validate(project, from_attributes=True)
+
+
+@router.get(
+    "/{project_id}/video",
+    response_class=FileResponse,
+    responses={200: {"content": {"video/mp4": {}}}},
+)
+def get_video(
+    project_id: int,
+    request: Request,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+) -> FileResponse:
+    """FR-08: videoyu önizleme/indirme için verir (Range destekli, video/mp4)."""
+    project = service.get_project(db, user, project_id)
+    path = render.video_file(project, request.app.state.settings.media_dir)
+    return FileResponse(path, media_type="video/mp4", filename=f"aivo_proje_{project.id}.mp4")

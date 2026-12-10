@@ -38,6 +38,7 @@ from app.adapters.factory import AdapterFactory
 from app.adapters.guard import run_with_timeout
 from app.clock import Clock
 from app.enums import NotificationType, ProjectStatus, RenderJobStatus, VisualStyle, Voice
+from app.errors import AppError
 from app.jobs.queue import enqueue
 from app.jobs.worker import JobSystem
 from app.models.brand_profile import BrandProfile
@@ -241,3 +242,15 @@ def register_render(jobs: JobSystem, factory: AdapterFactory, media_dir: Path) -
         run_render(session, factory.clock, adapters, media_dir, int(payload["render_job_id"]))
 
     jobs.register(RENDER_JOB_KIND, handle)
+
+
+def video_file(project: VideoProject, media_dir: Path) -> Path:
+    """GET /api/projects/{id}/video: RENDERED değilse VIDEO_NOT_RENDERED (409); kayıtlı
+    dosya diskte yoksa veya media klasörünün dışını gösteriyorsa NOT_FOUND (404)."""
+    if project.status != ProjectStatus.RENDERED or not project.video_path:
+        raise AppError("VIDEO_NOT_RENDERED")
+    root = media_dir.resolve()
+    path = (root / project.video_path).resolve()
+    if not path.is_relative_to(root) or not path.is_file():
+        raise AppError("NOT_FOUND")
+    return path
