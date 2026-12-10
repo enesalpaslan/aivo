@@ -1,10 +1,29 @@
-"""Mock adaptörler (v1.0, K-02). Her uygulama `MOCK_BUILDERS`'a kendi türüyle eklenir."""
+"""Mock adaptörler (v1.0, K-02). `MOCK_BUILDERS`: AdapterKind → fabrikadan uygulama kurucu."""
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from app.adapters.base import AdapterKind
+from app.adapters.mock.text import MockCaptionGenerator, MockScriptGenerator, MockTopicSuggester
+from app.config import load_platform_profiles
 
 if TYPE_CHECKING:
-    from app.adapters.factory import Builder
+    from app.adapters.factory import AdapterFactory, Builder
 
-MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {}
+
+def _script(f: "AdapterFactory") -> Any:
+    return MockScriptGenerator(f.faults)
+
+
+def _caption(f: "AdapterFactory") -> Any:
+    return MockCaptionGenerator(f.faults, load_platform_profiles(f.settings.platform_profiles_path))
+
+
+def _topic(f: "AdapterFactory") -> Any:
+    return MockTopicSuggester(f.faults)
+
+
+MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {
+    AdapterKind.SCRIPT: _script,
+    AdapterKind.CAPTION: _caption,
+    AdapterKind.TOPIC: _topic,
+}
