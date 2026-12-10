@@ -37,6 +37,9 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
+echo "Veritabanı şeması güncelleniyor (alembic upgrade head)…"
+(cd "$ROOT/03_Application/backend" && uv run alembic upgrade head) || { echo "Göç başarısız; uygulama başlatılmadı."; exit 1; }
+
 (cd "$ROOT/03_Application/backend" && exec uv run uvicorn --factory app.main:create_app --host 127.0.0.1 --port 8000 --reload) &
 pids+=($!)
 

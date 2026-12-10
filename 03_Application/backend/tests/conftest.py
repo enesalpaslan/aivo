@@ -5,8 +5,12 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import Engine
+from sqlalchemy.orm import Session
 
+import app.models  # noqa: F401  — tüm tabloları metadata'ya kaydeder
 from app.config import Settings
+from app.db import Base, create_db_engine, make_session_factory
 from app.main import create_app
 
 # Yalnızca testlerde kullanılan sahte anahtarlar (gizli değil).
@@ -57,8 +61,27 @@ def settings(tmp_path: Path) -> Settings:
 
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
-    with TestClient(create_app(settings)) as c:
+    """Her test için bellek içi, şeması kurulmuş temiz veritabanıyla uygulama."""
+    application = create_app(settings)
+    Base.metadata.create_all(application.state.engine)
+    with TestClient(application) as c:
         yield c
+
+
+@pytest.fixture
+def db_engine() -> Iterator[Engine]:
+    """Her test için temiz, bellek içi veritabanı (şema kurulmuş)."""
+    engine = create_db_engine("sqlite:///:memory:")
+    Base.metadata.create_all(engine)
+    yield engine
+    engine.dispose()
+
+
+@pytest.fixture
+def db(db_engine: Engine) -> Iterator[Session]:
+    """Servis testleri için oturum."""
+    with make_session_factory(db_engine)() as session:
+        yield session
 
 
 @pytest.fixture(autouse=True)
