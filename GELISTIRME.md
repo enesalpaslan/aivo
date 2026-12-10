@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 3 — Marka profili |
-| Şu anki görev | — |
+| Şu anki görev | T3.3 Marka profili zorunluluğu |
 | Son biten görev | T3.2 Yasaklı kelime denetleyicisi |
 | Sıradaki görev | T3.3 Marka profili zorunluluğu |
 | Bekleyen manuel test | — |
@@ -95,7 +95,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 - [x] **T3.1 Marka profili API'si (FR-15a, BR-12).** 👤 Malik Enes Alpaslan — `BrandProfile` modeli, `GET/PUT /api/brand-profile` (hesap başına tek profil). Testler: işletme adı 1/2/80/81, hedef kitle 9/10/300/301, CTA 0/80/81, yasaklı kelime sayısı 50/51, kelime 1/2/30/31 karakter ve boşluk içerme, geçersiz sektör/ton.
 - [x] **T3.2 Yasaklı kelime denetleyicisi (BR-13).** 👤 Malik Enes Alpaslan — Bağımsız, saf bir modül: **Türkçe büyük/küçük harf duyarsız** (`İ→i`, `I→ı` — Python `lower()` yetmez, bkz. ARCHITECTURE §8), **kelime başı** eşleşmesi. SRS örnekleri birebir test: yasaklı "ucuz" → "ucuza", "ucuzluk", "en ucuz", "UCUZ" ihlal; "kucuz" ihlal değil. Noktalama ve hashtag (`#ucuzkahve`) davranışı test edilir ve DECISIONS'a yazılır.
-- [ ] **T3.3 Marka profili zorunluluğu (FR-15b).** Proje ve seri oluşturma uçlarında kullanılacak `require_brand_profile` bağımlılığı → `BRAND_PROFILE_REQUIRED` (409).
+- [ ] **T3.3 Marka profili zorunluluğu (FR-15b).** 👤 Malik Enes Alpaslan — Proje ve seri oluşturma uçlarında kullanılacak `require_brand_profile` bağımlılığı → `BRAND_PROFILE_REQUIRED` (409).
 - [ ] **T3.4 Frontend: Marka profili ekranı.** İlk girişte profil yoksa buraya yönlendirme. Sektör/ton seçimi, yasaklı kelimeler için etiket girişi, karakter sayaçları.
 - [ ] **🧪 MT-03 — Marka profili oluşturma ve doğrulama mesajları**
 
