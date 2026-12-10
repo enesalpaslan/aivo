@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 7 — Açıklama ve hashtag |
-| Şu anki görev | T7.2 Açıklama üretme ve kaydetme |
-| Son biten görev | T7.1 Yayın metni doğrulayıcı |
-| Sıradaki görev | T7.2 Açıklama üretme ve kaydetme (FR-09) |
+| Şu anki görev | — |
+| Son biten görev | T7.2 Açıklama üretme ve kaydetme |
+| Sıradaki görev | T7.3 Frontend: Açıklama / hashtag düzenleyici |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -53,6 +53,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Video (T6.3): `GET /api/projects/{id}/video` (`render.video_file`; Range destekli). Frontend `<video src>` Authorization başlığı gönderemez → `apiFetch` ile blob alıp `URL.createObjectURL` kullan (K-32). **Kullanıcı gözden geçirmeli: K-32.**
 - Render ekranı (T6.4): `pages/projects/RenderPanel.tsx` (DRAFT dışındaki projelerde; kota `useQuota`, `useStartRender`, RENDERING'de `useProject` 3 sn'de bir sorgular — `RENDER_POLL_MS`; oynatıcı `useVideoUrl` → `apiBlob` + `createObjectURL`). Render hata metinleri `RENDER_ERRORS` (K-31 kodları). Testlerde `URL.createObjectURL` taklit edilmeli (jsdom'da yok).
 - Yayın metni (T7.1): `app/rules/caption.py` — `normalize_caption`, `caption_errors(text, hashtags, profile)` (alanlar `text`/`hashtags`/`hashtags.<i>`, K-33), `publish_text`, `is_valid_hashtag`. Mock'taki `adapters/mock/text.publish_text(Caption)` aynı biçimi üretir. T7.2'de BR-13 için `publish_text` sonucu yasaklı kelime kontrolüne verilmeli. **Kullanıcı gözden geçirmeli: K-33.**
+- Açıklamalar (T7.2): model `Caption` (`app/models/caption.py`, proje+platform benzersiz; `project.captions` platform adına göre sıralı), servis `services/captions.py` (`generate_captions`, `save_caption`, `banned_fields`). Uçlar `POST /api/projects/{id}/captions/generate`, `PUT /api/projects/{id}/captions/{platform}` `{text, hashtags}` → güncel proje; `ProjectOut.captions: [{platform, text, hashtags}]`. **Kullanıcı gözden geçirmeli: K-34.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -150,7 +151,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 7 — Açıklama ve hashtag
 
 - [x] **T7.1 Yayın metni doğrulayıcı (BR-07).** 👤 Malik Enes Alpaslan — Saf modül: açıklama ≥ 1, hashtag deseni `#` + 1–49 harf/rakam/alt çizgi (Türkçe harfler dâhil), 0–30 adet, büyük/küçük harf duyarsız tekrar yasağı, yayın metni = açıklama + boşluk + hashtag'ler ve platform azami uzunluğu (YT 100 / TT 2200 / IG 2200). Testler sınır değerlerle (99/100/101 karakter, 30/31 hashtag, 49/50 karakter hashtag).
-- [ ] **T7.2 Açıklama üretme ve kaydetme (FR-09).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/captions/generate` (her hedef platform için), `PUT /api/projects/{id}/captions/{platform}`. BR-07 + BR-13; AI hatasında mevcut açıklamalar değişmez.
+- [x] **T7.2 Açıklama üretme ve kaydetme (FR-09).** 👤 Malik Enes Alpaslan — `POST /api/projects/{id}/captions/generate` (her hedef platform için), `PUT /api/projects/{id}/captions/{platform}`. BR-07 + BR-13; AI hatasında mevcut açıklamalar değişmez.
 - [ ] **T7.3 Frontend: Açıklama / hashtag düzenleyici.** Platform sekmeleri, canlı karakter sayacı (platform sınırına göre), hashtag sayacı, "Öneri üret" butonu.
 - [ ] **🧪 MT-06 — Açıklama ve hashtag önerisi, düzenleme, sınır uyarıları**
 

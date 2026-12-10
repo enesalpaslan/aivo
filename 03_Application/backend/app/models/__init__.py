@@ -7,6 +7,7 @@ tanır (Alembic autogenerate ve testler bu modüle dayanır).
 from app.db import Base
 from app.models.auth_session import AuthSession
 from app.models.brand_profile import BrandProfile
+from app.models.caption import Caption
 from app.models.job import Job
 from app.models.notification import Notification
 from app.models.project import Scene, VideoProject
@@ -17,6 +18,7 @@ __all__ = [
     "AuthSession",
     "Base",
     "BrandProfile",
+    "Caption",
     "Job",
     "Notification",
     "RenderJob",

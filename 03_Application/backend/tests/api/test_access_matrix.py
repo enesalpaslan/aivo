@@ -36,6 +36,8 @@ ROLES: dict[tuple[str, str], frozenset[Role]] = {
     ("PUT", "/api/projects/{project_id}/script"): frozenset({Role.BUSINESS}),
     ("POST", "/api/projects/{project_id}/render"): frozenset({Role.BUSINESS}),
     ("GET", "/api/projects/{project_id}/video"): frozenset({Role.BUSINESS}),
+    ("POST", "/api/projects/{project_id}/captions/generate"): frozenset({Role.BUSINESS}),
+    ("PUT", "/api/projects/{project_id}/captions/{platform}"): frozenset({Role.BUSINESS}),
 }
 EMAILS = {Role.BUSINESS: "elif@kahveci.test", Role.ADMIN: "admin@aivo.test"}
 

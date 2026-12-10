@@ -15,6 +15,7 @@ from app.db import Base
 from app.enums import Language, Platform, ProjectStatus, VisualStyle, Voice
 
 if TYPE_CHECKING:
+    from app.models.caption import Caption
     from app.models.render_job import RenderJob
 
 
@@ -46,6 +47,9 @@ class VideoProject(Base):
         order_by="Scene.position",
         cascade="all, delete-orphan",
         passive_deletes=True,
+    )
+    captions: Mapped[list["Caption"]] = relationship(
+        order_by="Caption.platform", cascade="all, delete-orphan", passive_deletes=True
     )
     render_jobs: Mapped[list["RenderJob"]] = relationship(
         order_by="RenderJob.id", cascade="all, delete-orphan", passive_deletes=True

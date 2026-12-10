@@ -32,6 +32,17 @@ class SceneOut(BaseModel):
     visual_description: str
 
 
+class CaptionIn(BaseModel):
+    text: Any = None
+    hashtags: Any = None
+
+
+class CaptionOut(BaseModel):
+    platform: str
+    text: str
+    hashtags: list[str]
+
+
 class ProjectOut(BaseModel):
     id: int
     topic: str
@@ -43,6 +54,7 @@ class ProjectOut(BaseModel):
     status: str
     script_title: str | None
     scenes: list[SceneOut]
+    captions: list[CaptionOut]
     video_duration: float | None
     render_error: str | None
     created_at: datetime

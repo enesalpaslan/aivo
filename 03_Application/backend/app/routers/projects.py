@@ -15,6 +15,7 @@ from app.enums import Platform, ProjectStatus
 from app.models.brand_profile import BrandProfile
 from app.models.user import User
 from app.schemas.project import (
+    CaptionIn,
     EditScriptIn,
     ManualScriptIn,
     ProjectIn,
@@ -22,8 +23,8 @@ from app.schemas.project import (
     ProjectPageOut,
     ProjectSummaryOut,
 )
+from app.services import captions, render, scripts
 from app.services import projects as service
-from app.services import render, scripts
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -150,3 +151,37 @@ def get_video(
     project = service.get_project(db, user, project_id)
     path = render.video_file(project, request.app.state.settings.media_dir)
     return FileResponse(path, media_type="video/mp4", filename=f"aivo_proje_{project.id}.mp4")
+
+
+@router.post("/{project_id}/captions/generate")
+def generate_captions(
+    project_id: int,
+    request: Request,
+    user: Annotated[User, Depends(require_business)],
+    profile: Annotated[BrandProfile, Depends(require_brand_profile)],
+    db: Annotated[Session, Depends(get_db)],
+    adapters: Annotated[AdapterFactory, Depends(get_adapters)],
+) -> ProjectOut:
+    """FR-09a: her hedef platform için açıklama + hashtag önerisi üretip kaydeder."""
+    project = service.get_project(db, user, project_id)
+    generator = adapters.caption_generator(user)
+    profiles = request.app.state.platform_profiles
+    captions.generate_captions(db, project, profile, generator, profiles)
+    return ProjectOut.model_validate(project, from_attributes=True)
+
+
+@router.put("/{project_id}/captions/{platform}")
+def save_caption(
+    project_id: int,
+    platform: str,
+    body: CaptionIn,
+    request: Request,
+    user: Annotated[User, Depends(require_business)],
+    profile: Annotated[BrandProfile, Depends(require_brand_profile)],
+    db: Annotated[Session, Depends(get_db)],
+) -> ProjectOut:
+    """FR-09b: platformun açıklama ve hashtag'lerini kaydeder (BR-07, BR-13)."""
+    project = service.get_project(db, user, project_id)
+    profiles = request.app.state.platform_profiles
+    captions.save_caption(db, project, profile, platform, body.text, body.hashtags, profiles)
+    return ProjectOut.model_validate(project, from_attributes=True)
