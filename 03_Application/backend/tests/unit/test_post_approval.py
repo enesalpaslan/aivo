@@ -92,3 +92,12 @@ def test_other_users_post_is_404(life: Life) -> None:
     with pytest.raises(AppError) as err:
         approve_post(life.db, life.clock, stranger, post.id)
     assert err.value.code == "NOT_FOUND"
+
+
+def test_post_out_seconds_left_never_negative(life: Life) -> None:
+    from app.routers.posts import post_out
+
+    post = life.series_post(ApprovalMode.MANUAL_APPROVAL)
+    assert post_out(post).approval_seconds_left is None
+    assert post_out(post, SLOT).approval_seconds_left == 0
+    assert post_out(post, SLOT - timedelta(minutes=61)).approval_seconds_left == 60

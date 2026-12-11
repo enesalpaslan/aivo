@@ -98,6 +98,8 @@ def test_create_post_201(client: TestClient, setup: dict[str, Any]) -> None:
         "next_attempt_at": None,
         "platform_post_id": None,
         "platform_url": None,
+        "approval_deadline": None,
+        "approval_seconds_left": None,
         "created_at": "2027-01-10T09:00:00Z",
     }
 

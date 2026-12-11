@@ -61,3 +61,17 @@ def test_clock_advance_expires_and_requeues(tm_client: TestClient) -> None:
     assert tm_client.get(f"/api/posts/{post_id}", headers=h).json()["status"] == "EXPIRED"
     [topic] = tm_client.get(f"/api/series/{series_id}/topics", headers=h).json()
     assert topic["status"] == "QUEUED"
+
+
+def test_approval_deadline_and_seconds_left(tm_client: TestClient) -> None:
+    """T13.3: kalan süre sunucu (test) saatiyle; yalnızca PENDING_APPROVAL'da."""
+    series_id, post_id, h = _pending_post(tm_client)
+    post = tm_client.get(f"/api/posts/{post_id}", headers=h).json()
+    deadline = datetime.fromisoformat(post["scheduled_at"]) - timedelta(minutes=60)
+    assert datetime.fromisoformat(post["approval_deadline"]) == deadline
+    now = tm_client.app.state.clock.now()  # type: ignore[attr-defined]
+    assert post["approval_seconds_left"] == int((deadline - now).total_seconds())
+    [item] = tm_client.get(f"/api/posts?series_id={series_id}", headers=h).json()["items"]
+    assert item["approval_seconds_left"] == post["approval_seconds_left"]
+    approved = tm_client.post(f"/api/posts/{post_id}/approve", headers=h).json()
+    assert (approved["approval_deadline"], approved["approval_seconds_left"]) == (None, None)

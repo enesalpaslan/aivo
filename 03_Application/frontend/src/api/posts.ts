@@ -40,6 +40,9 @@ export interface Post {
   platform_post_id: string | null
   platform_url: string | null
   created_at: string
+  /** FR-19: yalnızca PENDING_APPROVAL'da; kalan süre sunucu saatiyle hesaplanır. */
+  approval_deadline?: string | null
+  approval_seconds_left?: number | null
 }
 
 export type AttemptResult = 'SUCCEEDED' | 'TRANSIENT_ERROR' | 'PERMANENT_ERROR'
@@ -121,10 +124,11 @@ export function usePost(id: number) {
   return useQuery({
     queryKey: [...POSTS_KEY, 'detail', id],
     queryFn: () => apiFetch<PostDetail>(`/api/posts/${id}`),
-    refetchInterval: (query) =>
-      ['PUBLISHING', 'RETRY_WAIT', 'SCHEDULED'].includes(query.state.data?.status ?? '')
-        ? POST_POLL_MS
-        : false,
+    refetchInterval: (query) => {
+      const status = query.state.data?.status ?? ''
+      if (status === 'PENDING_APPROVAL') return APPROVAL_POLL_MS
+      return ['PUBLISHING', 'RETRY_WAIT', 'SCHEDULED'].includes(status) ? POST_POLL_MS : false
+    },
   })
 }
 
@@ -165,4 +169,39 @@ export function useCancelPost() {
     mutationFn: (id: number) => apiFetch<Post>(`/api/posts/${id}/cancel`, { method: 'POST' }),
     onSuccess: invalidate,
   })
+}
+
+/** Onay bekleyenlerde kalan süre her 30 sn'de bir sunucudan yenilenir. */
+export const APPROVAL_POLL_MS = 30_000
+
+/** FR-19: onay bekleyen yayınlar (en fazla 20; seri başına haftada ≤ 7 üretilir). */
+export function usePendingApprovals() {
+  return useQuery({
+    queryKey: [...POSTS_KEY, 'list', { status: 'PENDING_APPROVAL' }],
+    queryFn: () => apiFetch<PostPage>(postsQuery({ status: 'PENDING_APPROVAL' })),
+    refetchInterval: APPROVAL_POLL_MS,
+  })
+}
+
+/** FR-19: onayla (→ SCHEDULED) veya reddet (→ REJECTED); BR-17 süresi sunucuda. */
+export function useDecidePost() {
+  const invalidate = useInvalidatePosts()
+  return useMutation({
+    mutationFn: ({ id, decision }: { id: number; decision: 'approve' | 'reject' }) =>
+      apiFetch<Post>(`/api/posts/${id}/${decision}`, { method: 'POST' }),
+    onSuccess: invalidate,
+  })
+}
+
+/** "2 sa 15 dk" / "45 dk" / "1 dk'dan az". */
+export function remainingLabel(seconds: number): string {
+  if (seconds <= 0) return 'Süre doldu'
+  const minutes = Math.floor(seconds / 60)
+  if (minutes === 0) return "1 dk'dan az"
+  const days = Math.floor(minutes / 1440)
+  const hours = Math.floor((minutes % 1440) / 60)
+  const rest = minutes % 60
+  return [days && `${days} gün`, hours && `${hours} sa`, rest && `${rest} dk`]
+    .filter(Boolean)
+    .join(' ')
 }

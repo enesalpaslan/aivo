@@ -629,3 +629,17 @@ dl.summary dd {
 .topic-actions button:disabled {
   opacity: 0.4;
 }
+
+/* Onay bekleyenler (T13.3) */
+td.truncate {
+  max-width: 22rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.caption-text {
+  white-space: pre-wrap;
+}
+.scene-list li {
+  margin-bottom: 0.4rem;
+}

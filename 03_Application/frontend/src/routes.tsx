@@ -3,6 +3,8 @@ import { RedirectIfLoggedIn, RequireRole } from './auth/RequireRole'
 import { Layout } from './components/Layout'
 import { ADMIN_MENU, BUSINESS_MENU } from './components/menus'
 import { AdminHomePage } from './pages/admin/AdminHomePage'
+import { ApprovalDetailPage } from './pages/approvals/ApprovalDetailPage'
+import { ApprovalsPage } from './pages/approvals/ApprovalsPage'
 import { BrandProfilePage } from './pages/brand-profile/BrandProfilePage'
 import { HomePage } from './pages/home/HomePage'
 import { LoginPage } from './pages/login/LoginPage'
@@ -59,6 +61,8 @@ export const routes: RouteObject[] = [
           { path: 'projeler/:id', element: <ProjectDetailPage /> },
           { path: 'yayinlar', element: <PostsPage /> },
           { path: 'yayinlar/:id', element: <PostDetailPage /> },
+          { path: 'onay-bekleyenler', element: <ApprovalsPage /> },
+          { path: 'onay-bekleyenler/:id', element: <ApprovalDetailPage /> },
           { path: 'seriler', element: <SeriesListPage /> },
           { path: 'seriler/yeni', element: <SeriesFormPage /> },
           { path: 'seriler/:id', element: <SeriesDetailPage /> },
