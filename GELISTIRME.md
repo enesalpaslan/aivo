@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 17 — QA dokümanları ve v1.0 sürümü |
-| Şu anki görev | — |
+| Şu anki görev | T17.3 Test raporu |
 | Son biten görev | T17.2 İzlenebilirlik matrisi (45/46 karşılandı, NFR-07 bekliyor) |
 | Sıradaki görev | T17.3 Test raporu. |
 | Bekleyen manuel test | — |
@@ -262,7 +262,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 - [x] **T17.1 Test planı.** 👤 Malik Enes Alpaslan — `02_Test_Planning/Test_Plan.md`: kapsam, yaklaşım (seviyeler ve teknikler), ortam (SRS 2.6), giriş/çıkış ölçütleri, riskler.
 - [x] **T17.2 İzlenebilirlik matrisi.** 👤 Malik Enes Alpaslan — `tools/traceability.py`: `@pytest.mark.req` etiketlerinden FR/NFR/BR → test listesi + sonuç tablosu üretir (`02_Test_Planning/Traceability.md`). Testi olmayan gereksinim kalmamalı (I/A doğrulamalılar gerekçeyle).
-- [ ] **T17.3 Test raporu.** `05_Dynamic_Testing/Test_Report_v1.0.md`: test sayıları, geçen/kalan, coverage, performans sonuçları, manuel test sonuçları (`MANUAL_TESTS.md`'den), bilinen hatalar.
+- [ ] **T17.3 Test raporu.** 👤 Malik Enes Alpaslan — `05_Dynamic_Testing/Test_Report_v1.0.md`: test sayıları, geçen/kalan, coverage, performans sonuçları, manuel test sonuçları (`MANUAL_TESTS.md`'den), bilinen hatalar.
 - [ ] **T17.4 Kullanılabilirlik testi hazırlığı (NFR-07).** Gözlem formu ve görev kartları (G1–G3), süre ölçüm tablosu: `06_Validation/Usability_Test.md`.
 - [ ] **T17.5 [KULLANICI] Kullanılabilirlik testi.** Geliştirici ekip dışından en az 3 kişiyle; sonuçlar forma işlenir, Claude rapora ekler.
 - [ ] **T17.6 UAT paketi.** `06_Validation/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
