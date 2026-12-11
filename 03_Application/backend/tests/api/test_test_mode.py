@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
 from app.clock import FakeClock
+from app.config import PublishFault
 from app.db import Base
 from app.enums import Role
 from app.main import create_app
@@ -17,7 +18,11 @@ from tests.conftest import make_settings
 from tests.factories import add_user, auth_header
 
 pytestmark = pytest.mark.req("C-07")
-ROUTES = [("GET", "/api/test/clock"), ("POST", "/api/test/clock/advance")]
+ROUTES = [
+    ("GET", "/api/test/clock"),
+    ("POST", "/api/test/clock/advance"),
+    ("POST", "/api/test/faults/publish"),
+]
 
 
 @pytest.fixture
@@ -167,3 +172,38 @@ def test_advancing_clock_publishes_due_post(tm_client: TestClient) -> None:
         done = s.get_one(ScheduledPost, post_id)
         assert done.status is PostStatus.PUBLISHED
         assert done.platform_url
+
+
+@pytest.mark.req("C-01", "C-07", "BR-09")
+def test_publish_faults_queue_then_default(tm_client: TestClient) -> None:
+    from app.adapters.base import PublishError
+
+    h = _admin(tm_client)
+    faults = tm_client.app.state.adapters.faults  # type: ignore[attr-defined]
+    faults.queue_publish([PublishFault.TIMEOUT] * 5)  # eski sıra temizlenmeli
+    resp = tm_client.post(
+        "/api/test/faults/publish",
+        json={"next": ["server_error", "rate_limit"], "default": "permanent"},
+        headers=h,
+    )
+    assert resp.status_code == 204
+    codes = []
+    for _ in range(4):
+        with pytest.raises(PublishError) as err:
+            faults.check_publish()
+        codes.append(err.value.error_code)
+    assert codes == ["PLATFORM_5XX", "PLATFORM_429", "PLATFORM_4XX", "PLATFORM_4XX"]
+    assert tm_client.post("/api/test/faults/publish", json={}, headers=h).status_code == 204
+    faults.check_publish()  # varsayılan: hata yok
+
+
+@pytest.mark.req("C-07", "NFR-04")
+def test_publish_faults_validation_and_roles(tm_client: TestClient) -> None:
+    h = _admin(tm_client)
+    bad = tm_client.post("/api/test/faults/publish", json={"next": ["boom"]}, headers=h)
+    assert bad.status_code == 400
+    too_many = tm_client.post("/api/test/faults/publish", json={"next": ["none"] * 11}, headers=h)
+    assert too_many.status_code == 400
+    add_user(tm_client, "elif@kahveci.test")
+    biz = auth_header(tm_client, "elif@kahveci.test")
+    assert tm_client.post("/api/test/faults/publish", json={}, headers=biz).status_code == 403

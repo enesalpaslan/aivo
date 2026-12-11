@@ -119,6 +119,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1: 06:34'e planlandı · 2: saat 06:14→06:39 · 3: Yayınlandı, sbx-000001 bağlantısı, 1 deneme, POST_PUBLISHED (DB; bildirim ekranı T14.2) · 4: 2×5xx → Yeniden denenecek 07:41, 07:46 → 3. denemede Yayınlandı (sayfa kendiliğinden yenilendi) · 5: 4xx → Başarısız + POST_FAILED. D-004 de doğrulandı. Kanıt: `evidence/MT-09_otomatik-yayinlama.md` |
 
 ## MT-10 — Seri, konu kuyruğu, AI önerisi
 1. Seri oluştur: ad "Demleme ipuçları", içerik başlığı "Kahve demleme ipuçları", Instagram hesabı, Salı + Cuma 18:00, onay modu varsayılan (Onaylı) → seri "Duraklatıldı" olarak oluşur.

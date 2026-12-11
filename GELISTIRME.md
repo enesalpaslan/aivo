@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | 🧪 MT-09 Otomatik yayınlama ve yeniden deneme |
-| Son biten görev | T10.4 Yayın durumu ayrıntısı |
-| Sıradaki görev | 🧪 MT-09 Otomatik yayınlama ve yeniden deneme |
-| Bekleyen manuel test | MT-09 |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-09 Otomatik yayınlama ve yeniden deneme (Geçti) |
+| Sıradaki görev | T11.1 Seri modeli, oluşturma ve düzenleme |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -64,10 +64,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Yayın listesi (T9.4): `GET /api/posts?status&platform&scheduled_from&scheduled_to&page` → `{items, page, page_size, total}`, planlanan zamana göre azalan. `local_day_start` artık `services/projects.py`'de herkese açık. Seri filtresi T11.1'e ertelendi. **Kullanıcı gözden geçirmeli: K-40.**
 - Geriye dönük bağlantılar (T9.5): `services/post_links.py` → `has_active_posts(session, project_id)` (FR-07d, `edit_script` kullanır) ve hesap kaldırma kancası `cancel_posts_of_account`. `REMOVAL_HOOKS` imzası artık `(session, clock, account)`; T11.2 seri kancası da bu imzayla eklenmeli. **Kullanıcı gözden geçirmeli: K-41.**
 - Yayın ekranları (T9.6): proje detayında RENDERED iken `SchedulePostPanel` (hesap listesi yalnızca hedef platformlar, EXPIRED "Süresi doldu" etiketli ama seçilebilir → sunucu `ACCOUNT_NOT_AVAILABLE`; kayıtlı açıklama hesap seçilince dolar). `/yayinlar` sayfası (menüde "Yayınlar"): filtreler, SCHEDULED satırda "Yeniden zamanla" / "İptal et" (ConfirmDialog). BR-05 penceresi istemcide denetlenmez (test modu saati sunucuda farklı olabilir), yalnızca ipucu gösterilir. API kancaları `src/api/posts.ts`.
-- **D-004 tarayıcı doğrulaması bekliyor:** sonraki tarayıcı testinde (MT-09 veya önce) aktif yayınlı projede senaryo kaydını dene → "…Düzenlemek için önce bu projenin yayınlarını iptal edin: Yayınlar" görünmeli; görünürse Defect_Log'da D-004'ü "Doğrulandı" yap.
 - Test modu (T10.1): `TEST_MODE=true` → `routers/testing.py` eklenir (`GET /api/test/clock`, `POST /api/test/clock/advance {minutes}`, ADMIN). İleri alma `jobs.tick()` çağırır; T10.2 yayın tick görevi `jobs.add_tick_task` ile eklenince saat ilerletmek yayını da tetikler. C-07a (`/api/test/series/{id}/run-next`) T11'de aynı yönlendiriciye eklenecek. Yönetici ana sayfasında `TestClockPanel` (404 ise gizli). Saat ilerletmek >60 dk ise oturum düşer → MT'lerde yeniden giriş gerekir. **Kullanıcı gözden geçirmeli: K-42.**
 - Otomatik yayınlama (T10.2): `services/publishing.py` → tick `enqueue_due_posts` (koşullu UPDATE ile sahiplenme + deneme + iş), iş `run_publish` (BR-09), kurtarma `recover_publishing`; `main.py`'de `register_publishing`. Bildirimler POST_PUBLISHED / POST_FAILED burada oluşur. Testler: `test_publishing.py` (servis) + `test_publishing_system.py` (dosya SQLite, iki worker thread, BR-09 sınıfları, merdiven). NFR-08 ölçümü T16.8'de. **Kullanıcı gözden geçirmeli: K-43.**
 - Yayın ayrıntısı (T10.4): `GET /api/posts/{id}` (deneme geçmişi), sayfa `/yayinlar/:id` (listede zaman bağlantısı). **Kullanıcı gözden geçirmeli: K-44.**
+- MT-09 (Geçti): test modunda sandbox yükleme hataları `POST /api/test/faults/publish {"next":["server_error",…],"default":"none"}` ile ayarlanır (yönetici). **UAT notu:** saat 1 saatten fazla ileri alınınca oturumlar dolar (oturum süresi uygulama saatine bağlı) → yeniden giriş gerekir; UAT kılavuzuna yazılmalı. **Kullanıcı gözden geçirmeli: K-45.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -195,7 +195,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T10.2 Otomatik yayınlama (FR-12, BR-09).** 👤 Malik Enes Alpaslan — Zamanlayıcı tick: vadesi gelmiş SCHEDULED ve bekleme süresi dolmuş RETRY_WAIT → PUBLISHING (atomik), deneme kaydı, yükleme. Başarı → PUBLISHED + platform kimliği/URL; geçici hata → RETRY_WAIT (+1 / +5 / +15 dk); kalıcı hata veya 4. başarısız deneme → FAILED. Eş zamanlı çift deneme yok.
 - [x] **T10.3 Otomatik yayınlama testleri.** 👤 Malik Enes Alpaslan — `FakeClock` + sandbox senaryo kuyruğu ile: başarı; G,G,G,başarı; G,G,G,G → FAILED; kalıcı 4xx → FAILED; 429 geçici; zaman aşımı geçici; iki worker aynı anda → tek deneme. Bildirim: POST_PUBLISHED / POST_FAILED.
 - [x] **T10.4 Frontend: Yayın durumu ayrıntısı.** 👤 Malik Enes Alpaslan — Yayın detayında deneme geçmişi (no, zaman, sonuç, hata kodu), yayınlandıysa platform bağlantısı.
-- [ ] **🧪 MT-09 — Zamanı gelen yayının otomatik paylaşılması ve yeniden deneme**
+- [x] **🧪 MT-09 — Zamanı gelen yayının otomatik paylaşılması ve yeniden deneme**
 
 ### Faz 11 — İçerik serisi ve konu kuyruğu
 

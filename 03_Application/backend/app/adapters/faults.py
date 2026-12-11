@@ -88,6 +88,9 @@ class FaultInjector:
         """Sıradaki N yüklemenin sonucu (ör. [SERVER_ERROR, NONE] → önce 5xx, sonra başarı)."""
         self._publish_queue.extend(faults)
 
+    def clear_publish_queue(self) -> None:
+        self._publish_queue.clear()
+
     def check_publish(self) -> None:
         """Sandbox `upload` başında çağrılır; hata varsa `PublishError` fırlatır."""
         self._delay()
