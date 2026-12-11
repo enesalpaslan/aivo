@@ -174,6 +174,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı, iki köken) | Geçti | 1: tüm sütunlar · 2: işletme sekmesi "Hesabınız askıya alındı.", yayınlar CANCELLED, seri PAUSED · 3: kendi satırında düğme yok; API 409 CANNOT_SUSPEND_SELF · 4: giriş 200, iptaller geri gelmedi · 5: Pro + 2 aktif seri → Free: iki seri "Plan düşürüldü", 2 bildirim. Kanıt: `evidence/MT-14_yonetici-islemleri.md` |
 
 ## MT-15 — Uçtan uca: "Elif'in Kahvecisi"nin bir haftası
 1. Sıfırdan kayıt, marka profili (yasaklı "ucuz", CTA).
