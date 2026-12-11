@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | — |
+| Şu anki görev | 🧪 MT-10 |
 | Son biten görev | T11.5 Frontend: Seriler |
 | Sıradaki görev | 🧪 MT-10 Seri kurma, konu kuyruğu, AI önerisi ve aktifleştirme kuralları |
-| Bekleyen manuel test | — |
+| Bekleyen manuel test | MT-10 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
