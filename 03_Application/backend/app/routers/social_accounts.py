@@ -15,6 +15,7 @@ from app.enums import AccountStatus, Platform
 from app.models.social_account import SocialAccount
 from app.models.user import User
 from app.security import TokenCipher
+from app.services import post_links  # noqa: F401 — FR-04d kaldırma kancasını kaydeder
 from app.services.social_accounts import (
     account_status,
     begin_connect,

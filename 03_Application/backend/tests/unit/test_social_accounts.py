@@ -7,7 +7,7 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.adapters.base import AuthorizedAccount
-from app.clock import FakeClock
+from app.clock import Clock, FakeClock
 from app.enums import AccountStatus, Platform, Role
 from app.errors import AppError
 from app.models.social_account import OAuthState, SocialAccount
@@ -269,9 +269,9 @@ def test_remove_runs_hooks_before_delete(db: Session) -> None:
     account = connect_account(db, clock, cipher, user, Platform.INSTAGRAM_REELS, _auth())
     seen: list[tuple[int, datetime]] = []
 
-    def hook(session: Session, acc: SocialAccount, now: datetime) -> None:
+    def hook(session: Session, clk: Clock, acc: SocialAccount) -> None:
         assert session.get(SocialAccount, acc.id) is not None  # henüz silinmedi
-        seen.append((acc.id, now))
+        seen.append((acc.id, clk.now()))
 
     REMOVAL_HOOKS.append(hook)
     try:

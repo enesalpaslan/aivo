@@ -26,6 +26,7 @@ from app.rules.script import (
     normalize_script,
     script_errors,
 )
+from app.services.post_links import has_active_posts
 
 log = logging.getLogger("aivo.scripts")
 
@@ -137,9 +138,11 @@ def edit_script(
 
     Sahne ekleme, silme ve sıralama gönderilen listeyle yapılır (sıra = liste sırası).
     RENDERED/RENDER_FAILED → SCRIPT_READY; RENDERED projenin videosu geçersiz sayılır
-    (video bilgisi temizlenir). (d) aktif yayın kontrolü T9.5'te bağlanır.
+    (video bilgisi temizlenir). Sıra: durum → (d) aktif yayın → biçim → yasaklı kelime.
     """
     new_status = next_status(project.status, ProjectEvent.SCRIPT_EDITED)
+    if has_active_posts(session, project.id):
+        raise AppError("PROJECT_HAS_ACTIVE_POSTS")
     script, errors = edited_script(title, scenes)
     if script is None or errors:
         raise AppError("VALIDATION_ERROR", fields=errors)

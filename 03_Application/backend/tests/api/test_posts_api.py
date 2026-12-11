@@ -194,3 +194,13 @@ def test_list_invalid_query(client: TestClient, setup: dict[str, Any], query: st
     resp = client.get(f"/api/posts?{query}", headers=setup["h"])
     assert resp.status_code == 400
     assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
+@pytest.mark.req("FR-04")
+def test_removing_account_cancels_its_posts(client: TestClient, setup: dict[str, Any]) -> None:
+    pid = client.post("/api/posts", json=_body(setup), headers=setup["h"]).json()["id"]
+    resp = client.delete(f"/api/social-accounts/{setup['account_id']}", headers=setup["h"])
+    assert resp.status_code == 204
+    item = client.get("/api/posts", headers=setup["h"]).json()["items"][0]
+    assert (item["id"], item["status"], item["social_account_id"]) == (pid, "CANCELLED", None)
+    assert item["account_handle"] == "@modakahve"

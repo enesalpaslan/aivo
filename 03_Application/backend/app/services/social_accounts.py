@@ -138,7 +138,7 @@ def complete_connect(
 
 # --- Kaldırma (FR-04d) -------------------------------------------------------
 
-RemovalHook = Callable[[Session, SocialAccount, datetime], None]
+RemovalHook = Callable[[Session, Clock, SocialAccount], None]
 
 # Hesap silinmeden önce, aynı işlemde çalışır. T9.5: hesabın PUBLISHING dışındaki aktif
 # yayınlarını CANCELLED + bildirim; T11.2: hesabı kullanan serileri PAUSED + bildirim.
@@ -146,8 +146,7 @@ REMOVAL_HOOKS: list[RemovalHook] = []
 
 
 def remove_account(session: Session, clock: Clock, account: SocialAccount) -> None:
-    now = clock.now()
     for hook in REMOVAL_HOOKS:
-        hook(session, account, now)
+        hook(session, clock, account)
     session.delete(account)
     session.flush()
