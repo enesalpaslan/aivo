@@ -33,6 +33,7 @@ from app.routers import (
 from app.security import TokenCipher
 from app.services.publishing import register_publishing
 from app.services.render import register_render
+from app.services.series_production import SeriesProduction
 from app.services.series_runs import register_series_runs
 
 
@@ -65,7 +66,11 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.session_factory = make_session_factory(app.state.engine)
     app.state.jobs = JobSystem(app.state.session_factory, clock)
     app.state.adapters = AdapterFactory.from_settings(settings, clock)
-    register_render(app.state.jobs, app.state.adapters, settings.media_dir)
+    production = SeriesProduction(app.state.adapters, app.state.platform_profiles)
+    register_render(
+        app.state.jobs, app.state.adapters, settings.media_dir, hooks=[production.after_render]
+    )
+    production.register(app.state.jobs)
     register_publishing(
         app.state.jobs, app.state.adapters, TokenCipher.from_settings(settings), settings.media_dir
     )

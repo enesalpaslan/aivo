@@ -30,8 +30,8 @@ from app.services.notifications import notify
 from app.services.posts import ensure_slot
 from app.services.quota import get_quota
 from app.services.series import STOP_HOOKS, account_usable, system_pause
+from app.services.series_production import PRODUCTION_JOB_KIND
 
-PRODUCTION_JOB_KIND = "series_production"
 TICK_TASK_NAME = "series_runs"
 
 

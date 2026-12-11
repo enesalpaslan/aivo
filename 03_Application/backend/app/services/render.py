@@ -16,6 +16,7 @@ INTERNAL_ERROR. Ayrıntı yalnızca loga yazılır.
 import logging
 import shutil
 import wave
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -50,6 +51,8 @@ from app.services.notifications import notify
 from app.services.quota import ensure_quota
 
 RENDER_JOB_KIND = "render"
+# Render sonuçlanınca çağrılır: (session, clock, project, reason) — ör. seri üretim hattı (T12.3)
+RenderHook = Callable[[Session, Clock, VideoProject, str | None], None]
 FRAME_SIZE = (1080, 1920)
 
 log = logging.getLogger("aivo.render")
@@ -180,6 +183,7 @@ def run_render(
     render_job_id: int,
     *,
     timeout_s: float = RENDER_TIMEOUT_S,
+    hooks: Sequence[RenderHook] = (),
 ) -> None:
     """Arka plan işi (FR-08b–f). Hatayı kendisi kaydeder; işçiye istisna sızdırmaz."""
     job = session.get(RenderJob, render_job_id)
@@ -215,6 +219,8 @@ def run_render(
         project.video_path = video.path.relative_to(media_dir).as_posix()
         project.video_duration = round(video.duration_s, 1)
     _finish(session, clock, job, project, reason=reason)
+    for hook in hooks:
+        hook(session, clock, project, reason)
 
 
 def _finish(
@@ -236,10 +242,22 @@ def _finish(
     notify(session, clock, user_id=project.user_id, type=kind, related_id=project.id)
 
 
-def register_render(jobs: JobSystem, factory: AdapterFactory, media_dir: Path) -> None:
+def register_render(
+    jobs: JobSystem,
+    factory: AdapterFactory,
+    media_dir: Path,
+    hooks: Sequence[RenderHook] = (),
+) -> None:
     def handle(session: Session, payload: dict[str, Any]) -> None:
         adapters = RenderAdapters.from_factory(factory)
-        run_render(session, factory.clock, adapters, media_dir, int(payload["render_job_id"]))
+        run_render(
+            session,
+            factory.clock,
+            adapters,
+            media_dir,
+            int(payload["render_job_id"]),
+            hooks=hooks,
+        )
 
     jobs.register(RENDER_JOB_KIND, handle)
 

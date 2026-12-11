@@ -122,6 +122,8 @@ def schedule_post(
     profiles: dict[Platform, PlatformProfile],
     banned_words: list[str],
     req: PostRequest,
+    *,
+    initial_status: PostStatus = PostStatus.SCHEDULED,  # seri + MANUAL_APPROVAL: PENDING_APPROVAL
 ) -> ScheduledPost:
     ensure_whole_minute(req.scheduled_at)
     at = req.scheduled_at.astimezone(UTC)
@@ -139,7 +141,7 @@ def schedule_post(
         account_handle=account.handle,
         scheduled_at=at,
         caption_text=caption_text,
-        status=PostStatus.SCHEDULED,
+        status=initial_status,
         attempt_count=0,
         created_at=now,
     )
