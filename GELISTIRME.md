@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | T9.6 Frontend: yayın planlama |
-| Son biten görev | T9.5 Geriye dönük bağlantılar |
-| Sıradaki görev | T9.6 Frontend: yayın planlama ve yaklaşan yayınlar |
+| Şu anki görev | — |
+| Son biten görev | T9.6 Frontend: yayın planlama |
+| Sıradaki görev | 🧪 MT-08 Yayın planlama kuralları |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -63,6 +63,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - İptal / yeniden zamanlama (T9.3): `POST /api/posts/{id}/cancel`, `PATCH /api/posts/{id}` `{scheduled_at}`; servis `cancel_post`, `reschedule_post`, sahiplik `get_post(session, user, id)` (proje üzerinden, başkasınınki 404). **Kullanıcı gözden geçirmeli: K-39.**
 - Yayın listesi (T9.4): `GET /api/posts?status&platform&scheduled_from&scheduled_to&page` → `{items, page, page_size, total}`, planlanan zamana göre azalan. `local_day_start` artık `services/projects.py`'de herkese açık. Seri filtresi T11.1'e ertelendi. **Kullanıcı gözden geçirmeli: K-40.**
 - Geriye dönük bağlantılar (T9.5): `services/post_links.py` → `has_active_posts(session, project_id)` (FR-07d, `edit_script` kullanır) ve hesap kaldırma kancası `cancel_posts_of_account`. `REMOVAL_HOOKS` imzası artık `(session, clock, account)`; T11.2 seri kancası da bu imzayla eklenmeli. **Kullanıcı gözden geçirmeli: K-41.**
+- Yayın ekranları (T9.6): proje detayında RENDERED iken `SchedulePostPanel` (hesap listesi yalnızca hedef platformlar, EXPIRED "Süresi doldu" etiketli ama seçilebilir → sunucu `ACCOUNT_NOT_AVAILABLE`; kayıtlı açıklama hesap seçilince dolar). `/yayinlar` sayfası (menüde "Yayınlar"): filtreler, SCHEDULED satırda "Yeniden zamanla" / "İptal et" (ConfirmDialog). BR-05 penceresi istemcide denetlenmez (test modu saati sunucuda farklı olabilir), yalnızca ipucu gösterilir. API kancaları `src/api/posts.ts`.
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -180,7 +181,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T9.3 İptal ve yeniden zamanlama (FR-11, BR-08).** 👤 Malik Enes Alpaslan — `POST /api/posts/{id}/cancel`, `PATCH /api/posts/{id}`. Planlanan − 5 dk sınırı (dâhil), SCHEDULED dışı → `POST_STATE_INVALID`, yeni zamanda BR-05/BR-06 (yayının kendisi hariç).
 - [x] **T9.4 Yayın listeleme (FR-13a).** 👤 Malik Enes Alpaslan — `GET /api/posts`: durum, platform, seri, planlanan zaman aralığı filtreleri, sayfa başı 20.
 - [x] **T9.5 Geriye dönük bağlantılar.** 👤 Malik Enes Alpaslan — FR-07d (`PROJECT_HAS_ACTIVE_POSTS`) ve FR-04d (hesap kaldırılınca PUBLISHING hariç aktif yayınlar CANCELLED + POST_CANCELLED_BY_SYSTEM bildirimi). Testler.
-- [ ] **T9.6 Frontend: Yayın planlama ve yaklaşan yayınlar.** 👤 Malik Enes Alpaslan — Proje sayfasından "Yayın planla" (hesap seçimi yalnızca hedef platformlardakiler, tarih-saat seçici İstanbul saatiyle, açıklama ön dolu), yayın listesi + filtreler, iptal / yeniden zamanla.
+- [x] **T9.6 Frontend: Yayın planlama ve yaklaşan yayınlar.** 👤 Malik Enes Alpaslan — Proje sayfasından "Yayın planla" (hesap seçimi yalnızca hedef platformlardakiler, tarih-saat seçici İstanbul saatiyle, açıklama ön dolu), yayın listesi + filtreler, iptal / yeniden zamanla.
 - [ ] **🧪 MT-08 — Yayın planlama kuralları, iptal ve yeniden zamanlama**
 
 ### Faz 10 — Otomatik yayınlama ve test modu

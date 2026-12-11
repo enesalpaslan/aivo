@@ -529,3 +529,15 @@ video.preview {
   background: var(--error);
   border-color: var(--error);
 }
+
+/* --- Yayınlar (T9.6) --- */
+.badge-post-scheduled,
+.badge-post-published {
+  color: var(--ok);
+}
+
+.badge-post-failed,
+.badge-post-rejected,
+.badge-post-expired {
+  color: var(--error);
+}

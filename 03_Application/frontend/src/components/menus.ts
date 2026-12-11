@@ -8,6 +8,7 @@ export interface MenuItem {
 export const BUSINESS_MENU: MenuItem[] = [
   { to: '/', label: 'Pano' },
   { to: '/projeler', label: 'Projeler' },
+  { to: '/yayinlar', label: 'Yayınlar' },
   { to: '/seriler', label: 'Seriler' },
   { to: '/onay-bekleyenler', label: 'Onay bekleyenler' },
   { to: '/sosyal-hesaplar', label: 'Sosyal hesaplar' },

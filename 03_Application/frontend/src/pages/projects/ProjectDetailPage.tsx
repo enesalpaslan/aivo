@@ -16,6 +16,7 @@ import { formatDateTime } from '../../lib/datetime'
 import { CaptionEditor } from './CaptionEditor'
 import { ManualScriptForm } from './ManualScriptForm'
 import { RenderPanel } from './RenderPanel'
+import { SchedulePostPanel } from './SchedulePostPanel'
 import { ScriptEditor } from './ScriptEditor'
 
 const CAN_GENERATE = ['DRAFT', 'SCRIPT_READY']
@@ -112,6 +113,7 @@ function ProjectDetail({ project }: { project: Project }) {
         />
       )}
       {hasScript && !manual && project.status !== 'DRAFT' && <CaptionEditor project={project} />}
+      {project.status === 'RENDERED' && <SchedulePostPanel project={project} />}
       {!hasScript && !manual && (
         <p className="state state-empty">
           Bu projenin henüz senaryosu yok. Yapay zekâyla üretin ya da kendiniz yazın.
