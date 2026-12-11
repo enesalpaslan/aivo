@@ -21,3 +21,7 @@ class TopicOut(BaseModel):
     position: int | None  # QUEUED için 1 tabanlı sıra; IN_PROGRESS için boş
     published_at: datetime | None
     created_at: datetime
+
+
+class TopicSuggestionsOut(BaseModel):
+    suggestions: list[str]

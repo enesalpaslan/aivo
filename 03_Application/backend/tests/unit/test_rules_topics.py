@@ -19,6 +19,8 @@ def test_queue_max() -> None:
 def test_key_is_trimmed_and_case_insensitive() -> None:
     """AC-14.2: baştaki/sondaki boşluk ve harf farkı aynı konu sayılır (Türkçe İ/ı dâhil)."""
     assert topic_key(" v60 ile filtre kahve nasıl demlenir ") == topic_key(TEXT)
+    assert topic_key("İZMİR KAHVESİ") == topic_key("izmir kahvesi")
+    assert topic_key("ISPARTA") != topic_key("isparta")  # I → ı (Türkçe)
 
 
 @pytest.mark.parametrize(

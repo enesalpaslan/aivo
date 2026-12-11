@@ -10,12 +10,15 @@ from datetime import datetime
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.adapters.base import BrandContext, TopicSuggester
+from app.adapters.guard import call_ai
 from app.clock import Clock
 from app.enums import SeriesStatus, TopicStatus
 from app.errors import AppError
 from app.models.series import Series, SeriesTopic
+from app.rules.banned_words import find_violations
 from app.rules.project import normalize_topic, valid_topic
-from app.rules.topics import QUEUE_MAX, TopicFact, is_duplicate
+from app.rules.topics import QUEUE_MAX, TopicFact, is_duplicate, topic_key
 
 
 def queued(session: Session, series_id: int) -> list[SeriesTopic]:
@@ -156,3 +159,56 @@ def mark_rejected(session: Session, topic: SeriesTopic) -> None:
     """5.6 satır 6: konunun yayını REJECTED → REMOVED."""
     topic.status = TopicStatus.REMOVED
     session.flush()
+
+
+# --- AI konu önerisi (FR-17b; T11.4, K-49) -------------------------------------------
+
+SUGGESTION_COUNT = 5
+
+
+def _clean_suggestion(
+    item: object, known: list[TopicFact], now: datetime, banned: list[str]
+) -> str | None:
+    """Geçerli öneri metni ya da None (BR-01, BR-15 tekrarı, BR-13 yasaklı kelime)."""
+    if not isinstance(item, str) or not valid_topic(item):
+        return None
+    text = normalize_topic(item)
+    if is_duplicate(text, known, now) or find_violations(text, banned):
+        return None
+    return text
+
+
+def _ask(
+    suggester: TopicSuggester, brand: BrandContext, pillar: str, exclude: tuple[str, ...]
+) -> object:
+    try:
+        return call_ai(suggester.suggest_topics, brand=brand, pillar=pillar, exclude=exclude)
+    except AppError as err:
+        if err.code == "AI_INVALID_OUTPUT":  # FR-17b yalnızca AI_SERVICE_UNAVAILABLE tanımlar
+            raise AppError("AI_SERVICE_UNAVAILABLE") from None
+        raise
+
+
+def suggest_topics(
+    session: Session,
+    clock: Clock,
+    series: Series,
+    brand: BrandContext,
+    suggester: TopicSuggester,
+) -> list[str]:
+    """En fazla 5 öneri; kuyruktakiler ve BR-15'e göre tekrar sayılanlar, BR-01'e uymayanlar,
+    yasaklı kelime içerenler ve liste içi tekrarlar ayıklanır. Kuyruğa eklenmez."""
+    now = clock.now()
+    known = facts(session, series.id)
+    exclude = tuple(
+        f.text
+        for f in known
+        if f.status is not TopicStatus.REMOVED and is_duplicate(f.text, known, now)
+    )
+    raw = _ask(suggester, brand, series.pillar, exclude)
+    picked: dict[str, str] = {}
+    for item in raw if isinstance(raw, list) else []:
+        text = _clean_suggestion(item, known, now, list(brand.banned_words))
+        if text is not None:
+            picked.setdefault(topic_key(text), text)
+    return list(picked.values())[:SUGGESTION_COUNT]

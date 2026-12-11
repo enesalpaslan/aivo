@@ -2,7 +2,7 @@
 
 Tekrar: aynı seride QUEUED veya IN_PROGRESS bir konu ya da son 30 gün içinde (yayın
 zamanından itibaren 30 × 24 saat dâhil) PUBLISHED olmuş bir konu; karşılaştırma kırpılmış ve
-büyük/küçük harf duyarsız (casefold) yapılır.
+büyük/küçük harf duyarsız (Türkçe kurallı: İ→i, I→ı) yapılır.
 """
 
 from collections.abc import Iterable
@@ -10,13 +10,14 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 
 from app.enums import TopicStatus
+from app.rules.text import tr_casefold
 
 QUEUE_MAX = 100  # kuyruktaki (QUEUED) konu sayısı üst sınırı
 DUPLICATE_WINDOW = timedelta(days=30)
 
 
 def topic_key(text: str) -> str:
-    return text.strip().casefold()
+    return tr_casefold(text.strip())
 
 
 @dataclass(frozen=True)

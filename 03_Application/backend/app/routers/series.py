@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request
 from sqlalchemy.orm import Session
 
+from app.adapters.factory import AdapterFactory, get_adapters
 from app.clock import Clock, get_clock
 from app.db import get_db
 from app.deps import require_brand_profile, require_business
@@ -14,9 +15,10 @@ from app.models.series import Series, SeriesTopic
 from app.models.social_account import SocialAccount
 from app.models.user import User
 from app.schemas.series import SeriesIn, SeriesOut, SeriesPatchIn
-from app.schemas.topics import TopicIn, TopicMoveIn, TopicOut
+from app.schemas.topics import TopicIn, TopicMoveIn, TopicOut, TopicSuggestionsOut
 from app.services import series as service
 from app.services import topics
+from app.services.scripts import brand_context
 
 router = APIRouter(prefix="/series", tags=["series"])
 
@@ -198,3 +200,19 @@ def remove_topic(
     series = service.get_series(db, user, series_id)
     topics.remove_topic(db, series, topic_id)
     return _topics_out(db, series.id)
+
+
+@router.post("/{series_id}/topics/suggest")
+def suggest_topics(
+    series_id: int,
+    user: Annotated[User, Depends(require_business)],
+    profile: Annotated[BrandProfile, Depends(require_brand_profile)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+    adapters: Annotated[AdapterFactory, Depends(get_adapters)],
+) -> TopicSuggestionsOut:
+    """FR-17b: AI ile en fazla 5 öneri; kuyruğa eklenmez (seçilenler POST /topics ile eklenir)."""
+    series = service.get_series(db, user, series_id)
+    suggester = adapters.topic_suggester(user)
+    found = topics.suggest_topics(db, clock, series, brand_context(profile), suggester)
+    return TopicSuggestionsOut(suggestions=found)

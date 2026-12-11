@@ -5,6 +5,12 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy.orm import Session
 
+from app.adapters.base import (
+    AdapterInvalidOutput,
+    AdapterTimeout,
+    AdapterUnavailable,
+    BrandContext,
+)
 from app.clock import FakeClock
 from app.enums import (
     ApprovalMode,
@@ -289,3 +295,92 @@ def test_visible_topics_in_progress_first(q: Q) -> None:
         TopicStatus.IN_PROGRESS,
         TopicStatus.QUEUED,
     ]
+
+
+# --- AI konu önerisi (FR-17b; T11.4, K-49) ------------------------------------------
+
+BRAND = BrandContext(
+    business_name="Moda Kahve",
+    sector="FOOD_BEVERAGE",
+    audience="Kadıköy kahve severler",
+    tone="FRIENDLY",
+    cta=None,
+    banned_words=("ucuz",),
+)
+
+
+class FakeSuggester:
+    def __init__(self, result: object = None, error: Exception | None = None) -> None:
+        self.result = result
+        self.error = error
+        self.calls: list[dict[str, object]] = []
+
+    def suggest_topics(self, **kw: object) -> object:
+        self.calls.append(kw)
+        if self.error:
+            raise self.error
+        return self.result
+
+
+def _suggest(q: Q, fake: FakeSuggester) -> list[str]:
+    return topics.suggest_topics(q.db, q.clock, q.series, BRAND, fake)  # type: ignore[arg-type]
+
+
+@pytest.mark.req("BR-15")
+def test_suggest_excludes_queue_and_duplicates(q: Q) -> None:
+    """AC-14.4: kuyruktaki, üretimdeki ve son 30 günde yayınlanan konular adaptöre hariç tutulmak
+    üzere gönderilir ve dönen listede yine de varsa ayıklanır; kaldırılan ve eski yayın serbest."""
+    q.add("V60 ile filtre kahve")
+    in_progress = q.add("Öğütme inceliği rehberi")
+    topics.move_topic(q.db, q.series, in_progress.id, 1)
+    topics.take_head(q.db, q.series.id)  # Öğütme → IN_PROGRESS
+    old = q.add("Eski yayınlanmış konu")
+    topics.move_topic(q.db, q.series, old.id, 1)
+    topics.take_head(q.db, q.series.id)
+    topics.mark_published(q.db, old, T0 - timedelta(days=40))
+    removed = q.add("Kaldırılmış bir konu")
+    topics.remove_topic(q.db, q.series, removed.id)
+    fake = FakeSuggester(
+        [
+            "v60 ile filtre kahve ",  # kuyrukta
+            "Soğuk demleme nasıl yapılır",
+            "Eski yayınlanmış konu",  # 40 gün önce: serbest
+            "Kaldırılmış bir konu",  # REMOVED: serbest
+            "Soğuk demleme nasıl yapılır",  # liste içi tekrar
+            "kısa",  # BR-01
+            "En ucuzu bizde kahve fırsatı",  # yasaklı kelime
+            "Latte art için ipuçları",
+            "Espresso ile filtre farkı",
+        ]
+    )
+    assert _suggest(q, fake) == [
+        "Soğuk demleme nasıl yapılır",
+        "Eski yayınlanmış konu",
+        "Kaldırılmış bir konu",
+        "Latte art için ipuçları",
+        "Espresso ile filtre farkı",
+    ]
+    call = fake.calls[0]
+    assert call["pillar"] == "Kahve demleme ipuçları"
+    assert set(call["exclude"]) == {"V60 ile filtre kahve", "Öğütme inceliği rehberi"}  # type: ignore[arg-type]
+    assert q.order() == ["V60 ile filtre kahve"]  # öneri kuyruğa eklenmez
+
+
+def test_suggest_caps_at_five_and_tolerates_bad_items(q: Q) -> None:
+    fake = FakeSuggester([f"Kahve önerisi numara {i}" for i in range(8)] + [None, 3])
+    assert len(_suggest(q, fake)) == 5
+    assert _suggest(q, FakeSuggester(["Tek geçerli kahve konusu", 5])) == [
+        "Tek geçerli kahve konusu"
+    ]
+    assert _suggest(q, FakeSuggester("liste değil")) == []
+
+
+@pytest.mark.parametrize(
+    "error",
+    [AdapterTimeout("x"), AdapterUnavailable("x"), AdapterInvalidOutput("x"), RuntimeError("x")],
+)
+def test_suggest_ai_errors(q: Q, error: Exception) -> None:
+    """FR-17b: AI hatasında AI_SERVICE_UNAVAILABLE; kuyruk değişmez."""
+    q.add("V60 ile filtre kahve")
+    _err(lambda: _suggest(q, FakeSuggester(error=error)), "AI_SERVICE_UNAVAILABLE")
+    assert q.order() == ["V60 ile filtre kahve"]

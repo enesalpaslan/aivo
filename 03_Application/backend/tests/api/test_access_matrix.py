@@ -46,6 +46,7 @@ ROLES: dict[tuple[str, str], frozenset[Role]] = {
     ("POST", "/api/series/{series_id}/topics"): frozenset({Role.BUSINESS}),
     ("PATCH", "/api/series/{series_id}/topics/{topic_id}"): frozenset({Role.BUSINESS}),
     ("DELETE", "/api/series/{series_id}/topics/{topic_id}"): frozenset({Role.BUSINESS}),
+    ("POST", "/api/series/{series_id}/topics/suggest"): frozenset({Role.BUSINESS}),
     ("GET", "/api/posts"): frozenset({Role.BUSINESS}),
     ("GET", "/api/posts/{post_id}"): frozenset({Role.BUSINESS}),
     ("PATCH", "/api/posts/{post_id}"): frozenset({Role.BUSINESS}),

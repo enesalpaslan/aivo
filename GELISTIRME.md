@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | T11.4 AI konu önerisi |
-| Son biten görev | T11.3 Konu kuyruğu |
-| Sıradaki görev | T11.4 AI konu önerisi |
+| Şu anki görev | — |
+| Son biten görev | T11.4 AI konu önerisi |
+| Sıradaki görev | T11.5 Frontend: Seriler |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -71,6 +71,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Seriler (T11.1): `models/series.py`, `rules/series.py`, `services/series.py`, `routers/series.py`; migration 0012. Durum işlemleri T11.2'de (hesap kaldırma REMOVAL_HOOK'u da orada: hesabı kullanan seri PAUSED + ACCOUNT_NOT_AVAILABLE). **Kullanıcı gözden geçirmeli: K-46.**
 - Seri durumları (T11.2): `rules/series_states.py` (Şekil 4, `time_conflict`), `services/series.py` activate/pause/stop/`system_pause` (sistem duraklatmaları bunu kullanmalı: neden + bildirim), hesap kaldırma kancası. `SeriesTopic` modeli + migration 0013 eklendi (T11.3 uç noktaları buna yazar). **Kullanıcı gözden geçirmeli: K-47.**
 - Konu kuyruğu (T11.3): `rules/topics.py` (BR-15), `services/topics.py` — SRS 5.6'nın tek servisi: `take_head`, `requeue_front`, `mark_published`, `mark_rejected` (T12.3/T12.4 bunları çağırmalı); `ensure_can_add` T11.4 öneri ayıklamasında kullanılabilir. **Kullanıcı gözden geçirmeli: K-48.**
+- AI konu önerisi (T11.4): `topics.suggest_topics` + `POST /api/series/{id}/topics/suggest` → `{suggestions}`; seçilen öneri normal `POST /topics` ile eklenir. **Kullanıcı gözden geçirmeli: K-49.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -205,7 +206,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T11.1 Seri modeli, oluşturma ve düzenleme (FR-16a, c; BR-14, BR-02, BR-18).** 👤 Malik Enes Alpaslan — `Series` modeli (series_id yayın filtresi T12.2'ye taşındı, K-46), `POST/GET /api/series`, `GET/PATCH /api/series/{id}`. Yeni seri PAUSED, onay modu varsayılan MANUAL_APPROVAL, hedef platform = sosyal hesabın platformu. Ayarlar yalnızca PAUSED'da değişir (`SERIES_STATE_INVALID`). Testler: 0/1/7 gün, saat biçimi, süre sınırları.
 - [x] **T11.2 Seri durum işlemleri (FR-16b, d, e; Şekil 4).** 👤 Malik Enes Alpaslan — activate / pause / stop. Aktifleştirme kontrolleri sırasıyla: `QUEUE_EMPTY`, `ACCOUNT_NOT_AVAILABLE`, `SERIES_LIMIT_EXCEEDED` (Free 1 / Pro 5), aynı hesapta ortak günde < 60 dk → `SCHEDULE_CONFLICT`. STOPPED geri dönmez; durdurmada PENDING_APPROVAL ve SCHEDULED yayınlar CANCELLED. Sistem duraklatması `pause_reason` ile kaydedilir ve kendiliğinden ACTIVE olmaz. FR-04d bağlantısı: hesap kaldırılınca seriler PAUSED + SERIES_PAUSED_BY_SYSTEM.
 - [x] **T11.3 Konu kuyruğu (FR-17a, BR-15, SRS 5.6).** 👤 Malik Enes Alpaslan — `GET/POST /api/series/{id}/topics`, `PATCH/DELETE /api/series/{id}/topics/{topicId}`. Kuyruk sırası, 99/100/101. konu (`QUEUE_FULL`), tekrar kuralı (QUEUED/IN_PROGRESS veya son 30 günde PUBLISHED; kırpılmış + harf duyarsız; 29/30/31. gün sınırı) → `TOPIC_DUPLICATE`, IN_PROGRESS silinemez/taşınamaz (`TOPIC_STATE_INVALID`), STOPPED serinin kuyruğu değişmez. Konu yaşam döngüsü **tek bir servis** olarak (SRS 5.6 tablosunun her satırı bir test).
-- [ ] **T11.4 AI konu önerisi (FR-17b).** 👤 Malik Enes Alpaslan — `POST /api/series/{id}/topics/suggest`: 5 öneri, kuyruktakiler ve tekrar sayılanlar hariç, kuyruğa otomatik eklenmez, AI hatasında `AI_SERVICE_UNAVAILABLE`.
+- [x] **T11.4 AI konu önerisi (FR-17b).** 👤 Malik Enes Alpaslan — `POST /api/series/{id}/topics/suggest`: 5 öneri, kuyruktakiler ve tekrar sayılanlar hariç, kuyruğa otomatik eklenmez, AI hatasında `AI_SERVICE_UNAVAILABLE`.
 - [ ] **T11.5 Frontend: Seriler.** Seri listesi (durum rozetleri, duraklatma nedeni), seri oluşturma/düzenleme formu (gün seçimi, saat, hesap, onay modu), aktifleştir/duraklat/durdur (durdurma için uyarı), konu kuyruğu (ekle, sil, yukarı/aşağı taşı), "Konu öner" → önerilerden seçerek ekleme.
 - [ ] **🧪 MT-10 — Seri kurma, konu kuyruğu, AI önerisi ve aktifleştirme kuralları**
 

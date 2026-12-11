@@ -102,3 +102,25 @@ def test_in_progress_topic_listed_first_without_position(
     assert [(r["status"], r["position"]) for r in rows] == [("IN_PROGRESS", None), ("QUEUED", 1)]
     blocked = client.delete(_url(sid, rows[0]["id"]), headers=h)
     assert blocked.json()["error"]["code"] == "TOPIC_STATE_INVALID"
+
+
+@pytest.mark.req("FR-15")
+def test_suggest_endpoint(client: TestClient, setup: dict[str, Any], sid: int) -> None:
+    from app.adapters.base import AdapterKind
+    from app.config import TextFault
+
+    h = setup["h"]
+    client.post(_url(sid), json={"text": "V60 ile filtre kahve"}, headers=h)
+    resp = client.post(f"/api/series/{sid}/topics/suggest", headers=h)
+    assert resp.status_code == 200
+    found = resp.json()["suggestions"]
+    assert len(found) == 5 and len(set(found)) == 5
+    assert all(f != "V60 ile filtre kahve" for f in found)
+    assert len(client.get(_url(sid), headers=h).json()) == 1  # kuyruğa eklenmedi
+    chosen = client.post(_url(sid), json={"text": found[1]}, headers=h).json()
+    assert [r["text"] for r in chosen] == ["V60 ile filtre kahve", found[1]]
+    client.app.state.adapters.faults.set_text(AdapterKind.TOPIC, TextFault.SERVER_ERROR)  # type: ignore[attr-defined]
+    down = client.post(f"/api/series/{sid}/topics/suggest", headers=h)
+    assert (down.status_code, down.json()["error"]["code"]) == (503, "AI_SERVICE_UNAVAILABLE")
+    other = client.post(f"/api/series/{sid}/topics/suggest", headers=setup["other_h"])
+    assert other.status_code == 409  # başka hesabın marka profili yok → önce profil kontrolü
