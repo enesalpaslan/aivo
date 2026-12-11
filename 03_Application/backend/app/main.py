@@ -31,6 +31,7 @@ from app.routers import (
     testing,
 )
 from app.security import TokenCipher
+from app.services.approval_expiry import register_approval_expiry
 from app.services.publishing import register_publishing
 from app.services.render import register_render
 from app.services.series_production import SeriesProduction
@@ -75,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         app.state.jobs, app.state.adapters, TokenCipher.from_settings(settings), settings.media_dir
     )
     register_series_runs(app.state.jobs, clock)
+    register_approval_expiry(app.state.jobs, clock)
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")

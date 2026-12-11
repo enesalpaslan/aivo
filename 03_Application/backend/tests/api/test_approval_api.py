@@ -45,3 +45,19 @@ def test_window_closed_after_clock_advance(tm_client: TestClient) -> None:
     h = auth_header(tm_client, "elif@kahveci.test")  # oturum saatle doldu
     resp = tm_client.post(f"/api/posts/{post_id}/approve", headers=h)
     assert (resp.status_code, resp.json()["error"]["code"]) == (409, "APPROVAL_WINDOW_CLOSED")
+
+
+@pytest.mark.req("BR-17")
+def test_clock_advance_expires_and_requeues(tm_client: TestClient) -> None:
+    """Saat ileri alınınca tick çalışır (C-07b): EXPIRED + konu kuyruğun başına."""
+    from tests.api.test_test_mode import _admin
+
+    series_id, post_id, h = _pending_post(tm_client)
+    post = tm_client.get(f"/api/posts/{post_id}", headers=h).json()
+    now = tm_client.app.state.clock.now()  # type: ignore[attr-defined]
+    minutes = int((datetime.fromisoformat(post["scheduled_at"]) - now).total_seconds() // 60) - 59
+    tm_client.post("/api/test/clock/advance", json={"minutes": minutes}, headers=_admin(tm_client))
+    h = auth_header(tm_client, "elif@kahveci.test")
+    assert tm_client.get(f"/api/posts/{post_id}", headers=h).json()["status"] == "EXPIRED"
+    [topic] = tm_client.get(f"/api/series/{series_id}/topics", headers=h).json()
+    assert topic["status"] == "QUEUED"
