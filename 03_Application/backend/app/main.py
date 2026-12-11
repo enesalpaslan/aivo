@@ -19,6 +19,7 @@ from app.errors import register_error_handlers
 from app.jobs.worker import BackgroundLoop, JobSystem
 from app.logging import configure_logging
 from app.routers import (
+    admin,
     auth,
     brand_profile,
     health,
@@ -88,6 +89,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(posts.router, prefix="/api")
     app.include_router(series.router, prefix="/api")
     app.include_router(notifications.router, prefix="/api")
+    app.include_router(admin.router, prefix="/api")
     app.include_router(sandbox.router, prefix="/api")  # v1.0: platformlar yalnızca sandbox (X4)
     if settings.test_mode:  # C-07: kapalıyken /api/test/* hiç yok → 404
         app.include_router(testing.router, prefix="/api")

@@ -1,0 +1,40 @@
+"""`GET /api/admin/users` (FR-14a; T15.1)."""
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.enums import Role, UserStatus
+from tests.factories import add_user, auth_header
+
+pytestmark = pytest.mark.req("FR-14")
+
+
+def test_admin_lists_accounts_with_filter(client: TestClient) -> None:
+    add_user(client, "admin@aivo.test", role=Role.ADMIN)
+    add_user(client, "elif@kahveci.test")
+    add_user(client, "kapali@isletme.test", status=UserStatus.SUSPENDED)
+    h = auth_header(client, "admin@aivo.test")
+    body = client.get("/api/admin/users", headers=h).json()
+    assert (body["total"], body["page"], body["page_size"]) == (3, 1, 20)
+    elif_ = next(i for i in body["items"] if i["email"] == "elif@kahveci.test")
+    assert elif_ == {
+        "id": elif_["id"],
+        "email": "elif@kahveci.test",
+        "role": "BUSINESS",
+        "business_name": None,
+        "plan": "FREE",
+        "status": "ACTIVE",
+        "quota_used": 0,
+        "quota_limit": 10,
+        "active_series": 0,
+    }
+    suspended = client.get("/api/admin/users?status=SUSPENDED", headers=h).json()
+    assert [i["email"] for i in suspended["items"]] == ["kapali@isletme.test"]
+
+
+def test_bad_filter_and_page(client: TestClient) -> None:
+    add_user(client, "admin@aivo.test", role=Role.ADMIN)
+    h = auth_header(client, "admin@aivo.test")
+    for query in ("status=DELETED", "page=0"):
+        resp = client.get(f"/api/admin/users?{query}", headers=h)
+        assert (resp.status_code, resp.json()["error"]["code"]) == (400, "VALIDATION_ERROR")
