@@ -49,5 +49,4 @@ def cancel_posts_of_account(session: Session, clock: Clock, account: SocialAccou
     session.flush()
 
 
-if cancel_posts_of_account not in REMOVAL_HOOKS:
-    REMOVAL_HOOKS.append(cancel_posts_of_account)
+REMOVAL_HOOKS.append(cancel_posts_of_account)  # modül bir kez yüklenir

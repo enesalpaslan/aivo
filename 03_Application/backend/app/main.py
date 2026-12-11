@@ -29,6 +29,8 @@ from app.routers import (
     social_accounts,
     testing,
 )
+from app.security import TokenCipher
+from app.services.publishing import register_publishing
 from app.services.render import register_render
 
 
@@ -62,6 +64,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.jobs = JobSystem(app.state.session_factory, clock)
     app.state.adapters = AdapterFactory.from_settings(settings, clock)
     register_render(app.state.jobs, app.state.adapters, settings.media_dir)
+    register_publishing(
+        app.state.jobs, app.state.adapters, TokenCipher.from_settings(settings), settings.media_dir
+    )
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")

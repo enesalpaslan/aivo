@@ -100,3 +100,70 @@ def test_sessions_follow_test_clock(tm_client: TestClient) -> None:
     h = _admin(tm_client)
     tm_client.post("/api/test/clock/advance", json={"minutes": 61}, headers=h)
     assert tm_client.get("/api/test/clock", headers=h).status_code == 401
+
+
+@pytest.mark.req("FR-12", "C-07")
+def test_advancing_clock_publishes_due_post(tm_client: TestClient) -> None:
+    """Uçtan uca: planlı yayın → saat ileri → tick yayını alır → iş yükler → PUBLISHED."""
+    from app.adapters.sandbox.publisher import TOKEN_PREFIX
+    from app.enums import Language, Platform, PostStatus, ProjectStatus, VisualStyle, Voice
+    from app.models.post import ScheduledPost
+    from app.models.project import VideoProject
+    from app.models.social_account import SocialAccount
+    from app.security import TokenCipher
+
+    app = tm_client.app
+    h = _admin(tm_client)
+    uid = add_user(tm_client, "elif@kahveci.test")
+    media = app.state.settings.media_dir  # type: ignore[attr-defined]
+    (media / "videos").mkdir(parents=True, exist_ok=True)
+    (media / "videos" / "v.mp4").write_bytes(b"mp4")
+    now = app.state.clock.now()  # type: ignore[attr-defined]
+    cipher = TokenCipher.from_settings(app.state.settings)  # type: ignore[attr-defined]
+    with app.state.session_factory() as s:  # type: ignore[attr-defined]
+        project = VideoProject(
+            user_id=uid,
+            topic="Kahve",
+            target_platforms=[Platform.TIKTOK],
+            language=Language.TR,
+            voice=Voice.TR_FEMALE,
+            visual_style=VisualStyle.MINIMAL,
+            target_duration=30,
+            status=ProjectStatus.RENDERED,
+            video_path="videos/v.mp4",
+            video_duration=30.0,
+            created_at=now,
+            updated_at=now,
+        )
+        account = SocialAccount(
+            user_id=uid,
+            platform=Platform.TIKTOK,
+            platform_account_id="tt-1",
+            handle="@k",
+            token_encrypted=cipher.encrypt(TOKEN_PREFIX + "x"),
+            token_expires_at=now + timedelta(days=60),
+            created_at=now,
+        )
+        s.add_all([project, account])
+        s.flush()
+        post = ScheduledPost(
+            project_id=project.id,
+            social_account_id=account.id,
+            platform=Platform.TIKTOK,
+            account_handle="@k",
+            scheduled_at=now + timedelta(minutes=20),
+            caption_text="Kahve",
+            status=PostStatus.SCHEDULED,
+            created_at=now,
+        )
+        s.add(post)
+        s.commit()
+        post_id = post.id
+    tm_client.post("/api/test/clock/advance", json={"minutes": 19}, headers=h)
+    assert app.state.jobs.drain() == 0  # type: ignore[attr-defined]
+    tm_client.post("/api/test/clock/advance", json={"minutes": 1}, headers=h)
+    assert app.state.jobs.drain() == 1  # type: ignore[attr-defined]
+    with app.state.session_factory() as s:  # type: ignore[attr-defined]
+        done = s.get_one(ScheduledPost, post_id)
+        assert done.status is PostStatus.PUBLISHED
+        assert done.platform_url
