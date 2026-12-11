@@ -7,3 +7,9 @@ Kod çalıştırılarak yapılan testlerin sonuçları. Test kodları uygulamayl
 | `Test_Report_v1.0.md` | Test sayıları, geçen/kalan, coverage (NFR-09), bilinen hatalar | T17.3 |
 | `reports/` | Yük testi (NFR-01), render süresi (NFR-02), zamanlayıcı zamanlılığı (NFR-08) ölçümleri | T16.6–T16.8 |
 | `Test_Report_v1.1.md` | v1.1 regresyon sonuçları | T18.6 |
+
+## Ölçümler
+
+| Rapor | Gereksinim | Sonuç | Nasıl yeniden üretilir |
+|---|---|---|---|
+| `reports/NFR-01_yuk_testi.md` (+ ham CSV) | NFR-01 API yanıt süresi | Geçti (p95 14 ms, hata 0) | `tools/loadtest/run_loadtest.sh` (≈ 6 dk) |
