@@ -28,6 +28,7 @@ from app.enums import (
     SeriesRunStatus,
     SeriesStatus,
     TopicStatus,
+    UserStatus,
 )
 from app.errors import AppError
 from app.jobs.worker import JobSystem
@@ -91,6 +92,8 @@ class SeriesProduction:
             skip_run(session, self.clock, run, STOPPED_REASON, notify_user=False)
             return None
         user = session.get_one(User, series.user_id)
+        if user.status is UserStatus.SUSPENDED:  # FR-14b: askıdaki hesapta üretim bitmez
+            raise AppError("ACCOUNT_SUSPENDED")
         profile = session.scalar(select(BrandProfile).where(BrandProfile.user_id == user.id))
         if profile is None:
             raise AppError("BRAND_PROFILE_REQUIRED")

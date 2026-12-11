@@ -1,6 +1,6 @@
 """Sistem yöneticisi uçları (FR-14; T15.1)."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
@@ -11,7 +11,7 @@ from app.db import get_db
 from app.deps import require_admin
 from app.enums import Plan, Role, UserStatus
 from app.models.user import User
-from app.services.admin_users import PAGE_SIZE, list_users
+from app.services.admin_users import PAGE_SIZE, get_row, list_users, update_user
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -48,3 +48,21 @@ def list_accounts(
     return AccountPageOut(
         items=[AccountOut(**vars(r)) for r in rows], page=page, page_size=PAGE_SIZE, total=total
     )
+
+
+class AccountPatchIn(BaseModel):
+    status: Any = None
+    plan: Any = None
+
+
+@router.patch("/users/{user_id}")
+def patch_account(
+    user_id: int,
+    body: AccountPatchIn,
+    admin: Annotated[User, Depends(require_admin)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> AccountOut:
+    """FR-14b–d: durum (ACTIVE/SUSPENDED) ve/veya plan (FREE/PRO); kendini askıya alamaz."""
+    user = update_user(db, clock, admin, user_id, body.model_dump())
+    return AccountOut(**vars(get_row(db, clock, user)))
