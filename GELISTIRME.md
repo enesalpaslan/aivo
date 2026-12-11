@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 16 — Fonksiyonel olmayan gereksinimler ve sağlamlaştırma |
-| Şu anki görev | — |
+| Şu anki görev | T16.8 Zamanlayıcı zamanlılığı |
 | Son biten görev | T16.7 Render performansı (NFR-02 geçti: 10/10, medyan 6,1 sn) |
 | Sıradaki görev | T16.8 Zamanlayıcı zamanlılığı (NFR-08). |
 | Bekleyen manuel test | — |
@@ -252,7 +252,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T16.5 Referans test verisi (SRS 2.6).** 👤 Malik Enes Alpaslan — `tools/seed_reference.py`: 50 işletme, 1.000 proje, 100 seri, 2.000 planlı yayın (kurgusal).
 - [x] **T16.6 Yük testi (NFR-01).** 👤 Malik Enes Alpaslan — Locust betiği: 20 sanal kullanıcı, 30 sn artış, 5 dk sabit; `GET /api/projects` ve `/api/projects/{id}`. Hedef p95 ≤ 2 sn, hata < %1. Sonuç `05_Dynamic_Testing/reports/`'a.
 - [x] **T16.7 Render performansı (NFR-02).** 👤 Malik Enes Alpaslan — 6 sahneli ~60 sn video, 10 ardışık ölçüm, ≥ 9'u ≤ 120 sn. Ölçüm betiği (`tools/perf/`) + rapor `05_Dynamic_Testing/reports/`.
-- [ ] **T16.8 Zamanlayıcı zamanlılığı (NFR-08).** 20 planlı yayın ve 10 slot; ilk deneme / çalıştırma başlangıcı − hedef ≤ 2 dk (%100). Ölçüm betiği (`tools/perf/`) + rapor `05_Dynamic_Testing/reports/`.
+- [ ] **T16.8 Zamanlayıcı zamanlılığı (NFR-08).** 👤 Malik Enes Alpaslan — 20 planlı yayın ve 10 slot; ilk deneme / çalıştırma başlangıcı − hedef ≤ 2 dk (%100). Ölçüm betiği (`tools/perf/`) + rapor `05_Dynamic_Testing/reports/`.
 - [ ] **T16.9 Bakım yapılabilirlik (NFR-09).** Statement coverage ≥ %80, branch ≥ %70 (dışlananlar gerekçeli), radon CC ≤ 10 (aşanlar gerekçeli), ruff/bandit'te kritik bulgu yok. Rapor: `04_Static_Verification/Static_Analysis_Report.md`.
 - [ ] **🧪 MT-15 — Uçtan uca senaryo: "Elif'in Kahvecisi" bir haftası**
 
