@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | T12.2 Seri çalıştırması tetikleme |
-| Son biten görev | T12.1 Slot hesaplama |
-| Sıradaki görev | T12.2 Seri çalıştırması tetikleme |
+| Şu anki görev | — |
+| Son biten görev | T12.2 Seri çalıştırması tetikleme |
+| Sıradaki görev | T12.3 Üretim hattı |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -72,8 +72,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Seri durumları (T11.2): `rules/series_states.py` (Şekil 4, `time_conflict`), `services/series.py` activate/pause/stop/`system_pause` (sistem duraklatmaları bunu kullanmalı: neden + bildirim), hesap kaldırma kancası. `SeriesTopic` modeli + migration 0013 eklendi (T11.3 uç noktaları buna yazar). **Kullanıcı gözden geçirmeli: K-47.**
 - Konu kuyruğu (T11.3): `rules/topics.py` (BR-15), `services/topics.py` — SRS 5.6'nın tek servisi: `take_head`, `requeue_front`, `mark_published`, `mark_rejected` (T12.3/T12.4 bunları çağırmalı); `ensure_can_add` T11.4 öneri ayıklamasında kullanılabilir. **Kullanıcı gözden geçirmeli: K-48.**
 - AI konu önerisi (T11.4): `topics.suggest_topics` + `POST /api/series/{id}/topics/suggest` → `{suggestions}`; seçilen öneri normal `POST /topics` ile eklenir. **Kullanıcı gözden geçirmeli: K-49.**
-- Seriler ekranı (T11.5): `src/api/series.ts`, `src/pages/series/` (liste, form, detay + `TopicQueue`). Seri detayına "çalıştırma geçmişi" (SRS 6.1) T12'de SeriesRun gelince eklenmeli. **Kullanıcı gözden geçirmeli: K-50.**
+- Seriler ekranı (T11.5): `src/api/series.ts`, `src/pages/series/` (liste, form, detay + `TopicQueue`). Seri detayına "çalıştırma geçmişi" (SRS 6.1) T12.6'da eklenecek. **Kullanıcı gözden geçirmeli: K-50.**
 - Slotlar (T12.1): `rules/slots.py` — `slot_on`, `slots_in`, `next_slot`, `production_time`, `due_slots(active_since, now)`, `first_production_slot`. T12.2 için Series'te aktifleştirme anı (ör. `activated_at`) tutulmalı; `due_slots`'a `active_since` = max(aktifleştirme, son kontrol) verilir. **Kullanıcı gözden geçirmeli: K-51.**
+- Seri çalıştırmaları (T12.2): `services/series_runs.py` — tick `series_runs`, karar tablosu `rules/series_runs.decide_run`; S5 konuyu IN_PROGRESS yapıp `series_production` işini `{"run_id"}` ile kuyruğa ekler. **T12.3 bu işin işleyicisini kaydetmeli** (o zamana kadar test modunda ACTIVE seriler RUNNING çalıştırma + IN_PROGRESS konu bırakır) ve RUNNING çalıştırmalar için yeniden başlatma kurtarması eklemeli; hat çalışırken seri durdurulursa ne olacağı da T12.3'te ele alınmalı. Durdurma kancası `cancel_posts_of_series` (STOP_HOOKS). **Kullanıcı gözden geçirmeli: K-52.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -215,7 +216,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 12 — Otomatik seri üretimi
 
 - [x] **T12.1 Slot hesaplama (BR-14, BR-16, C-04).** 👤 Malik Enes Alpaslan — Seri günleri + saatinden İstanbul saatine göre slotlar; üretim zamanı = slot − 24 saat; aktifleştirme üretim zamanından sonraysa o slot atlanır. Saf fonksiyonlar; testler: hafta geçişi, ay/yıl geçişi, aktifleştirme sınırı.
-- [ ] **T12.2 Seri çalıştırması tetikleme (FR-18a, b; SRS 5.5).** 👤 Malik Enes Alpaslan — **Ayrıca seri durdurma kancası: `services/series.STOP_HOOKS`'a serinin PENDING_APPROVAL/SCHEDULED yayınlarını CANCELLED yapan kancayı ekle (FR-16d, K-47; konular 5.6'ya göre QUEUED).** **Ayrıca seri detayına "Çalıştırma geçmişi" listesi ekle (SRS 6.1, K-50).** **Ayrıca `GET /api/posts` için `series_id` filtresi ekle (FR-13a, K-40, K-46: yayın → proje.series_run_id → SeriesRun.series_id; başkasının serisi boş liste/404).** `SeriesRun` modeli; zamanlayıcı, üretim zamanı gelmiş her ACTIVE seri için **(seri, slot) başına tek** çalıştırma (benzersiz kısıt). Karar tablosu S1–S5: S1–S3 → SKIPPED + seri PAUSED + SERIES_PAUSED_BY_SYSTEM; S4 → SKIPPED, seri ACTIVE; S5 → üretim. Her kural için test.
+- [x] **T12.2 Seri çalıştırması tetikleme (FR-18a, b; SRS 5.5).** 👤 Malik Enes Alpaslan — **Ayrıca seri durdurma kancası: `services/series.STOP_HOOKS`'a serinin PENDING_APPROVAL/SCHEDULED yayınlarını CANCELLED yapan kancayı ekle (FR-16d, K-47; konular 5.6'ya göre QUEUED).** **Ayrıca `GET /api/posts` için `series_id` filtresi ekle (FR-13a, K-40, K-46: yayın → proje.series_run_id → SeriesRun.series_id; başkasının serisi boş liste/404).** `SeriesRun` modeli; zamanlayıcı, üretim zamanı gelmiş her ACTIVE seri için **(seri, slot) başına tek** çalıştırma (benzersiz kısıt). Karar tablosu S1–S5: S1–S3 → SKIPPED + seri PAUSED + SERIES_PAUSED_BY_SYSTEM; S4 → SKIPPED, seri ACTIVE; S5 → üretim. Her kural için test.
 - [ ] **T12.3 Üretim hattı (FR-18c, d).** Kuyruk başındaki konu → IN_PROGRESS → seri ayarları ve marka profiliyle proje → senaryo (FR-06) → render (FR-08, kota sayılır) → açıklama (başarısız/geçersizse hashtag'siz senaryo başlığı) → yayın (MANUAL_APPROVAL → PENDING_APPROVAL, AUTO_PUBLISH → SCHEDULED; C4–C7 uygulanır). Herhangi bir adım başarısız → çalıştırma SKIPPED + neden, konu kuyruğun **başına**, SERIES_RUN_SKIPPED bildirimi, seri ACTIVE kalır.
 - [ ] **T12.4 Konu yaşam döngüsü bağlantıları (SRS 5.6).** Yayın PUBLISHED → konu PUBLISHED (+ zaman); EXPIRED/FAILED/CANCELLED → konu kuyruğun başına; REJECTED → REMOVED. Yayın durum değişikliklerinin tek bir olay noktasından konu servisini çağırması.
 - [ ] **T12.5 Test modu — sonraki slotu çalıştır (C-07a).** `POST /api/test/series/{id}/run-next` (BUSINESS, sahiplik kontrollü, test modu kapalıyken 404). Frontend: test modu açıksa seri sayfasında "Sonraki slotu şimdi üret" butonu.

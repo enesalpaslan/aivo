@@ -7,7 +7,7 @@ aktifleştirilemez (T11.2). `pause_reason` yalnızca sistem duraklatmasında dol
 
 from datetime import datetime
 
-from sqlalchemy import JSON, Enum, ForeignKey, String
+from sqlalchemy import JSON, Enum, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -15,6 +15,7 @@ from app.enums import (
     ApprovalMode,
     Language,
     PauseReason,
+    SeriesRunStatus,
     SeriesStatus,
     TopicStatus,
     VisualStyle,
@@ -49,6 +50,8 @@ class Series(Base):
     pause_reason: Mapped[PauseReason | None] = mapped_column(
         Enum(PauseReason, native_enum=False, length=24)
     )
+    # Son aktifleştirme anı; slot üretimi buradan başlar (BR-16, K-52)
+    activated_at: Mapped[datetime | None]
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
 
@@ -67,3 +70,29 @@ class SeriesTopic(Base):
     )
     published_at: Mapped[datetime | None]
     created_at: Mapped[datetime]
+
+
+class SeriesRun(Base):
+    """Bir slot için seri çalıştırması (SRS 6.4 SeriesRun, FR-18). (seri, slot) başına tek."""
+
+    __tablename__ = "series_runs"
+    __table_args__ = (UniqueConstraint("series_id", "slot_at", name="uq_series_runs_slot"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    series_id: Mapped[int] = mapped_column(ForeignKey("series.id", ondelete="CASCADE"), index=True)
+    slot_at: Mapped[datetime]
+    topic_id: Mapped[int | None] = mapped_column(
+        ForeignKey("series_topics.id", ondelete="SET NULL")
+    )
+    status: Mapped[SeriesRunStatus] = mapped_column(
+        Enum(SeriesRunStatus, native_enum=False, length=10), index=True
+    )
+    reason: Mapped[str | None] = mapped_column(String(40))
+    project_id: Mapped[int | None] = mapped_column(
+        ForeignKey("video_projects.id", ondelete="SET NULL"), index=True
+    )
+    post_id: Mapped[int | None] = mapped_column(
+        ForeignKey("scheduled_posts.id", ondelete="SET NULL")
+    )
+    created_at: Mapped[datetime]
+    finished_at: Mapped[datetime | None]

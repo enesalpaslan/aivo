@@ -191,3 +191,11 @@ class TopicStatus(StrEnum):
     IN_PROGRESS = "IN_PROGRESS"
     PUBLISHED = "PUBLISHED"
     REMOVED = "REMOVED"
+
+
+class SeriesRunStatus(StrEnum):
+    """Seri çalıştırması durumları (SRS 6.4 SeriesRun)."""
+
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    SKIPPED = "SKIPPED"

@@ -150,7 +150,7 @@ def _has_queued_topic(session: Session, series: Series) -> bool:
     return session.scalars(stmt.limit(1)).first() is not None
 
 
-def _account_usable(session: Session, series: Series, clock: Clock) -> bool:
+def account_usable(session: Session, series: Series, clock: Clock) -> bool:
     if series.social_account_id is None:
         return False
     account = session.get_one(SocialAccount, series.social_account_id)
@@ -172,7 +172,7 @@ def activate_series(session: Session, clock: Clock, user: User, series_id: int) 
     new_status = next_series_status(series.status, SeriesEvent.ACTIVATE)
     if not _has_queued_topic(session, series):
         raise AppError("QUEUE_EMPTY")
-    if not _account_usable(session, series, clock):
+    if not account_usable(session, series, clock):
         raise AppError("ACCOUNT_NOT_AVAILABLE")
     others = _other_active(session, series)
     if len(others) >= ACTIVE_LIMIT[user.plan]:
@@ -184,7 +184,7 @@ def activate_series(session: Session, clock: Clock, user: User, series_id: int) 
             raise AppError("SCHEDULE_CONFLICT")
     series.status = new_status
     series.pause_reason = None
-    series.updated_at = clock.now()
+    series.activated_at = series.updated_at = clock.now()  # BR-16: slotlar buradan (K-52)
     session.flush()
     return series
 

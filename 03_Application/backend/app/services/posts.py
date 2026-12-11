@@ -8,8 +8,9 @@ Kararlar: K-37, K-38.
 
 from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
+from typing import Any
 
-from sqlalchemy import func, select
+from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.clock import Clock
@@ -207,6 +208,7 @@ class PostFilter:
     scheduled_to: date | None = None
     status: PostStatus | None = None
     platform: Platform | None = None
+    project_ids: Select[Any] | None = None  # seri filtresi (FR-13a, K-52)
 
 
 @dataclass(frozen=True)
@@ -226,6 +228,8 @@ def list_posts(session: Session, user: User, flt: PostFilter, page: int) -> Post
         conditions.append(ScheduledPost.status == flt.status)
     if flt.platform is not None:
         conditions.append(ScheduledPost.platform == flt.platform)
+    if flt.project_ids is not None:
+        conditions.append(ScheduledPost.project_id.in_(flt.project_ids))
     if flt.scheduled_from is not None:
         conditions.append(ScheduledPost.scheduled_at >= local_day_start(flt.scheduled_from))
     if flt.scheduled_to is not None:

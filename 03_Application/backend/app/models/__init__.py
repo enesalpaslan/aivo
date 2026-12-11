@@ -13,7 +13,7 @@ from app.models.notification import Notification
 from app.models.post import PublishAttempt, ScheduledPost
 from app.models.project import Scene, VideoProject
 from app.models.render_job import RenderJob
-from app.models.series import Series, SeriesTopic
+from app.models.series import Series, SeriesRun, SeriesTopic
 from app.models.social_account import OAuthState, SocialAccount
 from app.models.user import User
 
@@ -30,6 +30,7 @@ __all__ = [
     "Scene",
     "ScheduledPost",
     "Series",
+    "SeriesRun",
     "SeriesTopic",
     "SocialAccount",
     "User",

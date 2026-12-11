@@ -25,6 +25,8 @@ from app.services.posts import (
     reschedule_post,
     schedule_post,
 )
+from app.services.series import get_series
+from app.services.series_runs import series_project_ids
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -87,10 +89,15 @@ def list_all(
     platform: Platform | None = None,
     scheduled_from: date | None = None,
     scheduled_to: date | None = None,
+    series_id: int | None = None,
     page: Annotated[int, Query(ge=1)] = 1,
 ) -> PostPageOut:
-    """FR-13a: filtreli yayın listesi (seri filtresi T11.1'de eklenir; K-40)."""
-    flt = PostFilter(scheduled_from, scheduled_to, status, platform)
+    """FR-13a: filtreli yayın listesi; `series_id` serinin ürettiği yayınlar (K-52)."""
+    project_ids = None
+    if series_id is not None:
+        get_series(db, user, series_id)  # başkasının/olmayan seri → 404
+        project_ids = series_project_ids(series_id)
+    flt = PostFilter(scheduled_from, scheduled_to, status, platform, project_ids)
     result = list_posts(db, user, flt, page)
     return PostPageOut(
         items=[post_out(p) for p in result.items],
