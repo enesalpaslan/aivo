@@ -418,3 +418,63 @@ describe('AI konu önerisi (FR-17b)', () => {
     expect(await screen.findByText('Şu an yeni bir öneri bulunamadı.')).toBeInTheDocument()
   })
 })
+
+describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
+  const ACTIVE = {
+    ...DETAIL,
+    'GET /api/series/5': { status: 200, body: { ...SERIES, status: 'ACTIVE' } },
+  }
+
+  it('test modu kapalıysa (404) düğme yok', async () => {
+    mockApi({ ...ACTIVE, 'GET /api/test/clock': apiError(404, 'NOT_FOUND') })
+    renderAt('/seriler/5')
+    await screen.findByRole('button', { name: 'Duraklat' })
+    expect(screen.queryByRole('button', { name: 'Sonraki slotu şimdi üret' })).toBeNull()
+  })
+
+  it('test modunda (işletmeye 403) çalıştırır ve sonucu gösterir', async () => {
+    const calls = mockApi({
+      ...ACTIVE,
+      'GET /api/test/clock': apiError(403, 'FORBIDDEN'),
+      'POST /api/test/series/5/run-next': {
+        status: 201,
+        body: { id: 9, slot_at: '2027-01-12T15:00:00Z', status: 'RUNNING', reason: null },
+      },
+    })
+    renderAt('/seriler/5')
+    await userEvent.click(await screen.findByRole('button', { name: 'Sonraki slotu şimdi üret' }))
+    expect(calls.some((c) => c.key === 'POST /api/test/series/5/run-next')).toBe(true)
+    expect(await screen.findByText(/slotu için çalıştırma: üretim başladı/)).toBeTruthy()
+  })
+
+  it('atlanan çalıştırmanın nedeni Türkçe; sunucu hatası gösterilir', async () => {
+    let reply = {
+      status: 201,
+      body: {
+        id: 9,
+        slot_at: '2027-01-12T15:00:00Z',
+        status: 'SKIPPED',
+        reason: 'QUEUE_EMPTY',
+      } as unknown,
+    }
+    mockApi({
+      ...ACTIVE,
+      'GET /api/test/clock': { status: 200, body: { now: '2027-01-10T09:00:00Z' } },
+      'POST /api/test/series/5/run-next': () => reply,
+    })
+    renderAt('/seriler/5')
+    const button = await screen.findByRole('button', { name: 'Sonraki slotu şimdi üret' })
+    await userEvent.click(button)
+    expect(await screen.findByText(/atlandı — Serinin konu kuyruğu boş/)).toBeTruthy()
+    reply = apiError(409, 'SERIES_STATE_INVALID')
+    await userEvent.click(button)
+    expect(await screen.findByText('Seri şu anki durumunda bu işleme uygun değil.')).toBeTruthy()
+  })
+
+  it('aktif olmayan seride panel yok', async () => {
+    mockApi({ ...DETAIL, 'GET /api/test/clock': apiError(403, 'FORBIDDEN') })
+    renderAt('/seriler/5')
+    await screen.findByRole('button', { name: 'Aktifleştir' })
+    expect(screen.queryByRole('button', { name: 'Sonraki slotu şimdi üret' })).toBeNull()
+  })
+})

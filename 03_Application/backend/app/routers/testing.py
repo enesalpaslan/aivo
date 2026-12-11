@@ -1,5 +1,5 @@
 """Test modu uçları (C-07). Yalnızca `TEST_MODE=true` iken uygulamaya eklenir; kapalıyken
-`/api/test/*` 404 döner (NFR-04). Seri slotu tetikleme (C-07a) T11'de eklenir.
+`/api/test/*` 404 döner (NFR-04). Seri slotu tetikleme C-07a, saat ileri alma C-07b.
 Sandbox yükleme hatası ayarı (C-01, K-45) manuel/UAT testlerinde hata senaryoları içindir."""
 
 from datetime import datetime, timedelta
@@ -7,11 +7,16 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
+from sqlalchemy.orm import Session
 
-from app.clock import FakeClock
+from app.clock import Clock, FakeClock, get_clock
 from app.config import PublishFault
-from app.deps import require_admin
+from app.db import get_db
+from app.deps import require_admin, require_business
+from app.enums import SeriesRunStatus
 from app.models.user import User
+from app.services.series import get_series
+from app.services.series_runs import run_next_slot
 
 router = APIRouter(prefix="/test", tags=["test-mode"])
 
@@ -65,3 +70,22 @@ def set_publish_faults(
     faults.set_publish(body.default)
     faults.clear_publish_queue()
     faults.queue_publish(body.next)
+
+
+class RunStartedOut(BaseModel):
+    id: int
+    slot_at: datetime
+    status: SeriesRunStatus
+    reason: str | None
+
+
+@router.post("/series/{series_id}/run-next", status_code=201)
+def run_next(
+    series_id: int,
+    user: Annotated[User, Depends(require_business)],
+    session: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> RunStartedOut:
+    """C-07a: serinin sonraki slotu için çalıştırmayı hemen başlat (üretim işi kuyruğa girer)."""
+    run = run_next_slot(session, clock, get_series(session, user, series_id))
+    return RunStartedOut(id=run.id, slot_at=run.slot_at, status=run.status, reason=run.reason)

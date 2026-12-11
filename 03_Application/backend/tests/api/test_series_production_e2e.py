@@ -2,7 +2,8 @@
 üretim işi + gerçek render (FFmpeg) + açıklama → slot için PENDING_APPROVAL yayın (FR-18)."""
 
 # ruff: noqa: F811
-from datetime import timedelta
+from datetime import datetime, timedelta
+from typing import Any
 
 import pytest
 from fastapi.testclient import TestClient
@@ -32,12 +33,8 @@ from tests.factories import add_user, auth_header
 pytestmark = pytest.mark.req("FR-18")
 
 
-def test_active_series_produces_video_and_pending_post(tm_client: TestClient) -> None:
-    app = tm_client.app
-    h = _admin(tm_client)
-    uid = add_user(tm_client, "elif@kahveci.test")
-    now = app.state.clock.now()  # type: ignore[attr-defined]
-    slot_local = to_istanbul(now + timedelta(hours=2)).replace(second=0, microsecond=0)
+def seed_active_series(app: Any, uid: int, now: datetime, time: str) -> int:
+    """Marka profili + Instagram hesabı + her gün `time`'da ACTIVE seri + 1 konu."""
     with app.state.session_factory() as s:  # type: ignore[attr-defined]
         s.add(
             BrandProfile(
@@ -69,7 +66,7 @@ def test_active_series_produces_video_and_pending_post(tm_client: TestClient) ->
             pillar="Kahve demleme ipuçları",
             social_account_id=account.id,
             days=["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
-            time=slot_local.strftime("%H:%M"),
+            time=time,
             language=Language.TR,
             voice=Voice.TR_FEMALE,
             visual_style=VisualStyle.MINIMAL,
@@ -92,7 +89,16 @@ def test_active_series_produces_video_and_pending_post(tm_client: TestClient) ->
             )
         )
         s.commit()
-        series_id = series.id
+        return series.id
+
+
+def test_active_series_produces_video_and_pending_post(tm_client: TestClient) -> None:
+    app = tm_client.app
+    h = _admin(tm_client)
+    uid = add_user(tm_client, "elif@kahveci.test")
+    now = app.state.clock.now()  # type: ignore[attr-defined]
+    slot_local = to_istanbul(now + timedelta(hours=2)).replace(second=0, microsecond=0)
+    series_id = seed_active_series(app, uid, now, slot_local.strftime("%H:%M"))
 
     # Bugünkü slotun (now+2 sa) üretim zamanı aktifleştirmeden önce → atlanır; yarınki
     # slotun üretim zamanı now+2 sa (BR-16).

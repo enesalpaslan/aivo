@@ -24,7 +24,7 @@ from app.models.series import Series, SeriesRun, SeriesTopic
 from app.models.user import User
 from app.rules.post_states import PostEvent
 from app.rules.series_runs import RunDecision, decide_run
-from app.rules.slots import due_slots, production_time
+from app.rules.slots import due_slots, next_slot, production_time
 from app.services import topics
 from app.services.notifications import notify
 from app.services.post_events import STATUS_HOOKS, apply_post_event
@@ -136,6 +136,23 @@ def trigger_due_runs(session: Session, clock: Clock, now: datetime) -> list[int]
             if series.status is not SeriesStatus.ACTIVE:
                 break  # S1–S3 seriyi duraklattı
     return created
+
+
+def run_next_slot(session: Session, clock: Clock, series: Series) -> SeriesRun:
+    """C-07a (test modu): şu andan ve son çalıştırmanın slotundan sonraki ilk slot için
+    çalıştırmayı **hemen** başlatır; karar tablosu (5.5) aynen uygulanır (K-55)."""
+    if series.status is not SeriesStatus.ACTIVE:
+        raise AppError("SERIES_STATE_INVALID")
+    after = clock.now()
+    last = session.scalar(
+        select(func.max(SeriesRun.slot_at)).where(SeriesRun.series_id == series.id)
+    )
+    if last is not None:
+        after = max(after, last)
+    run = start_run(session, clock, series, next_slot(series.days, series.time, after))
+    if run is None:  # aynı anda başka bir istek aynı slotu aldı
+        raise AppError("SERIES_STATE_INVALID")
+    return run
 
 
 def register_series_runs(jobs: JobSystem, clock: Clock) -> None:

@@ -13,6 +13,7 @@ import {
 } from '../../api/series'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorState, LoadingState } from '../../components/StateViews'
+import { RunNextPanel } from './RunNextPanel'
 import { TopicQueue } from './TopicQueue'
 
 /** FR-16b/d/e + FR-17: seri özeti, durum işlemleri ve konu kuyruğu. */
@@ -28,6 +29,7 @@ export function SeriesDetailPage() {
         <Link to="/seriler">← Seriler</Link>
       </p>
       <SeriesSummary series={series.data} action={action} />
+      {series.data.status === 'ACTIVE' && <RunNextPanel seriesId={id} />}
       {/* Kuyruk değişince eski aktifleştirme hatası (ör. QUEUE_EMPTY) kaldırılır. */}
       <TopicQueue
         seriesId={id}
