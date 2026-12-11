@@ -12,6 +12,9 @@ import { PostsPage } from './pages/posts/PostsPage'
 import { NewProjectPage } from './pages/projects/NewProjectPage'
 import { ProjectDetailPage } from './pages/projects/ProjectDetailPage'
 import { ProjectListPage } from './pages/projects/ProjectListPage'
+import { SeriesDetailPage } from './pages/series/SeriesDetailPage'
+import { SeriesFormPage } from './pages/series/SeriesFormPage'
+import { SeriesListPage } from './pages/series/SeriesListPage'
 import { RegisterPage } from './pages/register/RegisterPage'
 import { ConnectCallbackPage } from './pages/social-accounts/ConnectCallbackPage'
 import { SocialAccountsPage } from './pages/social-accounts/SocialAccountsPage'
@@ -56,6 +59,10 @@ export const routes: RouteObject[] = [
           { path: 'projeler/:id', element: <ProjectDetailPage /> },
           { path: 'yayinlar', element: <PostsPage /> },
           { path: 'yayinlar/:id', element: <PostDetailPage /> },
+          { path: 'seriler', element: <SeriesListPage /> },
+          { path: 'seriler/yeni', element: <SeriesFormPage /> },
+          { path: 'seriler/:id', element: <SeriesDetailPage /> },
+          { path: 'seriler/:id/duzenle', element: <SeriesFormPage /> },
           { path: 'sosyal-hesaplar', element: <SocialAccountsPage /> },
           { path: 'sosyal-hesaplar/geri-donus', element: <ConnectCallbackPage /> },
           { path: '*', element: <NotFoundPage /> },

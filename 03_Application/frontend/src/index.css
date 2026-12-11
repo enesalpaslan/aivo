@@ -541,3 +541,79 @@ video.preview {
 .badge-post-expired {
   color: var(--error);
 }
+
+/* Seriler (T11.5) */
+.badge-series-active {
+  background: #e3f4e8;
+  color: #1d6b35;
+}
+.badge-series-paused {
+  background: #fff4d6;
+  color: #7a5600;
+}
+.badge-series-stopped {
+  background: #eee;
+  color: #555;
+}
+.day-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+dl.summary {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 1rem;
+}
+dl.summary dt {
+  font-weight: 600;
+}
+dl.summary dd {
+  margin: 0;
+}
+.topic-queue {
+  padding-left: 1.5rem;
+}
+.topic-queue .topic {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0;
+  border-bottom: 1px solid #eee;
+}
+.topic-actions {
+  display: flex;
+  gap: 0.25rem;
+}
+.topic-add {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 40rem;
+}
+.suggestions ul {
+  list-style: none;
+  padding: 0;
+}
+.suggestions li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.35rem 0;
+}
+.topic-actions button {
+  width: auto;
+  margin-top: 0;
+  padding: 4px 10px;
+}
+.topic-actions button.danger {
+  border: none;
+  border-radius: 6px;
+  background: var(--error);
+  color: #fff;
+}
+.topic-actions button:disabled {
+  opacity: 0.4;
+}

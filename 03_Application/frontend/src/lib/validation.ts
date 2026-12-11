@@ -250,3 +250,55 @@ export function captionErrors(
   })
   return errors
 }
+
+// --- Seri (FR-16a; K-46) ---------------------------------------------------------------
+
+export const SERIES_LIMITS = { name: [2, 80], pillar: [3, 200] } as const
+
+export interface SeriesDraft {
+  name: string
+  pillar: string
+  social_account_id: string
+  days: string[]
+  time: string
+  language: string
+  voice: string
+  visual_style: string
+  target_duration: string
+  approval_mode: string
+}
+
+/** İstemci ön doğrulaması; `maxDuration` seçilen hesabın platform sınırıdır (BR-02). */
+export function seriesErrors(
+  draft: SeriesDraft,
+  maxDuration: number | null,
+  min: number,
+): Record<string, string> {
+  const errors: Record<string, string> = {}
+  const [nMin, nMax] = SERIES_LIMITS.name
+  const name = chars(draft.name.trim())
+  if (name < nMin || name > nMax) errors.name = `Seri adı ${nMin}–${nMax} karakter olmalı.`
+  const [pMin, pMax] = SERIES_LIMITS.pillar
+  const pillar = chars(draft.pillar.trim())
+  if (pillar < pMin || pillar > pMax) {
+    errors.pillar = `İçerik başlığı ${pMin}–${pMax} karakter olmalı.`
+  }
+  if (!draft.social_account_id) errors.social_account_id = 'Sosyal hesap seçin.'
+  if (!draft.days.length) errors.days = 'En az bir paylaşım günü seçin.'
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)) errors.time = 'Saati SS:DD olarak girin.'
+  if (!draft.voice) errors.voice = 'Ses seçin.'
+  else if (!draft.voice.startsWith(`${draft.language}_`)) {
+    errors.voice = 'Ses, seçilen dille aynı dilde olmalı.'
+  }
+  if (!draft.visual_style) errors.visual_style = 'Görsel stil seçin.'
+  const duration = Number(draft.target_duration)
+  const max = maxDuration ?? Infinity
+  if (!/^\d+$/.test(draft.target_duration.trim())) {
+    errors.target_duration = 'Süreyi tam saniye olarak girin.'
+  } else if (duration < min || duration > max) {
+    errors.target_duration = maxDuration
+      ? `Bu hesabın platformu için süre ${min}–${maxDuration} saniye olmalı.`
+      : `Süre en az ${min} saniye olmalı.`
+  }
+  return errors
+}
