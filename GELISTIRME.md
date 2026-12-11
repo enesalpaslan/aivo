@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 17 — QA dokümanları ve v1.0 sürümü |
-| Şu anki görev | T17.6 UAT paketi (T17.5 [KULLANICI] beklerken, kullanıcı onayıyla) |
-| Son biten görev | T17.4 Kullanılabilirlik testi hazırlığı |
-| Sıradaki görev | T17.5 [KULLANICI] bekliyor; ardından T17.7 |
+| Şu anki görev | BEKLİYOR — T17.5 [KULLANICI] kullanılabilirlik testi; T17.7 için kullanıcı onayı |
+| Son biten görev | T17.6 UAT paketi |
+| Sıradaki görev | T17.7 v1.0 sürümü (etiket + GitHub Release; kullanıcı onayı gerekir) · T17.5 [KULLANICI] bekliyor |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -265,7 +265,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T17.3 Test raporu.** 👤 Malik Enes Alpaslan — `05_Dynamic_Testing/Test_Report_v1.0.md`: test sayıları, geçen/kalan, coverage, performans sonuçları, manuel test sonuçları (`MANUAL_TESTS.md`'den), bilinen hatalar.
 - [x] **T17.4 Kullanılabilirlik testi hazırlığı (NFR-07).** 👤 Malik Enes Alpaslan — Gözlem formu ve görev kartları (G1–G3), süre ölçüm tablosu: `06_Validation/Usability_Test.md`.
 - [ ] **T17.5 [KULLANICI] Kullanılabilirlik testi.** Geliştirici ekip dışından en az 3 kişiyle; sonuçlar forma işlenir, Claude rapora ekler.
-- [ ] **T17.6 UAT paketi.** 👤 Malik Enes Alpaslan — `06_Validation/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
+- [x] **T17.6 UAT paketi.** 👤 Malik Enes Alpaslan — `06_Validation/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
 - [ ] **T17.7 v1.0 sürümü.** Tüm Must gereksinimleri karşılandı kontrolü, `08_Final_Assessment/Release_Notes.md`, `git tag v1.0.0`, GitHub Release notları.
 - [ ] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma**
 - [ ] **T17.8 Final değerlendirme raporu.** `08_Final_Assessment/Final_Report.md`: gereksinim karşılama durumu (Must/Should), başarı ölçütleri SC-01…SC-09 sonuçları, test/UAT özeti, `07_Defect_Management/Defect_Log.md`'den açık hatalar, öğrenilenler. v1.1 sonrası güncellenir.
