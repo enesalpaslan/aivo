@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | — |
+| Şu anki görev | 🧪 MT-09 Otomatik yayınlama ve yeniden deneme |
 | Son biten görev | T10.4 Yayın durumu ayrıntısı |
 | Sıradaki görev | 🧪 MT-09 Otomatik yayınlama ve yeniden deneme |
-| Bekleyen manuel test | — |
+| Bekleyen manuel test | MT-09 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
