@@ -184,6 +184,38 @@ def cancel_post(session: Session, clock: Clock, user: User, post_id: int) -> Sch
     return post
 
 
+# --- Onay ve ret (FR-19a, b; BR-17; T13.1) ---------------------------------------------
+
+APPROVAL_LEAD = timedelta(minutes=60)  # BR-17: planlanan − 60 dk'ya kadar (dâhil)
+
+
+def _decide_approval(post: ScheduledPost, event: PostEvent, now: datetime) -> PostStatus:
+    """FR-19b sırası: EXPIRED veya süre geçti → APPROVAL_WINDOW_CLOSED; sonra durum."""
+    if post.status is PostStatus.EXPIRED or now > post.scheduled_at - APPROVAL_LEAD:
+        raise AppError("APPROVAL_WINDOW_CLOSED")
+    return next_status(post.status, event)
+
+
+def _decide(
+    session: Session, clock: Clock, user: User, post_id: int, event: PostEvent
+) -> ScheduledPost:
+    post = get_post(session, user, post_id)
+    now = clock.now()
+    set_post_status(session, post, _decide_approval(post, event, now), now)  # REJECT → konu REMOVED
+    session.flush()
+    return post
+
+
+def approve_post(session: Session, clock: Clock, user: User, post_id: int) -> ScheduledPost:
+    """FR-19a: PENDING_APPROVAL → SCHEDULED."""
+    return _decide(session, clock, user, post_id, PostEvent.APPROVE)
+
+
+def reject_post(session: Session, clock: Clock, user: User, post_id: int) -> ScheduledPost:
+    """FR-19a: PENDING_APPROVAL → REJECTED (konu REMOVED, SRS 5.6)."""
+    return _decide(session, clock, user, post_id, PostEvent.REJECT)
+
+
 def reschedule_post(
     session: Session, clock: Clock, user: User, post_id: int, new_at: datetime
 ) -> ScheduledPost:

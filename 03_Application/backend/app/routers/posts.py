@@ -19,9 +19,11 @@ from app.services.posts import (
     CaptionInput,
     PostFilter,
     PostRequest,
+    approve_post,
     cancel_post,
     get_post,
     list_posts,
+    reject_post,
     reschedule_post,
     schedule_post,
 )
@@ -149,6 +151,28 @@ def cancel(
 ) -> PostOut:
     """FR-11: iptal (BR-08)."""
     return post_out(cancel_post(db, clock, user, post_id))
+
+
+@router.post("/{post_id}/approve")
+def approve(
+    post_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> PostOut:
+    """FR-19: onayla (BR-17)."""
+    return post_out(approve_post(db, clock, user, post_id))
+
+
+@router.post("/{post_id}/reject")
+def reject(
+    post_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> PostOut:
+    """FR-19: reddet (BR-17); serinin konusu kuyruktan kaldırılır."""
+    return post_out(reject_post(db, clock, user, post_id))
 
 
 @router.get("/{post_id}")
