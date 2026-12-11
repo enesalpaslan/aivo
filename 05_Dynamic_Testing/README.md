@@ -13,3 +13,4 @@ Kod çalıştırılarak yapılan testlerin sonuçları. Test kodları uygulamayl
 | Rapor | Gereksinim | Sonuç | Nasıl yeniden üretilir |
 |---|---|---|---|
 | `reports/NFR-01_yuk_testi.md` (+ ham CSV) | NFR-01 API yanıt süresi | Geçti (p95 14 ms, hata 0) | `tools/loadtest/run_loadtest.sh` (≈ 6 dk) |
+| `reports/NFR-02_render_suresi.md` | NFR-02 render süresi | Geçti (10/10 ≤ 120 sn, medyan 6,1 sn) | `tools/perf/run_render_benchmark.sh` (≈ 1 dk) |
