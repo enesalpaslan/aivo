@@ -16,6 +16,7 @@ from app.enums import (
     PostStatus,
     ProjectStatus,
     Role,
+    Sector,
     SeriesStatus,
     TopicStatus,
 )
@@ -55,6 +56,10 @@ def test_full_reference_counts(db: Session) -> None:
     assert _count(db, Series) == 100
     assert _count(db, ScheduledPost) == 2000
     assert report == ["50 işletme", "1000 proje", "100 seri", "2000 planlı yayın"]
+    # D-005: her profil ORM ile okunabilmeli (geçersiz sektör üretim hattını çökertir)
+    sectors = {p.sector for p in db.scalars(select(BrandProfile))}
+    assert sectors <= set(Sector)
+    assert len(sectors) > 1
 
 
 @pytest.fixture

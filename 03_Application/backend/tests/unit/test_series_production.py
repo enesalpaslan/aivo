@@ -335,3 +335,31 @@ def test_register_wires_job_and_recovery(p: Prod) -> None:
     assert run.project_id is not None
     jobs.hooks["series_runs_interrupted"](p.db, p.clock.now())
     assert run.reason == INTERRUPTED
+
+
+@pytest.mark.req("NFR-05")
+def test_unexpected_error_in_step1_skips_run(p: Prod, monkeypatch: pytest.MonkeyPatch) -> None:
+    """D-006: beklenmeyen hata çalıştırmayı RUNNING'de bırakmaz; INTERNAL_ERROR ile SKIPPED."""
+    from app.services import series_production
+
+    def boom(*_a: object, **_k: object) -> None:
+        raise LookupError("bozuk kayıt")
+
+    monkeypatch.setattr(series_production, "generate_script", boom)
+    run = p.start()
+    p.skipped_with(run, "INTERNAL_ERROR")
+
+
+@pytest.mark.req("NFR-05")
+def test_unexpected_error_in_step2_skips_run(p: Prod, monkeypatch: pytest.MonkeyPatch) -> None:
+    from app.services import series_production
+
+    run = p.start()
+
+    def boom(*_a: object, **_k: object) -> None:
+        raise RuntimeError("beklenmeyen")
+
+    monkeypatch.setattr(series_production, "schedule_post", boom)
+    p.rendered()
+    p.skipped_with(run, "INTERNAL_ERROR")
+    assert p.post() is None

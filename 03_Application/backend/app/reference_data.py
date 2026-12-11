@@ -24,6 +24,7 @@ from app.enums import (
     ProjectStatus,
     RenderJobStatus,
     Role,
+    Sector,
     SeriesStatus,
     TopicStatus,
     UserStatus,
@@ -43,7 +44,7 @@ EMAIL_DOMAIN = "referans.test"
 TOPICS_PER_SERIES = 5
 POST_GAP = timedelta(hours=12)  # BR-06'nın çok üstünde; 40 yayın ≈ 20 gün (BR-05)
 FIRST_POST_AFTER = timedelta(days=1)
-SECTORS = ("FOOD_BEVERAGE", "RETAIL", "BEAUTY", "HEALTH_SPORT", "SERVICES")
+SECTORS = tuple(Sector)  # D-005: yalnızca FR-15a listesindeki değerler
 
 
 @dataclass(frozen=True)

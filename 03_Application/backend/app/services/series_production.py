@@ -49,6 +49,7 @@ log = logging.getLogger("aivo.series")
 
 PRODUCTION_JOB_KIND = "series_production"
 INTERRUPTED = "INTERRUPTED"
+INTERNAL_ERROR = "INTERNAL_ERROR"
 STOPPED_REASON = "SERIES_STATE_INVALID"
 
 
@@ -112,6 +113,9 @@ class SeriesProduction:
             self._start(session, run, *context)
         except AppError as err:
             skip_run(session, self.clock, run, err.code)
+        except Exception:  # D-006: çalıştırma RUNNING'de takılı kalmasın
+            log.exception("Seri üretiminde beklenmeyen hata", extra={"run_id": run.id})
+            skip_run(session, self.clock, run, INTERNAL_ERROR)
 
     def _start(
         self, session: Session, run: SeriesRun, series: Series, user: User, profile: BrandProfile
@@ -162,6 +166,9 @@ class SeriesProduction:
             self._publish(session, run, project, *context)
         except AppError as err:
             skip_run(session, self.clock, run, err.code)
+        except Exception:  # D-006
+            log.exception("Seri yayınında beklenmeyen hata", extra={"run_id": run.id})
+            skip_run(session, self.clock, run, INTERNAL_ERROR)
 
     def _caption(
         self, session: Session, project: VideoProject, user: User, profile: BrandProfile
