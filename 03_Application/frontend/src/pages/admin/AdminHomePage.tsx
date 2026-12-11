@@ -1,11 +1,12 @@
+import { AccountsPanel } from './AccountsPanel'
 import { TestClockPanel } from './TestClockPanel'
 
-/** Yönetim ana sayfası; hesap listesi ve askıya alma FR-14 fazında gelir. */
+/** Yönetim ana sayfası: hesaplar (FR-14) ve test modu saati (C-07b). */
 export function AdminHomePage() {
   return (
     <section>
       <h1>Yönetim</h1>
-      <p>Hesap yönetimi ekranı yakında burada olacak.</p>
+      <AccountsPanel />
       <TestClockPanel />
     </section>
   )

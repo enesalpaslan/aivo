@@ -10,7 +10,10 @@ import { ADMIN_USER, apiError, mockApi } from '../../test/fetchMock'
 function renderAdmin() {
   render(<App router={createMemoryRouter(routes, { initialEntries: ['/yonetim'] })} />)
 }
-const ME = { 'GET /api/auth/me': { status: 200, body: ADMIN_USER } }
+const ME = {
+  'GET /api/auth/me': { status: 200, body: ADMIN_USER },
+  'GET /api/admin/users': { status: 200, body: { items: [], page: 1, page_size: 20, total: 0 } },
+}
 
 beforeEach(() => {
   localStorage.clear()

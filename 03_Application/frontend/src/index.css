@@ -689,3 +689,18 @@ td.truncate {
   font-size: 0.85rem;
   min-width: 8.5rem;
 }
+
+/* Yönetim ekranı (T15.3) */
+.badge-account-active {
+  background: #e3f4e8;
+  color: #1d6b35;
+}
+.badge-account-suspended {
+  background: #fdecea;
+  color: var(--error);
+}
+.row-actions {
+  display: flex;
+  gap: 0.4rem;
+  flex-wrap: wrap;
+}
