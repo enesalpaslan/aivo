@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | — |
+| Şu anki görev | T12.6 Çalıştırma geçmişi |
 | Son biten görev | T12.5 Test modu run-next |
 | Sıradaki görev | T12.6 Çalıştırma geçmişi |
 | Bekleyen manuel test | — |
@@ -220,7 +220,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T12.3 Üretim hattı (FR-18c, d).** 👤 Malik Enes Alpaslan — Kuyruk başındaki konu → IN_PROGRESS → seri ayarları ve marka profiliyle proje → senaryo (FR-06) → render (FR-08, kota sayılır) → açıklama (başarısız/geçersizse hashtag'siz senaryo başlığı) → yayın (MANUAL_APPROVAL → PENDING_APPROVAL, AUTO_PUBLISH → SCHEDULED; C4–C7 uygulanır). Herhangi bir adım başarısız → çalıştırma SKIPPED + neden, konu kuyruğun **başına**, SERIES_RUN_SKIPPED bildirimi, seri ACTIVE kalır.
 - [x] **T12.4 Konu yaşam döngüsü bağlantıları (SRS 5.6).** 👤 Malik Enes Alpaslan — Yayın PUBLISHED → konu PUBLISHED (+ zaman); EXPIRED/FAILED/CANCELLED → konu kuyruğun başına; REJECTED → REMOVED. Yayın durum değişikliklerinin tek bir olay noktasından konu servisini çağırması.
 - [x] **T12.5 Test modu — sonraki slotu çalıştır (C-07a).** 👤 Malik Enes Alpaslan — `POST /api/test/series/{id}/run-next` (BUSINESS, sahiplik kontrollü, test modu kapalıyken 404). Frontend: test modu açıksa seri sayfasında "Sonraki slotu şimdi üret" butonu.
-- [ ] **T12.6 Çalıştırma geçmişi (FR-18e).** `GET /api/series/{id}/runs` + frontend tablo (slot, konu, durum, neden, proje ve yayın bağlantıları).
+- [ ] **T12.6 Çalıştırma geçmişi (FR-18e).** 👤 Malik Enes Alpaslan — `GET /api/series/{id}/runs` + frontend tablo (slot, konu, durum, neden, proje ve yayın bağlantıları).
 - [ ] **🧪 MT-11 — Serinin kendi kendine video üretmesi (test modu ile)**
 
 ### Faz 13 — Video onayı
