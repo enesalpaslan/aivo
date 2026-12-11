@@ -27,6 +27,7 @@ from app.routers import (
     projects,
     sandbox,
     social_accounts,
+    testing,
 )
 from app.services.render import register_render
 
@@ -70,4 +71,6 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(social_accounts.router, prefix="/api")
     app.include_router(posts.router, prefix="/api")
     app.include_router(sandbox.router, prefix="/api")  # v1.0: platformlar yalnızca sandbox (X4)
+    if settings.test_mode:  # C-07: kapalıyken /api/test/* hiç yok → 404
+        app.include_router(testing.router, prefix="/api")
     return app

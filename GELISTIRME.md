@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | T10.1 Test modu — saat |
-| Son biten görev | 🧪 MT-08 (geçti) + T9.F1 |
-| Sıradaki görev | T10.1 Test modu — saat (C-07b) |
+| Şu anki görev | — |
+| Son biten görev | T10.1 Test modu — saat |
+| Sıradaki görev | T10.2 Otomatik yayınlama (FR-12, BR-09) |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -65,6 +65,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Geriye dönük bağlantılar (T9.5): `services/post_links.py` → `has_active_posts(session, project_id)` (FR-07d, `edit_script` kullanır) ve hesap kaldırma kancası `cancel_posts_of_account`. `REMOVAL_HOOKS` imzası artık `(session, clock, account)`; T11.2 seri kancası da bu imzayla eklenmeli. **Kullanıcı gözden geçirmeli: K-41.**
 - Yayın ekranları (T9.6): proje detayında RENDERED iken `SchedulePostPanel` (hesap listesi yalnızca hedef platformlar, EXPIRED "Süresi doldu" etiketli ama seçilebilir → sunucu `ACCOUNT_NOT_AVAILABLE`; kayıtlı açıklama hesap seçilince dolar). `/yayinlar` sayfası (menüde "Yayınlar"): filtreler, SCHEDULED satırda "Yeniden zamanla" / "İptal et" (ConfirmDialog). BR-05 penceresi istemcide denetlenmez (test modu saati sunucuda farklı olabilir), yalnızca ipucu gösterilir. API kancaları `src/api/posts.ts`.
 - **D-004 tarayıcı doğrulaması bekliyor:** sonraki tarayıcı testinde (MT-09 veya önce) aktif yayınlı projede senaryo kaydını dene → "…Düzenlemek için önce bu projenin yayınlarını iptal edin: Yayınlar" görünmeli; görünürse Defect_Log'da D-004'ü "Doğrulandı" yap.
+- Test modu (T10.1): `TEST_MODE=true` → `routers/testing.py` eklenir (`GET /api/test/clock`, `POST /api/test/clock/advance {minutes}`, ADMIN). İleri alma `jobs.tick()` çağırır; T10.2 yayın tick görevi `jobs.add_tick_task` ile eklenince saat ilerletmek yayını da tetikler. C-07a (`/api/test/series/{id}/run-next`) T11'de aynı yönlendiriciye eklenecek. Yönetici ana sayfasında `TestClockPanel` (404 ise gizli). Saat ilerletmek >60 dk ise oturum düşer → MT'lerde yeniden giriş gerekir. **Kullanıcı gözden geçirmeli: K-42.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -188,7 +189,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 10 — Otomatik yayınlama ve test modu
 
-- [ ] **T10.1 Test modu — saat (C-07b).** 👤 Malik Enes Alpaslan — `TEST_MODE=true` iken uygulama saati `FakeClock`'a dayanır ve `POST /api/test/clock/advance` (ADMIN) ile ileri alınır; kapalıyken tüm `/api/test/*` uçları 404. Frontend'de test modu açıksa yönetici ekranında "Saati ileri al" kutusu. Testler: kapalıyken 404, açıkken saat ilerler ve zamanlayıcı tetiklenir.
+- [x] **T10.1 Test modu — saat (C-07b).** 👤 Malik Enes Alpaslan — `TEST_MODE=true` iken uygulama saati `FakeClock`'a dayanır ve `POST /api/test/clock/advance` (ADMIN) ile ileri alınır; kapalıyken tüm `/api/test/*` uçları 404. Frontend'de test modu açıksa yönetici ekranında "Saati ileri al" kutusu. Testler: kapalıyken 404, açıkken saat ilerler ve zamanlayıcı tetiklenir.
 - [ ] **T10.2 Otomatik yayınlama (FR-12, BR-09).** Zamanlayıcı tick: vadesi gelmiş SCHEDULED ve bekleme süresi dolmuş RETRY_WAIT → PUBLISHING (atomik), deneme kaydı, yükleme. Başarı → PUBLISHED + platform kimliği/URL; geçici hata → RETRY_WAIT (+1 / +5 / +15 dk); kalıcı hata veya 4. başarısız deneme → FAILED. Eş zamanlı çift deneme yok.
 - [ ] **T10.3 Otomatik yayınlama testleri.** `FakeClock` + sandbox senaryo kuyruğu ile: başarı; G,G,G,başarı; G,G,G,G → FAILED; kalıcı 4xx → FAILED; 429 geçici; zaman aşımı geçici; iki worker aynı anda → tek deneme. Bildirim: POST_PUBLISHED / POST_FAILED.
 - [ ] **T10.4 Frontend: Yayın durumu ayrıntısı.** Yayın detayında deneme geçmişi (no, zaman, sonuç, hata kodu), yayınlandıysa platform bağlantısı.
