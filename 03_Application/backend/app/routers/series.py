@@ -1,4 +1,4 @@
-"""İçerik serisi uçları (FR-16; SRS 6.3). Kuyruk uçları T11.3'te."""
+"""İçerik serisi ve konu kuyruğu uçları (FR-16, FR-17a; SRS 6.3)."""
 
 from typing import Annotated
 
@@ -8,12 +8,15 @@ from sqlalchemy.orm import Session
 from app.clock import Clock, get_clock
 from app.db import get_db
 from app.deps import require_brand_profile, require_business
+from app.enums import TopicStatus
 from app.models.brand_profile import BrandProfile
-from app.models.series import Series
+from app.models.series import Series, SeriesTopic
 from app.models.social_account import SocialAccount
 from app.models.user import User
 from app.schemas.series import SeriesIn, SeriesOut, SeriesPatchIn
+from app.schemas.topics import TopicIn, TopicMoveIn, TopicOut
 from app.services import series as service
+from app.services import topics
 
 router = APIRouter(prefix="/series", tags=["series"])
 
@@ -119,3 +122,79 @@ def stop_series(
 ) -> SeriesOut:
     """FR-16d: geri dönüşsüz; onay bekleyen ve planlı yayınlar iptal edilir."""
     return series_out(db, service.stop_series(db, clock, user, series_id))
+
+
+# --- Konu kuyruğu (FR-17a, BR-15, SRS 5.6; T11.3) -----------------------------------
+
+
+def _topics_out(db: Session, series_id: int) -> list[TopicOut]:
+    out: list[TopicOut] = []
+    rank = 0
+    for topic in topics.visible_topics(db, series_id):
+        if topic.status is TopicStatus.QUEUED:
+            rank += 1
+        out.append(_topic_out(topic, rank if topic.status is TopicStatus.QUEUED else None))
+    return out
+
+
+def _topic_out(topic: SeriesTopic, position: int | None) -> TopicOut:
+    return TopicOut(
+        id=topic.id,
+        text=topic.text,
+        status=topic.status.value,
+        position=position,
+        published_at=topic.published_at,
+        created_at=topic.created_at,
+    )
+
+
+@router.get("/{series_id}/topics")
+def list_topics(
+    series_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+) -> list[TopicOut]:
+    """Üretimdeki (IN_PROGRESS) konu ve kuyruk sırasıyla QUEUED konular."""
+    series = service.get_series(db, user, series_id)
+    return _topics_out(db, series.id)
+
+
+@router.post("/{series_id}/topics", status_code=201)
+def add_topic(
+    series_id: int,
+    body: TopicIn,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> list[TopicOut]:
+    """BR-15: kuyruğun sonuna ekler; güncel kuyruğu döner."""
+    series = service.get_series(db, user, series_id)
+    topics.add_topic(db, clock, series, body.text)
+    return _topics_out(db, series.id)
+
+
+@router.patch("/{series_id}/topics/{topic_id}")
+def move_topic(
+    series_id: int,
+    topic_id: int,
+    body: TopicMoveIn,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+) -> list[TopicOut]:
+    """AC-14.5: QUEUED konunun sırasını değiştirir; güncel kuyruğu döner."""
+    series = service.get_series(db, user, series_id)
+    topics.move_topic(db, series, topic_id, body.position)
+    return _topics_out(db, series.id)
+
+
+@router.delete("/{series_id}/topics/{topic_id}")
+def remove_topic(
+    series_id: int,
+    topic_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+) -> list[TopicOut]:
+    """QUEUED konu REMOVED olur; güncel kuyruğu döner."""
+    series = service.get_series(db, user, series_id)
+    topics.remove_topic(db, series, topic_id)
+    return _topics_out(db, series.id)
