@@ -11,7 +11,15 @@ from sqlalchemy import JSON, Enum, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
-from app.enums import ApprovalMode, Language, PauseReason, SeriesStatus, VisualStyle, Voice
+from app.enums import (
+    ApprovalMode,
+    Language,
+    PauseReason,
+    SeriesStatus,
+    TopicStatus,
+    VisualStyle,
+    Voice,
+)
 
 
 class Series(Base):
@@ -43,3 +51,19 @@ class Series(Base):
     )
     created_at: Mapped[datetime]
     updated_at: Mapped[datetime]
+
+
+class SeriesTopic(Base):
+    """Konu kuyruğu kaydı (SRS 6.4 SeriesTopic, 5.6). `position` QUEUED konuların sırasıdır."""
+
+    __tablename__ = "series_topics"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    series_id: Mapped[int] = mapped_column(ForeignKey("series.id", ondelete="CASCADE"), index=True)
+    text: Mapped[str] = mapped_column(String(500))
+    position: Mapped[int]
+    status: Mapped[TopicStatus] = mapped_column(
+        Enum(TopicStatus, native_enum=False, length=12), index=True
+    )
+    published_at: Mapped[datetime | None]
+    created_at: Mapped[datetime]

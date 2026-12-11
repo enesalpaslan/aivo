@@ -182,3 +182,12 @@ class PauseReason(StrEnum):
     ACCOUNT_NOT_AVAILABLE = "ACCOUNT_NOT_AVAILABLE"
     PLAN_DOWNGRADE = "PLAN_DOWNGRADE"
     ACCOUNT_SUSPENDED = "ACCOUNT_SUSPENDED"
+
+
+class TopicStatus(StrEnum):
+    """Seri konusu durumları (SRS 5.6)."""
+
+    QUEUED = "QUEUED"
+    IN_PROGRESS = "IN_PROGRESS"
+    PUBLISHED = "PUBLISHED"
+    REMOVED = "REMOVED"

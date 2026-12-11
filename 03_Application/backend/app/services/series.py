@@ -1,9 +1,8 @@
-"""İçerik serisi servisi — oluşturma, okuma, ayar güncelleme (FR-16a, c; K-46).
-
-Durum işlemleri (aktifleştir/duraklat/durdur) T11.2'de eklenir.
+"""İçerik serisi servisi — oluşturma, okuma, ayar güncelleme (FR-16a, c; K-46) ve durum
+işlemleri (FR-16b, d, e; K-47). Modül yüklenince hesap kaldırma kancası kaydolur (FR-04d).
 """
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from typing import Any
 
 from sqlalchemy import select
@@ -11,12 +10,26 @@ from sqlalchemy.orm import Session
 
 from app.clock import Clock
 from app.config import PlatformProfile
-from app.enums import ApprovalMode, Language, Platform, SeriesStatus, VisualStyle, Voice
+from app.enums import (
+    AccountStatus,
+    ApprovalMode,
+    Language,
+    NotificationType,
+    PauseReason,
+    Platform,
+    SeriesStatus,
+    TopicStatus,
+    VisualStyle,
+    Voice,
+)
 from app.errors import AppError
-from app.models.series import Series
+from app.models.series import Series, SeriesTopic
 from app.models.social_account import SocialAccount
 from app.models.user import User
 from app.rules.series import clean_text, normalize_days, validate_series_input
+from app.rules.series_states import ACTIVE_LIMIT, SeriesEvent, next_series_status, time_conflict
+from app.services.notifications import notify
+from app.services.social_accounts import REMOVAL_HOOKS, account_status
 
 FIELDS = (
     "name",
@@ -122,3 +135,104 @@ def update_series(
     series.updated_at = clock.now()
     session.flush()
     return series
+
+
+# --- Durum işlemleri (FR-16b, d, e; Şekil 4; T11.2) ---------------------------------
+
+StopHook = Callable[[Session, Clock, Series], None]
+STOP_HOOKS: list[StopHook] = []  # FR-16d: serinin PENDING_APPROVAL/SCHEDULED yayınları (T12)
+
+
+def _has_queued_topic(session: Session, series: Series) -> bool:
+    stmt = select(SeriesTopic.id).where(
+        SeriesTopic.series_id == series.id, SeriesTopic.status == TopicStatus.QUEUED
+    )
+    return session.scalars(stmt.limit(1)).first() is not None
+
+
+def _account_usable(session: Session, series: Series, clock: Clock) -> bool:
+    if series.social_account_id is None:
+        return False
+    account = session.get_one(SocialAccount, series.social_account_id)
+    return account_status(account, clock.now()) is AccountStatus.ACTIVE
+
+
+def _other_active(session: Session, series: Series) -> list[Series]:
+    stmt = select(Series).where(
+        Series.user_id == series.user_id,
+        Series.status == SeriesStatus.ACTIVE,
+        Series.id != series.id,
+    )
+    return list(session.scalars(stmt).all())
+
+
+def activate_series(session: Session, clock: Clock, user: User, series_id: int) -> Series:
+    """FR-16b: kontroller sırasıyla kuyruk → hesap → plan limiti → saat çakışması."""
+    series = get_series(session, user, series_id)
+    new_status = next_series_status(series.status, SeriesEvent.ACTIVATE)
+    if not _has_queued_topic(session, series):
+        raise AppError("QUEUE_EMPTY")
+    if not _account_usable(session, series, clock):
+        raise AppError("ACCOUNT_NOT_AVAILABLE")
+    others = _other_active(session, series)
+    if len(others) >= ACTIVE_LIMIT[user.plan]:
+        raise AppError("SERIES_LIMIT_EXCEEDED")
+    for other in others:
+        if other.social_account_id == series.social_account_id and time_conflict(
+            series.days, series.time, other.days, other.time
+        ):
+            raise AppError("SCHEDULE_CONFLICT")
+    series.status = new_status
+    series.pause_reason = None
+    series.updated_at = clock.now()
+    session.flush()
+    return series
+
+
+def pause_series(session: Session, clock: Clock, user: User, series_id: int) -> Series:
+    """FR-16b: kullanıcı duraklatması (neden boş)."""
+    series = get_series(session, user, series_id)
+    series.status = next_series_status(series.status, SeriesEvent.USER_PAUSE)
+    series.pause_reason = None
+    series.updated_at = clock.now()
+    session.flush()
+    return series
+
+
+def system_pause(session: Session, clock: Clock, series: Series, reason: PauseReason) -> None:
+    """Sistem duraklatması: neden kaydedilir + SERIES_PAUSED_BY_SYSTEM; kendiliğinden dönmez."""
+    series.status = next_series_status(series.status, SeriesEvent.SYSTEM_PAUSE)
+    series.pause_reason = reason
+    series.updated_at = clock.now()
+    notify(
+        session,
+        clock,
+        user_id=series.user_id,
+        type=NotificationType.SERIES_PAUSED_BY_SYSTEM,
+        related_id=series.id,
+    )
+    session.flush()
+
+
+def stop_series(session: Session, clock: Clock, user: User, series_id: int) -> Series:
+    """FR-16d: STOPPED son durumdur; serinin onay bekleyen/planlı yayınları iptal edilir."""
+    series = get_series(session, user, series_id)
+    series.status = next_series_status(series.status, SeriesEvent.STOP)
+    series.pause_reason = None
+    series.updated_at = clock.now()
+    for hook in STOP_HOOKS:
+        hook(session, clock, series)
+    session.flush()
+    return series
+
+
+def pause_series_of_account(session: Session, clock: Clock, account: SocialAccount) -> None:
+    """FR-04d: kaldırılan hesabı kullanan ACTIVE seriler PAUSED + bildirim (K-47)."""
+    stmt = select(Series).where(
+        Series.social_account_id == account.id, Series.status == SeriesStatus.ACTIVE
+    )
+    for series in session.scalars(stmt).all():
+        system_pause(session, clock, series, PauseReason.ACCOUNT_NOT_AVAILABLE)
+
+
+REMOVAL_HOOKS.append(pause_series_of_account)  # modül bir kez yüklenir

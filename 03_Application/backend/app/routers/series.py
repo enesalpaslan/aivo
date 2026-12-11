@@ -1,4 +1,4 @@
-"""İçerik serisi uçları (FR-16; SRS 6.3). Durum işlemleri T11.2, kuyruk T11.3'te."""
+"""İçerik serisi uçları (FR-16; SRS 6.3). Kuyruk uçları T11.3'te."""
 
 from typing import Annotated
 
@@ -87,3 +87,35 @@ def update_series(
     changes = body.model_dump(exclude_unset=True)
     series = service.update_series(db, clock, user, series_id, changes, profiles)
     return series_out(db, series)
+
+
+@router.post("/{series_id}/activate")
+def activate_series(
+    series_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> SeriesOut:
+    """FR-16b: QUEUE_EMPTY → ACCOUNT_NOT_AVAILABLE → SERIES_LIMIT_EXCEEDED → SCHEDULE_CONFLICT."""
+    return series_out(db, service.activate_series(db, clock, user, series_id))
+
+
+@router.post("/{series_id}/pause")
+def pause_series(
+    series_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> SeriesOut:
+    return series_out(db, service.pause_series(db, clock, user, series_id))
+
+
+@router.post("/{series_id}/stop")
+def stop_series(
+    series_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> SeriesOut:
+    """FR-16d: geri dönüşsüz; onay bekleyen ve planlı yayınlar iptal edilir."""
+    return series_out(db, service.stop_series(db, clock, user, series_id))

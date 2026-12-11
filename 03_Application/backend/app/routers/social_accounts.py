@@ -16,6 +16,7 @@ from app.models.social_account import SocialAccount
 from app.models.user import User
 from app.security import TokenCipher
 from app.services import post_links  # noqa: F401 — FR-04d kaldırma kancasını kaydeder
+from app.services import series as _series  # noqa: F401 — FR-04d seri kancası
 from app.services.social_accounts import (
     account_status,
     begin_connect,
