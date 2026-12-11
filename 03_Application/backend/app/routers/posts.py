@@ -15,7 +15,13 @@ from app.enums import Platform, PostStatus
 from app.models.brand_profile import BrandProfile
 from app.models.post import ScheduledPost
 from app.models.user import User
-from app.services.posts import CaptionInput, PostRequest, schedule_post
+from app.services.posts import (
+    CaptionInput,
+    PostRequest,
+    cancel_post,
+    reschedule_post,
+    schedule_post,
+)
 
 router = APIRouter(prefix="/posts", tags=["posts"])
 
@@ -67,3 +73,30 @@ def create_post(
     req = PostRequest(body.project_id, body.social_account_id, body.scheduled_at, caption)
     post = schedule_post(db, clock, user, request.app.state.platform_profiles, banned, req)
     return post_out(post)
+
+
+class RescheduleIn(BaseModel):
+    scheduled_at: datetime
+
+
+@router.patch("/{post_id}")
+def reschedule(
+    post_id: int,
+    body: RescheduleIn,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> PostOut:
+    """FR-11: yeni zamana taşı (BR-08, BR-05, BR-06 — yayının kendisi hariç)."""
+    return post_out(reschedule_post(db, clock, user, post_id, body.scheduled_at))
+
+
+@router.post("/{post_id}/cancel")
+def cancel(
+    post_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    clock: Annotated[Clock, Depends(get_clock)],
+) -> PostOut:
+    """FR-11: iptal (BR-08)."""
+    return post_out(cancel_post(db, clock, user, post_id))

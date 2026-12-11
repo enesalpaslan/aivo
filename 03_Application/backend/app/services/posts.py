@@ -7,7 +7,7 @@ Kararlar: K-37, K-38.
 """
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -22,7 +22,7 @@ from app.models.project import VideoProject
 from app.models.social_account import SocialAccount
 from app.models.user import User
 from app.rules.caption import caption_errors, normalize_caption, publish_text
-from app.rules.post_states import SLOT_STATUSES
+from app.rules.post_states import SLOT_STATUSES, PostEvent, next_status
 from app.rules.schedule import conflicts, in_window, is_whole_minute
 from app.services.captions import banned_fields
 from app.services.projects import get_project
@@ -143,5 +143,54 @@ def schedule_post(
         created_at=now,
     )
     session.add(post)
+    session.flush()
+    return post
+
+
+# --- İptal ve yeniden zamanlama (FR-11, BR-08; T9.3) ----------------------------
+
+CHANGE_LEAD = timedelta(minutes=5)  # BR-08: planlanan − 5 dk'ya kadar (dâhil)
+
+
+def get_post(session: Session, user: User, post_id: int) -> ScheduledPost:
+    """Kullanıcının yayını (proje üzerinden sahiplik); yoksa veya başkasınınsa 404."""
+    post = session.scalar(
+        select(ScheduledPost)
+        .join(VideoProject, VideoProject.id == ScheduledPost.project_id)
+        .where(ScheduledPost.id == post_id, VideoProject.user_id == user.id)
+    )
+    if post is None:
+        raise AppError("NOT_FOUND")
+    return post
+
+
+def _ensure_changeable(post: ScheduledPost, event: PostEvent, now: datetime) -> PostStatus:
+    """FR-11c sırası: önce durum (`POST_STATE_INVALID`), sonra süre (`CANCEL_WINDOW_CLOSED`)."""
+    target = next_status(post.status, event)
+    if now > post.scheduled_at - CHANGE_LEAD:
+        raise AppError("CANCEL_WINDOW_CLOSED")
+    return target
+
+
+def cancel_post(session: Session, clock: Clock, user: User, post_id: int) -> ScheduledPost:
+    post = get_post(session, user, post_id)
+    post.status = _ensure_changeable(post, PostEvent.USER_CANCEL, clock.now())
+    session.flush()
+    return post
+
+
+def reschedule_post(
+    session: Session, clock: Clock, user: User, post_id: int, new_at: datetime
+) -> ScheduledPost:
+    """FR-11a/b: BR-08 mevcut zamana göre; yeni zaman BR-05 ve BR-06 (kendisi hariç)."""
+    ensure_whole_minute(new_at)
+    post = get_post(session, user, post_id)
+    now = clock.now()
+    post.status = _ensure_changeable(post, PostEvent.RESCHEDULE, now)
+    at = new_at.astimezone(UTC)
+    if post.social_account_id is None:  # hesap kaldırıldı (K-36); T9.5 bu yayını iptal eder
+        raise AppError("ACCOUNT_NOT_AVAILABLE")
+    ensure_slot(session, post.social_account_id, at, now, exclude=post.id)
+    post.scheduled_at = at
     session.flush()
     return post

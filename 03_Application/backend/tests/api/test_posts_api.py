@@ -142,3 +142,23 @@ def test_invalid_body(client: TestClient, setup: dict[str, Any], over: dict[str,
 def test_unknown_ids_404(client: TestClient, setup: dict[str, Any], field: str) -> None:
     resp = client.post("/api/posts", json=_body(setup, **{field: 999}), headers=setup["h"])
     assert resp.status_code == 404
+
+
+@pytest.mark.req("FR-11")
+def test_cancel_and_reschedule_endpoints(client: TestClient, setup: dict[str, Any]) -> None:
+    pid = client.post("/api/posts", json=_body(setup), headers=setup["h"]).json()["id"]
+    moved = client.patch(
+        f"/api/posts/{pid}", json={"scheduled_at": "2027-01-11T21:00:00+03:00"}, headers=setup["h"]
+    )
+    assert moved.status_code == 200, moved.text
+    assert moved.json()["scheduled_at"] == "2027-01-11T18:00:00Z"
+    assert moved.json()["status"] == "SCHEDULED"
+    bad = client.patch(f"/api/posts/{pid}", json={"scheduled_at": "x"}, headers=setup["h"])
+    assert bad.status_code == 400
+    cancelled = client.post(f"/api/posts/{pid}/cancel", headers=setup["h"])
+    assert cancelled.status_code == 200
+    assert cancelled.json()["status"] == "CANCELLED"
+    again = client.post(f"/api/posts/{pid}/cancel", headers=setup["h"])
+    assert (again.status_code, again.json()["error"]["code"]) == (409, "POST_STATE_INVALID")
+    missing = client.post("/api/posts/999/cancel", headers=setup["h"])
+    assert missing.status_code == 404
