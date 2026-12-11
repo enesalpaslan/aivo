@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 14 — Bildirimler ve pano |
-| Şu anki görev | — |
+| Şu anki görev | T14.2 Frontend: Bildirimler ve pano |
 | Son biten görev | T14.1 Bildirim API'si |
 | Sıradaki görev | T14.2 Frontend: Bildirimler ve pano |
 | Bekleyen manuel test | — |
@@ -233,7 +233,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 14 — Bildirimler ve pano
 
 - [x] **T14.1 Bildirim API'si (FR-13b, c).** 👤 Malik Enes Alpaslan — `GET /api/notifications` (liste + okunmamış sayısı), `POST /api/notifications/{id}/read`. Dokuz bildirim tipinin hepsinin ilgili olaydan sonra ≤ 1 dk içinde oluştuğunu doğrulayan testler (her tip için bir test).
-- [ ] **T14.2 Frontend: Bildirimler ve pano.** Üst çubukta okunmamış sayısı rozeti, bildirim listesi (ilgili kayda bağlantı, okundu işaretleme). Pano (SRS 6.1): projeler, seriler, onay bekleyen videolar, yaklaşan yayınlar, kota.
+- [ ] **T14.2 Frontend: Bildirimler ve pano.** 👤 Malik Enes Alpaslan — Üst çubukta okunmamış sayısı rozeti, bildirim listesi (ilgili kayda bağlantı, okundu işaretleme). Pano (SRS 6.1): projeler, seriler, onay bekleyen videolar, yaklaşan yayınlar, kota.
 - [ ] **🧪 MT-13 — Bildirimler ve pano**
 
 ### Faz 15 — Sistem yöneticisi
