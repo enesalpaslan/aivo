@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | — |
+| Şu anki görev | T12.4 Konu yaşam döngüsü bağlantıları |
 | Son biten görev | T12.3 Üretim hattı |
 | Sıradaki görev | T12.4 Konu yaşam döngüsü bağlantıları |
 | Bekleyen manuel test | — |
@@ -218,7 +218,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T12.1 Slot hesaplama (BR-14, BR-16, C-04).** 👤 Malik Enes Alpaslan — Seri günleri + saatinden İstanbul saatine göre slotlar; üretim zamanı = slot − 24 saat; aktifleştirme üretim zamanından sonraysa o slot atlanır. Saf fonksiyonlar; testler: hafta geçişi, ay/yıl geçişi, aktifleştirme sınırı.
 - [x] **T12.2 Seri çalıştırması tetikleme (FR-18a, b; SRS 5.5).** 👤 Malik Enes Alpaslan — **Ayrıca seri durdurma kancası: `services/series.STOP_HOOKS`'a serinin PENDING_APPROVAL/SCHEDULED yayınlarını CANCELLED yapan kancayı ekle (FR-16d, K-47; konular 5.6'ya göre QUEUED).** **Ayrıca `GET /api/posts` için `series_id` filtresi ekle (FR-13a, K-40, K-46: yayın → proje.series_run_id → SeriesRun.series_id; başkasının serisi boş liste/404).** `SeriesRun` modeli; zamanlayıcı, üretim zamanı gelmiş her ACTIVE seri için **(seri, slot) başına tek** çalıştırma (benzersiz kısıt). Karar tablosu S1–S5: S1–S3 → SKIPPED + seri PAUSED + SERIES_PAUSED_BY_SYSTEM; S4 → SKIPPED, seri ACTIVE; S5 → üretim. Her kural için test.
 - [x] **T12.3 Üretim hattı (FR-18c, d).** 👤 Malik Enes Alpaslan — Kuyruk başındaki konu → IN_PROGRESS → seri ayarları ve marka profiliyle proje → senaryo (FR-06) → render (FR-08, kota sayılır) → açıklama (başarısız/geçersizse hashtag'siz senaryo başlığı) → yayın (MANUAL_APPROVAL → PENDING_APPROVAL, AUTO_PUBLISH → SCHEDULED; C4–C7 uygulanır). Herhangi bir adım başarısız → çalıştırma SKIPPED + neden, konu kuyruğun **başına**, SERIES_RUN_SKIPPED bildirimi, seri ACTIVE kalır.
-- [ ] **T12.4 Konu yaşam döngüsü bağlantıları (SRS 5.6).** Yayın PUBLISHED → konu PUBLISHED (+ zaman); EXPIRED/FAILED/CANCELLED → konu kuyruğun başına; REJECTED → REMOVED. Yayın durum değişikliklerinin tek bir olay noktasından konu servisini çağırması.
+- [ ] **T12.4 Konu yaşam döngüsü bağlantıları (SRS 5.6).** 👤 Malik Enes Alpaslan — Yayın PUBLISHED → konu PUBLISHED (+ zaman); EXPIRED/FAILED/CANCELLED → konu kuyruğun başına; REJECTED → REMOVED. Yayın durum değişikliklerinin tek bir olay noktasından konu servisini çağırması.
 - [ ] **T12.5 Test modu — sonraki slotu çalıştır (C-07a).** `POST /api/test/series/{id}/run-next` (BUSINESS, sahiplik kontrollü, test modu kapalıyken 404). Frontend: test modu açıksa seri sayfasında "Sonraki slotu şimdi üret" butonu.
 - [ ] **T12.6 Çalıştırma geçmişi (FR-18e).** `GET /api/series/{id}/runs` + frontend tablo (slot, konu, durum, neden, proje ve yayın bağlantıları).
 - [ ] **🧪 MT-11 — Serinin kendi kendine video üretmesi (test modu ile)**
