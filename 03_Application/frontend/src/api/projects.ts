@@ -114,6 +114,7 @@ export const RENDER_ERRORS: Record<string, string> = {
   VISUAL_FAILED: 'Sahne görseli üretilemedi.',
   COMPOSE_FAILED: 'Sahneler videoya birleştirilemedi.',
   RENDER_TIMEOUT: 'Video 10 dakika içinde tamamlanamadı.',
+  INTERRUPTED: 'Sunucu yeniden başlatıldığı için video üretimi yarıda kaldı.',
   INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu.',
 }
 

@@ -18,6 +18,7 @@ import shutil
 import wave
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -51,6 +52,7 @@ from app.services.notifications import notify
 from app.services.quota import ensure_quota
 
 RENDER_JOB_KIND = "render"
+INTERRUPTED = "INTERRUPTED"  # NFR-06c: yeniden başlatmada yarıda kalan render
 # Render sonuçlanınca çağrılır: (session, clock, project, reason) — ör. seri üretim hattı (T12.3)
 RenderHook = Callable[[Session, Clock, VideoProject, str | None], None]
 FRAME_SIZE = (1080, 1920)
@@ -242,6 +244,46 @@ def _finish(
     notify(session, clock, user_id=project.user_id, type=kind, related_id=project.id)
 
 
+# --- yeniden başlatma kurtarması (NFR-06c; T16.1) ---
+
+
+def recover_rendering(
+    session: Session, clock: Clock, now: datetime, hooks: Sequence[RenderHook] = ()
+) -> list[int]:
+    """RENDERING projeler RENDER_FAILED (`INTERRUPTED`) + RENDER_FAILED bildirimi; açık
+    (QUEUED/RUNNING) render işi FAILED olur, böylece kotadan düşülmez (BR-03)."""
+    projects = session.scalars(
+        select(VideoProject)
+        .where(VideoProject.status == ProjectStatus.RENDERING)
+        .order_by(VideoProject.id)
+    ).all()
+    for project in projects:
+        job = session.scalar(
+            select(RenderJob)
+            .where(
+                RenderJob.project_id == project.id,
+                RenderJob.status.in_((RenderJobStatus.QUEUED, RenderJobStatus.RUNNING)),
+            )
+            .order_by(RenderJob.id.desc())
+        )
+        if job is not None:
+            _finish(session, clock, job, project, reason=INTERRUPTED)
+        else:
+            project.status = next_status(project.status, ProjectEvent.RENDER_FAILED)
+            project.updated_at = now
+            notify(
+                session,
+                clock,
+                user_id=project.user_id,
+                type=NotificationType.RENDER_FAILED,
+                related_id=project.id,
+            )
+        for hook in hooks:
+            hook(session, clock, project, INTERRUPTED)
+    session.flush()
+    return [p.id for p in projects]
+
+
 def register_render(
     jobs: JobSystem,
     factory: AdapterFactory,
@@ -259,7 +301,11 @@ def register_render(
             hooks=hooks,
         )
 
+    def recover(session: Session, now: datetime) -> None:
+        recover_rendering(session, factory.clock, now, hooks)
+
     jobs.register(RENDER_JOB_KIND, handle)
+    jobs.add_recovery_hook("render_interrupted", recover)
 
 
 def video_file(project: VideoProject, media_dir: Path) -> Path:

@@ -117,6 +117,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
   it.each([
     ['TTS_FAILED', 'Seslendirme üretilemedi.'],
     ['RENDER_TIMEOUT', 'Video 10 dakika içinde tamamlanamadı.'],
+    ['INTERRUPTED', 'Sunucu yeniden başlatıldığı için video üretimi yarıda kaldı.'],
     ['BILINMEYEN', 'Beklenmeyen bir hata oluştu.'],
   ])('başarısız render nedeni gösterilir (%s) ve yeniden denenebilir', async (code, text) => {
     mockApi({
