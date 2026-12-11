@@ -272,9 +272,12 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ## 4. Oturum günlüğü
 
-- **11.12.2026 — Malik Enes Alpaslan (Claude):** T9.2–T9.6 bitti (yayın planlama karar tablosu, iptal/yeniden zamanlama, listeleme, geriye dönük bağlantılar, yayın ekranları). 🧪 MT-08 geçti; ek bulgu D-004 (AC-05.4 yönlendirme) düzeltildi, tarayıcı doğrulaması bekliyor. Gözden geçirilecek kararlar: K-38 (SRS çelişkisi), K-39…K-41.
-
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
+
+### 11.12.2026 — Malik Enes Alpaslan (Claude, /loop)
+- **Faz 9:** T9.2 yayın planlama (SRS 5.3 karar tablosu), T9.3 iptal/yeniden zamanlama, T9.4 listeleme, T9.5 geriye dönük bağlantılar (FR-07d, FR-04d), T9.6 yayın ekranları, 🧪 MT-08 (geçti).
+- Ek bulgu D-004 (AC-05.4 yönlendirme) düzeltildi; tarayıcı doğrulaması bekliyor (§2).
+- Gözden geçirilecek kararlar: K-38 (SRS çelişkisi: 5.3 C7 ↔ BR-13 kodu), K-39…K-41.
 
 ### 10.12.2026 (6) — Malik Enes Alpaslan (Claude, /loop)
 - **Faz 3 tamamlandı:** T3.2 yasaklı kelime denetleyicisi, T3.3 profil zorunluluğu, T3.4 marka profili ekranı, 🧪 MT-03 (ilk denemede geçti).
