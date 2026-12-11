@@ -107,6 +107,7 @@ Kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde, bir kullan�
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1 06:38 planlandı, açıklama ön dolu, listede · 2 +10 dk → pencere hatası alanda · 3 +30 dk çakışma, +60 dk kabul · 4 YouTube hesabı listede yok · 5 09:38'e taşındı, onay pencereli iptal → "İptal edildi" · 6 düzenleme → "Projenin planlı veya süren yayınları var.", proje değişmedi. Ek bulgu D-004 (AC-05.4 yönlendirme) düzeltildi. Kanıt: `evidence/MT-08_yayin-planlama.md` |
 
 ## MT-09 — Otomatik yayınlama ve yeniden deneme (test modu)
 Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.

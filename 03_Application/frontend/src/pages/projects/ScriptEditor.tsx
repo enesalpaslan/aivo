@@ -3,6 +3,7 @@ import { useBrandProfile } from '../../api/brandProfile'
 import { ApiError } from '../../api/client'
 import { useEditScript, type Project } from '../../api/projects'
 import { Field } from '../../components/Field'
+import { Link } from 'react-router'
 import { ErrorState } from '../../components/StateViews'
 import { PROJECT_LIMITS, bannedWordsIn, scriptErrors } from '../../lib/validation'
 
@@ -195,7 +196,15 @@ export function ScriptEditor({ project, editable, onSaved }: ScriptEditorProps) 
           {sceneCountError}
         </p>
       )}
-      {serverError && !Object.keys(serverError.fields).length && <ErrorState error={serverError} />}
+      {serverError?.code === 'PROJECT_HAS_ACTIVE_POSTS' ? (
+        // AC-05.4 (D-004): kullanıcıya önce yayını iptal etmesi gerektiği söylenir.
+        <div className="state state-error" role="alert">
+          {serverError.message} Düzenlemek için önce bu projenin yayınlarını iptal edin:{' '}
+          <Link to="/yayinlar">Yayınlar</Link>
+        </div>
+      ) : (
+        serverError && !Object.keys(serverError.fields).length && <ErrorState error={serverError} />
+      )}
       {editable && (
         <div className="actions">
           <button

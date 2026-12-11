@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | 🧪 MT-08 |
-| Son biten görev | T9.6 Frontend: yayın planlama |
-| Sıradaki görev | 🧪 MT-08 Yayın planlama kuralları |
-| Bekleyen manuel test | MT-08 |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-08 (geçti) + T9.F1 |
+| Sıradaki görev | T10.1 Test modu — saat (C-07b) |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -42,7 +42,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Mock görsel (T4.4): `app/adapters/mock/visual.py` — Pillow ile 1080×1920 PNG; font `find_font(settings.font_path)` (FONT_PATH → macOS Arial → Linux DejaVu; K-22). Altyazı (T4.5) için de aynı font kullanılabilir. INVALID_OUTPUT → 100×100 görsel; render bunu yakalamalı.
 - Video birleştirici (T4.5): `app/adapters/ffmpeg/composer.py` `FfmpegVideoComposer.compose(ComposeRequest(scenes, output_path, cta))` → `ComposedVideo(path, duration_s)` (ffprobe, 0,1 sn). Hata: `ComposeError` (geçersiz girdi/FFmpeg), `AdapterTimeout` (10 dk). Altyazı/CTA Pillow ile (K-23). Kare yerleşimi: `render_frame`. Metin satırlama ortak: `app/adapters/text_layout.py`. Uygulama `ffmpeg`'i PATH'te arar (Mac: `/opt/homebrew/bin`).
 - Sandbox platform (T4.6): `app/adapters/sandbox/publisher.py` (`SandboxPlatformPublisher`; `make_code(platform, ad)` testte OAuth kodu üretir; `publisher.uploads` yapılan yüklemeler). Onay sayfası `app/routers/sandbox.py` (herkese açık, erişim matrisinde PUBLIC). Fabrika artık uygulama saatini alır: `AdapterFactory.from_settings(settings, clock)`, adaptörde `f.clock`. K-24 kullanıcı gözden geçirmeli.
-- Claude in Chrome 10.12.2026 T4.6 kontrolünde ve 11.12.2026 MT-04…MT-07'de bağlı değildi; yerleşik tarayıcıyla devam edildi.
+- Claude in Chrome 10.12.2026 T4.6 kontrolünde ve 11.12.2026 MT-04…MT-08'de bağlı değildi; yerleşik tarayıcıyla devam edildi.
 - Adaptör çağrısı (T4.7): servisler adaptörü **her zaman** `app/adapters/guard.py` üzerinden çağırır: `call_ai(gen.generate_script, topic=..., ...)` (30 sn; `AI_SERVICE_UNAVAILABLE` / `AI_INVALID_OUTPUT`), `call_platform(publisher.upload, ...)` (60 sn; sonuç ya başarı ya `PublishError(error_code, transient)` — BR-09). Testte kısa süre için `timeout_s=` verilebilir. Mock'un döndürdüğü kurala aykırı çıktı (boş başlık vb.) yine servis doğrulamasıyla `AI_INVALID_OUTPUT` olmalı (T5.3).
 - Proje (T5.1): modeller `app/models/project.py` (`VideoProject`, `Scene`; sahne sırası `position` 1'den başlar, `project.scenes` sıralı ve listeden çıkarılan sahne silinir; senaryo başlığı `script_title`). Durum değişikliği **yalnızca** `app/rules/project_states.py` `next_status(status, ProjectEvent.X)` ile (izinsiz geçiş → `PROJECT_STATE_INVALID`). RENDERED → SCRIPT_READY'deki [aktif yayın yok] koşulu servis katmanında (T9.5).
 - Proje oluşturma (T5.2): `POST /api/projects` → 201 + proje (`ProjectOut`, `app/schemas/project.py`). Girdi kuralları `app/rules/project.py` (`validate_project_input`, `duration_bounds` profilden). Kullanıcı gözden geçirmeli: **K-25** (30.0 süresi reddedilir vb.).
@@ -64,6 +64,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Yayın listesi (T9.4): `GET /api/posts?status&platform&scheduled_from&scheduled_to&page` → `{items, page, page_size, total}`, planlanan zamana göre azalan. `local_day_start` artık `services/projects.py`'de herkese açık. Seri filtresi T11.1'e ertelendi. **Kullanıcı gözden geçirmeli: K-40.**
 - Geriye dönük bağlantılar (T9.5): `services/post_links.py` → `has_active_posts(session, project_id)` (FR-07d, `edit_script` kullanır) ve hesap kaldırma kancası `cancel_posts_of_account`. `REMOVAL_HOOKS` imzası artık `(session, clock, account)`; T11.2 seri kancası da bu imzayla eklenmeli. **Kullanıcı gözden geçirmeli: K-41.**
 - Yayın ekranları (T9.6): proje detayında RENDERED iken `SchedulePostPanel` (hesap listesi yalnızca hedef platformlar, EXPIRED "Süresi doldu" etiketli ama seçilebilir → sunucu `ACCOUNT_NOT_AVAILABLE`; kayıtlı açıklama hesap seçilince dolar). `/yayinlar` sayfası (menüde "Yayınlar"): filtreler, SCHEDULED satırda "Yeniden zamanla" / "İptal et" (ConfirmDialog). BR-05 penceresi istemcide denetlenmez (test modu saati sunucuda farklı olabilir), yalnızca ipucu gösterilir. API kancaları `src/api/posts.ts`.
+- **D-004 tarayıcı doğrulaması bekliyor:** sonraki tarayıcı testinde (MT-09 veya önce) aktif yayınlı projede senaryo kaydını dene → "…Düzenlemek için önce bu projenin yayınlarını iptal edin: Yayınlar" görünmeli; görünürse Defect_Log'da D-004'ü "Doğrulandı" yap.
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -182,7 +183,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T9.4 Yayın listeleme (FR-13a).** 👤 Malik Enes Alpaslan — `GET /api/posts`: durum, platform, seri, planlanan zaman aralığı filtreleri, sayfa başı 20.
 - [x] **T9.5 Geriye dönük bağlantılar.** 👤 Malik Enes Alpaslan — FR-07d (`PROJECT_HAS_ACTIVE_POSTS`) ve FR-04d (hesap kaldırılınca PUBLISHING hariç aktif yayınlar CANCELLED + POST_CANCELLED_BY_SYSTEM bildirimi). Testler.
 - [x] **T9.6 Frontend: Yayın planlama ve yaklaşan yayınlar.** 👤 Malik Enes Alpaslan — Proje sayfasından "Yayın planla" (hesap seçimi yalnızca hedef platformlardakiler, tarih-saat seçici İstanbul saatiyle, açıklama ön dolu), yayın listesi + filtreler, iptal / yeniden zamanla.
-- [ ] **🧪 MT-08 — Yayın planlama kuralları, iptal ve yeniden zamanlama**
+- [x] **T9.F1 — Düzelt D-004: aktif yayın reddinde "önce yayını iptal edin" yönlendirmesi (AC-05.4).** 👤 Malik Enes Alpaslan
+- [x] **🧪 MT-08 — Yayın planlama kuralları, iptal ve yeniden zamanlama**
 
 ### Faz 10 — Otomatik yayınlama ve test modu
 
@@ -269,6 +271,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [ ] **T18.6 v1.1 sürümü.** Test raporu güncellemesi (`05_Dynamic_Testing/Test_Report_v1.1.md`, regresyon sonuçları), `08_Final_Assessment/Release_Notes.md` ve `Final_Report.md` güncellemesi, `git tag v1.1.0`, Release.
 
 ## 4. Oturum günlüğü
+
+- **11.12.2026 — Malik Enes Alpaslan (Claude):** T9.2–T9.6 bitti (yayın planlama karar tablosu, iptal/yeniden zamanlama, listeleme, geriye dönük bağlantılar, yayın ekranları). 🧪 MT-08 geçti; ek bulgu D-004 (AC-05.4 yönlendirme) düzeltildi, tarayıcı doğrulaması bekliyor. Gözden geçirilecek kararlar: K-38 (SRS çelişkisi), K-39…K-41.
 
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
 

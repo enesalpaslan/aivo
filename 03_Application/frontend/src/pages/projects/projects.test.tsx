@@ -330,6 +330,24 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     )
   })
 
+  it('D-004: aktif yayın varken kayıt reddinde önce yayını iptal etmesi söylenir (AC-05.4)', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/projects/7': { status: 200, body: READY_PROJECT },
+      'PUT /api/projects/7/script': apiError(409, 'PROJECT_HAS_ACTIVE_POSTS'),
+    })
+    renderAt('/projeler/7')
+    const user = userEvent.setup()
+    await user.click(await screen.findByRole('button', { name: 'Senaryoyu kaydet' }))
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent('Projenin planlı veya süren yayınları var.')
+    expect(alert).toHaveTextContent('Düzenlemek için önce bu projenin yayınlarını iptal edin')
+    expect(within(alert).getByRole('link', { name: 'Yayınlar' })).toHaveAttribute(
+      'href',
+      '/yayinlar',
+    )
+  })
+
   it('video hazır projede düzenleme uyarısı; render sırasında salt okunur', async () => {
     mockApi({
       ...BASE,
