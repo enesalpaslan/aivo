@@ -8,7 +8,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 9 — Elle yayın planlama |
+| Aktif faz | Faz 13 — Video onayı (kalan: 🧪 MT-12) |
 | Şu anki görev | — |
 | Son biten görev | T13.3 Frontend: Onay bekleyenler |
 | Sıradaki görev | 🧪 MT-12 — Seri videosunu onaylama, reddetme ve süre dolumu |
@@ -283,6 +283,12 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ## 4. Oturum günlüğü
 
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
+
+### 11.12.2026 (2) — Malik Enes Alpaslan (Claude, /loop)
+- **Faz 10–13:** T11.3–T11.5 konu kuyruğu/AI önerisi/seri ekranları, 🧪 MT-10 (geçti); T12.1–T12.6 seri çalıştırma, üretim hattı, konu yaşam döngüsü, test modu run-next, çalıştırma geçmişi, 🧪 MT-11 (geçti); T13.1 onay/ret, T13.2 süre dolumu, T13.3 onay bekleyenler ekranı.
+- Devir: oturum burada durduruldu; ekip arkadaşı MT-12'den `/loop kaldığın yerden devam et` ile sürdürecek. Çalışma klasörü temiz, her şey push'lu (son commit 42ce3d2).
+- Not: T13.2 commit'i (4be1295) tam kontroller bitmeden push'landı; ardından aynı kodla `tools/check.sh` yeniden koşuldu, tümü yeşil (1736 test). Kontrol sonucu belli olmadan commit atılmamalı (`check.sh | grep` zinciri grep'in çıkış kodunu döndürür).
+- Gözden geçirilecek kararlar: K-48…K-59.
 
 ### 11.12.2026 — Malik Enes Alpaslan (Claude, /loop)
 - **Faz 9:** T9.2 yayın planlama (SRS 5.3 karar tablosu), T9.3 iptal/yeniden zamanlama, T9.4 listeleme, T9.5 geriye dönük bağlantılar (FR-07d, FR-04d), T9.6 yayın ekranları, 🧪 MT-08 (geçti).
