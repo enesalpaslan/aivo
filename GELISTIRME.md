@@ -8,11 +8,11 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 13 — Video onayı (kalan: 🧪 MT-12) |
-| Şu anki görev | 🧪 MT-12 |
-| Son biten görev | T13.3 Frontend: Onay bekleyenler |
-| Sıradaki görev | 🧪 MT-12 — Seri videosunu onaylama, reddetme ve süre dolumu |
-| Bekleyen manuel test | MT-12 |
+| Aktif faz | Faz 14 — Bildirimler ve pano |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-12 (Geçti) |
+| Sıradaki görev | T14.1 Bildirim API'si |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -228,7 +228,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T13.1 Onay ve ret (FR-19a, b; BR-17).** 👤 Malik Enes Alpaslan — `POST /api/posts/{id}/approve` → SCHEDULED, `/reject` → REJECTED (konu REMOVED). Kontrol sırası: EXPIRED **veya** sunucu zamanı > planlanan − 60 dk → `APPROVAL_WINDOW_CLOSED`; değilse PENDING_APPROVAL olmayan → `POST_STATE_INVALID`. Sınır anında (tam −60 dk) kabul. Testler FakeClock ile.
 - [x] **T13.2 Süre dolumu (FR-19c, d).** 👤 Malik Enes Alpaslan — Zamanlayıcı, süresi dolan PENDING_APPROVAL yayınları EXPIRED yapar (≤ 60 sn) + POST_EXPIRED bildirimi + konu kuyruğun başına. (Üretim tamamlanınca APPROVAL_REQUIRED bildirimi MT-11 hazırlığında eklendi.)
 - [x] **T13.3 Frontend: Onay bekleyenler.** 👤 Malik Enes Alpaslan — Liste + detay: video oynatıcı, senaryo, yayın metni, planlanan zaman ve "onay için kalan süre"; Onayla / Reddet (ret için onay penceresi).
-- [ ] **🧪 MT-12 — Seri videosunu onaylama, reddetme ve süre dolumu** 👤 Malik Enes Alpaslan
+- [x] **🧪 MT-12 — Seri videosunu onaylama, reddetme ve süre dolumu** 👤 Malik Enes Alpaslan
 
 ### Faz 14 — Bildirimler ve pano
 
@@ -286,7 +286,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### 11.12.2026 (2) — Malik Enes Alpaslan (Claude, /loop)
 - **Faz 10–13:** T11.3–T11.5 konu kuyruğu/AI önerisi/seri ekranları, 🧪 MT-10 (geçti); T12.1–T12.6 seri çalıştırma, üretim hattı, konu yaşam döngüsü, test modu run-next, çalıştırma geçmişi, 🧪 MT-11 (geçti); T13.1 onay/ret, T13.2 süre dolumu, T13.3 onay bekleyenler ekranı.
-- Devir: oturum burada durduruldu; ekip arkadaşı MT-12'den `/loop kaldığın yerden devam et` ile sürdürecek. Çalışma klasörü temiz, her şey push'lu (son commit 42ce3d2).
+- Devir: MT-12 de bu oturumda yürütüldü (geçti); sıradaki T14.1. Çalışma klasörü temiz, her şey push'lu (son commit 42ce3d2).
 - Not: T13.2 commit'i (4be1295) tam kontroller bitmeden push'landı; ardından aynı kodla `tools/check.sh` yeniden koşuldu, tümü yeşil (1736 test). Kontrol sonucu belli olmadan commit atılmamalı (`check.sh | grep` zinciri grep'in çıkış kodunu döndürür).
 - Gözden geçirilecek kararlar: K-48…K-59.
 

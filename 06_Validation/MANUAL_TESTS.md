@@ -154,6 +154,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1: video 1080×1920, senaryo, metin, kalan süre · 2: Planlandı, Yayınlar'da görünüyor (pano T14.2) · 3: ret penceresi → Reddedildi, konu kuyruktan kalktı · 4: slot − 59 dk'da Onayla → "Bu videonun onay süresi doldu.", ~30 sn'de Süresi doldu, POST_EXPIRED (DB), konu kuyruğun başında. Ek: onaylanan yayın yayınlandı, konu PUBLISHED. Kanıt: `evidence/MT-12_onay-ret-sure-dolumu.md` |
 
 ## MT-13 — Bildirimler ve pano
 1. Üst çubukta okunmamış bildirim sayısı görünür.
