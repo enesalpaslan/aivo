@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | — |
+| Şu anki görev | 🧪 MT-08 |
 | Son biten görev | T9.6 Frontend: yayın planlama |
 | Sıradaki görev | 🧪 MT-08 Yayın planlama kuralları |
-| Bekleyen manuel test | — |
+| Bekleyen manuel test | MT-08 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
