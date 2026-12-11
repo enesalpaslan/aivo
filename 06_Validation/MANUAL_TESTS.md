@@ -132,6 +132,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1: seri Duraklatıldı, Sal-Cum 18:00, Onayımı bekle · 2: "Serinin konu kuyruğu boş." · 3: 3 konu; büyük harfli tekrar → "Bu konu seride zaten var." · 4: 5 öneri, 2'si eklendi, diğerleri eklenmedi · 5: taşıma + silme, API'de aynı sıra · 6: Aktif; Free'de 2. seri → aktif seri sınırı · 7: düzenleme yok, "önce seriyi duraklatın" (doğrudan URL iyileştirildi) | [kanıt](evidence/MT-10_seri-konu-kuyrugu.md) |
 
 ## MT-11 — Serinin kendi kendine video üretmesi (test modu)
 1. MT-10'daki aktif seride "Sonraki slotu şimdi üret".

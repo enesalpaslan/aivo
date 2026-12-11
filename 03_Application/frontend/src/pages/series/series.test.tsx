@@ -233,6 +233,16 @@ describe('Seri formu (FR-16a, c)', () => {
     expect(screen.getByLabelText('Seri adı')).toHaveAttribute('aria-invalid', 'true')
   })
 
+  it.each([
+    ['ACTIVE', 'Ayarları değiştirmek için önce seriyi duraklatın.'],
+    ['STOPPED', 'Durdurulmuş serinin ayarları değiştirilemez.'],
+  ])('%s seride düzenleme formu açılmaz', async (status, message) => {
+    mockApi({ ...DETAIL, 'GET /api/series/5': { status: 200, body: { ...SERIES, status } } })
+    renderAt('/seriler/5/duzenle')
+    expect(await screen.findByText(message)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Kaydet' })).toBeNull()
+  })
+
   it('bağlı hesap yoksa yönlendirir', async () => {
     mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [] } })
     renderAt('/seriler/yeni')

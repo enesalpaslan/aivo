@@ -75,6 +75,22 @@ function EditSeries({ id }: { id: number }) {
   const series = useSeries(id)
   if (series.isPending) return <LoadingState />
   if (series.isError) return <ErrorState error={series.error} />
+  if (series.data.status !== 'PAUSED') {
+    // FR-16c: ayarlar yalnızca duraklatılmış seride değişir
+    return (
+      <section className="form-page">
+        <h1>Seri ayarları</h1>
+        <EmptyState
+          message={
+            series.data.status === 'ACTIVE'
+              ? 'Ayarları değiştirmek için önce seriyi duraklatın.'
+              : 'Durdurulmuş serinin ayarları değiştirilemez.'
+          }
+        />
+        <Link to={`/seriler/${id}`}>Seriye dön</Link>
+      </section>
+    )
+  }
   return <SeriesForm initial={toDraft(series.data)} seriesId={id} />
 }
 
