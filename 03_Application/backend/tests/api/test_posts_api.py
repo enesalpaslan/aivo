@@ -204,3 +204,41 @@ def test_removing_account_cancels_its_posts(client: TestClient, setup: dict[str,
     item = client.get("/api/posts", headers=setup["h"]).json()["items"][0]
     assert (item["id"], item["status"], item["social_account_id"]) == (pid, "CANCELLED", None)
     assert item["account_handle"] == "@modakahve"
+
+
+@pytest.mark.req("FR-12")
+def test_post_detail_with_attempts(client: TestClient, setup: dict[str, Any]) -> None:
+    from app.enums import AttemptResult
+    from app.models.post import PublishAttempt
+
+    pid = client.post("/api/posts", json=_body(setup), headers=setup["h"]).json()["id"]
+    detail = client.get(f"/api/posts/{pid}", headers=setup["h"])
+    assert detail.status_code == 200
+    assert detail.json()["attempts"] == []
+    factory = client.app.state.session_factory  # type: ignore[attr-defined]
+    with factory() as s:
+        s.add_all(
+            [
+                PublishAttempt(post_id=pid, attempt_no=2, started_at=T0 + timedelta(minutes=1)),
+                PublishAttempt(
+                    post_id=pid,
+                    attempt_no=1,
+                    started_at=T0,
+                    result=AttemptResult.TRANSIENT_ERROR,
+                    error_code="PLATFORM_5XX",
+                ),
+            ]
+        )
+        s.commit()
+    data = client.get(f"/api/posts/{pid}", headers=setup["h"]).json()
+    assert data["caption_text"] == "Kış menümüz #kahve"
+    assert data["attempts"] == [
+        {
+            "attempt_no": 1,
+            "started_at": "2027-01-10T09:00:00Z",
+            "result": "TRANSIENT_ERROR",
+            "error_code": "PLATFORM_5XX",
+        },
+        {"attempt_no": 2, "started_at": "2027-01-10T09:01:00Z", "result": None, "error_code": None},
+    ]
+    assert client.get("/api/posts/999", headers=setup["h"]).status_code == 404

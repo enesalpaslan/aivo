@@ -116,7 +116,7 @@ export function PostsPage() {
                         }}
                       />
                     ) : (
-                      formatDateTime(post.scheduled_at)
+                      <Link to={`/yayinlar/${post.id}`}>{formatDateTime(post.scheduled_at)}</Link>
                     )}
                   </td>
                   <td>

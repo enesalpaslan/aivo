@@ -7,6 +7,7 @@ import { BrandProfilePage } from './pages/brand-profile/BrandProfilePage'
 import { HomePage } from './pages/home/HomePage'
 import { LoginPage } from './pages/login/LoginPage'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
+import { PostDetailPage } from './pages/posts/PostDetailPage'
 import { PostsPage } from './pages/posts/PostsPage'
 import { NewProjectPage } from './pages/projects/NewProjectPage'
 import { ProjectDetailPage } from './pages/projects/ProjectDetailPage'
@@ -54,6 +55,7 @@ export const routes: RouteObject[] = [
           { path: 'projeler/yeni', element: <NewProjectPage /> },
           { path: 'projeler/:id', element: <ProjectDetailPage /> },
           { path: 'yayinlar', element: <PostsPage /> },
+          { path: 'yayinlar/:id', element: <PostDetailPage /> },
           { path: 'sosyal-hesaplar', element: <SocialAccountsPage /> },
           { path: 'sosyal-hesaplar/geri-donus', element: <ConnectCallbackPage /> },
           { path: '*', element: <NotFoundPage /> },

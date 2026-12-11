@@ -42,6 +42,36 @@ export interface Post {
   created_at: string
 }
 
+export type AttemptResult = 'SUCCEEDED' | 'TRANSIENT_ERROR' | 'PERMANENT_ERROR'
+
+export interface PublishAttempt {
+  attempt_no: number
+  started_at: string
+  result: AttemptResult | null
+  error_code: string | null
+}
+
+export interface PostDetail extends Post {
+  attempts: PublishAttempt[]
+}
+
+export const ATTEMPT_RESULT_LABELS: Record<AttemptResult, string> = {
+  SUCCEEDED: 'Başarılı',
+  TRANSIENT_ERROR: 'Geçici hata',
+  PERMANENT_ERROR: 'Kalıcı hata',
+}
+
+/** Deneme hata kodları (K-43) → kullanıcı metni; bilinmeyen kod olduğu gibi gösterilir. */
+export const ATTEMPT_ERROR_LABELS: Record<string, string> = {
+  PLATFORM_5XX: 'Platform sunucu hatası (5xx)',
+  PLATFORM_429: 'Çok fazla istek (429)',
+  PLATFORM_TIMEOUT: 'Zaman aşımı (60 sn içinde yanıt yok)',
+  PLATFORM_4XX: 'Platform isteği reddetti (4xx)',
+  ACCOUNT_NOT_AVAILABLE: 'Sosyal hesap kullanılamıyor',
+  VIDEO_MISSING: 'Video dosyası bulunamadı',
+  INTERRUPTED: 'Uygulama yeniden başlatıldığı için yarıda kaldı',
+}
+
 export interface PostPage {
   items: Post[]
   page: number
@@ -85,6 +115,20 @@ export function usePosts(filters: PostFilters) {
     placeholderData: keepPreviousData,
   })
 }
+
+/** FR-12b: yayın ayrıntısı ve deneme geçmişi. Süren yayında birkaç saniyede bir yenilenir. */
+export function usePost(id: number) {
+  return useQuery({
+    queryKey: [...POSTS_KEY, 'detail', id],
+    queryFn: () => apiFetch<PostDetail>(`/api/posts/${id}`),
+    refetchInterval: (query) =>
+      ['PUBLISHING', 'RETRY_WAIT', 'SCHEDULED'].includes(query.state.data?.status ?? '')
+        ? POST_POLL_MS
+        : false,
+  })
+}
+
+export const POST_POLL_MS = 5000
 
 function useInvalidatePosts() {
   const client = useQueryClient()

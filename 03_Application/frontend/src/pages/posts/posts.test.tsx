@@ -286,3 +286,82 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
     expect(screen.queryByRole('form', { name: 'Yeniden zamanla' })).not.toBeInTheDocument()
   })
 })
+
+describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
+  const PUBLISHED = {
+    ...POST,
+    status: 'PUBLISHED',
+    attempt_count: 3,
+    platform_post_id: 'sbx-000003',
+    platform_url: 'https://sandbox.aivo.test/instagram_reels/sbx-000003',
+    attempts: [
+      {
+        attempt_no: 1,
+        started_at: '2027-01-11T09:00:00Z',
+        result: 'TRANSIENT_ERROR',
+        error_code: 'PLATFORM_5XX',
+      },
+      {
+        attempt_no: 2,
+        started_at: '2027-01-11T09:01:00Z',
+        result: 'TRANSIENT_ERROR',
+        error_code: 'YENI_KOD',
+      },
+      { attempt_no: 3, started_at: '2027-01-11T09:06:00Z', result: 'SUCCEEDED', error_code: null },
+    ],
+  }
+
+  it('listeden ayrıntıya gidilir; deneme geçmişi ve platform bağlantısı görünür', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/posts': page([PUBLISHED]),
+      'GET /api/posts/11': { status: 200, body: PUBLISHED },
+    })
+    renderAt('/yayinlar')
+    await userEvent.click(await screen.findByRole('link', { name: '11.01.2027 12:00' }))
+    expect(await screen.findByTestId('status')).toHaveTextContent('Yayınlandı')
+    expect(screen.getByText('3 / 4')).toBeInTheDocument()
+    expect(screen.getByTestId('attempt-1')).toHaveTextContent(
+      '12:00Geçici hataPlatform sunucu hatası (5xx)',
+    )
+    expect(screen.getByTestId('attempt-2')).toHaveTextContent('YENI_KOD')
+    expect(screen.getByTestId('attempt-3')).toHaveTextContent('Başarılı—')
+    const link = screen.getByRole('link', { name: PUBLISHED.platform_url })
+    expect(link).toHaveAttribute('href', PUBLISHED.platform_url)
+    expect(link).toHaveAttribute('rel', 'noreferrer')
+  })
+
+  it('yeniden denenecek yayında sonraki deneme zamanı ve süren deneme', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/posts/11': {
+        status: 200,
+        body: {
+          ...POST,
+          status: 'RETRY_WAIT',
+          attempt_count: 1,
+          next_attempt_at: '2027-01-11T09:02:00Z',
+          attempts: [
+            { attempt_no: 1, started_at: '2027-01-11T09:00:00Z', result: null, error_code: null },
+          ],
+        },
+      },
+    })
+    renderAt('/yayinlar/11')
+    expect(await screen.findByTestId('next-attempt')).toHaveTextContent('11.01.2027 12:02')
+    expect(screen.getByTestId('attempt-1')).toHaveTextContent('Sürüyor')
+    expect(screen.queryByText('Platformdaki gönderi')).not.toBeInTheDocument()
+  })
+
+  it('deneme yoksa boş durum; başkasının yayını 404 mesajı', async () => {
+    mockApi({ ...BASE, 'GET /api/posts/11': { status: 200, body: { ...POST, attempts: [] } } })
+    renderAt('/yayinlar/11')
+    expect(await screen.findByText('Henüz yükleme denemesi yapılmadı.')).toBeInTheDocument()
+  })
+
+  it('bulunamayan yayın', async () => {
+    mockApi({ ...BASE, 'GET /api/posts/99': apiError(404, 'NOT_FOUND') })
+    renderAt('/yayinlar/99')
+    expect(await screen.findByRole('alert')).toHaveTextContent('bulunamadı')
+  })
+})

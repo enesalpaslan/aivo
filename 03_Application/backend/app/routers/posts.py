@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session
 from app.clock import Clock, get_clock
 from app.db import get_db
 from app.deps import require_business
-from app.enums import Platform, PostStatus
+from app.enums import AttemptResult, Platform, PostStatus
 from app.models.brand_profile import BrandProfile
 from app.models.post import ScheduledPost
 from app.models.user import User
@@ -20,6 +20,7 @@ from app.services.posts import (
     PostFilter,
     PostRequest,
     cancel_post,
+    get_post,
     list_posts,
     reschedule_post,
     schedule_post,
@@ -58,6 +59,17 @@ class PostOut(BaseModel):
 
 def post_out(post: ScheduledPost) -> PostOut:
     return PostOut.model_validate(post, from_attributes=True)
+
+
+class AttemptOut(BaseModel):
+    attempt_no: int
+    started_at: datetime
+    result: AttemptResult | None  # None: deneme sürüyor
+    error_code: str | None
+
+
+class PostDetailOut(PostOut):
+    attempts: list[AttemptOut]
 
 
 class PostPageOut(BaseModel):
@@ -130,3 +142,20 @@ def cancel(
 ) -> PostOut:
     """FR-11: iptal (BR-08)."""
     return post_out(cancel_post(db, clock, user, post_id))
+
+
+@router.get("/{post_id}")
+def read_post(
+    post_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+) -> PostDetailOut:
+    """FR-12b: yayın ayrıntısı ve deneme geçmişi (K-44); başkasınınki 404."""
+    post = get_post(db, user, post_id)
+    attempts = sorted(post.attempts, key=lambda a: a.attempt_no)
+    return PostDetailOut.model_validate(
+        {
+            **post_out(post).model_dump(),
+            "attempts": [AttemptOut.model_validate(a, from_attributes=True) for a in attempts],
+        }
+    )
