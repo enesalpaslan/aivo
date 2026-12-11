@@ -186,6 +186,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı, iki köken) | Geçti | 1: kayıt + profil (ucuz, CTA) · 2: IG + TikTok Aktif · 3: iki seri, 3'er konu; Free sınırı → yönetici Pro yaptı → ikisi aktif · 4: Paz otomatik yayınlandı, Sal onaylandı → yayınlandı, Cum reddedildi · 5: 2 Yayınlandı + 1 Reddedildi, reddedilen konu REMOVED, 3 slotun hepsi kayıtlı (SC-09) · 6: yeniden başlatma sonrası 16 tablo aynı. Kanıt: `evidence/MT-15_uctan-uca-hafta.md` |
 
 ## MT-16 — v1.0 son kontrol: temiz kurulum
 1. Repoyu **geçici yeni bir klasöre** `git clone` et (Claude: scratchpad klasörüne; test sonunda siler).
