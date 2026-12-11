@@ -202,6 +202,14 @@ class SeriesProduction:
             initial_status=status,
         )
         run.post_id = post.id
+        if status is PostStatus.PENDING_APPROVAL:  # FR-13b, FR-19
+            notify(
+                session,
+                self.clock,
+                user_id=user.id,
+                type=NotificationType.APPROVAL_REQUIRED,
+                related_id=post.id,
+            )
         run.status = SeriesRunStatus.COMPLETED
         run.finished_at = self.clock.now()
         session.flush()

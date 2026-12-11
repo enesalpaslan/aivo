@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | — |
+| Şu anki görev | 🧪 MT-11 |
 | Son biten görev | T12.6 Çalıştırma geçmişi |
 | Sıradaki görev | 🧪 MT-11 Serinin kendi kendine video üretmesi |
-| Bekleyen manuel test | — |
+| Bekleyen manuel test | MT-11 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -226,7 +226,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 13 — Video onayı
 
 - [ ] **T13.1 Onay ve ret (FR-19a, b; BR-17).** `POST /api/posts/{id}/approve` → SCHEDULED, `/reject` → REJECTED (konu REMOVED). Kontrol sırası: EXPIRED **veya** sunucu zamanı > planlanan − 60 dk → `APPROVAL_WINDOW_CLOSED`; değilse PENDING_APPROVAL olmayan → `POST_STATE_INVALID`. Sınır anında (tam −60 dk) kabul. Testler FakeClock ile.
-- [ ] **T13.2 Süre dolumu (FR-19c, d).** Zamanlayıcı, süresi dolan PENDING_APPROVAL yayınları EXPIRED yapar (≤ 60 sn) + POST_EXPIRED bildirimi + konu kuyruğun başına. Üretim tamamlanınca APPROVAL_REQUIRED bildirimi.
+- [ ] **T13.2 Süre dolumu (FR-19c, d).** Zamanlayıcı, süresi dolan PENDING_APPROVAL yayınları EXPIRED yapar (≤ 60 sn) + POST_EXPIRED bildirimi + konu kuyruğun başına. (Üretim tamamlanınca APPROVAL_REQUIRED bildirimi MT-11 hazırlığında eklendi.)
 - [ ] **T13.3 Frontend: Onay bekleyenler.** Liste + detay: video oynatıcı, senaryo, yayın metni, planlanan zaman ve "onay için kalan süre"; Onayla / Reddet (ret için onay penceresi).
 - [ ] **🧪 MT-12 — Seri videosunu onaylama, reddetme ve süre dolumu**
 

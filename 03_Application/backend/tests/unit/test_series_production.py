@@ -146,6 +146,8 @@ def test_step2_creates_post_for_slot(p: Prod, mode: ApprovalMode, status: PostSt
     assert run.finished_at == p.clock.now()
     assert p.statuses()[0] == ("V60 ile filtre kahve", TopicStatus.IN_PROGRESS)
     assert NotificationType.SERIES_RUN_SKIPPED not in [n for n, _ in p.notes()]
+    approval = (NotificationType.APPROVAL_REQUIRED, post.id)
+    assert (approval in p.notes()) is (mode is ApprovalMode.MANUAL_APPROVAL)
 
 
 @pytest.mark.req("BR-07")
