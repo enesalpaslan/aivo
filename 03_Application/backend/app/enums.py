@@ -145,3 +145,40 @@ class AttemptResult(StrEnum):
     SUCCEEDED = "SUCCEEDED"
     TRANSIENT_ERROR = "TRANSIENT_ERROR"
     PERMANENT_ERROR = "PERMANENT_ERROR"
+
+
+class Weekday(StrEnum):
+    """Seri paylaşım günü (BR-14); sıra haftanın sırasıdır (Pazartesi ilk)."""
+
+    MON = "MON"
+    TUE = "TUE"
+    WED = "WED"
+    THU = "THU"
+    FRI = "FRI"
+    SAT = "SAT"
+    SUN = "SUN"
+
+
+class ApprovalMode(StrEnum):
+    """Seri videolarının yayından önce onay bekleyip beklemeyeceği (FR-16a, FR-19)."""
+
+    MANUAL_APPROVAL = "MANUAL_APPROVAL"
+    AUTO_PUBLISH = "AUTO_PUBLISH"
+
+
+class SeriesStatus(StrEnum):
+    """Şekil 4 — içerik serisi durumları."""
+
+    ACTIVE = "ACTIVE"
+    PAUSED = "PAUSED"
+    STOPPED = "STOPPED"
+
+
+class PauseReason(StrEnum):
+    """Sistem duraklatma nedeni (FR-16b, Şekil 4); kullanıcı duraklatmasında boş."""
+
+    QUEUE_EMPTY = "QUEUE_EMPTY"
+    QUOTA_EXCEEDED = "QUOTA_EXCEEDED"
+    ACCOUNT_NOT_AVAILABLE = "ACCOUNT_NOT_AVAILABLE"
+    PLAN_DOWNGRADE = "PLAN_DOWNGRADE"
+    ACCOUNT_SUSPENDED = "ACCOUNT_SUSPENDED"

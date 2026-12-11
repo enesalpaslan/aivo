@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | T11.1 Seri modeli, oluşturma ve düzenleme |
-| Son biten görev | 🧪 MT-09 Otomatik yayınlama ve yeniden deneme (Geçti) |
-| Sıradaki görev | T11.1 Seri modeli, oluşturma ve düzenleme |
+| Şu anki görev | — |
+| Son biten görev | T11.1 Seri modeli, oluşturma ve düzenleme |
+| Sıradaki görev | T11.2 Seri durum işlemleri |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -68,6 +68,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Otomatik yayınlama (T10.2): `services/publishing.py` → tick `enqueue_due_posts` (koşullu UPDATE ile sahiplenme + deneme + iş), iş `run_publish` (BR-09), kurtarma `recover_publishing`; `main.py`'de `register_publishing`. Bildirimler POST_PUBLISHED / POST_FAILED burada oluşur. Testler: `test_publishing.py` (servis) + `test_publishing_system.py` (dosya SQLite, iki worker thread, BR-09 sınıfları, merdiven). NFR-08 ölçümü T16.8'de. **Kullanıcı gözden geçirmeli: K-43.**
 - Yayın ayrıntısı (T10.4): `GET /api/posts/{id}` (deneme geçmişi), sayfa `/yayinlar/:id` (listede zaman bağlantısı). **Kullanıcı gözden geçirmeli: K-44.**
 - MT-09 (Geçti): test modunda sandbox yükleme hataları `POST /api/test/faults/publish {"next":["server_error",…],"default":"none"}` ile ayarlanır (yönetici). **UAT notu:** saat 1 saatten fazla ileri alınınca oturumlar dolar (oturum süresi uygulama saatine bağlı) → yeniden giriş gerekir; UAT kılavuzuna yazılmalı. **Kullanıcı gözden geçirmeli: K-45.**
+- Seriler (T11.1): `models/series.py`, `rules/series.py`, `services/series.py`, `routers/series.py`; migration 0012. Durum işlemleri T11.2'de (hesap kaldırma REMOVAL_HOOK'u da orada: hesabı kullanan seri PAUSED + ACCOUNT_NOT_AVAILABLE). **Kullanıcı gözden geçirmeli: K-46.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -199,7 +200,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 11 — İçerik serisi ve konu kuyruğu
 
-- [ ] **T11.1 Seri modeli, oluşturma ve düzenleme (FR-16a, c; BR-14, BR-02, BR-18).** 👤 Malik Enes Alpaslan — **Ayrıca `GET /api/posts` için `series_id` filtresi ekle (FR-13a, K-40).** `Series` modeli, `POST/GET /api/series`, `GET/PATCH /api/series/{id}`. Yeni seri PAUSED, onay modu varsayılan MANUAL_APPROVAL, hedef platform = sosyal hesabın platformu. Ayarlar yalnızca PAUSED'da değişir (`SERIES_STATE_INVALID`). Testler: 0/1/7 gün, saat biçimi, süre sınırları.
+- [x] **T11.1 Seri modeli, oluşturma ve düzenleme (FR-16a, c; BR-14, BR-02, BR-18).** 👤 Malik Enes Alpaslan — `Series` modeli (series_id yayın filtresi T12.2'ye taşındı, K-46), `POST/GET /api/series`, `GET/PATCH /api/series/{id}`. Yeni seri PAUSED, onay modu varsayılan MANUAL_APPROVAL, hedef platform = sosyal hesabın platformu. Ayarlar yalnızca PAUSED'da değişir (`SERIES_STATE_INVALID`). Testler: 0/1/7 gün, saat biçimi, süre sınırları.
 - [ ] **T11.2 Seri durum işlemleri (FR-16b, d, e; Şekil 4).** activate / pause / stop. Aktifleştirme kontrolleri sırasıyla: `QUEUE_EMPTY`, `ACCOUNT_NOT_AVAILABLE`, `SERIES_LIMIT_EXCEEDED` (Free 1 / Pro 5), aynı hesapta ortak günde < 60 dk → `SCHEDULE_CONFLICT`. STOPPED geri dönmez; durdurmada PENDING_APPROVAL ve SCHEDULED yayınlar CANCELLED. Sistem duraklatması `pause_reason` ile kaydedilir ve kendiliğinden ACTIVE olmaz. FR-04d bağlantısı: hesap kaldırılınca seriler PAUSED + SERIES_PAUSED_BY_SYSTEM.
 - [ ] **T11.3 Konu kuyruğu (FR-17a, BR-15, SRS 5.6).** `GET/POST /api/series/{id}/topics`, `PATCH/DELETE /api/series/{id}/topics/{topicId}`. Kuyruk sırası, 99/100/101. konu (`QUEUE_FULL`), tekrar kuralı (QUEUED/IN_PROGRESS veya son 30 günde PUBLISHED; kırpılmış + harf duyarsız; 29/30/31. gün sınırı) → `TOPIC_DUPLICATE`, IN_PROGRESS silinemez/taşınamaz (`TOPIC_STATE_INVALID`), STOPPED serinin kuyruğu değişmez. Konu yaşam döngüsü **tek bir servis** olarak (SRS 5.6 tablosunun her satırı bir test).
 - [ ] **T11.4 AI konu önerisi (FR-17b).** `POST /api/series/{id}/topics/suggest`: 5 öneri, kuyruktakiler ve tekrar sayılanlar hariç, kuyruğa otomatik eklenmez, AI hatasında `AI_SERVICE_UNAVAILABLE`.
@@ -209,7 +210,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 12 — Otomatik seri üretimi
 
 - [ ] **T12.1 Slot hesaplama (BR-14, BR-16, C-04).** Seri günleri + saatinden İstanbul saatine göre slotlar; üretim zamanı = slot − 24 saat; aktifleştirme üretim zamanından sonraysa o slot atlanır. Saf fonksiyonlar; testler: hafta geçişi, ay/yıl geçişi, aktifleştirme sınırı.
-- [ ] **T12.2 Seri çalıştırması tetikleme (FR-18a, b; SRS 5.5).** `SeriesRun` modeli; zamanlayıcı, üretim zamanı gelmiş her ACTIVE seri için **(seri, slot) başına tek** çalıştırma (benzersiz kısıt). Karar tablosu S1–S5: S1–S3 → SKIPPED + seri PAUSED + SERIES_PAUSED_BY_SYSTEM; S4 → SKIPPED, seri ACTIVE; S5 → üretim. Her kural için test.
+- [ ] **T12.2 Seri çalıştırması tetikleme (FR-18a, b; SRS 5.5).** **Ayrıca `GET /api/posts` için `series_id` filtresi ekle (FR-13a, K-40, K-46: yayın → proje.series_run_id → SeriesRun.series_id; başkasının serisi boş liste/404).** `SeriesRun` modeli; zamanlayıcı, üretim zamanı gelmiş her ACTIVE seri için **(seri, slot) başına tek** çalıştırma (benzersiz kısıt). Karar tablosu S1–S5: S1–S3 → SKIPPED + seri PAUSED + SERIES_PAUSED_BY_SYSTEM; S4 → SKIPPED, seri ACTIVE; S5 → üretim. Her kural için test.
 - [ ] **T12.3 Üretim hattı (FR-18c, d).** Kuyruk başındaki konu → IN_PROGRESS → seri ayarları ve marka profiliyle proje → senaryo (FR-06) → render (FR-08, kota sayılır) → açıklama (başarısız/geçersizse hashtag'siz senaryo başlığı) → yayın (MANUAL_APPROVAL → PENDING_APPROVAL, AUTO_PUBLISH → SCHEDULED; C4–C7 uygulanır). Herhangi bir adım başarısız → çalıştırma SKIPPED + neden, konu kuyruğun **başına**, SERIES_RUN_SKIPPED bildirimi, seri ACTIVE kalır.
 - [ ] **T12.4 Konu yaşam döngüsü bağlantıları (SRS 5.6).** Yayın PUBLISHED → konu PUBLISHED (+ zaman); EXPIRED/FAILED/CANCELLED → konu kuyruğun başına; REJECTED → REMOVED. Yayın durum değişikliklerinin tek bir olay noktasından konu servisini çağırması.
 - [ ] **T12.5 Test modu — sonraki slotu çalıştır (C-07a).** `POST /api/test/series/{id}/run-next` (BUSINESS, sahiplik kontrollü, test modu kapalıyken 404). Frontend: test modu açıksa seri sayfasında "Sonraki slotu şimdi üret" butonu.
