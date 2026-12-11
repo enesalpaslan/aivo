@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 15 — Sistem yöneticisi |
-| Şu anki görev | — |
+| Şu anki görev | 🧪 MT-14 |
 | Son biten görev | T15.3 Frontend: Yönetim ekranı |
 | Sıradaki görev | 🧪 MT-14 — Yönetici ile askıya alma ve plan değişikliği |
-| Bekleyen manuel test | — |
+| Bekleyen manuel test | MT-14 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -241,7 +241,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T15.1 Hesap listeleme (FR-14a).** 👤 Malik Enes Alpaslan — `GET /api/admin/users?status=`: e-posta, işletme adı, plan, durum, bu ayki kota kullanımı, aktif seri sayısı.
 - [x] **T15.2 Askıya alma, aktifleştirme, plan (FR-14b–d).** 👤 Malik Enes Alpaslan — `PATCH /api/admin/users/{id}`. Askıya alma: giriş engeli, mevcut belirteçler `ACCOUNT_SUSPENDED`, PENDING_APPROVAL/SCHEDULED/RETRY_WAIT → CANCELLED, ACTIVE seriler PAUSED; yeniden aktifleştirme bunları geri getirmez. `CANNOT_SUSPEND_SELF`. Plan değişikliği bir sonraki render'dan geçerli; düşürmede limit aşılıyorsa tüm ACTIVE seriler PAUSED + bildirim.
 - [x] **T15.3 Frontend: Yönetim ekranı.** 👤 Malik Enes Alpaslan — Hesap tablosu + durum filtresi, askıya al / aktifleştir (onay penceresi), plan değiştir.
-- [ ] **🧪 MT-14 — Yönetici ile askıya alma ve plan değişikliği**
+- [ ] **🧪 MT-14 — Yönetici ile askıya alma ve plan değişikliği** 👤 Malik Enes Alpaslan
 
 ### Faz 16 — Fonksiyonel olmayan gereksinimler ve sağlamlaştırma
 
