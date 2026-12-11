@@ -22,11 +22,12 @@ from app.jobs.worker import JobSystem
 from app.models.post import ScheduledPost
 from app.models.series import Series, SeriesRun, SeriesTopic
 from app.models.user import User
-from app.rules.post_states import PostEvent, next_status
+from app.rules.post_states import PostEvent
 from app.rules.series_runs import RunDecision, decide_run
 from app.rules.slots import due_slots, production_time
 from app.services import topics
 from app.services.notifications import notify
+from app.services.post_events import STATUS_HOOKS, apply_post_event
 from app.services.posts import ensure_slot
 from app.services.quota import get_quota
 from app.services.series import STOP_HOOKS, account_usable, system_pause
@@ -168,15 +169,36 @@ def cancel_posts_of_series(session: Session, clock: Clock, series: Series) -> No
         .order_by(ScheduledPost.scheduled_at.desc(), ScheduledPost.id.desc())
     ).all()
     for post in posts:  # sondan başa: kuyruğun başına dönenler eski sıralarını korur
-        post.status = next_status(post.status, PostEvent.SYSTEM_CANCEL)
-        topic = session.scalar(
-            select(SeriesTopic)
-            .join(SeriesRun, SeriesRun.topic_id == SeriesTopic.id)
-            .where(SeriesRun.project_id == post.project_id)
-        )
-        if topic is not None and topic.status is TopicStatus.IN_PROGRESS:
-            topics.requeue_front(session, topic)
+        apply_post_event(session, post, PostEvent.SYSTEM_CANCEL, clock.now())  # konu: link_topic
     session.flush()
 
 
+def _topic_of(session: Session, post: ScheduledPost) -> SeriesTopic | None:
+    return session.scalar(
+        select(SeriesTopic)
+        .join(SeriesRun, SeriesRun.topic_id == SeriesTopic.id)
+        .where(SeriesRun.project_id == post.project_id)
+    )
+
+
+REQUEUE_STATUSES = frozenset({PostStatus.EXPIRED, PostStatus.FAILED, PostStatus.CANCELLED})
+
+
+def link_topic(session: Session, post: ScheduledPost, old: PostStatus, now: datetime) -> None:
+    """SRS 5.6: seri yayını PUBLISHED → konu PUBLISHED (+ zaman); EXPIRED/FAILED/CANCELLED →
+    kuyruğun başına; REJECTED → REMOVED. Yalnızca IN_PROGRESS konu etkilenir."""
+    if post.status not in REQUEUE_STATUSES | {PostStatus.PUBLISHED, PostStatus.REJECTED}:
+        return
+    topic = _topic_of(session, post)
+    if topic is None or topic.status is not TopicStatus.IN_PROGRESS:
+        return
+    if post.status is PostStatus.PUBLISHED:
+        topics.mark_published(session, topic, now)
+    elif post.status is PostStatus.REJECTED:
+        topics.mark_rejected(session, topic)
+    else:
+        topics.requeue_front(session, topic)
+
+
 STOP_HOOKS.append(cancel_posts_of_series)  # modül bir kez yüklenir
+STATUS_HOOKS.append(link_topic)

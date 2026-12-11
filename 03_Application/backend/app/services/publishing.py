@@ -34,6 +34,7 @@ from app.models.social_account import SocialAccount
 from app.rules.post_states import PostEvent, failure_outcome, next_status
 from app.security import TokenCipher
 from app.services.notifications import notify
+from app.services.post_events import apply_post_event
 from app.services.social_accounts import account_status
 
 PUBLISH_JOB_KIND = "publish_post"
@@ -133,7 +134,7 @@ def _owner_id(session: Session, post: ScheduledPost) -> int:
 
 
 def _fail(session: Session, clock: Clock, post: ScheduledPost, now: datetime) -> None:
-    post.status = next_status(post.status, PostEvent.PUBLISH_FAILED)
+    apply_post_event(session, post, PostEvent.PUBLISH_FAILED, now)
     post.next_attempt_at = None
     notify(
         session,
@@ -170,7 +171,7 @@ def run_publish(
         attempt.error_code = err.error_code[:40]
         outcome = failure_outcome(attempt_no, transient=err.transient)
         if outcome.status is PostStatus.RETRY_WAIT:
-            post.status = next_status(post.status, PostEvent.TRANSIENT_FAILURE)
+            apply_post_event(session, post, PostEvent.TRANSIENT_FAILURE, now)
             post.next_attempt_at = now + outcome.retry_after  # type: ignore[operator]
         else:
             _fail(session, clock, post, now)
@@ -184,7 +185,7 @@ def run_publish(
         session.flush()
         return
     attempt.result = AttemptResult.SUCCEEDED
-    post.status = next_status(post.status, PostEvent.UPLOAD_SUCCEEDED)
+    apply_post_event(session, post, PostEvent.UPLOAD_SUCCEEDED, clock.now())
     post.platform_post_id = platform_post_id
     post.platform_url = url
     notify(

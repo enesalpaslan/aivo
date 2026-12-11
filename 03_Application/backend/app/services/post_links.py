@@ -11,8 +11,9 @@ from app.clock import Clock
 from app.enums import NotificationType, PostStatus
 from app.models.post import ScheduledPost
 from app.models.social_account import SocialAccount
-from app.rules.post_states import ACTIVE_STATUSES, PostEvent, next_status
+from app.rules.post_states import ACTIVE_STATUSES, PostEvent
 from app.services.notifications import notify
+from app.services.post_events import apply_post_event
 from app.services.social_accounts import REMOVAL_HOOKS
 
 
@@ -38,7 +39,7 @@ def cancel_posts_of_account(session: Session, clock: Clock, account: SocialAccou
         .order_by(ScheduledPost.id)
     ).all()
     for post in posts:
-        post.status = next_status(post.status, PostEvent.SYSTEM_CANCEL)
+        apply_post_event(session, post, PostEvent.SYSTEM_CANCEL, clock.now())
         notify(
             session,
             clock,

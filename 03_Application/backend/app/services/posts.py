@@ -26,6 +26,7 @@ from app.rules.caption import caption_errors, normalize_caption, publish_text
 from app.rules.post_states import SLOT_STATUSES, PostEvent, next_status
 from app.rules.schedule import conflicts, in_window, is_whole_minute
 from app.services.captions import banned_fields
+from app.services.post_events import set_post_status
 from app.services.projects import get_project, local_day_start
 from app.services.social_accounts import account_status
 
@@ -177,7 +178,8 @@ def _ensure_changeable(post: ScheduledPost, event: PostEvent, now: datetime) -> 
 
 def cancel_post(session: Session, clock: Clock, user: User, post_id: int) -> ScheduledPost:
     post = get_post(session, user, post_id)
-    post.status = _ensure_changeable(post, PostEvent.USER_CANCEL, clock.now())
+    now = clock.now()
+    set_post_status(session, post, _ensure_changeable(post, PostEvent.USER_CANCEL, now), now)
     session.flush()
     return post
 
@@ -189,7 +191,7 @@ def reschedule_post(
     ensure_whole_minute(new_at)
     post = get_post(session, user, post_id)
     now = clock.now()
-    post.status = _ensure_changeable(post, PostEvent.RESCHEDULE, now)
+    set_post_status(session, post, _ensure_changeable(post, PostEvent.RESCHEDULE, now), now)
     at = new_at.astimezone(UTC)
     if post.social_account_id is None:  # hesap kaldırıldı (K-36); T9.5 bu yayını iptal eder
         raise AppError("ACCOUNT_NOT_AVAILABLE")
