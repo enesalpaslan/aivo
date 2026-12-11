@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | — |
+| Şu anki görev | T10.1 Test modu — saat |
 | Son biten görev | 🧪 MT-08 (geçti) + T9.F1 |
 | Sıradaki görev | T10.1 Test modu — saat (C-07b) |
 | Bekleyen manuel test | — |
@@ -188,7 +188,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 10 — Otomatik yayınlama ve test modu
 
-- [ ] **T10.1 Test modu — saat (C-07b).** `TEST_MODE=true` iken uygulama saati `FakeClock`'a dayanır ve `POST /api/test/clock/advance` (ADMIN) ile ileri alınır; kapalıyken tüm `/api/test/*` uçları 404. Frontend'de test modu açıksa yönetici ekranında "Saati ileri al" kutusu. Testler: kapalıyken 404, açıkken saat ilerler ve zamanlayıcı tetiklenir.
+- [ ] **T10.1 Test modu — saat (C-07b).** 👤 Malik Enes Alpaslan — `TEST_MODE=true` iken uygulama saati `FakeClock`'a dayanır ve `POST /api/test/clock/advance` (ADMIN) ile ileri alınır; kapalıyken tüm `/api/test/*` uçları 404. Frontend'de test modu açıksa yönetici ekranında "Saati ileri al" kutusu. Testler: kapalıyken 404, açıkken saat ilerler ve zamanlayıcı tetiklenir.
 - [ ] **T10.2 Otomatik yayınlama (FR-12, BR-09).** Zamanlayıcı tick: vadesi gelmiş SCHEDULED ve bekleme süresi dolmuş RETRY_WAIT → PUBLISHING (atomik), deneme kaydı, yükleme. Başarı → PUBLISHED + platform kimliği/URL; geçici hata → RETRY_WAIT (+1 / +5 / +15 dk); kalıcı hata veya 4. başarısız deneme → FAILED. Eş zamanlı çift deneme yok.
 - [ ] **T10.3 Otomatik yayınlama testleri.** `FakeClock` + sandbox senaryo kuyruğu ile: başarı; G,G,G,başarı; G,G,G,G → FAILED; kalıcı 4xx → FAILED; 429 geçici; zaman aşımı geçici; iki worker aynı anda → tek deneme. Bildirim: POST_PUBLISHED / POST_FAILED.
 - [ ] **T10.4 Frontend: Yayın durumu ayrıntısı.** Yayın detayında deneme geçmişi (no, zaman, sonuç, hata kodu), yayınlandıysa platform bağlantısı.
