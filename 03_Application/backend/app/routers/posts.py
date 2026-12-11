@@ -1,9 +1,9 @@
 """Planlı yayın uçları (SRS 6.2; FR-10 …)."""
 
-from datetime import datetime
+from datetime import date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -17,8 +17,10 @@ from app.models.post import ScheduledPost
 from app.models.user import User
 from app.services.posts import (
     CaptionInput,
+    PostFilter,
     PostRequest,
     cancel_post,
+    list_posts,
     reschedule_post,
     schedule_post,
 )
@@ -56,6 +58,34 @@ class PostOut(BaseModel):
 
 def post_out(post: ScheduledPost) -> PostOut:
     return PostOut.model_validate(post, from_attributes=True)
+
+
+class PostPageOut(BaseModel):
+    items: list[PostOut]
+    page: int
+    page_size: int
+    total: int
+
+
+@router.get("")
+def list_all(
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    status: PostStatus | None = None,
+    platform: Platform | None = None,
+    scheduled_from: date | None = None,
+    scheduled_to: date | None = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+) -> PostPageOut:
+    """FR-13a: filtreli yayın listesi (seri filtresi T11.1'de eklenir; K-40)."""
+    flt = PostFilter(scheduled_from, scheduled_to, status, platform)
+    result = list_posts(db, user, flt, page)
+    return PostPageOut(
+        items=[post_out(p) for p in result.items],
+        page=result.page,
+        page_size=result.page_size,
+        total=result.total,
+    )
 
 
 @router.post("", status_code=201)

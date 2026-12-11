@@ -85,20 +85,22 @@ class World:
         self.db.flush()
         return a
 
-    def post_at(self, account: SocialAccount, at: datetime, status: PostStatus) -> None:
-        self.db.add(
-            ScheduledPost(
-                project_id=self.project().id,
-                social_account_id=account.id,
-                platform=account.platform,
-                account_handle=account.handle,
-                scheduled_at=at,
-                caption_text="x",
-                status=status,
-                created_at=PAST,
-            )
+    def post_at(
+        self, account: SocialAccount, at: datetime, status: PostStatus, caption: str = "x"
+    ) -> ScheduledPost:
+        post = ScheduledPost(
+            project_id=self.project(user=self.db.get(User, account.user_id)).id,
+            social_account_id=account.id,
+            platform=account.platform,
+            account_handle=account.handle,
+            scheduled_at=at,
+            caption_text=caption,
+            status=status,
+            created_at=PAST,
         )
+        self.db.add(post)
         self.db.flush()
+        return post
 
     def schedule(
         self,

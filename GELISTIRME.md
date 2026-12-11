@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | T9.4 Yayın listeleme |
-| Son biten görev | T9.3 İptal ve yeniden zamanlama |
-| Sıradaki görev | T9.4 Yayın listeleme (FR-13a) |
+| Şu anki görev | — |
+| Son biten görev | T9.4 Yayın listeleme |
+| Sıradaki görev | T9.5 Geriye dönük bağlantılar (FR-07d, FR-04d) |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -61,6 +61,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - Planlı yayın (T9.1): modeller `app/models/post.py` (`ScheduledPost`, `PublishAttempt`; hesap FK `SET NULL`, platform/kullanıcı adı kopyası). Durum değişikliği **yalnızca** `app/rules/post_states.next_status(status, PostEvent.X)`; `ACTIVE_STATUSES`/`is_active` (SRS 1.3), `SLOT_STATUSES` (BR-06 kapsamı), `failure_outcome(deneme, transient=)` (BR-09: 1/5/15 dk, 4. deneme FAILED). **Kullanıcı gözden geçirmeli: K-37.**
 - Yayın planlama (T9.2): `POST /api/posts` → `services/posts.schedule_post` (biçim → sahiplik → C1…C7). T9.3 yeniden zamanlama için hazır yardımcılar: `ensure_whole_minute`, `ensure_slot(session, account_id, at, now, exclude=post.id)` (BR-05 + BR-06), `get_account`; saf kurallar `app/rules/schedule.py`. Yanıt şeması `routers/posts.PostOut`/`post_out`. C7 yasaklı kelime → `CAPTION_INVALID` + alan `BRAND_WORD_VIOLATION`. **Kullanıcı gözden geçirmeli: K-38 (SRS çelişkisi: 5.3 C7 ↔ BR-13 hata kodu).**
 - İptal / yeniden zamanlama (T9.3): `POST /api/posts/{id}/cancel`, `PATCH /api/posts/{id}` `{scheduled_at}`; servis `cancel_post`, `reschedule_post`, sahiplik `get_post(session, user, id)` (proje üzerinden, başkasınınki 404). **Kullanıcı gözden geçirmeli: K-39.**
+- Yayın listesi (T9.4): `GET /api/posts?status&platform&scheduled_from&scheduled_to&page` → `{items, page, page_size, total}`, planlanan zamana göre azalan. `local_day_start` artık `services/projects.py`'de herkese açık. Seri filtresi T11.1'e ertelendi. **Kullanıcı gözden geçirmeli: K-40.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -176,7 +177,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T9.1 Planlı yayın modeli + durum makinesi (Şekil 3).** 👤 Malik Enes Alpaslan — `ScheduledPost`, `PublishAttempt`. Tüm durumlar (PENDING_APPROVAL, SCHEDULED, RETRY_WAIT, PUBLISHING, PUBLISHED, FAILED, CANCELLED, REJECTED, EXPIRED) ve izinli geçişler tek yerde; "aktif yayın" tanımı (SRS 1.3) yardımcı fonksiyon.
 - [x] **T9.2 Yayın planlama (FR-10, SRS 5.3 karar tablosu).** 👤 Malik Enes Alpaslan — `POST /api/posts`. Önce sahiplik (404), sonra C1→C7 sırasıyla; ilk sağlanmayan koşulun kodu. Açıklama verilmezse kayıtlı açıklama, o da yoksa boş (→ C7 `CAPTION_INVALID`). Testler: **R1–R8 her kural için en az bir test** + sınırlar: BR-05 14/15 dk ve 43.200/43.201 dk, saniye bileşeni ≠ 0; BR-06 59/60 dk ve hariç tutulan durumlar; BR-04 süre sınırları.
 - [x] **T9.3 İptal ve yeniden zamanlama (FR-11, BR-08).** 👤 Malik Enes Alpaslan — `POST /api/posts/{id}/cancel`, `PATCH /api/posts/{id}`. Planlanan − 5 dk sınırı (dâhil), SCHEDULED dışı → `POST_STATE_INVALID`, yeni zamanda BR-05/BR-06 (yayının kendisi hariç).
-- [ ] **T9.4 Yayın listeleme (FR-13a).** 👤 Malik Enes Alpaslan — `GET /api/posts`: durum, platform, seri, planlanan zaman aralığı filtreleri, sayfa başı 20.
+- [x] **T9.4 Yayın listeleme (FR-13a).** 👤 Malik Enes Alpaslan — `GET /api/posts`: durum, platform, seri, planlanan zaman aralığı filtreleri, sayfa başı 20.
 - [ ] **T9.5 Geriye dönük bağlantılar.** FR-07d (`PROJECT_HAS_ACTIVE_POSTS`) ve FR-04d (hesap kaldırılınca PUBLISHING hariç aktif yayınlar CANCELLED + POST_CANCELLED_BY_SYSTEM bildirimi). Testler.
 - [ ] **T9.6 Frontend: Yayın planlama ve yaklaşan yayınlar.** Proje sayfasından "Yayın planla" (hesap seçimi yalnızca hedef platformlardakiler, tarih-saat seçici İstanbul saatiyle, açıklama ön dolu), yayın listesi + filtreler, iptal / yeniden zamanla.
 - [ ] **🧪 MT-08 — Yayın planlama kuralları, iptal ve yeniden zamanlama**
@@ -191,7 +192,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 11 — İçerik serisi ve konu kuyruğu
 
-- [ ] **T11.1 Seri modeli, oluşturma ve düzenleme (FR-16a, c; BR-14, BR-02, BR-18).** `Series` modeli, `POST/GET /api/series`, `GET/PATCH /api/series/{id}`. Yeni seri PAUSED, onay modu varsayılan MANUAL_APPROVAL, hedef platform = sosyal hesabın platformu. Ayarlar yalnızca PAUSED'da değişir (`SERIES_STATE_INVALID`). Testler: 0/1/7 gün, saat biçimi, süre sınırları.
+- [ ] **T11.1 Seri modeli, oluşturma ve düzenleme (FR-16a, c; BR-14, BR-02, BR-18).** **Ayrıca `GET /api/posts` için `series_id` filtresi ekle (FR-13a, K-40).** `Series` modeli, `POST/GET /api/series`, `GET/PATCH /api/series/{id}`. Yeni seri PAUSED, onay modu varsayılan MANUAL_APPROVAL, hedef platform = sosyal hesabın platformu. Ayarlar yalnızca PAUSED'da değişir (`SERIES_STATE_INVALID`). Testler: 0/1/7 gün, saat biçimi, süre sınırları.
 - [ ] **T11.2 Seri durum işlemleri (FR-16b, d, e; Şekil 4).** activate / pause / stop. Aktifleştirme kontrolleri sırasıyla: `QUEUE_EMPTY`, `ACCOUNT_NOT_AVAILABLE`, `SERIES_LIMIT_EXCEEDED` (Free 1 / Pro 5), aynı hesapta ortak günde < 60 dk → `SCHEDULE_CONFLICT`. STOPPED geri dönmez; durdurmada PENDING_APPROVAL ve SCHEDULED yayınlar CANCELLED. Sistem duraklatması `pause_reason` ile kaydedilir ve kendiliğinden ACTIVE olmaz. FR-04d bağlantısı: hesap kaldırılınca seriler PAUSED + SERIES_PAUSED_BY_SYSTEM.
 - [ ] **T11.3 Konu kuyruğu (FR-17a, BR-15, SRS 5.6).** `GET/POST /api/series/{id}/topics`, `PATCH/DELETE /api/series/{id}/topics/{topicId}`. Kuyruk sırası, 99/100/101. konu (`QUEUE_FULL`), tekrar kuralı (QUEUED/IN_PROGRESS veya son 30 günde PUBLISHED; kırpılmış + harf duyarsız; 29/30/31. gün sınırı) → `TOPIC_DUPLICATE`, IN_PROGRESS silinemez/taşınamaz (`TOPIC_STATE_INVALID`), STOPPED serinin kuyruğu değişmez. Konu yaşam döngüsü **tek bir servis** olarak (SRS 5.6 tablosunun her satırı bir test).
 - [ ] **T11.4 AI konu önerisi (FR-17b).** `POST /api/series/{id}/topics/suggest`: 5 öneri, kuyruktakiler ve tekrar sayılanlar hariç, kuyruğa otomatik eklenmez, AI hatasında `AI_SERVICE_UNAVAILABLE`.

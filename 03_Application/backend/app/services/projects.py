@@ -75,7 +75,7 @@ class ProjectPage:
     total: int
 
 
-def _local_day_start(day: date) -> datetime:
+def local_day_start(day: date) -> datetime:
     return datetime.combine(day, time.min, tzinfo=ISTANBUL)
 
 
@@ -93,9 +93,9 @@ def list_projects(session: Session, user: User, flt: ProjectFilter, page: int) -
             select(targets.c.value).where(targets.c.value == flt.platform.value).exists()
         )
     if flt.created_from is not None:
-        conditions.append(VideoProject.created_at >= _local_day_start(flt.created_from))
+        conditions.append(VideoProject.created_at >= local_day_start(flt.created_from))
     if flt.created_to is not None:
-        end = _local_day_start(flt.created_to + timedelta(days=1))
+        end = local_day_start(flt.created_to + timedelta(days=1))
         conditions.append(VideoProject.created_at < end)
     total = session.scalar(select(func.count()).select_from(VideoProject).where(*conditions))
     items = session.scalars(

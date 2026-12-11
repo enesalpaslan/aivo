@@ -7,9 +7,9 @@ Kararlar: K-37, K-38.
 """
 
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.clock import Clock
@@ -25,7 +25,7 @@ from app.rules.caption import caption_errors, normalize_caption, publish_text
 from app.rules.post_states import SLOT_STATUSES, PostEvent, next_status
 from app.rules.schedule import conflicts, in_window, is_whole_minute
 from app.services.captions import banned_fields
-from app.services.projects import get_project
+from app.services.projects import get_project, local_day_start
 from app.services.social_accounts import account_status
 
 
@@ -194,3 +194,49 @@ def reschedule_post(
     post.scheduled_at = at
     session.flush()
     return post
+
+
+# --- Listeleme (FR-13a; T9.4) -----------------------------------------------------
+
+PAGE_SIZE = 20  # FR-13a
+
+
+@dataclass(frozen=True)
+class PostFilter:
+    scheduled_from: date | None = None  # Europe/Istanbul takvim günü, dâhil (K-40)
+    scheduled_to: date | None = None
+    status: PostStatus | None = None
+    platform: Platform | None = None
+
+
+@dataclass(frozen=True)
+class PostPage:
+    items: list[ScheduledPost]
+    page: int
+    page_size: int
+    total: int
+
+
+def list_posts(session: Session, user: User, flt: PostFilter, page: int) -> PostPage:
+    """FR-13a: filtreli, planlanan zamana göre en yeniden eskiye, sayfa başına 20."""
+    if flt.scheduled_from and flt.scheduled_to and flt.scheduled_from > flt.scheduled_to:
+        raise AppError("VALIDATION_ERROR", fields={"scheduled_to": "VALIDATION_ERROR"})
+    conditions = [VideoProject.user_id == user.id]
+    if flt.status is not None:
+        conditions.append(ScheduledPost.status == flt.status)
+    if flt.platform is not None:
+        conditions.append(ScheduledPost.platform == flt.platform)
+    if flt.scheduled_from is not None:
+        conditions.append(ScheduledPost.scheduled_at >= local_day_start(flt.scheduled_from))
+    if flt.scheduled_to is not None:
+        end = local_day_start(flt.scheduled_to + timedelta(days=1))
+        conditions.append(ScheduledPost.scheduled_at < end)
+    base = select(ScheduledPost).join(VideoProject, VideoProject.id == ScheduledPost.project_id)
+    total = session.scalar(select(func.count()).select_from(base.where(*conditions).subquery()))
+    items = session.scalars(
+        base.where(*conditions)
+        .order_by(ScheduledPost.scheduled_at.desc(), ScheduledPost.id.desc())
+        .limit(PAGE_SIZE)
+        .offset((page - 1) * PAGE_SIZE)
+    ).all()
+    return PostPage(list(items), page, PAGE_SIZE, total or 0)

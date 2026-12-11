@@ -162,3 +162,35 @@ def test_cancel_and_reschedule_endpoints(client: TestClient, setup: dict[str, An
     assert (again.status_code, again.json()["error"]["code"]) == (409, "POST_STATE_INVALID")
     missing = client.post("/api/posts/999/cancel", headers=setup["h"])
     assert missing.status_code == 404
+
+
+@pytest.mark.req("FR-13")
+def test_list_endpoint(client: TestClient, setup: dict[str, Any]) -> None:
+    client.post("/api/posts", json=_body(setup), headers=setup["h"])
+    resp = client.get(
+        "/api/posts?status=SCHEDULED&platform=YOUTUBE_SHORTS"
+        "&scheduled_from=2027-01-11&scheduled_to=2027-01-11&page=1",
+        headers=setup["h"],
+    )
+    assert resp.status_code == 200
+    data = resp.json()
+    assert (data["page"], data["page_size"], data["total"]) == (1, 20, 1)
+    assert data["items"][0]["caption_text"] == "Kış menümüz #kahve"
+    assert client.get("/api/posts?status=CANCELLED", headers=setup["h"]).json()["total"] == 0
+
+
+@pytest.mark.req("FR-13")
+@pytest.mark.parametrize(
+    "query",
+    [
+        "status=X",
+        "platform=X",
+        "scheduled_from=2027-13-01",
+        "page=0",
+        "scheduled_from=2027-01-12&scheduled_to=2027-01-11",
+    ],
+)
+def test_list_invalid_query(client: TestClient, setup: dict[str, Any], query: str) -> None:
+    resp = client.get(f"/api/posts?{query}", headers=setup["h"])
+    assert resp.status_code == 400
+    assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
