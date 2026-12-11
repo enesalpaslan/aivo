@@ -15,9 +15,10 @@ from app.models.series import Series, SeriesTopic
 from app.models.social_account import SocialAccount
 from app.models.user import User
 from app.schemas.series import SeriesIn, SeriesOut, SeriesPatchIn
+from app.schemas.series_runs import SeriesRunOut
 from app.schemas.topics import TopicIn, TopicMoveIn, TopicOut, TopicSuggestionsOut
 from app.services import series as service
-from app.services import topics
+from app.services import series_runs, topics
 from app.services.scripts import brand_context
 
 router = APIRouter(prefix="/series", tags=["series"])
@@ -148,6 +149,16 @@ def _topic_out(topic: SeriesTopic, position: int | None) -> TopicOut:
         published_at=topic.published_at,
         created_at=topic.created_at,
     )
+
+
+@router.get("/{series_id}/runs")
+def list_runs(
+    series_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+) -> list[SeriesRunOut]:
+    """FR-18e: çalıştırma geçmişi (slot, konu, durum, neden, proje, yayın)."""
+    return series_runs.list_runs(db, service.get_series(db, user, series_id))
 
 
 @router.get("/{series_id}/topics")

@@ -13,6 +13,7 @@ import {
 } from '../../api/series'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorState, LoadingState } from '../../components/StateViews'
+import { RunHistory } from './RunHistory'
 import { RunNextPanel } from './RunNextPanel'
 import { TopicQueue } from './TopicQueue'
 
@@ -36,6 +37,7 @@ export function SeriesDetailPage() {
         stopped={series.data.status === 'STOPPED'}
         onChange={() => action.reset()}
       />
+      <RunHistory seriesId={id} />
     </section>
   )
 }

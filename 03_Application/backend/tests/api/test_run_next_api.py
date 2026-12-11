@@ -61,3 +61,23 @@ def test_paused_series_409(tm_client: TestClient) -> None:
         s.commit()
     resp = tm_client.post(f"/api/test/series/{series_id}/run-next", headers=h)
     assert (resp.status_code, resp.json()["error"]["code"]) == (409, "SERIES_STATE_INVALID")
+
+
+@pytest.mark.req("FR-18")
+def test_runs_history_api(tm_client: TestClient) -> None:
+    series_id, h = _seed(tm_client)
+    assert tm_client.get(f"/api/series/{series_id}/runs", headers=h).json() == []
+    tm_client.post(f"/api/test/series/{series_id}/run-next", headers=h)
+    tm_client.app.state.jobs.drain()  # type: ignore[attr-defined]
+    [run] = tm_client.get(f"/api/series/{series_id}/runs", headers=h).json()
+    assert (run["status"], run["post_status"], run["reason"]) == (
+        "COMPLETED",
+        "PENDING_APPROVAL",
+        None,
+    )
+    assert run["topic_text"] == "V60 ile filtre kahve demleme"
+    assert run["project_id"] and run["post_id"]
+    add_user(tm_client, "baska@isletme.test")
+    other = auth_header(tm_client, "baska@isletme.test")
+    resp = tm_client.get(f"/api/series/{series_id}/runs", headers=other)
+    assert resp.status_code == 404

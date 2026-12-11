@@ -555,6 +555,18 @@ video.preview {
   background: #eee;
   color: #555;
 }
+.badge-run-completed {
+  background: #e3f4e8;
+  color: #1d6b35;
+}
+.badge-run-running {
+  background: #e6eefc;
+  color: #1f4f9c;
+}
+.badge-run-skipped {
+  background: #fdecea;
+  color: var(--error);
+}
 .day-picker {
   display: flex;
   flex-wrap: wrap;

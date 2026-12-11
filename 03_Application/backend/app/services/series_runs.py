@@ -25,6 +25,7 @@ from app.models.user import User
 from app.rules.post_states import PostEvent
 from app.rules.series_runs import RunDecision, decide_run
 from app.rules.slots import due_slots, next_slot, production_time
+from app.schemas.series_runs import SeriesRunOut
 from app.services import topics
 from app.services.notifications import notify
 from app.services.post_events import STATUS_HOOKS, apply_post_event
@@ -153,6 +154,33 @@ def run_next_slot(session: Session, clock: Clock, series: Series) -> SeriesRun:
     if run is None:  # aynı anda başka bir istek aynı slotu aldı
         raise AppError("SERIES_STATE_INVALID")
     return run
+
+
+def list_runs(session: Session, series: Series) -> list[SeriesRunOut]:
+    """FR-18e: serinin tüm çalıştırmaları, en yeni slot önce (konu metni ve yayın durumuyla)."""
+    rows = session.execute(
+        select(SeriesRun, SeriesTopic.text, ScheduledPost.status)
+        .outerjoin(SeriesTopic, SeriesTopic.id == SeriesRun.topic_id)
+        .outerjoin(ScheduledPost, ScheduledPost.id == SeriesRun.post_id)
+        .where(SeriesRun.series_id == series.id)
+        .order_by(SeriesRun.slot_at.desc(), SeriesRun.id.desc())
+    ).all()
+    return [
+        SeriesRunOut(
+            id=run.id,
+            slot_at=run.slot_at,
+            topic_id=run.topic_id,
+            topic_text=text,
+            status=run.status,
+            reason=run.reason,
+            project_id=run.project_id,
+            post_id=run.post_id,
+            post_status=post_status,
+            created_at=run.created_at,
+            finished_at=run.finished_at,
+        )
+        for run, text, post_status in rows
+    ]
 
 
 def register_series_runs(jobs: JobSystem, clock: Clock) -> None:

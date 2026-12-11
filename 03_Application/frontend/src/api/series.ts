@@ -1,6 +1,13 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiFetch } from './client'
-import type { Language, Platform, VisualStyle, Voice } from './projects'
+import type { PostStatus } from './posts'
+import {
+  RENDER_POLL_MS,
+  type Language,
+  type Platform,
+  type VisualStyle,
+  type Voice,
+} from './projects'
 
 export type Weekday = 'MON' | 'TUE' | 'WED' | 'THU' | 'FRI' | 'SAT' | 'SUN'
 export type ApprovalMode = 'MANUAL_APPROVAL' | 'AUTO_PUBLISH'
@@ -175,3 +182,43 @@ export const daysLabel = (days: Weekday[]) =>
   WEEKDAYS.filter((d) => days.includes(d.value))
     .map((d) => d.short)
     .join(', ')
+
+// --- Çalıştırma geçmişi (FR-18e; T12.6) ---
+
+export type SeriesRunStatus = 'RUNNING' | 'COMPLETED' | 'SKIPPED'
+
+export const RUN_STATUS_LABELS: Record<SeriesRunStatus, string> = {
+  RUNNING: 'Üretiliyor',
+  COMPLETED: 'Tamamlandı',
+  SKIPPED: 'Atlandı',
+}
+
+/** Atlama nedenlerinden hata metinlerinde olmayanlar (K-53). */
+export const RUN_REASON_LABELS: Record<string, string> = {
+  INTERRUPTED: 'Sunucu yeniden başlatıldığı için yarıda kaldı.',
+  SERIES_STATE_INVALID: 'Seri durdurulduğu için üretim bırakıldı.',
+}
+
+export interface SeriesRun {
+  id: number
+  slot_at: string
+  topic_id: number | null
+  topic_text: string | null
+  status: SeriesRunStatus
+  reason: string | null
+  project_id: number | null
+  post_id: number | null
+  post_status: PostStatus | null
+  created_at: string
+  finished_at: string | null
+}
+
+export function useSeriesRuns(id: number) {
+  return useQuery({
+    queryKey: [...SERIES_KEY, id, 'runs'],
+    queryFn: () => apiFetch<SeriesRun[]>(`/api/series/${id}/runs`),
+    // Üretim sürerken sonucu (tamamlandı/atlandı) görmek için düzenli yeniden okunur.
+    refetchInterval: (query) =>
+      query.state.data?.some((r) => r.status === 'RUNNING') ? RENDER_POLL_MS : false,
+  })
+}

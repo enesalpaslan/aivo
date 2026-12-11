@@ -478,3 +478,73 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
     expect(screen.queryByRole('button', { name: 'Sonraki slotu şimdi üret' })).toBeNull()
   })
 })
+
+describe('Çalıştırma geçmişi (FR-18e)', () => {
+  const run = (id: number, extra: object) => ({
+    id,
+    slot_at: '2027-01-12T15:00:00Z',
+    topic_id: null,
+    topic_text: null,
+    status: 'SKIPPED',
+    reason: null,
+    project_id: null,
+    post_id: null,
+    post_status: null,
+    created_at: '2027-01-11T15:00:00Z',
+    finished_at: '2027-01-11T15:00:00Z',
+    ...extra,
+  })
+
+  it('boş geçmiş', async () => {
+    mockApi({ ...DETAIL, 'GET /api/series/5/runs': { status: 200, body: [] } })
+    renderAt('/seriler/5')
+    expect(await screen.findByText(/Henüz çalıştırma yok/)).toBeTruthy()
+  })
+
+  it('slot, konu, durum, Türkçe neden, proje ve yayın bağlantıları', async () => {
+    mockApi({
+      ...DETAIL,
+      'GET /api/series/5/runs': {
+        status: 200,
+        body: [
+          run(3, { reason: 'INTERRUPTED' }),
+          run(2, { reason: 'RENDER_TIMEOUT', topic_text: 'Soğuk demleme', project_id: 8 }),
+          run(1, {
+            status: 'COMPLETED',
+            topic_text: 'V60 ile filtre kahve',
+            project_id: 7,
+            post_id: 11,
+            post_status: 'PENDING_APPROVAL',
+          }),
+          run(4, { status: 'RUNNING', reason: 'QUEUE_EMPTY' }),
+          run(5, { reason: 'XYZ' }),
+        ],
+      },
+    })
+    renderAt('/seriler/5')
+    const done = await screen.findByTestId('run-1')
+    expect(within(done).getByText('Tamamlandı')).toBeTruthy()
+    expect(within(done).getByText('V60 ile filtre kahve')).toBeTruthy()
+    expect(within(done).getByRole('link', { name: 'Proje' }).getAttribute('href')).toBe(
+      '/projeler/7',
+    )
+    const post = within(done).getByRole('link', { name: 'Onay bekliyor' })
+    expect(post.getAttribute('href')).toBe('/yayinlar/11')
+    expect(within(screen.getByTestId('run-3')).getByText(/yeniden başlatıldığı/)).toBeTruthy()
+    expect(within(screen.getByTestId('run-2')).getByText(/10 dakika/)).toBeTruthy()
+    expect(within(screen.getByTestId('run-4')).getByText('Serinin konu kuyruğu boş.')).toBeTruthy()
+    expect(within(screen.getByTestId('run-5')).getByText('XYZ')).toBeTruthy()
+  })
+
+  it('üretim sürerken tablo kendiliğinden yenilenir', async () => {
+    let status = 'RUNNING'
+    mockApi({
+      ...DETAIL,
+      'GET /api/series/5/runs': () => ({ status: 200, body: [run(1, { status })] }),
+    })
+    renderAt('/seriler/5')
+    expect(await screen.findByText('Üretiliyor')).toBeTruthy()
+    status = 'COMPLETED'
+    expect(await screen.findByText('Tamamlandı', {}, { timeout: 5000 })).toBeTruthy()
+  }, 10000)
+})
