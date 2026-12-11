@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | 🧪 MT-11 |
-| Son biten görev | T12.6 Çalıştırma geçmişi |
-| Sıradaki görev | 🧪 MT-11 Serinin kendi kendine video üretmesi |
-| Bekleyen manuel test | MT-11 |
+| Şu anki görev | — |
+| Son biten görev | 🧪 MT-11 (Geçti) |
+| Sıradaki görev | T13.1 Onay ve ret |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -221,7 +221,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T12.4 Konu yaşam döngüsü bağlantıları (SRS 5.6).** 👤 Malik Enes Alpaslan — Yayın PUBLISHED → konu PUBLISHED (+ zaman); EXPIRED/FAILED/CANCELLED → konu kuyruğun başına; REJECTED → REMOVED. Yayın durum değişikliklerinin tek bir olay noktasından konu servisini çağırması.
 - [x] **T12.5 Test modu — sonraki slotu çalıştır (C-07a).** 👤 Malik Enes Alpaslan — `POST /api/test/series/{id}/run-next` (BUSINESS, sahiplik kontrollü, test modu kapalıyken 404). Frontend: test modu açıksa seri sayfasında "Sonraki slotu şimdi üret" butonu.
 - [x] **T12.6 Çalıştırma geçmişi (FR-18e).** 👤 Malik Enes Alpaslan — `GET /api/series/{id}/runs` + frontend tablo (slot, konu, durum, neden, proje ve yayın bağlantıları).
-- [ ] **🧪 MT-11 — Serinin kendi kendine video üretmesi (test modu ile)**
+- [x] **🧪 MT-11 — Serinin kendi kendine video üretmesi (test modu ile)**
 
 ### Faz 13 — Video onayı
 

@@ -144,6 +144,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1: üretim başladı · 2: ilk konu, ~18 sn'de Tamamlandı + proje/yayın bağlantıları · 3: Video hazır 30 sn, son karede CTA (senaryo mock) · 4: PENDING_APPROVAL, APPROVAL_REQUIRED (DB), konu Üretimde · 5: Atlandı (kuyruk boş), seri sistemce duraklatıldı + bildirim (DB) · 6: konu ekleyince aktifleşmedi, elle aktifleşti. Kanıt: `evidence/MT-11_seri-otomatik-uretim.md` |
 
 ## MT-12 — Onaylama, reddetme, süre dolumu
 1. "Onay bekleyenler" ekranında MT-11'deki videoyu aç: video, senaryo, yayın metni, kalan süre görünür.
