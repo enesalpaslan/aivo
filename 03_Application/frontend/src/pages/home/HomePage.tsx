@@ -1,32 +1,162 @@
 import { useQuery } from '@tanstack/react-query'
-import { Navigate } from 'react-router'
+import type { ReactNode } from 'react'
+import { Link, Navigate } from 'react-router'
 import { useBrandProfile } from '../../api/brandProfile'
 import { apiFetch } from '../../api/client'
-import { LoadingState } from '../../components/StateViews'
+import { PLATFORMS, label, STATUS_LABELS, useProjects, useQuota } from '../../api/projects'
+import { remainingLabel, usePendingApprovals, usePosts } from '../../api/posts'
+import { SERIES_STATUS_LABELS, useSeriesList } from '../../api/series'
+import { ErrorState, LoadingState } from '../../components/StateViews'
+import { formatDateTime } from '../../lib/datetime'
 
-/** Pano yer tutucusu: Faz 14'te gerçek pano gelir. Profili olmayan hesap önce
- * marka profili ekranına gönderilir (FR-15b, MT-03 adım 1). */
+const UPCOMING = 5
+const RECENT = 3
+
+/** SRS 6.1 pano: projeler, seriler, onay bekleyen videolar, yaklaşan yayınlar, kota.
+ * Profili olmayan hesap önce marka profili ekranına gönderilir (FR-15b). */
 export function HomePage() {
   const profile = useBrandProfile()
+  if (profile.isPending) return <LoadingState />
+  if (profile.data === null) return <Navigate to="/marka-profili" replace />
+  return (
+    <section>
+      <h1>Pano</h1>
+      <div className="dashboard">
+        <QuotaCard />
+        <ApprovalsCard />
+        <UpcomingCard />
+        <ProjectsCard />
+        <SeriesCard />
+      </div>
+      <ServerStatus />
+    </section>
+  )
+}
+
+function Card({ title, to, children }: { title: string; to: string; children: ReactNode }) {
+  return (
+    <section className="panel card" aria-label={title}>
+      <h2>
+        <Link to={to}>{title}</Link>
+      </h2>
+      {children}
+    </section>
+  )
+}
+
+function QuotaCard() {
+  const quota = useQuota()
+  return (
+    <Card title="Video kotası" to="/projeler">
+      {quota.isError && <ErrorState error={quota.error} />}
+      {quota.data && (
+        <p data-testid="dash-quota">
+          Bu ay {quota.data.used} / {quota.data.limit} video ({quota.data.plan})
+        </p>
+      )}
+    </Card>
+  )
+}
+
+function ApprovalsCard() {
+  const posts = usePendingApprovals()
+  const items = posts.data?.items ?? []
+  return (
+    <Card title="Onay bekleyen videolar" to="/onay-bekleyenler">
+      {posts.isError && <ErrorState error={posts.error} />}
+      {posts.data && items.length === 0 && <p>Onay bekleyen video yok.</p>}
+      <ul data-testid="dash-approvals">
+        {items.map((p) => (
+          <li key={p.id}>
+            <Link to={`/onay-bekleyenler/${p.id}`}>{formatDateTime(p.scheduled_at)}</Link> — kalan{' '}
+            {remainingLabel(p.approval_seconds_left ?? 0)}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function UpcomingCard() {
+  const posts = usePosts({ status: 'SCHEDULED' })
+  // Liste en yeniden eskiye gelir; yaklaşanlar için en yakın tarihliler öne alınır (K-61).
+  const items = [...(posts.data?.items ?? [])]
+    .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
+    .slice(0, UPCOMING)
+  return (
+    <Card title="Yaklaşan yayınlar" to="/yayinlar">
+      {posts.isError && <ErrorState error={posts.error} />}
+      {posts.data && items.length === 0 && <p>Planlanmış yayın yok.</p>}
+      <ul data-testid="dash-upcoming">
+        {items.map((p) => (
+          <li key={p.id}>
+            <Link to={`/yayinlar/${p.id}`}>{formatDateTime(p.scheduled_at)}</Link> —{' '}
+            {label(PLATFORMS, p.platform)} {p.account_handle}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function ProjectsCard() {
+  const projects = useProjects({})
+  const items = (projects.data?.items ?? []).slice(0, RECENT)
+  return (
+    <Card title="Projeler" to="/projeler">
+      {projects.isError && <ErrorState error={projects.error} />}
+      {projects.data && (
+        <p>
+          Toplam {projects.data.total} proje. <Link to="/projeler/yeni">Yeni proje</Link>
+        </p>
+      )}
+      <ul data-testid="dash-projects">
+        {items.map((p) => (
+          <li key={p.id}>
+            <Link to={`/projeler/${p.id}`}>{p.script_title ?? p.topic}</Link> —{' '}
+            {STATUS_LABELS[p.status]}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function SeriesCard() {
+  const series = useSeriesList()
+  return (
+    <Card title="Seriler" to="/seriler">
+      {series.isError && <ErrorState error={series.error} />}
+      {series.data?.length === 0 && (
+        <p>
+          Henüz seri yok. <Link to="/seriler/yeni">Seri oluştur</Link>
+        </p>
+      )}
+      <ul data-testid="dash-series">
+        {series.data?.map((s) => (
+          <li key={s.id}>
+            <Link to={`/seriler/${s.id}`}>{s.name}</Link> — {SERIES_STATUS_LABELS[s.status]}
+          </li>
+        ))}
+      </ul>
+    </Card>
+  )
+}
+
+function ServerStatus() {
   const health = useQuery({
     queryKey: ['health'],
     queryFn: () => apiFetch<{ status: string }>('/api/health'),
     retry: false,
   })
-  if (profile.isPending) return <LoadingState />
-  if (profile.data === null) return <Navigate to="/marka-profili" replace />
   const text = health.isPending
     ? 'Sunucu kontrol ediliyor…'
     : health.data?.status === 'ok'
       ? 'Sunucu çalışıyor'
       : 'Sunucuya ulaşılamadı'
   return (
-    <section>
-      <h1>Pano</h1>
-      <p>KOBİ'ler için yapay zekâ ile kısa video otomasyonu.</p>
-      <p data-testid="api-status" role="status">
-        {text}
-      </p>
-    </section>
+    <p className="field-hint" data-testid="api-status" role="status">
+      {text}
+    </p>
   )
 }

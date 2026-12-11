@@ -643,3 +643,49 @@ td.truncate {
 .scene-list li {
   margin-bottom: 0.4rem;
 }
+
+/* Pano ve bildirimler (T14.2) */
+.dashboard {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1rem;
+}
+.dashboard .card h2 {
+  margin-top: 0;
+  font-size: 1.05rem;
+}
+.dashboard .card ul {
+  margin: 0;
+  padding-left: 1.1rem;
+}
+.count-badge {
+  display: inline-block;
+  min-width: 1.3rem;
+  margin-left: 0.35rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--error, #c0392b);
+  color: #fff;
+  font-size: 0.75rem;
+  line-height: 1.3rem;
+  text-align: center;
+}
+.notification-list {
+  list-style: none;
+  padding: 0;
+}
+.notification-list li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border, #ddd);
+}
+.notification-list li.unread a {
+  font-weight: 600;
+}
+.notification-list .when {
+  color: var(--muted, #777);
+  font-size: 0.85rem;
+  min-width: 8.5rem;
+}

@@ -9,6 +9,7 @@ import { BrandProfilePage } from './pages/brand-profile/BrandProfilePage'
 import { HomePage } from './pages/home/HomePage'
 import { LoginPage } from './pages/login/LoginPage'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
+import { NotificationsPage } from './pages/notifications/NotificationsPage'
 import { PostDetailPage } from './pages/posts/PostDetailPage'
 import { PostsPage } from './pages/posts/PostsPage'
 import { NewProjectPage } from './pages/projects/NewProjectPage'
@@ -62,6 +63,7 @@ export const routes: RouteObject[] = [
           { path: 'yayinlar', element: <PostsPage /> },
           { path: 'yayinlar/:id', element: <PostDetailPage /> },
           { path: 'onay-bekleyenler', element: <ApprovalsPage /> },
+          { path: 'bildirimler', element: <NotificationsPage /> },
           { path: 'onay-bekleyenler/:id', element: <ApprovalDetailPage /> },
           { path: 'seriler', element: <SeriesListPage /> },
           { path: 'seriler/yeni', element: <SeriesFormPage /> },

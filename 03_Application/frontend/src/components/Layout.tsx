@@ -1,6 +1,7 @@
 import { NavLink, Outlet } from 'react-router'
 import { useCurrentUser, useLogout } from '../auth/session'
 import type { MenuItem } from './menus'
+import { NotificationBadge } from './NotificationBadge'
 
 export function Layout({ menu }: { menu: MenuItem[] }) {
   const me = useCurrentUser()
@@ -18,6 +19,7 @@ export function Layout({ menu }: { menu: MenuItem[] }) {
               <li key={item.to}>
                 <NavLink to={item.to} end={item.to === home}>
                   {item.label}
+                  {item.to === '/bildirimler' && <NotificationBadge />}
                 </NavLink>
               </li>
             ))}
