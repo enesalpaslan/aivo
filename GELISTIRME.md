@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 16 — Fonksiyonel olmayan gereksinimler ve sağlamlaştırma |
-| Şu anki görev | — |
+| Şu anki görev | 🧪 MT-15 |
 | Son biten görev | T16.9 Bakım yapılabilirlik (NFR-09 geçti) |
 | Sıradaki görev | 🧪 MT-15 — Uçtan uca senaryo: "Elif'in Kahvecisi" bir haftası |
-| Bekleyen manuel test | — |
+| Bekleyen manuel test | MT-15 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -254,7 +254,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T16.7 Render performansı (NFR-02).** 👤 Malik Enes Alpaslan — 6 sahneli ~60 sn video, 10 ardışık ölçüm, ≥ 9'u ≤ 120 sn. Ölçüm betiği (`tools/perf/`) + rapor `05_Dynamic_Testing/reports/`.
 - [x] **T16.8 Zamanlayıcı zamanlılığı (NFR-08).** 👤 Malik Enes Alpaslan — 20 planlı yayın ve 10 slot; ilk deneme / çalıştırma başlangıcı − hedef ≤ 2 dk (%100). Ölçüm betiği (`tools/perf/`) + rapor `05_Dynamic_Testing/reports/`.
 - [x] **T16.9 Bakım yapılabilirlik (NFR-09).** 👤 Malik Enes Alpaslan — Statement coverage ≥ %80, branch ≥ %70 (dışlananlar gerekçeli), radon CC ≤ 10 (aşanlar gerekçeli), ruff/bandit'te kritik bulgu yok. Rapor: `04_Static_Verification/Static_Analysis_Report.md`.
-- [ ] **🧪 MT-15 — Uçtan uca senaryo: "Elif'in Kahvecisi" bir haftası**
+- [ ] **🧪 MT-15 — Uçtan uca senaryo: "Elif'in Kahvecisi" bir haftası** 👤 Malik Enes Alpaslan
 
 ### Faz 17 — QA dokümanları ve v1.0 sürümü
 
