@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 16 — Fonksiyonel olmayan gereksinimler ve sağlamlaştırma |
-| Şu anki görev | — |
+| Şu anki görev | T16.2 Erişim kontrol matrisi |
 | Son biten görev | T16.1 Yeniden başlatma dayanıklılığı |
 | Sıradaki görev | T16.2 Erişim kontrol matrisi (NFR-04). |
 | Bekleyen manuel test | — |
@@ -246,7 +246,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ### Faz 16 — Fonksiyonel olmayan gereksinimler ve sağlamlaştırma
 
 - [x] **T16.1 Yeniden başlatma dayanıklılığı (NFR-06).** 👤 Malik Enes Alpaslan — Başlangıç kurtarma kancası: RENDERING → RENDER_FAILED (kotadan düşülmez), PUBLISHING → FAILED (INTERRUPTED), RUNNING seri çalıştırması → SKIPPED (INTERRUPTED) + konu başa; her biri için bildirim. Test: süreci zorla sonlandırıp yeniden başlatan entegrasyon testi + önce/sonra kayıt karşılaştırması.
-- [ ] **T16.2 Erişim kontrol matrisi (NFR-04).** FastAPI rota listesinden **otomatik üretilen** test: her korumalı uç nokta × {belirteçsiz, geçersiz, süresi dolmuş, çıkış yapılmış → 401; başka hesabın kaynağı → 404; rol uyuşmazlığı → 403}. Yeni eklenen bir uç nokta matrise girmezse test başarısız olur (kapsam %100).
+- [ ] **T16.2 Erişim kontrol matrisi (NFR-04).** 👤 Malik Enes Alpaslan — FastAPI rota listesinden **otomatik üretilen** test: her korumalı uç nokta × {belirteçsiz, geçersiz, süresi dolmuş, çıkış yapılmış → 401; başka hesabın kaynağı → 404; rol uyuşmazlığı → 403}. Yeni eklenen bir uç nokta matrise girmezse test başarısız olur (kapsam %100).
 - [ ] **T16.3 Hassas veri testleri (NFR-03).** DB'de düz metin parola/belirteç taraması = 0; tüm API yanıtlarında `password`, `password_hash`, `token` alanı yok; tam test koşusu sonrası `logs/` içinde bilinen test belirteci/parolası eşleşmesi = 0.
 - [ ] **T16.4 Girdi güvenliği ve hata dayanıklılığı (NFR-05).** En az 10 SQL enjeksiyonu yükü × metin alanları (500 ve veri sızıntısı yok), beklenmeyen hatada yanıt gövdesi temiz, her adaptör için zaman aşımı/5xx/geçersiz çıktı enjeksiyonu → tanımlı kod + uygulama yanıt vermeye devam eder.
 - [ ] **T16.5 Referans test verisi (SRS 2.6).** `tools/seed_reference.py`: 50 işletme, 1.000 proje, 100 seri, 2.000 planlı yayın (kurgusal).
