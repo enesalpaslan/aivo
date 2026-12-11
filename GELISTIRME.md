@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 9 — Elle yayın planlama |
-| Şu anki görev | — |
+| Şu anki görev | T9.5 Geriye dönük bağlantılar |
 | Son biten görev | T9.4 Yayın listeleme |
 | Sıradaki görev | T9.5 Geriye dönük bağlantılar (FR-07d, FR-04d) |
 | Bekleyen manuel test | — |
@@ -178,7 +178,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T9.2 Yayın planlama (FR-10, SRS 5.3 karar tablosu).** 👤 Malik Enes Alpaslan — `POST /api/posts`. Önce sahiplik (404), sonra C1→C7 sırasıyla; ilk sağlanmayan koşulun kodu. Açıklama verilmezse kayıtlı açıklama, o da yoksa boş (→ C7 `CAPTION_INVALID`). Testler: **R1–R8 her kural için en az bir test** + sınırlar: BR-05 14/15 dk ve 43.200/43.201 dk, saniye bileşeni ≠ 0; BR-06 59/60 dk ve hariç tutulan durumlar; BR-04 süre sınırları.
 - [x] **T9.3 İptal ve yeniden zamanlama (FR-11, BR-08).** 👤 Malik Enes Alpaslan — `POST /api/posts/{id}/cancel`, `PATCH /api/posts/{id}`. Planlanan − 5 dk sınırı (dâhil), SCHEDULED dışı → `POST_STATE_INVALID`, yeni zamanda BR-05/BR-06 (yayının kendisi hariç).
 - [x] **T9.4 Yayın listeleme (FR-13a).** 👤 Malik Enes Alpaslan — `GET /api/posts`: durum, platform, seri, planlanan zaman aralığı filtreleri, sayfa başı 20.
-- [ ] **T9.5 Geriye dönük bağlantılar.** FR-07d (`PROJECT_HAS_ACTIVE_POSTS`) ve FR-04d (hesap kaldırılınca PUBLISHING hariç aktif yayınlar CANCELLED + POST_CANCELLED_BY_SYSTEM bildirimi). Testler.
+- [ ] **T9.5 Geriye dönük bağlantılar.** 👤 Malik Enes Alpaslan — FR-07d (`PROJECT_HAS_ACTIVE_POSTS`) ve FR-04d (hesap kaldırılınca PUBLISHING hariç aktif yayınlar CANCELLED + POST_CANCELLED_BY_SYSTEM bildirimi). Testler.
 - [ ] **T9.6 Frontend: Yayın planlama ve yaklaşan yayınlar.** Proje sayfasından "Yayın planla" (hesap seçimi yalnızca hedef platformlardakiler, tarih-saat seçici İstanbul saatiyle, açıklama ön dolu), yayın listesi + filtreler, iptal / yeniden zamanla.
 - [ ] **🧪 MT-08 — Yayın planlama kuralları, iptal ve yeniden zamanlama**
 
