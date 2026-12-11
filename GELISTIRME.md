@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 14 — Bildirimler ve pano |
-| Şu anki görev | T14.1 Bildirim API'si |
-| Son biten görev | 🧪 MT-12 (Geçti) |
-| Sıradaki görev | T14.1 Bildirim API'si |
+| Şu anki görev | — |
+| Son biten görev | T14.1 Bildirim API'si |
+| Sıradaki görev | T14.2 Frontend: Bildirimler ve pano |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -74,7 +74,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - AI konu önerisi (T11.4): `topics.suggest_topics` + `POST /api/series/{id}/topics/suggest` → `{suggestions}`; seçilen öneri normal `POST /topics` ile eklenir. **Kullanıcı gözden geçirmeli: K-49.**
 - Seriler ekranı (T11.5): `src/api/series.ts`, `src/pages/series/` (liste, form, detay + `TopicQueue`). Seri detayına "çalıştırma geçmişi" (SRS 6.1) T12.6'da eklenecek. **Kullanıcı gözden geçirmeli: K-50.**
 - Slotlar (T12.1): `rules/slots.py` — `slot_on`, `slots_in`, `next_slot`, `production_time`, `due_slots(active_since, now)`, `first_production_slot`. T12.2 için Series'te aktifleştirme anı (ör. `activated_at`) tutulmalı; `due_slots`'a `active_since` = max(aktifleştirme, son kontrol) verilir. **Kullanıcı gözden geçirmeli: K-51.**
-- Seri çalıştırmaları (T12.2–T12.3): tetikleme `services/series_runs.py` (tick `series_runs`, karar tablosu `rules/series_runs.decide_run`, durdurma kancası `cancel_posts_of_series`); hat `services/series_production.py` (`SeriesProduction`: `series_production` işi + render kancası `after_render` + kurtarma `series_runs_interrupted`; `skip_run` FR-18d'nin tek noktası). Yayın durumu değişiklikleri **yalnızca** `services/post_events.set_post_status`/`apply_post_event` ile yapılır (T12.4); konu bağlantısı kanca `series_runs.link_topic`. T13.1/T13.2 (REJECTED/EXPIRED) de bu fonksiyonları kullanmalı. Test modu `POST /api/test/series/{id}/run-next` (T12.5) seriyi beklemeden üretir; yanıt şeması `RunStartedOut` (routers/testing.py) — T12.6 çalıştırma geçmişi şemasını yazarken birleştirilebilir. Onay/ret `services/posts.approve_post/reject_post` (T13.1, `APPROVAL_LEAD`); T13.2 süre dolumu aynı `APPROVAL_LEAD`'i ve `apply_post_event(APPROVAL_EXPIRED)`'i kullanmalı. Süre dolumu `services/approval_expiry.py` (T13.2). **Kullanıcı gözden geçirmeli: K-52…K-59.**
+- Seri çalıştırmaları (T12.2–T12.3): tetikleme `services/series_runs.py` (tick `series_runs`, karar tablosu `rules/series_runs.decide_run`, durdurma kancası `cancel_posts_of_series`); hat `services/series_production.py` (`SeriesProduction`: `series_production` işi + render kancası `after_render` + kurtarma `series_runs_interrupted`; `skip_run` FR-18d'nin tek noktası). Yayın durumu değişiklikleri **yalnızca** `services/post_events.set_post_status`/`apply_post_event` ile yapılır (T12.4); konu bağlantısı kanca `series_runs.link_topic`. T13.1/T13.2 (REJECTED/EXPIRED) de bu fonksiyonları kullanmalı. Test modu `POST /api/test/series/{id}/run-next` (T12.5) seriyi beklemeden üretir; yanıt şeması `RunStartedOut` (routers/testing.py) — T12.6 çalıştırma geçmişi şemasını yazarken birleştirilebilir. Onay/ret `services/posts.approve_post/reject_post` (T13.1, `APPROVAL_LEAD`); T13.2 süre dolumu aynı `APPROVAL_LEAD`'i ve `apply_post_event(APPROVAL_EXPIRED)`'i kullanmalı. Süre dolumu `services/approval_expiry.py` (T13.2). Bildirim API'si `routers/notifications.py` (T14.1; `related_kind` ile bağlantı türü). **Kullanıcı gözden geçirmeli: K-52…K-60.**
 - Proje ekranları (T5.7): `/projeler` (liste + filtre), `/projeler/yeni`, `/projeler/:id` (senaryo üret / kendi senaryom / düzenleyici). Platform azami süreleri frontend'de `api/projects.ts` `PLATFORMS` içinde kopya (yalnızca ön doğrulama; profil dosyası değişirse güncellenmeli). Sorgular artık API hatalarında yeniden denenmez (`api/retry.ts`). MT-04 ile tarayıcıda doğrulandı.
 - Demo verisi (T2.6): mantık `app/seed.py` (`seed_demo`, `DemoSettings` ← `DEMO_*`), betik `tools/seed_demo.py`. Tekrar çalıştırmak hesapları sıfırlar (kilit, askı, parola). Yeni fazlarda (marka profili, projeler…) `seed_demo`'ya eklenir.
 - MT yürütme ipucu: geçici veritabanıyla çalışmak için backend (8000) ve vite (5173) elle, `DATABASE_URL` + `DEMO_*` (`.env.example`'dan) dışa aktarılarak başlatılır; önce `alembic upgrade head` ve `tools/seed_demo.py`. Chrome'da aynı adreste önceki testten belirteç kalabilir (D-001 bu yüzden bulundu).
@@ -232,7 +232,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ### Faz 14 — Bildirimler ve pano
 
-- [ ] **T14.1 Bildirim API'si (FR-13b, c).** 👤 Malik Enes Alpaslan — `GET /api/notifications` (liste + okunmamış sayısı), `POST /api/notifications/{id}/read`. Dokuz bildirim tipinin hepsinin ilgili olaydan sonra ≤ 1 dk içinde oluştuğunu doğrulayan testler (her tip için bir test).
+- [x] **T14.1 Bildirim API'si (FR-13b, c).** 👤 Malik Enes Alpaslan — `GET /api/notifications` (liste + okunmamış sayısı), `POST /api/notifications/{id}/read`. Dokuz bildirim tipinin hepsinin ilgili olaydan sonra ≤ 1 dk içinde oluştuğunu doğrulayan testler (her tip için bir test).
 - [ ] **T14.2 Frontend: Bildirimler ve pano.** Üst çubukta okunmamış sayısı rozeti, bildirim listesi (ilgili kayda bağlantı, okundu işaretleme). Pano (SRS 6.1): projeler, seriler, onay bekleyen videolar, yaklaşan yayınlar, kota.
 - [ ] **🧪 MT-13 — Bildirimler ve pano**
 
