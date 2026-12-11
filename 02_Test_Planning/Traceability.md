@@ -1,0 +1,3164 @@
+# İzlenebilirlik Matrisi (SRS v1.1 → testler)
+
+- **Üretildi:** 11.12.2026 21:29 · `tools/traceability/traceability.py` (elle düzenlemeyin; yeniden üretin)
+- **Gereksinim:** 46 (19 FR, 9 NFR, 18 BR) · **karşılanan:** 45 · **otomatik testi olan:** 44 · **bekleyen:** 1 · **kalan test:** 0 · **testi olmayan:** 0
+- **Testler:** backend 1998 (pytest, `@pytest.mark.req`), arayüz 235 (Vitest, `describe` adlarındaki kimlikler); tarayıcı kabul testleri `06_Validation/MANUAL_TESTS.md`; ölçümler `05_Dynamic_Testing/reports/`, `04_Static_Verification/`.
+
+Doğrulama yöntemi (SRS 7): T = test, I = inceleme, A = analiz. "Sonuç" sütunu: otomatik testlerin hepsi geçtiyse ve/veya MT/ölçüm kanıtı varsa **Karşılandı**.
+
+## Özet
+
+| ID | Ad | Öncelik | Yöntem | Backend testi | Arayüz testi | Tarayıcı kabul (MT) | Ek kanıt | Sonuç |
+|---|---|---|---|---|---|---|---|---|
+| FR-01 | Kullanıcı kaydı | Must | T | 37/37 | 5/5 | MT-02 | — | Karşılandı |
+| FR-02 | Giriş, çıkış, kilitleme | Must | T | 149/149 | 5/5 | MT-02 | — | Karşılandı |
+| FR-03 | Rol tabanlı yetkilendirme | Must | T | 101/101 | 6/6 | MT-14 | — | Karşılandı |
+| FR-04 | Sosyal hesap bağlama/kaldırma | Must | T | 102/102 | 7/7 | MT-07 | — | Karşılandı |
+| FR-05 | Proje oluşturma | Must | T | 34/34 | 6/6 | MT-04 | — | Karşılandı |
+| FR-06 | Senaryo üretimi / girişi | Must | T | 140/140 | 11/11 | MT-04 | — | Karşılandı |
+| FR-07 | Senaryo düzenleme | Must | T | 73/73 | 11/11 | MT-04 | — | Karşılandı |
+| FR-08 | Video render | Must | T | 82/82 | 9/9 | MT-05 | — | Karşılandı |
+| FR-09 | Açıklama ve hashtag | Should | T | 36/36 | 10/10 | MT-06 | — | Karşılandı |
+| FR-10 | Elle yayın planlama | Must | T | 93/93 | 10/10 | MT-08 | — | Karşılandı |
+| FR-11 | İptal / yeniden zamanlama | Must | T | 126/126 | 7/7 | MT-08 | — | Karşılandı |
+| FR-12 | Otomatik yayınlama | Must | T | 74/74 | 0/0 | MT-09 | — | Karşılandı |
+| FR-13 | Durum takibi ve bildirim | Should | T | 78/78 | 0/0 | MT-13 | — | Karşılandı |
+| FR-14 | Sistem yöneticisi kullanıcı yönetimi | Must | T | 26/26 | 5/5 | MT-14 | — | Karşılandı |
+| FR-15 | Marka profili | Must | T | 15/15 | 0/0 | MT-03 | — | Karşılandı |
+| FR-16 | Seri oluşturma ve yönetimi | Must | T | 116/116 | 2/2 | MT-10, MT-15 | — | Karşılandı |
+| FR-17 | Konu kuyruğu ve AI konu önerisi | Must | T | 53/53 | 0/0 | MT-10 | — | Karşılandı |
+| FR-18 | Otomatik seri üretimi | Must | T | 78/78 | 0/0 | MT-11, MT-15 | — | Karşılandı |
+| FR-19 | Video onayı | Must | T | 142/142 | 0/0 | MT-12, MT-15 | — | Karşılandı |
+| NFR-01 | API yanıt süresi | Must | T | 6/6 | 0/0 | — | Yük testi: `05_Dynamic_Testing/reports/NFR-01_yuk_testi.md` | Karşılandı |
+| NFR-02 | Render süresi | Should | T | 0/0 | 0/0 | — | Render ölçümü: `05_Dynamic_Testing/reports/NFR-02_render_suresi.md` | Karşılandı |
+| NFR-03 | Hassas veri koruması | Must | T, I | 79/79 | 0/0 | MT-07 | — | Karşılandı |
+| NFR-04 | Erişim kontrolü | Must | T | 341/341 | 0/0 | — | — | Karşılandı |
+| NFR-05 | Girdi doğrulama ve hata yönetimi | Must | T | 124/124 | 0/0 | — | — | Karşılandı |
+| NFR-06 | Kalıcılık ve yeniden başlatma | Must | T | 30/30 | 0/0 | MT-15 | — | Karşılandı |
+| NFR-07 | Kullanılabilirlik | Should | T | 0/0 | 0/0 | — | Kullanılabilirlik testi gerçek kullanıcılarla yapılacak (T17.4–T17.5, `06_Validation/Usability_Test.md`) | Bekliyor |
+| NFR-08 | Zamanlayıcı zamanlılığı | Must | T | 7/7 | 0/0 | — | Zamanlayıcı ölçümü: `05_Dynamic_Testing/reports/NFR-08_zamanlayici.md` | Karşılandı |
+| NFR-09 | Bakım yapılabilirlik | Should | A | 5/5 | 0/0 | — | Statik analiz raporu: `04_Static_Verification/Static_Analysis_Report.md` | Karşılandı |
+| BR-01 | Konu metni, baştaki ve sondaki boşluklar kırpıldıktan sonra en az 10, … | — | T | 18/18 | 18/18 | MT-04 | — | Karşılandı |
+| BR-02 | Hedef süre tamsayı saniyedir; 15 ≤ süre ≤ hedef platformların azami sü… | — | T | 59/59 | 20/20 | MT-04 | — | Karşılandı |
+| BR-03 | Aylık render kotası Free planda 10, Pro planda 100'dür. Kullanım = içi… | — | T | 31/31 | 9/9 | MT-05 | — | Karşılandı |
+| BR-04 | Yayınlanacak videonun gerçek süresi, hedef sosyal hesabın platform pro… | — | T | 30/30 | 0/0 | MT-08 | — | Karşılandı |
+| BR-05 | Yayın zamanı, sunucu zamanına göre en erken 15 dakika, en geç 30 gün (… | — | T | 10/10 | 0/0 | MT-08 | — | Karşılandı |
+| BR-06 | Aynı sosyal hesaptaki iki yayının planlanan zamanları arasında en az 6… | — | T | 33/33 | 0/0 | MT-08 | — | Karşılandı |
+| BR-07 | Açıklama en az 1 karakter olmalıdır. Hashtag sayısı 0–30; her hashtag … | — | T | 83/83 | 5/5 | MT-06 | — | Karşılandı |
+| BR-08 | Yalnızca SCHEDULED durumundaki yayın; sunucu zamanı ≤ planlanan zaman … | — | T | 15/15 | 0/0 | MT-08 | — | Karşılandı |
+| BR-09 | Geçici hata: 60 sn içinde yanıt alınamaması, HTTP 5xx veya HTTP 429. K… | — | T | 40/40 | 0/0 | MT-09 | — | Karşılandı |
+| BR-10 | Var olan bir hesapta ardışık 5 başarısız girişte hesap, 5. başarısız d… | — | T | 9/9 | 5/5 | MT-02 | — | Karşılandı |
+| BR-11 | Parola 8–64 karakter olmalı; en az bir büyük harf, bir küçük harf ve b… | — | T | 23/23 | 14/14 | MT-02 | — | Karşılandı |
+| BR-12 | Marka profili: işletme adı 2–80 karakter; hedef kitle 10–300 karakter;… | — | T | 36/36 | 24/24 | MT-03 | — | Karşılandı |
+| BR-13 | Senaryo başlığı, sahne anlatımları ve yayın metni, marka profilindeki … | — | T | 64/64 | 1/1 | MT-04, MT-06 | — | Karşılandı |
+| BR-14 | Seri takvimi haftanın en az 1 gününü ve tek bir paylaşım saatini (SS:D… | — | T | 29/29 | 2/2 | MT-10 | — | Karşılandı |
+| BR-15 | Konu metni BR-01'e uyar. Bir serinin kuyruğunda (QUEUED) en fazla 100 … | — | T | 34/34 | 2/2 | MT-10 | — | Karşılandı |
+| BR-16 | Bir slot için seri çalıştırması, slot zamanından 24 saat önce başlar (… | — | T | 18/18 | 0/0 | MT-11 | — | Karşılandı |
+| BR-17 | PENDING_APPROVAL durumundaki yayın, en geç planlanan zamandan 60 dakik… | — | T | 35/35 | 0/0 | MT-12 | — | Karşılandı |
+| BR-18 | Seçilen sesin dili (TR_*, EN_*) proje veya serinin diliyle aynı olmalı… | — | T | 19/19 | 20/20 | MT-04 | — | Karşılandı |
+
+## Dikkat
+
+- Bekleyen: NFR-07 — Kullanılabilirlik testi gerçek kullanıcılarla yapılacak (T17.4–T17.5, `06_Validation/Usability_Test.md`)
+
+## SRS gereksinim kimliği dışındaki etiketler
+
+Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı sayım:
+
+| Etiket | Test sayısı |
+|---|---|
+| C-01 | 92 |
+| C-02 | 13 |
+| C-04 | 28 |
+| C-05 | 14 |
+| C-06 | 10 |
+| C-07 | 34 |
+
+## Gereksinim başına testler
+
+### FR-01 — Kullanıcı kaydı
+
+- `tests/api/test_auth_register.py::test_register_creates_business_free_active` — ✓
+- `tests/api/test_auth_register.py::test_register_cannot_choose_role_or_plan` — ✓
+- `tests/api/test_auth_register.py::test_duplicate_email_case_insensitive[elif@kahveci.test]` — ✓
+- `tests/api/test_auth_register.py::test_duplicate_email_case_insensitive[ELIF@KAHVECI.TEST]` — ✓
+- `tests/api/test_auth_register.py::test_duplicate_email_case_insensitive[ Elif@kahveci.test ]` — ✓
+- `tests/api/test_auth_register.py::test_email_format_and_length[email0-201]` — ✓
+- `tests/api/test_auth_register.py::test_email_format_and_length[email1-400]` — ✓
+- `tests/api/test_auth_register.py::test_email_format_and_length[elifkahveci.test-400]` — ✓
+- `tests/api/test_auth_register.py::test_email_format_and_length[-400]` — ✓
+- `tests/api/test_auth_register.py::test_all_invalid_fields_reported_together` — ✓
+- `tests/api/test_auth_register.py::test_missing_or_wrong_type_fields[payload0-fields0]` — ✓
+- `tests/api/test_auth_register.py::test_missing_or_wrong_type_fields[payload1-fields1]` — ✓
+- `tests/api/test_auth_register.py::test_missing_or_wrong_type_fields[payload2-fields2]` — ✓
+- `tests/unit/test_cli.py::test_create_admin_command_validation[admin@aivo.test-zayif-Parola]` — ✓
+- `tests/unit/test_cli.py::test_create_admin_command_validation[gecersiz-GucluParola1-E-posta]` — ✓
+- `tests/unit/test_cli.py::test_create_admin_command_duplicate` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[elif@kahveci.test-True]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[a.b+c@alt.alan.com-True]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[elifkahveci.test-False]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[elif@kahveci-False]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[@kahveci.test-False]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[elif@.test-False]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[elif @kahveci.test-False]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[elif@@kahveci.test-False]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[-False]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[email9-True]` — ✓
+- `tests/unit/test_rules_account.py::test_email_format_fr_01a[email10-False]` — ✓
+- `tests/unit/test_rules_account.py::test_email_boundaries_have_expected_length` — ✓
+- `tests/unit/test_rules_account.py::test_normalize_email_is_case_insensitive[Elif@Kahveci.TEST-elif@kahveci.test]` — ✓
+- `tests/unit/test_rules_account.py::test_normalize_email_is_case_insensitive[  elif@kahveci.test -elif@kahveci.test]` — ✓
+- `tests/unit/test_seed.py::test_seed_creates_admin_and_business` — ✓
+- `tests/unit/test_seed.py::test_demo_settings_read_environment` — ✓
+- `tests/unit/test_users.py::test_duplicate_email_is_case_insensitive` — ✓
+- `tests/unit/test_users.py::test_invalid_email_is_rejected` — ✓
+- `tests/unit/test_users.py::test_email_is_unique_in_database` — ✓
+- `tests/unit/test_users.py::test_create_business_user` — ✓
+- `tests/unit/test_users.py::test_concurrent_duplicate_maps_to_email_already_exists` — ✓
+- arayüz: kayıt (FR-01, BR-11) › zayıf parola sunucuya gitmeden alanın yanında hata verir — ✓
+- arayüz: kayıt (FR-01, BR-11) › geçersiz e-posta alanın yanında hata verir — ✓
+- arayüz: kayıt (FR-01, BR-11) › başarılı kayıttan sonra giriş yapılır ve panoya gidilir — ✓
+- arayüz: kayıt (FR-01, BR-11) › kayıtlı e-posta sunucu hatası e-posta alanının yanında — ✓
+- arayüz: kayıt (FR-01, BR-11) › sunucuya ulaşılamazsa genel hata — ✓
+
+### FR-02 — Giriş, çıkış, kilitleme
+
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/series/{series_id}/topics/{topic_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/series/{series_id}/topics/{topic_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/series/{series_id}/topics/{topic_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/social-accounts/{account_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/social-accounts/{account_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/social-accounts/{account_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/admin/users-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/admin/users-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/admin/users-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/auth/me-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/auth/me-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/auth/me-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/brand-profile-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/brand-profile-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/brand-profile-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/me/quota-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/me/quota-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/me/quota-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/notifications-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/notifications-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/notifications-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts/{post_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts/{post_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts/{post_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/runs-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/runs-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/runs-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/topics-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/topics-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/topics-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/posts/{post_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/posts/{post_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/posts/{post_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}/topics/{topic_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}/topics/{topic_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}/topics/{topic_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/auth/logout-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/auth/logout-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/auth/logout-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/notifications/{notification_id}/read-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/notifications/{notification_id}/read-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/notifications/{notification_id}/read-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/approve-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/approve-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/approve-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/cancel-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/cancel-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/cancel-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/reject-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/reject-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/reject-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/captions/generate-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/captions/generate-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/captions/generate-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/render-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/render-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/render-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script/manual-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script/manual-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script/manual-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/activate-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/activate-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/activate-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/pause-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/pause-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/pause-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/stop-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/stop-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/stop-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics/suggest-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics/suggest-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics/suggest-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/captions/{platform}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/captions/{platform}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/captions/{platform}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/script-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/script-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/script-logged_out]` — ✓
+- `tests/api/test_auth_login.py::test_login_returns_token_and_user` — ✓
+- `tests/api/test_auth_login.py::test_wrong_password_and_unknown_email_same_response` — ✓
+- `tests/api/test_auth_login.py::test_missing_fields` — ✓
+- `tests/api/test_auth_login.py::test_logout_invalidates_token` — ✓
+- `tests/api/test_auth_login.py::test_logout_requires_valid_token[headers0]` — ✓
+- `tests/api/test_auth_login.py::test_logout_requires_valid_token[headers1]` — ✓
+- `tests/api/test_auth_login.py::test_logout_requires_valid_token[headers2]` — ✓
+- `tests/api/test_auth_login.py::test_logout_requires_valid_token[headers3]` — ✓
+- `tests/api/test_authorization.py::test_expired_token_is_401` — ✓
+- `tests/api/test_authorization.py::test_logged_out_token_is_401` — ✓
+- `tests/api/test_authorization.py::test_me_returns_current_user[elif@kahveci.test]` — ✓
+- `tests/api/test_authorization.py::test_me_returns_current_user[admin@aivo.test]` — ✓
+- `tests/unit/test_auth_service.py::test_constants_match_srs` — ✓
+- `tests/unit/test_auth_service.py::test_login_success_creates_60_minute_session` — ✓
+- `tests/unit/test_auth_service.py::test_unknown_email_and_wrong_password_look_the_same` — ✓
+- `tests/unit/test_auth_service.py::test_suspended_user_with_correct_password` — ✓
+- `tests/unit/test_auth_service.py::test_session_valid_until_59_minutes_and_invalid_at_60` — ✓
+- `tests/unit/test_auth_service.py::test_logout_revokes_only_that_session` — ✓
+- `tests/unit/test_auth_service.py::test_unknown_token_is_not_a_session[]` — ✓
+- `tests/unit/test_auth_service.py::test_unknown_token_is_not_a_session[uydurma-belirtec]` — ✓
+- arayüz: giriş (FR-02, BR-10) › BUSINESS girişte panoya, belirteç saklanır — ✓
+- arayüz: giriş (FR-02, BR-10) › ADMIN girişte yönetime gider — ✓
+- arayüz: giriş (FR-02, BR-10) › hatalı bilgide genel hata mesajı — ✓
+- arayüz: giriş (FR-02, BR-10) › kilitte 15 dakika bilgisi verilir — ✓
+- arayüz: giriş (FR-02, BR-10) › eksik alan sunucu hatası alanın yanında gösterilir — ✓
+
+### FR-03 — Rol tabanlı yetkilendirme
+
+- `tests/api/test_access_matrix.py::test_every_route_is_classified` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[DELETE-/api/series/{series_id}/topics/{topic_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[DELETE-/api/series/{series_id}/topics/{topic_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[DELETE-/api/social-accounts/{account_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[DELETE-/api/social-accounts/{account_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/admin/users-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/admin/users-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/auth/me-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/auth/me-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/brand-profile-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/brand-profile-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/me/quota-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/me/quota-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/notifications-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/notifications-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/posts-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/posts-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/posts/{post_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/posts/{post_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/video-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/video-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}/runs-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}/runs-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}/topics-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}/topics-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts/callback-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts/callback-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/admin/users/{user_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/admin/users/{user_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/posts/{post_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/posts/{post_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/series/{series_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/series/{series_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/series/{series_id}/topics/{topic_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/series/{series_id}/topics/{topic_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/auth/logout-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/auth/logout-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/notifications/{notification_id}/read-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/notifications/{notification_id}/read-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/approve-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/approve-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/cancel-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/cancel-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/reject-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/reject-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/captions/generate-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/captions/generate-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/render-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/render-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/script-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/script-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/script/manual-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/script/manual-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/activate-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/activate-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/pause-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/pause-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/stop-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/stop-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics/suggest-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics/suggest-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/social-accounts/connect-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/social-accounts/connect-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/brand-profile-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/brand-profile-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/captions/{platform}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/captions/{platform}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/script-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/script-ADMIN]` — ✓
+- `tests/api/test_authorization.py::test_business_reaches_business_endpoint` — ✓
+- `tests/api/test_authorization.py::test_admin_reaches_admin_endpoint` — ✓
+- `tests/api/test_authorization.py::test_role_mismatch_is_403[elif@kahveci.test-/api/_probe/admin]` — ✓
+- `tests/api/test_authorization.py::test_role_mismatch_is_403[admin@aivo.test-/api/_probe/business]` — ✓
+- `tests/api/test_brand_profile_required.py::test_auth_checks_come_first[ADMIN-403-FORBIDDEN]` — ✓
+- `tests/api/test_brand_profile_required.py::test_auth_checks_come_first[None-401-UNAUTHENTICATED]` — ✓
+- `tests/api/test_run_next_api.py::test_access` — ✓
+- `tests/api/test_test_mode.py::test_business_forbidden_and_anonymous_401[GET-/api/test/clock]` — ✓
+- `tests/api/test_test_mode.py::test_business_forbidden_and_anonymous_401[POST-/api/test/clock/advance]` — ✓
+- `tests/api/test_test_mode.py::test_business_forbidden_and_anonymous_401[POST-/api/test/faults/publish]` — ✓
+- `tests/unit/test_cli.py::test_create_admin_command_success` — ✓
+- `tests/unit/test_cli.py::test_create_admin_command_password_mismatch` — ✓
+- `tests/unit/test_seed.py::test_seed_creates_admin_and_business` — ✓
+- `tests/unit/test_users.py::test_create_admin` — ✓
+- arayüz: korumalı rotalar (FR-03) › giriş yapmamış kullanıcı panodan girişe yönlenir — ✓
+- arayüz: korumalı rotalar (FR-03) › ADMIN içerik sayfasını açarsa yönetime yönlenir, içerik menüsü görünmez — ✓
+- arayüz: korumalı rotalar (FR-03) › BUSINESS yönetim sayfasını açarsa panoya yönlenir — ✓
+- arayüz: korumalı rotalar (FR-03) › süresi dolmuş belirteç (401) girişe döndürür ve belirteci siler — ✓
+- arayüz: korumalı rotalar (FR-03) › askıdaki hesabın belirteci hata mesajı gösterir ve silinir — ✓
+- arayüz: korumalı rotalar (FR-03) › giriş yapmış kullanıcı giriş sayfasını açarsa kendi ana sayfasına gider — ✓
+
+### FR-04 — Sosyal hesap bağlama/kaldırma
+
+- `tests/api/test_posts_api.py::test_removing_account_cancels_its_posts` — ✓
+- `tests/api/test_sandbox_oauth.py::test_consent_page_shows_platform_and_buttons` — ✓
+- `tests/api/test_sandbox_oauth.py::test_consent_page_escapes_input` — ✓
+- `tests/api/test_sandbox_oauth.py::test_allow_redirects_with_code_and_state` — ✓
+- `tests/api/test_sandbox_oauth.py::test_deny_redirects_with_error` — ✓
+- `tests/api/test_sandbox_oauth.py::test_redirect_keeps_existing_query` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-https://evil.test/cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-//evil.test/cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-/\\evil.test]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-https://evil.test/cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-//evil.test/cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-/\\evil.test]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_invalid_handle_rejected[B\xfcy\xfck]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_invalid_handle_rejected[a b]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_invalid_handle_rejected[]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_bad_parameters[change0]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_bad_parameters[change1]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_bad_parameters[change2]` — ✓
+- `tests/api/test_series_states_api.py::test_account_not_available[expired]` — ✓
+- `tests/api/test_series_states_api.py::test_account_not_available[removed]` — ✓
+- `tests/api/test_series_states_api.py::test_removing_account_pauses_active_series_with_reason` — ✓
+- `tests/api/test_social_accounts_api.py::test_connect_and_list_without_token` — ✓
+- `tests/api/test_social_accounts_api.py::test_list_only_own_accounts_newest_first_and_expired` — ✓
+- `tests/api/test_social_accounts_api.py::test_already_connected` — ✓
+- `tests/api/test_social_accounts_api.py::test_reconnect_expired` — ✓
+- `tests/api/test_social_accounts_api.py::test_state_mismatch` — ✓
+- `tests/api/test_social_accounts_api.py::test_callback_requires_code_and_state` — ✓
+- `tests/api/test_social_accounts_api.py::test_connect_validates_platform` — ✓
+- `tests/api/test_social_accounts_api.py::test_delete_own_account` — ✓
+- `tests/api/test_social_accounts_api.py::test_delete_other_users_account_is_404` — ✓
+- `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /api/social-accounts/callback?code=SirLi-Deger_9f8e7d&state=s1 HTTP/1.1" 200]` — ✓
+- `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /api/social-accounts/callback?state=s1&code=SirLi-Deger_9f8e7d HTTP/1.1" 409]` — ✓
+- `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /sosyal-hesaplar/geri-donus?code=c1&state=SirLi-Deger_9f8e7d HTTP/1.1" 200]` — ✓
+- `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /api/sandbox/oauth/authorize?platform=TIKTOK&state=SirLi-Deger_9f8e7d HTTP/1.1"]` — ✓
+- `tests/unit/test_post_backlinks.py::test_removal_cancels_active_posts_except_publishing` — ✓
+- `tests/unit/test_post_backlinks.py::test_removal_without_posts_creates_no_notification` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_without_account_is_not_available` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair0-EXPIRED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair1-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair2-REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair3-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair4-FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair5-RETRY_WAIT]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair6-PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair7-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair8-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair9-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair10-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair11-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair12-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_publishing_cannot_be_cancelled` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[RETRY_WAIT]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[EXPIRED]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[expired]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[removed]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[bad_token]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[no_video]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_authorize_url_points_to_consent_page` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_exchange_code_returns_account[YOUTUBE_SHORTS]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_exchange_code_returns_account[TIKTOK]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_exchange_code_returns_account[INSTAGRAM_REELS]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_same_handle_same_account_new_token` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_codes_rejected[]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_codes_rejected[abc]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_codes_rejected[sbx.!!!]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_codes_rejected[sbx.e30]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_codes_rejected[sbx.eyJwIjoiWCIsImgiOiJhIn0]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_codes_rejected[sbx.eyJwIjoiVElLVE9LIiwiaCI6IkJcdTAwZmN5XHUwMGZjayBIYXJmIn0]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_codes_rejected[sbx.eyJwIjoiWU9VVFVCRV9TSE9SVFMiLCJoIjoia2FmZSJ9]` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_code_round_trip` — ✓
+- `tests/unit/test_social_accounts.py::test_status_derived_from_expiry[offset0-ACTIVE]` — ✓
+- `tests/unit/test_social_accounts.py::test_status_derived_from_expiry[offset1-ACTIVE]` — ✓
+- `tests/unit/test_social_accounts.py::test_status_derived_from_expiry[offset2-EXPIRED]` — ✓
+- `tests/unit/test_social_accounts.py::test_new_account_stored_encrypted` — ✓
+- `tests/unit/test_social_accounts.py::test_active_account_cannot_be_connected_again_by_same_user` — ✓
+- `tests/unit/test_social_accounts.py::test_active_account_of_other_user_rejected` — ✓
+- `tests/unit/test_social_accounts.py::test_expired_account_of_other_user_rejected` — ✓
+- `tests/unit/test_social_accounts.py::test_expired_account_of_same_user_reconnected` — ✓
+- `tests/unit/test_social_accounts.py::test_same_handle_on_other_platform_is_another_account` — ✓
+- `tests/unit/test_social_accounts.py::test_begin_connect_stores_only_state_hash` — ✓
+- `tests/unit/test_social_accounts.py::test_complete_connect_happy_path_consumes_state` — ✓
+- `tests/unit/test_social_accounts.py::test_state_mismatch_creates_nothing[unknown]` — ✓
+- `tests/unit/test_social_accounts.py::test_state_mismatch_creates_nothing[other_user]` — ✓
+- `tests/unit/test_social_accounts.py::test_state_mismatch_creates_nothing[expired]` — ✓
+- `tests/unit/test_social_accounts.py::test_state_valid_at_ttl_boundary` — ✓
+- `tests/unit/test_social_accounts.py::test_invalid_code_is_validation_error` — ✓
+- `tests/unit/test_social_accounts.py::test_platform_unreachable_is_internal_error` — ✓
+- `tests/unit/test_social_accounts.py::test_old_states_of_user_are_pruned` — ✓
+- `tests/unit/test_social_accounts.py::test_remove_runs_hooks_before_delete` — ✓
+- `tests/unit/test_social_accounts.py::test_removed_account_can_be_connected_again` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_account_removal_cancel_requeues_topic` — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › bağlı hesapları durumuyla listeler; belirteç gösterilmez (AC-03.1) — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › hesap yoksa boş durum gösterir — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › "Bağla" bağlamayı başlatır ve izin sayfasına gider — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › kaldırma uygulama içi onay ister; vazgeçince istek gitmez — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › Escape onay penceresini kapatır — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › onaylanınca hesap listeden kalkar (AC-03.4) — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › kaldırma hatası pencerede gösterilir — ✓
+
+### FR-05 — Proje oluşturma
+
+- `tests/api/test_projects_create.py::test_valid_request_creates_draft` — ✓
+- `tests/api/test_projects_create.py::test_without_brand_profile_409` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override0-topic]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override1-target_platforms]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override2-target_platforms]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override3-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override4-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override5-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override6-voice]` — ✓
+- `tests/api/test_projects_create.py::test_non_object_body_is_validation_error` — ✓
+- `tests/unit/test_project_model.py::test_project_round_trip` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[DRAFT-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-RENDER_STARTED-RENDERING]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERING-RENDER_SUCCEEDED-RENDERED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERING-RENDER_FAILED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDER_FAILED-RENDER_STARTED-RENDERING]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDER_FAILED-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERED-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_table_matches_diagram_exactly` — ✓
+- `tests/unit/test_rules_project.py::test_valid_input_has_no_errors` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[platforms0-False]` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[platforms1-True]` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[platforms2-True]` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[platforms3-False]` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[platforms4-False]` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[platforms5-False]` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[TIKTOK-False]` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[None-False]` — ✓
+- `tests/unit/test_rules_project.py::test_platforms[platforms8-False]` — ✓
+- `tests/unit/test_rules_project.py::test_enum_fields[language-DE]` — ✓
+- `tests/unit/test_rules_project.py::test_enum_fields[visual_style-ANIME]` — ✓
+- `tests/unit/test_rules_project.py::test_all_errors_returned_together` — ✓
+- arayüz: proje oluşturma (FR-05, MT-04/1–2) › dil EN iken yalnızca İngilizce sesler listelenir ve TR sesi temizlenir — ✓
+- arayüz: proje oluşturma (FR-05, MT-04/1–2) › hatalı alanlar istek gönderilmeden işaretlenir; süre sınırı platformdan gelir — ✓
+- arayüz: proje oluşturma (FR-05, MT-04/1–2) › platform seçilmezse hata gösterilir — ✓
+- arayüz: proje oluşturma (FR-05, MT-04/1–2) › geçerli form gönderilir ve proje sayfasına gidilir — ✓
+- arayüz: proje oluşturma (FR-05, MT-04/1–2) › sunucu alan hatası alanın yanında, genel hata kutuda gösterilir — ✓
+- arayüz: proje oluşturma (FR-05, MT-04/1–2) › marka profili yoksa profil ekranına yönlenir — ✓
+
+### FR-06 — Senaryo üretimi / girişi
+
+- `tests/api/test_projects_manual_script.py::test_four_paragraphs_become_four_scenes` — ✓
+- `tests/api/test_projects_manual_script.py::test_two_paragraphs_rejected_and_project_unchanged` — ✓
+- `tests/api/test_projects_manual_script.py::test_replaces_previous_script_in_script_ready` — ✓
+- `tests/api/test_projects_manual_script.py::test_wrong_state[RENDERING]` — ✓
+- `tests/api/test_projects_manual_script.py::test_wrong_state[RENDERED]` — ✓
+- `tests/api/test_projects_manual_script.py::test_wrong_state[RENDER_FAILED]` — ✓
+- `tests/api/test_projects_script.py::test_generate_script` — ✓
+- `tests/api/test_projects_script.py::test_faults_leave_project_draft[timeout-503-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/api/test_projects_script.py::test_faults_leave_project_draft[server_error-503-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/api/test_projects_script.py::test_faults_leave_project_draft[invalid_output-502-AI_INVALID_OUTPUT]` — ✓
+- `tests/api/test_projects_script.py::test_faults_leave_project_draft[banned_word-502-AI_INVALID_OUTPUT]` — ✓
+- `tests/unit/test_adapter_guard.py::test_timeout_constants` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_error_mapping[exc0-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_error_mapping[exc1-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_error_mapping[exc2-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_error_mapping[exc3-AI_INVALID_OUTPUT]` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_slow_call_times_out` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_success_returns_result` — ✓
+- `tests/unit/test_manual_script.py::test_blank_lines_split_paragraphs` — ✓
+- `tests/unit/test_manual_script.py::test_leading_and_trailing_blank_lines_ignored` — ✓
+- `tests/unit/test_manual_script.py::test_windows_line_endings` — ✓
+- `tests/unit/test_manual_script.py::test_visual_is_first_200_chars` — ✓
+- `tests/unit/test_manual_script.py::test_valid_manual_script` — ✓
+- `tests/unit/test_manual_script.py::test_text_length_boundaries[49-False]` — ✓
+- `tests/unit/test_manual_script.py::test_text_length_boundaries[50-True]` — ✓
+- `tests/unit/test_manual_script.py::test_text_length_boundaries[1600-True]` — ✓
+- `tests/unit/test_manual_script.py::test_text_length_boundaries[1601-False]` — ✓
+- `tests/unit/test_manual_script.py::test_text_length_measured_after_trim` — ✓
+- `tests/unit/test_manual_script.py::test_paragraph_count[2-False]` — ✓
+- `tests/unit/test_manual_script.py::test_paragraph_count[3-True]` — ✓
+- `tests/unit/test_manual_script.py::test_paragraph_count[8-True]` — ✓
+- `tests/unit/test_manual_script.py::test_paragraph_count[9-False]` — ✓
+- `tests/unit/test_manual_script.py::test_paragraph_length[300-True]` — ✓
+- `tests/unit/test_manual_script.py::test_paragraph_length[301-False]` — ✓
+- `tests/unit/test_manual_script.py::test_title_length[0-False]` — ✓
+- `tests/unit/test_manual_script.py::test_title_length[1-True]` — ✓
+- `tests/unit/test_manual_script.py::test_title_length[100-True]` — ✓
+- `tests/unit/test_manual_script.py::test_title_length[101-False]` — ✓
+- `tests/unit/test_manual_script.py::test_non_text_fields` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_is_deterministic` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_depends_on_input[change0]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_depends_on_input[change1]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_depends_on_input[change2]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_depends_on_input[change3]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[15-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[15-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[16-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[16-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[30-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[30-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[45-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[45-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[60-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[60-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[61-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[61-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[89-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[89-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[90-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[90-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[120-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[120-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[179-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[179-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[180-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[180-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_scene_count_follows_target[15-3]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_scene_count_follows_target[30-3]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_scene_count_follows_target[45-4]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_scene_count_follows_target[60-6]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_scene_count_follows_target[90-8]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_scene_count_follows_target[180-8]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_title_from_topic_truncated` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_english_scene_label` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_all_text_mocks_raise_injected_errors[timeout-AdapterTimeout]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_all_text_mocks_raise_injected_errors[server_error-AdapterUnavailable]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_invalid_output_faults` — ✓
+- `tests/unit/test_project_model.py::test_scenes_ordered_by_position` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[DRAFT-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-RENDER_STARTED-RENDERING]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERING-RENDER_SUCCEEDED-RENDERED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERING-RENDER_FAILED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDER_FAILED-RENDER_STARTED-RENDERING]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDER_FAILED-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERED-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_table_matches_diagram_exactly` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[SCRIPT_READY-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[SCRIPT_READY-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[DRAFT-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[DRAFT-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERED-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-RENDER_STARTED]` — ✓
+- `tests/unit/test_rules_script.py::test_title_length[0-False]` — ✓
+- `tests/unit/test_rules_script.py::test_title_length[1-True]` — ✓
+- `tests/unit/test_rules_script.py::test_title_length[100-True]` — ✓
+- `tests/unit/test_rules_script.py::test_title_length[101-False]` — ✓
+- `tests/unit/test_rules_script.py::test_scene_count[2-False]` — ✓
+- `tests/unit/test_rules_script.py::test_scene_count[3-True]` — ✓
+- `tests/unit/test_rules_script.py::test_scene_count[8-True]` — ✓
+- `tests/unit/test_rules_script.py::test_scene_count[9-False]` — ✓
+- `tests/unit/test_rules_script.py::test_narration_length[0-False]` — ✓
+- `tests/unit/test_rules_script.py::test_narration_length[1-True]` — ✓
+- `tests/unit/test_rules_script.py::test_narration_length[300-True]` — ✓
+- `tests/unit/test_rules_script.py::test_narration_length[301-False]` — ✓
+- `tests/unit/test_rules_script.py::test_visual_length[0-False]` — ✓
+- `tests/unit/test_rules_script.py::test_visual_length[1-True]` — ✓
+- `tests/unit/test_rules_script.py::test_visual_length[200-True]` — ✓
+- `tests/unit/test_rules_script.py::test_visual_length[201-False]` — ✓
+- `tests/unit/test_rules_script.py::test_texts_are_trimmed_before_measuring` — ✓
+- `tests/unit/test_script_service.py::test_success_saves_script_and_sends_context` — ✓
+- `tests/unit/test_script_service.py::test_regenerate_replaces_previous_script` — ✓
+- `tests/unit/test_script_service.py::test_wrong_state_rejected_without_calling_ai[RENDERING]` — ✓
+- `tests/unit/test_script_service.py::test_wrong_state_rejected_without_calling_ai[RENDERED]` — ✓
+- `tests/unit/test_script_service.py::test_wrong_state_rejected_without_calling_ai[RENDER_FAILED]` — ✓
+- `tests/unit/test_script_service.py::test_banned_word_three_times_is_invalid_output` — ✓
+- `tests/unit/test_script_service.py::test_failure_keeps_status_and_previous_script[response0-AI_SERVICE_UNAVAILABLE-1]` — ✓
+- `tests/unit/test_script_service.py::test_failure_keeps_status_and_previous_script[response1-AI_SERVICE_UNAVAILABLE-1]` — ✓
+- `tests/unit/test_script_service.py::test_failure_keeps_status_and_previous_script[response2-AI_INVALID_OUTPUT-1]` — ✓
+- `tests/unit/test_script_service.py::test_failure_keeps_status_and_previous_script[response3-AI_INVALID_OUTPUT-1]` — ✓
+- `tests/unit/test_script_service.py::test_failure_keeps_status_and_previous_script[response4-AI_INVALID_OUTPUT-1]` — ✓
+- `tests/unit/test_script_service.py::test_slow_ai_times_out` — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › AI ile senaryo üretilir; durum ve sahneler güncellenir — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › AI hatası mesajla gösterilir, proje taslak kalır (AC-04.4) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › kendi senaryosu: 4 paragraf gönderilir; yasaklı kelime işaretlenir (AC-04.6, AC-12.5) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › kendi senaryosu formu vazgeç ile kapanır; sunucu genel hatası gösterilir — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › sahne ekle, sil, taşı ve kaydet (MT-04/5) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › en az 3 sahnede silme, 8 sahnede ekleme kapalıdır; sahne sayısı hatası — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › düzenlemede yasaklı kelime anlatımın yanında işaretlenir (MT-04/4) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › D-004: aktif yayın varken kayıt reddinde önce yayını iptal etmesi söylenir (AC-05.4) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › video hazır projede düzenleme uyarısı; render sırasında salt okunur — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › render sırasında senaryo salt okunurdur — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › olmayan proje bulunamadı mesajı gösterir — ✓
+
+### FR-07 — Senaryo düzenleme
+
+- `tests/api/test_projects_edit_script.py::test_edit_add_remove_reorder` — ✓
+- `tests/api/test_projects_edit_script.py::test_rendered_or_failed_returns_to_script_ready[RENDERED]` — ✓
+- `tests/api/test_projects_edit_script.py::test_rendered_or_failed_returns_to_script_ready[RENDER_FAILED]` — ✓
+- `tests/api/test_projects_edit_script.py::test_draft_and_rendering_rejected[DRAFT]` — ✓
+- `tests/api/test_projects_edit_script.py::test_draft_and_rendering_rejected[RENDERING]` — ✓
+- `tests/api/test_projects_edit_script.py::test_invalid_edit_leaves_script_unchanged[body0-VALIDATION_ERROR-fields0]` — ✓
+- `tests/api/test_projects_edit_script.py::test_invalid_edit_leaves_script_unchanged[body1-VALIDATION_ERROR-fields1]` — ✓
+- `tests/api/test_projects_edit_script.py::test_invalid_edit_leaves_script_unchanged[body2-BRAND_WORD_VIOLATION-fields2]` — ✓
+- `tests/api/test_projects_edit_script.py::test_invalid_edit_leaves_script_unchanged[body3-BRAND_WORD_VIOLATION-fields3]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_valid_edit` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_count[2-False]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_count[3-True]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_count[8-True]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_count[9-False]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_bad_types` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_field_limits[narration-300-True]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_field_limits[narration-301-False]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_field_limits[visual_description-200-True]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_field_limits[visual_description-201-False]` — ✓
+- `tests/unit/test_edit_script_rules.py::test_scene_field_limits[narration-0-False]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[SCHEDULED]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[RETRY_WAIT]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[PUBLISHING]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[PUBLISHED]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[FAILED]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[CANCELLED]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[REJECTED]` — ✓
+- `tests/unit/test_post_backlinks.py::test_edit_blocked_by_active_post[EXPIRED]` — ✓
+- `tests/unit/test_post_backlinks.py::test_state_check_comes_before_active_posts` — ✓
+- `tests/unit/test_post_backlinks.py::test_active_posts_checked_before_validation` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[RETRY_WAIT]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_active_definition[EXPIRED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[DRAFT-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-RENDER_STARTED-RENDERING]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERING-RENDER_SUCCEEDED-RENDERED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERING-RENDER_FAILED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDER_FAILED-RENDER_STARTED-RENDERING]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDER_FAILED-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERED-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_table_matches_diagram_exactly` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[SCRIPT_READY-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[SCRIPT_READY-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[DRAFT-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[DRAFT-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERED-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-RENDER_STARTED]` — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › AI ile senaryo üretilir; durum ve sahneler güncellenir — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › AI hatası mesajla gösterilir, proje taslak kalır (AC-04.4) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › kendi senaryosu: 4 paragraf gönderilir; yasaklı kelime işaretlenir (AC-04.6, AC-12.5) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › kendi senaryosu formu vazgeç ile kapanır; sunucu genel hatası gösterilir — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › sahne ekle, sil, taşı ve kaydet (MT-04/5) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › en az 3 sahnede silme, 8 sahnede ekleme kapalıdır; sahne sayısı hatası — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › düzenlemede yasaklı kelime anlatımın yanında işaretlenir (MT-04/4) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › D-004: aktif yayın varken kayıt reddinde önce yayını iptal etmesi söylenir (AC-05.4) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › video hazır projede düzenleme uyarısı; render sırasında salt okunur — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › render sırasında senaryo salt okunurdur — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › olmayan proje bulunamadı mesajı gösterir — ✓
+
+### FR-08 — Video render
+
+- `tests/api/test_me_quota.py::test_quota_for_new_free_account` — ✓
+- `tests/api/test_projects_render.py::test_render_end_to_end` — ✓
+- `tests/api/test_projects_render.py::test_render_tts_fault_fails_project` — ✓
+- `tests/api/test_projects_render.py::test_render_draft_project_rejected` — ✓
+- `tests/api/test_projects_render.py::test_render_other_users_project_404` — ✓
+- `tests/api/test_projects_video.py::test_full_video` — ✓
+- `tests/api/test_projects_video.py::test_range_request` — ✓
+- `tests/api/test_projects_video.py::test_not_rendered_is_409` — ✓
+- `tests/api/test_projects_video.py::test_missing_file_is_404` — ✓
+- `tests/api/test_projects_video.py::test_path_outside_media_is_404` — ✓
+- `tests/api/test_projects_video.py::test_other_users_video_is_404` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_compose_real_video` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_broken_audio_fails` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_frame_has_subtitle_and_cta_only_when_given` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_wrong_size_image_is_rejected` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_unreadable_image_is_rejected` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_no_scenes_is_error` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_timeout_maps_to_adapter_timeout` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_ffmpeg_failure_reports_last_stderr_line` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_failure_without_stderr` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_missing_binary` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_probe_rounds_to_tenth[12.34\n-12.3]` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_probe_rounds_to_tenth[4.05-4.0]` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_probe_rounds_to_tenth[4.06-4.1]` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_unparsable_probe_output` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_ffmpeg_command_shape` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[DRAFT-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-RENDER_STARTED-RENDERING]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERING-RENDER_SUCCEEDED-RENDERED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERING-RENDER_FAILED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDER_FAILED-RENDER_STARTED-RENDERING]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDER_FAILED-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_valid_transitions[RENDERED-SCRIPT_EDITED-SCRIPT_READY]` — ✓
+- `tests/unit/test_project_states.py::test_table_matches_diagram_exactly` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[DRAFT-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[SCRIPT_READY-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[SCRIPT_READY-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERING-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDERED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-RENDER_SUCCEEDED]` — ✓
+- `tests/unit/test_project_states.py::test_invalid_transitions_rejected[RENDER_FAILED-RENDER_FAILED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERED-SCRIPT_GENERATED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[DRAFT-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-SCRIPT_EDITED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[DRAFT-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERED-RENDER_STARTED]` — ✓
+- `tests/unit/test_project_states.py::test_srs_named_rejections[RENDERING-RENDER_STARTED]` — ✓
+- `tests/unit/test_render_service.py::test_start_allowed_states[SCRIPT_READY]` — ✓
+- `tests/unit/test_render_service.py::test_start_allowed_states[RENDER_FAILED]` — ✓
+- `tests/unit/test_render_service.py::test_start_rejected_states[DRAFT]` — ✓
+- `tests/unit/test_render_service.py::test_start_rejected_states[RENDERING]` — ✓
+- `tests/unit/test_render_service.py::test_start_rejected_states[RENDERED]` — ✓
+- `tests/unit/test_render_service.py::test_start_quota_exceeded_changes_nothing` — ✓
+- `tests/unit/test_render_service.py::test_state_checked_before_quota` — ✓
+- `tests/unit/test_render_service.py::test_run_success` — ✓
+- `tests/unit/test_render_service.py::test_run_without_cta` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[tts-timeout]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[tts-5xx]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[tts-invalid-output]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[visual-5xx]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[visual-invalid-output]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[compose]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[compose-timeout]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[compose-other]` — ✓
+- `tests/unit/test_render_service.py::test_run_overall_timeout` — ✓
+- `tests/unit/test_render_service.py::test_run_unexpected_error_is_internal` — ✓
+- `tests/unit/test_render_service.py::test_retry_after_failure_succeeds` — ✓
+- `tests/unit/test_render_service.py::test_run_ignores_missing_or_finished_job` — ✓
+- `tests/unit/test_render_service.py::test_run_when_project_no_longer_rendering` — ✓
+- `tests/unit/test_render_service.py::test_output_checks_reject_broken_files` — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › taslak projede video paneli yok — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › kota gösterilir; "Videoyu oluştur" render başlatır ve durum takip edilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › kota doluysa buton pasif ve mesaj görünür — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › sunucu QUOTA_EXCEEDED dönerse mesaj gösterilir, durum değişmez — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (TTS_FAILED) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (RENDER_TIMEOUT) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (INTERRUPTED) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (BILINMEYEN) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › video alınamazsa hata gösterilir — ✓
+
+### FR-09 — Açıklama ve hashtag
+
+- `tests/api/test_projects_captions.py::test_generate_with_mock` — ✓
+- `tests/api/test_projects_captions.py::test_generate_ai_unavailable_keeps_captions` — ✓
+- `tests/api/test_projects_captions.py::test_save_flow` — ✓
+- `tests/api/test_projects_captions.py::test_draft_project_rejected` — ✓
+- `tests/api/test_projects_captions.py::test_other_users_project_404` — ✓
+- `tests/unit/test_caption_service.py::test_generate_for_each_platform[SCRIPT_READY]` — ✓
+- `tests/unit/test_caption_service.py::test_generate_for_each_platform[RENDERED]` — ✓
+- `tests/unit/test_caption_service.py::test_generate_rejected_states[DRAFT]` — ✓
+- `tests/unit/test_caption_service.py::test_generate_rejected_states[RENDERING]` — ✓
+- `tests/unit/test_caption_service.py::test_generate_rejected_states[RENDER_FAILED]` — ✓
+- `tests/unit/test_caption_service.py::test_generate_replaces_previous` — ✓
+- `tests/unit/test_caption_service.py::test_ai_error_on_second_platform_changes_nothing` — ✓
+- `tests/unit/test_caption_service.py::test_invalid_ai_output[bad0]` — ✓
+- `tests/unit/test_caption_service.py::test_invalid_ai_output[bad1]` — ✓
+- `tests/unit/test_caption_service.py::test_invalid_ai_output[bad2]` — ✓
+- `tests/unit/test_caption_service.py::test_invalid_ai_output[bad3]` — ✓
+- `tests/unit/test_caption_service.py::test_banned_word_retries[1-True]` — ✓
+- `tests/unit/test_caption_service.py::test_banned_word_retries[2-True]` — ✓
+- `tests/unit/test_caption_service.py::test_banned_word_retries[3-False]` — ✓
+- `tests/unit/test_caption_service.py::test_banned_word_in_ai_hashtag_retries` — ✓
+- `tests/unit/test_caption_service.py::test_save_and_update` — ✓
+- `tests/unit/test_caption_service.py::test_save_platform_must_be_targeted[INSTAGRAM_REELS]` — ✓
+- `tests/unit/test_caption_service.py::test_save_platform_must_be_targeted[FACEBOOK]` — ✓
+- `tests/unit/test_caption_service.py::test_save_platform_must_be_targeted[tiktok]` — ✓
+- `tests/unit/test_caption_service.py::test_save_platform_must_be_targeted[]` — ✓
+- `tests/unit/test_caption_service.py::test_save_rejected_states[DRAFT]` — ✓
+- `tests/unit/test_caption_service.py::test_save_rejected_states[RENDERING]` — ✓
+- `tests/unit/test_caption_service.py::test_save_rejected_states[RENDER_FAILED]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[YOUTUBE_SHORTS-text0-tags0-fields0]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[YOUTUBE_SHORTS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-tags1-fields1]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[TIKTOK-metin-tags2-fields2]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[TIKTOK-   -tags3-fields3]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[TIKTOK-None-None-fields4]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[TIKTOK-metin-tags5-fields5]` — ✓
+- `tests/unit/test_caption_service.py::test_save_banned_words` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07_checked_before_br13` — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › taslak projede gösterilmez — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › "Öneri üret" her platform sekmesini doldurur (MT-06/1) — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › AI hatası gösterilir — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › YouTube sınırı aşılınca sayaç kırmızı, kayıt gitmez (MT-06/2) — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › tekrarlanan hashtag hata verir (MT-06/3) — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › yasaklı kelime sunucudan döner ve işaretlenir (MT-06/4) — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › sunucu hashtag hatası ilgili etiketle gösterilir — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › geçerli metin kaydedilir; istek kırpılmış metin ve hashtag listesi gönderir (MT-06/5) — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › video hazırlanırken salt okunur — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › D-002: onay mesajı düzenlemeye başlayınca ve sekme değişince kalkar — ✓
+
+### FR-10 — Elle yayın planlama
+
+- `tests/api/test_posts_api.py::test_create_post_201` — ✓
+- `tests/api/test_posts_api.py::test_caption_optional` — ✓
+- `tests/api/test_posts_api.py::test_banned_word` — ✓
+- `tests/api/test_posts_api.py::test_invalid_body[over0]` — ✓
+- `tests/api/test_posts_api.py::test_invalid_body[over1]` — ✓
+- `tests/api/test_posts_api.py::test_invalid_body[over2]` — ✓
+- `tests/api/test_posts_api.py::test_invalid_body[over3]` — ✓
+- `tests/api/test_posts_api.py::test_invalid_body[over4]` — ✓
+- `tests/api/test_posts_api.py::test_unknown_ids_404[project_id]` — ✓
+- `tests/api/test_posts_api.py::test_unknown_ids_404[social_account_id]` — ✓
+- `tests/api/test_posts_api.py::test_cancel_and_reschedule_endpoints` — ✓
+- `tests/api/test_posts_api.py::test_list_endpoint` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[status=X]` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[platform=X]` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[scheduled_from=2027-13-01]` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[page=0]` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[scheduled_from=2027-01-12&scheduled_to=2027-01-11]` — ✓
+- `tests/api/test_posts_api.py::test_removing_account_cancels_its_posts` — ✓
+- `tests/api/test_posts_api.py::test_post_detail_with_attempts` — ✓
+- `tests/unit/test_clock.py::test_is_minute_precision[value0-True]` — ✓
+- `tests/unit/test_clock.py::test_is_minute_precision[value1-False]` — ✓
+- `tests/unit/test_clock.py::test_is_minute_precision[value2-False]` — ✓
+- `tests/unit/test_clock.py::test_is_minute_precision[value3-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r8_accepted_as_scheduled` — ✓
+- `tests/unit/test_post_scheduling.py::test_other_users_project_is_404` — ✓
+- `tests/unit/test_post_scheduling.py::test_other_users_account_is_404_even_if_project_not_rendered` — ✓
+- `tests/unit/test_post_scheduling.py::test_r1_video_not_rendered[DRAFT]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r1_video_not_rendered[SCRIPT_READY]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r1_video_not_rendered[RENDERING]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r1_video_not_rendered[RENDER_FAILED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r2_account_expiry_boundary[offset0-None]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r2_account_expiry_boundary[offset1-None]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r2_account_expiry_boundary[offset2-x]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r3_platform_not_targeted` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-14.9-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-15.0-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-90.0-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-90.1-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-92.0-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[TIKTOK-92.0-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[YOUTUBE_SHORTS-60.0-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[YOUTUBE_SHORTS-60.1-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[-60-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[14-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[15-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[43200-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[43201-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window_uses_seconds_of_server_time` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[59-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[60-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[-59-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[-60-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[0-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[SCHEDULED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[RETRY_WAIT]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[PUBLISHING]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[PUBLISHED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[FAILED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[CANCELLED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[REJECTED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[EXPIRED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_other_account_does_not_conflict` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_caption_invalid[caption0-caption.text]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_caption_invalid[caption1-caption.text]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_caption_invalid[caption2-caption.hashtags.1]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_caption_invalid[caption3-caption.hashtags.0]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_publish_text_limit_boundary` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_banned_word_is_caption_invalid` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_before_r7` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_before_r6_and_r4_before_r5` — ✓
+- `tests/unit/test_post_scheduling.py::test_saved_caption_used_when_none_given` — ✓
+- `tests/unit/test_post_scheduling.py::test_no_saved_caption_means_empty_and_invalid` — ✓
+- `tests/unit/test_post_scheduling.py::test_saved_caption_not_rechecked_for_banned_words` — ✓
+- `tests/unit/test_post_scheduling.py::test_given_caption_is_trimmed` — ✓
+- `tests/unit/test_post_scheduling.py::test_scheduled_at_must_be_whole_minute_with_timezone[at0]` — ✓
+- `tests/unit/test_post_scheduling.py::test_scheduled_at_must_be_whole_minute_with_timezone[at1]` — ✓
+- `tests/unit/test_post_scheduling.py::test_scheduled_at_must_be_whole_minute_with_timezone[at2]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair0-EXPIRED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair1-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair2-REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair3-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair4-FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair5-RETRY_WAIT]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair6-PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair7-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair8-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair9-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair10-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair11-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair12-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_table_matches_diagram_exactly` — ✓
+- `tests/unit/test_post_states.py::test_initial_statuses` — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › yalnızca hedef platformlardaki hesaplar listelenir; süresi dolan işaretlenir — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › hesap seçilince kayıtlı açıklama forma dolar; planla İstanbul saatini UTC gönderir — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › hesap ve zaman seçilmeden gönderilmez — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › SCHEDULE_OUT_OF_WINDOW hatası ilgili alanın yanında gösterilir — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › SCHEDULE_CONFLICT hatası ilgili alanın yanında gösterilir — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › ACCOUNT_NOT_AVAILABLE hatası ilgili alanın yanında gösterilir — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › DURATION_OUT_OF_RANGE hatası ilgili alanın yanında gösterilir — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › açıklama hataları alan bazında gösterilir (yasaklı kelime dâhil) — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › hedef platformda hesap yoksa bağlama önerilir — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › video hazır değilse planlama paneli görünmez — ✓
+
+### FR-11 — İptal / yeniden zamanlama
+
+- `tests/api/test_posts_api.py::test_cancel_and_reschedule_endpoints` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_scheduled` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before0-True]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before1-True]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before2-False]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before3-False]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before4-False]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[RETRY_WAIT]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[PUBLISHING]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[PUBLISHED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[FAILED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[CANCELLED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[REJECTED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[EXPIRED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_other_users_post_is_404` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_same_day` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_converts_to_utc` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_ignores_itself[30]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_ignores_itself[59]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_ignores_itself[-59]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_conflict_with_other_post[59-False]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_conflict_with_other_post[60-True]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window[14-False]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window[15-True]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window[43200-True]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window[43201-False]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window_uses_current_time[before0-None]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window_uses_current_time[before1-CANCEL_WINDOW_CLOSED]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_requires_scheduled[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_requires_scheduled[PUBLISHED]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_requires_scheduled[CANCELLED]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_rejects_seconds` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_other_users_post_is_404` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_without_account_is_not_available` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair0-EXPIRED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair1-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair2-REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair3-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair4-FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair5-RETRY_WAIT]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair6-PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair7-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair8-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair9-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair10-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair11-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair12-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair0]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair1]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair2]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair3]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair4]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair5]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair6]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair7]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair8]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair9]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair10]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair11]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair12]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair13]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair14]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair15]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair16]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair17]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair18]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair19]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair20]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair21]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair22]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair23]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair24]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair25]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair26]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair27]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair28]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair29]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair30]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair31]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair32]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair33]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair34]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair35]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair36]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair37]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair38]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair39]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair40]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair41]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair42]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair43]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair44]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair45]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair46]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair47]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair48]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair49]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair50]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair51]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair52]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair53]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair54]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair55]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair56]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair57]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair58]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair59]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair60]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair61]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair62]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair63]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair64]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair65]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair66]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair67]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair68]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair69]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair70]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair71]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair72]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair73]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair74]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair75]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair76]` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_reschedule_keeps_topic` — ✓
+- arayüz: yayın listesi (FR-13a, FR-11) › sorgu metni filtrelerden kurulur — ✓
+- arayüz: yayın listesi (FR-13a, FR-11) › yayınları durum etiketiyle ve İstanbul saatiyle listeler; filtre sorguya eklenir — ✓
+- arayüz: yayın listesi (FR-13a, FR-11) › yayın yoksa boş durum — ✓
+- arayüz: yayın listesi (FR-13a, FR-11) › iptal onay penceresiyle yapılır (AC-09.1) — ✓
+- arayüz: yayın listesi (FR-13a, FR-11) › iptal penceresi kapandıysa hata gösterilir (AC-09.2) — ✓
+- arayüz: yayın listesi (FR-13a, FR-11) › yeniden zamanlama mevcut saati ön doldurur ve yeni zamanı gönderir (AC-09.3) — ✓
+- arayüz: yayın listesi (FR-13a, FR-11) › yeniden zamanlama hatası formda gösterilir, vazgeç kapatır — ✓
+
+### FR-12 — Otomatik yayınlama
+
+- `tests/api/test_background_wiring.py::test_app_exposes_job_system_without_thread_when_disabled` — ✓
+- `tests/api/test_background_wiring.py::test_background_thread_starts_and_stops_with_app` — ✓
+- `tests/api/test_posts_api.py::test_post_detail_with_attempts` — ✓
+- `tests/api/test_test_mode.py::test_advancing_clock_publishes_due_post` — ✓
+- `tests/unit/test_jobs.py::test_enqueue_defaults` — ✓
+- `tests/unit/test_jobs.py::test_enqueue_with_dedupe_key_returns_active_job` — ✓
+- `tests/unit/test_jobs.py::test_future_job_is_not_claimed_until_due` — ✓
+- `tests/unit/test_jobs.py::test_claim_order_is_run_after_then_id` — ✓
+- `tests/unit/test_jobs.py::test_claim_marks_running` — ✓
+- `tests/unit/test_jobs.py::test_concurrent_claims_take_each_job_exactly_once` — ✓
+- `tests/unit/test_jobs.py::test_successful_job_is_done` — ✓
+- `tests/unit/test_jobs.py::test_failing_job_is_failed_and_its_changes_are_rolled_back` — ✓
+- `tests/unit/test_jobs.py::test_unknown_kind_fails` — ✓
+- `tests/unit/test_jobs.py::test_drain_processes_follow_up_jobs` — ✓
+- `tests/unit/test_jobs.py::test_drain_respects_limit` — ✓
+- `tests/unit/test_jobs.py::test_register_twice_is_an_error` — ✓
+- `tests/unit/test_jobs.py::test_tick_interval_is_at_most_60_seconds` — ✓
+- `tests/unit/test_jobs.py::test_tick_runs_every_task_with_now_and_isolates_failures` — ✓
+- `tests/unit/test_jobs.py::test_run_pending_ticks_then_drains` — ✓
+- `tests/unit/test_jobs.py::test_background_loop_processes_jobs_and_stops` — ✓
+- `tests/unit/test_jobs.py::test_background_loop_survives_unexpected_errors` — ✓
+- `tests/unit/test_jobs.py::test_tick_task_name_must_be_unique` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair0-EXPIRED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair1-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair2-REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair3-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair4-FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair5-RETRY_WAIT]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair6-PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair7-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair8-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair9-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair10-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair11-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair12-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_table_matches_diagram_exactly` — ✓
+- `tests/unit/test_post_states.py::test_terminal_states_have_no_exit[PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_terminal_states_have_no_exit[FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_terminal_states_have_no_exit[CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_terminal_states_have_no_exit[REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_terminal_states_have_no_exit[EXPIRED]` — ✓
+- `tests/unit/test_publishing.py::test_not_due_yet_is_not_claimed` — ✓
+- `tests/unit/test_publishing.py::test_success_publishes_and_notifies` — ✓
+- `tests/unit/test_publishing.py::test_three_transient_then_success` — ✓
+- `tests/unit/test_publishing.py::test_four_transient_failures_fail` — ✓
+- `tests/unit/test_publishing.py::test_permanent_error_fails_immediately` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[expired]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[removed]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[bad_token]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[no_video]` — ✓
+- `tests/unit/test_publishing.py::test_other_statuses_are_never_claimed[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_publishing.py::test_other_statuses_are_never_claimed[PUBLISHING]` — ✓
+- `tests/unit/test_publishing.py::test_other_statuses_are_never_claimed[PUBLISHED]` — ✓
+- `tests/unit/test_publishing.py::test_other_statuses_are_never_claimed[FAILED]` — ✓
+- `tests/unit/test_publishing.py::test_other_statuses_are_never_claimed[CANCELLED]` — ✓
+- `tests/unit/test_publishing.py::test_other_statuses_are_never_claimed[REJECTED]` — ✓
+- `tests/unit/test_publishing.py::test_other_statuses_are_never_claimed[EXPIRED]` — ✓
+- `tests/unit/test_publishing.py::test_claim_is_conditional_so_second_claimer_loses` — ✓
+- `tests/unit/test_publishing.py::test_stale_job_does_nothing` — ✓
+- `tests/unit/test_publishing.py::test_cancelled_while_queued_job_skips` — ✓
+- `tests/unit/test_publishing.py::test_recovery_fails_interrupted_publishing` — ✓
+- `tests/unit/test_publishing.py::test_recovery_keeps_existing_attempt_result` — ✓
+- `tests/unit/test_publishing.py::test_race_lost_between_select_and_claim` — ✓
+- `tests/unit/test_publishing_system.py::test_two_workers_at_once_start_a_single_attempt_per_post` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[none-PUBLISHED-SUCCEEDED-None-POST_PUBLISHED]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[rate_limit-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_429-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[timeout-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_TIMEOUT-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[server_error-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_5XX-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[permanent-FAILED-PERMANENT_ERROR-PLATFORM_4XX-POST_FAILED]` — ✓
+- `tests/unit/test_publishing_system.py::test_full_retry_ladder_with_clock` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_upload_success` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_token_is_permanent` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_missing_video_is_permanent` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_queued_faults_then_success` — ✓
+
+### FR-13 — Durum takibi ve bildirim
+
+- `tests/api/test_notifications_api.py::test_empty` — ✓
+- `tests/api/test_notifications_api.py::test_list_newest_first_with_kind_and_unread` — ✓
+- `tests/api/test_notifications_api.py::test_pagination_20` — ✓
+- `tests/api/test_notifications_api.py::test_mark_read` — ✓
+- `tests/api/test_notifications_api.py::test_mark_read_other_or_missing_is_404` — ✓
+- `tests/api/test_notifications_api.py::test_every_type_has_related_kind` — ✓
+- `tests/api/test_posts_api.py::test_list_endpoint` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[status=X]` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[platform=X]` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[scheduled_from=2027-13-01]` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[page=0]` — ✓
+- `tests/api/test_posts_api.py::test_list_invalid_query[scheduled_from=2027-01-12&scheduled_to=2027-01-11]` — ✓
+- `tests/api/test_projects_list.py::test_pagination_20_per_page_newest_first` — ✓
+- `tests/api/test_projects_list.py::test_empty_list` — ✓
+- `tests/api/test_projects_list.py::test_status_filter` — ✓
+- `tests/api/test_projects_list.py::test_platform_filter` — ✓
+- `tests/api/test_projects_list.py::test_date_range_uses_istanbul_days_inclusive` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params0-status]` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params1-platform]` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params2-created_from]` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params3-page]` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params4-created_to]` — ✓
+- `tests/api/test_projects_list.py::test_only_own_projects_listed_and_detail_404` — ✓
+- `tests/api/test_projects_list.py::test_detail_includes_scenes` — ✓
+- `tests/api/test_projects_render.py::test_render_end_to_end` — ✓
+- `tests/api/test_series_posts_filter_api.py::test_series_filter` — ✓
+- `tests/api/test_series_posts_filter_api.py::test_series_filter_foreign_or_missing_is_404` — ✓
+- `tests/api/test_series_states_api.py::test_removing_account_pauses_active_series_with_reason` — ✓
+- `tests/unit/test_notification_events.py::test_render_succeeded` — ✓
+- `tests/unit/test_notification_events.py::test_render_failed` — ✓
+- `tests/unit/test_notification_events.py::test_post_published` — ✓
+- `tests/unit/test_notification_events.py::test_post_failed` — ✓
+- `tests/unit/test_notification_events.py::test_post_cancelled_by_system` — ✓
+- `tests/unit/test_notification_events.py::test_approval_required` — ✓
+- `tests/unit/test_notification_events.py::test_post_expired` — ✓
+- `tests/unit/test_notification_events.py::test_series_run_skipped` — ✓
+- `tests/unit/test_notification_events.py::test_series_paused_by_system` — ✓
+- `tests/unit/test_notification_events.py::test_every_type_is_covered` — ✓
+- `tests/unit/test_notifications.py::test_notification_types_match_srs_fr_13b` — ✓
+- `tests/unit/test_notifications.py::test_notify_creates_unread_notification_at_event_time` — ✓
+- `tests/unit/test_notifications.py::test_notify_rejects_unknown_type[RENDER_OK]` — ✓
+- `tests/unit/test_notifications.py::test_notify_rejects_unknown_type[]` — ✓
+- `tests/unit/test_notifications.py::test_notify_rejects_unknown_type[render_succeeded]` — ✓
+- `tests/unit/test_notifications.py::test_notification_is_rolled_back_with_its_event` — ✓
+- `tests/unit/test_notifications.py::test_unread_count_is_per_user` — ✓
+- `tests/unit/test_notifications.py::test_list_is_newest_first_and_only_own` — ✓
+- `tests/unit/test_notifications.py::test_list_ties_on_time_are_ordered_by_id_desc` — ✓
+- `tests/unit/test_notifications.py::test_mark_selected_as_read` — ✓
+- `tests/unit/test_notifications.py::test_mark_read_ignores_other_users_notifications` — ✓
+- `tests/unit/test_notifications.py::test_mark_all_read_and_already_read_are_untouched` — ✓
+- `tests/unit/test_notifications.py::test_mark_read_with_empty_list_changes_nothing` — ✓
+- `tests/unit/test_post_listing.py::test_newest_scheduled_first_and_20_per_page` — ✓
+- `tests/unit/test_post_listing.py::test_only_own_posts` — ✓
+- `tests/unit/test_post_listing.py::test_status_filter` — ✓
+- `tests/unit/test_post_listing.py::test_platform_filter` — ✓
+- `tests/unit/test_post_listing.py::test_scheduled_range_istanbul_days[start0-end0-expected0]` — ✓
+- `tests/unit/test_post_listing.py::test_scheduled_range_istanbul_days[start1-None-expected1]` — ✓
+- `tests/unit/test_post_listing.py::test_scheduled_range_istanbul_days[None-end2-expected2]` — ✓
+- `tests/unit/test_post_listing.py::test_scheduled_range_istanbul_days[None-None-expected3]` — ✓
+- `tests/unit/test_post_listing.py::test_combined_filters` — ✓
+- `tests/unit/test_post_listing.py::test_reversed_range_is_validation_error` — ✓
+- `tests/unit/test_post_listing.py::test_posts_whose_account_was_removed_are_listed` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[none-PUBLISHED-SUCCEEDED-None-POST_PUBLISHED]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[rate_limit-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_429-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[timeout-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_TIMEOUT-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[server_error-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_5XX-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[permanent-FAILED-PERMANENT_ERROR-PLATFORM_4XX-POST_FAILED]` — ✓
+- `tests/unit/test_publishing_system.py::test_full_retry_ladder_with_clock` — ✓
+- `tests/unit/test_render_service.py::test_run_success` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[tts-timeout]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[tts-5xx]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[tts-invalid-output]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[visual-5xx]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[visual-invalid-output]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[compose]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[compose-timeout]` — ✓
+- `tests/unit/test_render_service.py::test_run_failure[compose-other]` — ✓
+- `tests/unit/test_users.py::test_notification_for_existing_user_is_accepted` — ✓
+
+### FR-14 — Sistem yöneticisi kullanıcı yönetimi
+
+- `tests/api/test_admin_users_api.py::test_admin_lists_accounts_with_filter` — ✓
+- `tests/api/test_admin_users_api.py::test_bad_filter_and_page` — ✓
+- `tests/api/test_admin_users_api.py::test_suspend_blocks_existing_token_and_login` — ✓
+- `tests/api/test_admin_users_api.py::test_plan_change_and_errors` — ✓
+- `tests/api/test_authorization.py::test_suspended_users_existing_token_is_rejected` — ✓
+- `tests/unit/test_admin_update.py::test_suspend_cancels_active_posts_and_pauses_series` — ✓
+- `tests/unit/test_admin_update.py::test_reactivate_does_not_restore` — ✓
+- `tests/unit/test_admin_update.py::test_same_status_is_noop` — ✓
+- `tests/unit/test_admin_update.py::test_running_production_is_skipped_after_suspension` — ✓
+- `tests/unit/test_admin_update.py::test_cannot_suspend_self` — ✓
+- `tests/unit/test_admin_update.py::test_admin_may_change_own_plan_field_without_suspending` — ✓
+- `tests/unit/test_admin_update.py::test_upgrade_keeps_series` — ✓
+- `tests/unit/test_admin_update.py::test_downgrade_pauses_all_when_over_limit[1-False]` — ✓
+- `tests/unit/test_admin_update.py::test_downgrade_pauses_all_when_over_limit[2-True]` — ✓
+- `tests/unit/test_admin_update.py::test_status_and_plan_together` — ✓
+- `tests/unit/test_admin_update.py::test_validation[body0]` — ✓
+- `tests/unit/test_admin_update.py::test_validation[body1]` — ✓
+- `tests/unit/test_admin_update.py::test_validation[body2]` — ✓
+- `tests/unit/test_admin_update.py::test_validation[body3]` — ✓
+- `tests/unit/test_admin_update.py::test_validation[body4]` — ✓
+- `tests/unit/test_admin_update.py::test_missing_user` — ✓
+- `tests/unit/test_admin_users.py::test_columns` — ✓
+- `tests/unit/test_admin_users.py::test_status_filter[ACTIVE-emails0]` — ✓
+- `tests/unit/test_admin_users.py::test_status_filter[SUSPENDED-emails1]` — ✓
+- `tests/unit/test_admin_users.py::test_order_and_pagination` — ✓
+- `tests/unit/test_post_states.py::test_publishing_cannot_be_cancelled` — ✓
+- arayüz: Yönetim — hesaplar (FR-14) › tablo sütunları; kendi satırında askıya alma yok — ✓
+- arayüz: Yönetim — hesaplar (FR-14) › durum filtresi isteği — ✓
+- arayüz: Yönetim — hesaplar (FR-14) › askıya alma onay penceresiyle; vazgeçilebilir; doğru gövde — ✓
+- arayüz: Yönetim — hesaplar (FR-14) › plan değiştir; sunucu hatası Türkçe — ✓
+- arayüz: Yönetim — hesaplar (FR-14) › düşürme ve aktifleştirme metinleri; boş liste; sayfalama — ✓
+
+### FR-15 — Marka profili
+
+- `tests/api/test_brand_profile.py::test_new_account_has_no_profile` — ✓
+- `tests/api/test_brand_profile.py::test_create_then_read_profile` — ✓
+- `tests/api/test_brand_profile.py::test_update_keeps_single_profile` — ✓
+- `tests/api/test_brand_profile.py::test_values_are_trimmed_and_empty_cta_is_null` — ✓
+- `tests/api/test_brand_profile.py::test_optional_fields_may_be_omitted` — ✓
+- `tests/api/test_brand_profile.py::test_missing_required_field` — ✓
+- `tests/api/test_brand_profile.py::test_profiles_are_per_account` — ✓
+- `tests/api/test_brand_profile_required.py::test_without_profile_is_409` — ✓
+- `tests/api/test_brand_profile_required.py::test_with_profile_returns_it` — ✓
+- `tests/api/test_brand_profile_required.py::test_another_accounts_profile_does_not_count` — ✓
+- `tests/api/test_projects_create.py::test_without_brand_profile_409` — ✓
+- `tests/api/test_series_api.py::test_brand_profile_required` — ✓
+- `tests/api/test_topics_api.py::test_suggest_endpoint` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_avoids_brand_banned_words` — ✓
+- `tests/unit/test_script_service.py::test_success_saves_script_and_sends_context` — ✓
+
+### FR-16 — Seri oluşturma ve yönetimi
+
+- `tests/api/test_series_api.py::test_create_is_paused_with_default_manual_approval` — ✓
+- `tests/api/test_series_api.py::test_auto_publish_can_be_chosen` — ✓
+- `tests/api/test_series_api.py::test_duration_uses_account_platform` — ✓
+- `tests/api/test_series_api.py::test_account_must_be_own[foreign]` — ✓
+- `tests/api/test_series_api.py::test_account_must_be_own[missing]` — ✓
+- `tests/api/test_series_api.py::test_account_must_be_own[text]` — ✓
+- `tests/api/test_series_api.py::test_invalid_input_lists_all_fields_and_saves_nothing` — ✓
+- `tests/api/test_series_api.py::test_brand_profile_required` — ✓
+- `tests/api/test_series_api.py::test_list_and_read_only_own` — ✓
+- `tests/api/test_series_api.py::test_patch_partial_update_when_paused` — ✓
+- `tests/api/test_series_api.py::test_patch_revalidates_merged_values` — ✓
+- `tests/api/test_series_api.py::test_patch_rejected_unless_paused[ACTIVE]` — ✓
+- `tests/api/test_series_api.py::test_patch_rejected_unless_paused[STOPPED]` — ✓
+- `tests/api/test_series_api.py::test_patch_others_series_is_404` — ✓
+- `tests/api/test_series_api.py::test_removed_account_shows_no_platform` — ✓
+- `tests/api/test_series_states_api.py::test_activate_pause_cycle` — ✓
+- `tests/api/test_series_states_api.py::test_queue_empty` — ✓
+- `tests/api/test_series_states_api.py::test_account_not_available[expired]` — ✓
+- `tests/api/test_series_states_api.py::test_account_not_available[removed]` — ✓
+- `tests/api/test_series_states_api.py::test_account_expiring_exactly_now_is_still_active` — ✓
+- `tests/api/test_series_states_api.py::test_active_series_limit[FREE-1]` — ✓
+- `tests/api/test_series_states_api.py::test_active_series_limit[PRO-5]` — ✓
+- `tests/api/test_series_states_api.py::test_schedule_conflict_same_account` — ✓
+- `tests/api/test_series_states_api.py::test_no_conflict_for_other_account_or_paused_series` — ✓
+- `tests/api/test_series_states_api.py::test_check_order` — ✓
+- `tests/api/test_series_states_api.py::test_invalid_transitions[ACTIVE-activate]` — ✓
+- `tests/api/test_series_states_api.py::test_invalid_transitions[PAUSED-pause]` — ✓
+- `tests/api/test_series_states_api.py::test_invalid_transitions[STOPPED-activate]` — ✓
+- `tests/api/test_series_states_api.py::test_invalid_transitions[STOPPED-pause]` — ✓
+- `tests/api/test_series_states_api.py::test_invalid_transitions[STOPPED-stop]` — ✓
+- `tests/api/test_series_states_api.py::test_stop_runs_hooks_and_is_final[PAUSED]` — ✓
+- `tests/api/test_series_states_api.py::test_stop_runs_hooks_and_is_final[ACTIVE]` — ✓
+- `tests/api/test_series_states_api.py::test_state_actions_on_others_series_404` — ✓
+- `tests/api/test_series_states_api.py::test_removing_account_pauses_active_series_with_reason` — ✓
+- `tests/api/test_series_states_api.py::test_reactivation_clears_pause_reason` — ✓
+- `tests/unit/test_rules_series.py::test_valid_input_has_no_errors` — ✓
+- `tests/unit/test_rules_series.py::test_days[days0-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days1-True]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days2-True]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days3-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days4-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days5-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days6-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[MON-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[None-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days_are_normalized_to_week_order` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[00:00-True]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[23:59-True]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[18:00-True]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[24:00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[23:60-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[9:00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[09:0-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[09:00:00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[18.00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[ 18:00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[1800-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[None-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[YOUTUBE_SHORTS-14-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[YOUTUBE_SHORTS-15-True]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[YOUTUBE_SHORTS-60-True]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[YOUTUBE_SHORTS-61-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[INSTAGRAM_REELS-90-True]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[INSTAGRAM_REELS-91-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-180-True]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-181-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-30.0-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-30-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-True-False]` — ✓
+- `tests/unit/test_rules_series.py::test_unknown_account_checks_only_lower_bound` — ✓
+- `tests/unit/test_rules_series.py::test_voice_language[TR-TR_MALE-True]` — ✓
+- `tests/unit/test_rules_series.py::test_voice_language[EN-EN_FEMALE-True]` — ✓
+- `tests/unit/test_rules_series.py::test_voice_language[TR-EN_MALE-False]` — ✓
+- `tests/unit/test_rules_series.py::test_voice_language[EN-TR_FEMALE-False]` — ✓
+- `tests/unit/test_rules_series.py::test_text_lengths_after_trim[name-1-False]` — ✓
+- `tests/unit/test_rules_series.py::test_text_lengths_after_trim[name-2-True]` — ✓
+- `tests/unit/test_rules_series.py::test_text_lengths_after_trim[name-80-True]` — ✓
+- `tests/unit/test_rules_series.py::test_text_lengths_after_trim[name-81-False]` — ✓
+- `tests/unit/test_rules_series.py::test_text_lengths_after_trim[pillar-2-False]` — ✓
+- `tests/unit/test_rules_series.py::test_text_lengths_after_trim[pillar-3-True]` — ✓
+- `tests/unit/test_rules_series.py::test_text_lengths_after_trim[pillar-200-True]` — ✓
+- `tests/unit/test_rules_series.py::test_text_lengths_after_trim[pillar-201-False]` — ✓
+- `tests/unit/test_rules_series.py::test_text_must_be_string[name]` — ✓
+- `tests/unit/test_rules_series.py::test_text_must_be_string[pillar]` — ✓
+- `tests/unit/test_rules_series.py::test_enums[language-DE]` — ✓
+- `tests/unit/test_rules_series.py::test_enums[visual_style-CARTOON]` — ✓
+- `tests/unit/test_rules_series.py::test_enums[approval_mode-AUTO]` — ✓
+- `tests/unit/test_rules_series.py::test_enums[approval_mode-None]` — ✓
+- `tests/unit/test_rules_series.py::test_all_errors_returned_together` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[ACTIVE-ACTIVATE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[ACTIVE-USER_PAUSE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[ACTIVE-SYSTEM_PAUSE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[ACTIVE-STOP]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[PAUSED-ACTIVATE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[PAUSED-USER_PAUSE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[PAUSED-SYSTEM_PAUSE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[PAUSED-STOP]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[STOPPED-ACTIVATE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[STOPPED-USER_PAUSE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[STOPPED-SYSTEM_PAUSE]` — ✓
+- `tests/unit/test_rules_series_states.py::test_every_state_event_pair[STOPPED-STOP]` — ✓
+- `tests/unit/test_rules_series_states.py::test_active_limits` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a0-b0-True]` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a1-b1-True]` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a2-b2-False]` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a3-b3-True]` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a4-b4-False]` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a5-b5-True]` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a6-b6-False]` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a7-b7-True]` — ✓
+- `tests/unit/test_rules_series_states.py::test_time_conflict[a8-b8-False]` — ✓
+- `tests/unit/test_series_production.py::test_series_stopped_before_step1` — ✓
+- `tests/unit/test_series_production.py::test_series_stopped_before_step2` — ✓
+- `tests/unit/test_series_runs.py::test_s1_account_not_available_pauses_series` — ✓
+- `tests/unit/test_series_runs.py::test_stop_cancels_pending_and_scheduled_posts_and_requeues_topics` — ✓
+- arayüz: Seri listesi (FR-16) › durum rozeti, takvim ve sistem duraklatma nedeni — ✓
+- arayüz: Seri listesi (FR-16) › boş liste — ✓
+
+### FR-17 — Konu kuyruğu ve AI konu önerisi
+
+- `tests/api/test_topics_api.py::test_add_list_move_remove` — ✓
+- `tests/api/test_topics_api.py::test_errors` — ✓
+- `tests/api/test_topics_api.py::test_stopped_series` — ✓
+- `tests/api/test_topics_api.py::test_others_series_is_404` — ✓
+- `tests/api/test_topics_api.py::test_in_progress_topic_listed_first_without_position` — ✓
+- `tests/api/test_topics_api.py::test_suggest_endpoint` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_five_valid_deterministic_topics` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_excluded_topics_skipped_turkish_case_insensitive` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_more_rounds_when_all_templates_excluded` — ✓
+- `tests/unit/test_topics_service.py::test_add_appends_to_end` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[aaaaaaaaa-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[aaaaaaaaaa-True]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[text2-True]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[text3-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[None-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[42-False]` — ✓
+- `tests/unit/test_topics_service.py::test_queue_full_at_100` — ✓
+- `tests/unit/test_topics_service.py::test_full_queue_counts_only_queued` — ✓
+- `tests/unit/test_topics_service.py::test_duplicate_of_queued` — ✓
+- `tests/unit/test_topics_service.py::test_duplicate_of_recently_published[29-True]` — ✓
+- `tests/unit/test_topics_service.py::test_duplicate_of_recently_published[30-True]` — ✓
+- `tests/unit/test_topics_service.py::test_duplicate_of_recently_published[31-False]` — ✓
+- `tests/unit/test_topics_service.py::test_removed_topic_can_be_added_again` — ✓
+- `tests/unit/test_topics_service.py::test_move_third_to_first` — ✓
+- `tests/unit/test_topics_service.py::test_move_position_bounds[0]` — ✓
+- `tests/unit/test_topics_service.py::test_move_position_bounds[4]` — ✓
+- `tests/unit/test_topics_service.py::test_move_position_bounds[-1]` — ✓
+- `tests/unit/test_topics_service.py::test_move_position_bounds[1]` — ✓
+- `tests/unit/test_topics_service.py::test_move_position_bounds[True]` — ✓
+- `tests/unit/test_topics_service.py::test_move_position_bounds[None]` — ✓
+- `tests/unit/test_topics_service.py::test_move_position_bounds[1.0]` — ✓
+- `tests/unit/test_topics_service.py::test_move_to_last` — ✓
+- `tests/unit/test_topics_service.py::test_only_queued_can_be_moved_or_removed[IN_PROGRESS]` — ✓
+- `tests/unit/test_topics_service.py::test_only_queued_can_be_moved_or_removed[PUBLISHED]` — ✓
+- `tests/unit/test_topics_service.py::test_only_queued_can_be_moved_or_removed[REMOVED]` — ✓
+- `tests/unit/test_topics_service.py::test_stopped_series_queue_is_frozen` — ✓
+- `tests/unit/test_topics_service.py::test_active_and_paused_queue_editable[ACTIVE]` — ✓
+- `tests/unit/test_topics_service.py::test_active_and_paused_queue_editable[PAUSED]` — ✓
+- `tests/unit/test_topics_service.py::test_topic_of_other_series_is_404` — ✓
+- `tests/unit/test_topics_service.py::test_row2_run_takes_head` — ✓
+- `tests/unit/test_topics_service.py::test_row2_empty_queue_gives_none` — ✓
+- `tests/unit/test_topics_service.py::test_row3_skipped_run_returns_topic_to_front` — ✓
+- `tests/unit/test_topics_service.py::test_row4_published_records_time` — ✓
+- `tests/unit/test_topics_service.py::test_row5_expired_failed_cancelled_post_returns_to_front_even_if_full` — ✓
+- `tests/unit/test_topics_service.py::test_row6_rejected_post_removes_topic` — ✓
+- `tests/unit/test_topics_service.py::test_row7_user_removes_queued_topic` — ✓
+- `tests/unit/test_topics_service.py::test_visible_topics_in_progress_first` — ✓
+- `tests/unit/test_topics_service.py::test_suggest_excludes_queue_and_duplicates` — ✓
+- `tests/unit/test_topics_service.py::test_suggest_caps_at_five_and_tolerates_bad_items` — ✓
+- `tests/unit/test_topics_service.py::test_suggest_ai_errors[error0]` — ✓
+- `tests/unit/test_topics_service.py::test_suggest_ai_errors[error1]` — ✓
+- `tests/unit/test_topics_service.py::test_suggest_ai_errors[error2]` — ✓
+- `tests/unit/test_topics_service.py::test_suggest_ai_errors[error3]` — ✓
+
+### FR-18 — Otomatik seri üretimi
+
+- `tests/api/test_run_next_api.py::test_runs_history_api` — ✓
+- `tests/api/test_series_production_e2e.py::test_active_series_produces_video_and_pending_post` — ✓
+- `tests/unit/test_admin_update.py::test_running_production_is_skipped_after_suspension` — ✓
+- `tests/unit/test_jobs.py::test_enqueue_with_dedupe_key_returns_active_job` — ✓
+- `tests/unit/test_post_states.py::test_initial_statuses` — ✓
+- `tests/unit/test_rules_series_runs.py::test_decision_table_columns[S1]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_decision_table_columns[S2]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_decision_table_columns[S3]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_decision_table_columns[S4]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_decision_table_columns[S5]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s1_ignores_later_conditions[True-True-None]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s1_ignores_later_conditions[True-True-SCHEDULE_CONFLICT]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s1_ignores_later_conditions[True-False-None]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s1_ignores_later_conditions[True-False-SCHEDULE_CONFLICT]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s1_ignores_later_conditions[False-True-None]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s1_ignores_later_conditions[False-True-SCHEDULE_CONFLICT]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s1_ignores_later_conditions[False-False-None]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s1_ignores_later_conditions[False-False-SCHEDULE_CONFLICT]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s2_ignores_later_conditions[True-None]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s2_ignores_later_conditions[True-SCHEDULE_CONFLICT]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s2_ignores_later_conditions[False-None]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s2_ignores_later_conditions[False-SCHEDULE_CONFLICT]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s3_ignores_d4[None]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_s3_ignores_d4[SCHEDULE_CONFLICT]` — ✓
+- `tests/unit/test_rules_series_runs.py::test_missed_slot_is_s4_with_window_reason` — ✓
+- `tests/unit/test_run_next_slot.py::test_decision_table_applies` — ✓
+- `tests/unit/test_series_production.py::test_step1_creates_project_script_and_render` — ✓
+- `tests/unit/test_series_production.py::test_step2_creates_post_for_slot[MANUAL_APPROVAL-PENDING_APPROVAL]` — ✓
+- `tests/unit/test_series_production.py::test_step2_creates_post_for_slot[AUTO_PUBLISH-SCHEDULED]` — ✓
+- `tests/unit/test_series_production.py::test_caption_failure_falls_back_to_title[timeout]` — ✓
+- `tests/unit/test_series_production.py::test_caption_failure_falls_back_to_title[server_error]` — ✓
+- `tests/unit/test_series_production.py::test_caption_failure_falls_back_to_title[invalid_output]` — ✓
+- `tests/unit/test_series_production.py::test_caption_failure_falls_back_to_title[banned_word]` — ✓
+- `tests/unit/test_series_production.py::test_script_failure_skips_run[timeout-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_series_production.py::test_script_failure_skips_run[server_error-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_series_production.py::test_script_failure_skips_run[invalid_output-AI_INVALID_OUTPUT]` — ✓
+- `tests/unit/test_series_production.py::test_quota_filled_meanwhile_skips_run` — ✓
+- `tests/unit/test_series_production.py::test_render_failure_skips_run` — ✓
+- `tests/unit/test_series_production.py::test_post_conflict_at_publish_time_skips_run` — ✓
+- `tests/unit/test_series_production.py::test_account_expired_before_publish_skips_run` — ✓
+- `tests/unit/test_series_production.py::test_account_removed_during_run` — ✓
+- `tests/unit/test_series_production.py::test_account_removed_before_publish` — ✓
+- `tests/unit/test_series_production.py::test_missing_brand_profile_skips` — ✓
+- `tests/unit/test_series_production.py::test_missing_topic_skips` — ✓
+- `tests/unit/test_series_production.py::test_series_stopped_before_step1` — ✓
+- `tests/unit/test_series_production.py::test_series_stopped_before_step2` — ✓
+- `tests/unit/test_series_production.py::test_paused_series_still_finishes_running_run` — ✓
+- `tests/unit/test_series_production.py::test_produce_ignores_closed_missing_or_advanced_runs` — ✓
+- `tests/unit/test_series_production.py::test_after_render_ignores_unrelated_or_closed` — ✓
+- `tests/unit/test_series_production.py::test_recovery_skips_running_runs` — ✓
+- `tests/unit/test_series_production.py::test_register_wires_job_and_recovery` — ✓
+- `tests/unit/test_series_production.py::test_unexpected_error_in_step1_skips_run` — ✓
+- `tests/unit/test_series_production.py::test_unexpected_error_in_step2_skips_run` — ✓
+- `tests/unit/test_series_run_history.py::test_empty` — ✓
+- `tests/unit/test_series_run_history.py::test_newest_first_with_topic_project_and_post` — ✓
+- `tests/unit/test_series_runs.py::test_nothing_before_production_time` — ✓
+- `tests/unit/test_series_runs.py::test_s5_production_starts_at_production_time` — ✓
+- `tests/unit/test_series_runs.py::test_one_run_per_slot` — ✓
+- `tests/unit/test_series_runs.py::test_activated_after_production_time_skips_slot` — ✓
+- `tests/unit/test_series_runs.py::test_activated_exactly_at_production_time_runs` — ✓
+- `tests/unit/test_series_runs.py::test_next_week_slot_after_previous_run` — ✓
+- `tests/unit/test_series_runs.py::test_s1_account_not_available_pauses_series` — ✓
+- `tests/unit/test_series_runs.py::test_s1_removed_account` — ✓
+- `tests/unit/test_series_runs.py::test_s2_queue_empty_pauses_series` — ✓
+- `tests/unit/test_series_runs.py::test_s3_quota_exceeded_pauses_series` — ✓
+- `tests/unit/test_series_runs.py::test_s4_schedule_conflict_keeps_series_active[offset0-True]` — ✓
+- `tests/unit/test_series_runs.py::test_s4_schedule_conflict_keeps_series_active[offset1-True]` — ✓
+- `tests/unit/test_series_runs.py::test_s4_schedule_conflict_keeps_series_active[offset2-False]` — ✓
+- `tests/unit/test_series_runs.py::test_s4_ignores_inactive_posts_on_account` — ✓
+- `tests/unit/test_series_runs.py::test_missed_slots_after_downtime` — ✓
+- `tests/unit/test_series_runs.py::test_pause_stops_remaining_slots_in_same_tick` — ✓
+- `tests/unit/test_series_runs.py::test_paused_and_stopped_series_ignored` — ✓
+- `tests/unit/test_series_runs.py::test_reactivation_starts_from_new_activation` — ✓
+- `tests/unit/test_series_runs.py::test_several_series_processed` — ✓
+- `tests/unit/test_series_runs.py::test_register_adds_tick_task` — ✓
+- `tests/unit/test_series_runs.py::test_tick_skips_slot_taken_by_other_worker` — ✓
+- `tests/unit/test_series_runs.py::test_stop_cancels_pending_and_scheduled_posts_and_requeues_topics` — ✓
+- `tests/unit/test_series_runs.py::test_stop_leaves_non_in_progress_topic` — ✓
+
+### FR-19 — Video onayı
+
+- `tests/api/test_approval_api.py::test_approve_then_second_call_state_invalid` — ✓
+- `tests/api/test_approval_api.py::test_reject_removes_topic` — ✓
+- `tests/api/test_approval_api.py::test_window_closed_after_clock_advance` — ✓
+- `tests/api/test_approval_api.py::test_clock_advance_expires_and_requeues` — ✓
+- `tests/api/test_approval_api.py::test_approval_deadline_and_seconds_left` — ✓
+- `tests/unit/test_approval_expiry.py::test_tick_runs_at_least_every_60_seconds` — ✓
+- `tests/unit/test_approval_expiry.py::test_boundary[now0-False]` — ✓
+- `tests/unit/test_approval_expiry.py::test_boundary[now1-False]` — ✓
+- `tests/unit/test_approval_expiry.py::test_boundary[now2-True]` — ✓
+- `tests/unit/test_approval_expiry.py::test_boundary[now3-True]` — ✓
+- `tests/unit/test_approval_expiry.py::test_expiry_notifies_and_requeues_topic_at_front` — ✓
+- `tests/unit/test_approval_expiry.py::test_only_pending_approval` — ✓
+- `tests/unit/test_approval_expiry.py::test_several_expire_newest_first_keeps_queue_order` — ✓
+- `tests/unit/test_approval_expiry.py::test_register` — ✓
+- `tests/unit/test_post_approval.py::test_lead_is_60_minutes` — ✓
+- `tests/unit/test_post_approval.py::test_approve_schedules_and_keeps_topic` — ✓
+- `tests/unit/test_post_approval.py::test_reject_removes_topic` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset0-True-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset0-True-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset1-True-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset1-True-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset2-False-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset2-False-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset3-False-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset3-False-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[EXPIRED-False-APPROVAL_WINDOW_CLOSED-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[EXPIRED-False-APPROVAL_WINDOW_CLOSED-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[EXPIRED-True-APPROVAL_WINDOW_CLOSED-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[EXPIRED-True-APPROVAL_WINDOW_CLOSED-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[SCHEDULED-False-POST_STATE_INVALID-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[SCHEDULED-False-POST_STATE_INVALID-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[SCHEDULED-True-APPROVAL_WINDOW_CLOSED-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[SCHEDULED-True-APPROVAL_WINDOW_CLOSED-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[REJECTED-False-POST_STATE_INVALID-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[REJECTED-False-POST_STATE_INVALID-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[CANCELLED-False-POST_STATE_INVALID-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[CANCELLED-False-POST_STATE_INVALID-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_other_users_post_is_404` — ✓
+- `tests/unit/test_post_approval.py::test_post_out_seconds_left_never_negative` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair0-EXPIRED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair1-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair2-REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair3-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair4-FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair5-RETRY_WAIT]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair6-PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair7-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair8-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair9-PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair10-SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair11-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_allowed_transitions[pair12-CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair0]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair1]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair2]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair3]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair4]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair5]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair6]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair7]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair8]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair9]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair10]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair11]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair12]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair13]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair14]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair15]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair16]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair17]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair18]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair19]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair20]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair21]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair22]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair23]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair24]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair25]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair26]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair27]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair28]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair29]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair30]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair31]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair32]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair33]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair34]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair35]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair36]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair37]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair38]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair39]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair40]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair41]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair42]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair43]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair44]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair45]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair46]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair47]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair48]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair49]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair50]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair51]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair52]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair53]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair54]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair55]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair56]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair57]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair58]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair59]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair60]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair61]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair62]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair63]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair64]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair65]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair66]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair67]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair68]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair69]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair70]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair71]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair72]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair73]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair74]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair75]` — ✓
+- `tests/unit/test_post_states.py::test_every_other_pair_is_rejected[pair76]` — ✓
+- `tests/unit/test_series_production.py::test_step2_creates_post_for_slot[MANUAL_APPROVAL-PENDING_APPROVAL]` — ✓
+- `tests/unit/test_series_production.py::test_step2_creates_post_for_slot[AUTO_PUBLISH-SCHEDULED]` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_published_post_publishes_topic_with_time` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_failed_post_requeues_topic_at_front` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_retry_wait_keeps_topic_in_progress` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_user_cancel_requeues_topic` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_reschedule_keeps_topic` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_account_removal_cancel_requeues_topic` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_expired_and_rejected[EXPIRED-QUEUED]` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_expired_and_rejected[REJECTED-REMOVED]` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_topic_no_longer_in_progress_is_untouched` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_manual_post_without_series_is_ignored` — ✓
+- `tests/unit/test_topic_lifecycle.py::test_hooks_run_only_on_real_change` — ✓
+
+### NFR-01 — API yanıt süresi
+
+- `tests/unit/test_reference_data.py::test_reference_size_matches_srs` — ✓
+- `tests/unit/test_reference_data.py::test_full_reference_counts` — ✓
+- `tests/unit/test_reference_data.py::test_accounts_and_login` — ✓
+- `tests/unit/test_reference_data.py::test_data_respects_business_rules` — ✓
+- `tests/unit/test_reference_data.py::test_deterministic_and_idempotent` — ✓
+- `tests/unit/test_reference_data.py::test_sizes_must_divide_evenly` — ✓
+
+### NFR-02 — Render süresi
+
+_Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-02_render_suresi.md`
+
+### NFR-03 — Hassas veri koruması
+
+- `tests/api/test_auth_register.py::test_password_not_logged_or_echoed` — ✓
+- `tests/security/test_sensitive_data.py::test_database_has_no_plaintext_secrets` — ✓
+- `tests/security/test_sensitive_data.py::test_no_secret_in_any_api_response` — ✓
+- `tests/security/test_sensitive_data.py::test_logs_have_no_secret` — ✓
+- `tests/unit/test_config.py::test_encryption_key_must_decode_to_exactly_32_bytes[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA==-False]` — ✓
+- `tests/unit/test_config.py::test_encryption_key_must_decode_to_exactly_32_bytes[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=-True]` — ✓
+- `tests/unit/test_config.py::test_encryption_key_must_decode_to_exactly_32_bytes[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-False]` — ✓
+- `tests/unit/test_config.py::test_example_placeholder_encryption_key_is_rejected` — ✓
+- `tests/unit/test_jobs.py::test_failing_job_is_failed_and_its_changes_are_rolled_back` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[password]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[Password]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[new_password]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[current_password]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[password_hash]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[token]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[access_token]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[refresh_token]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[api_key]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[llm_api_key]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[Authorization]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[secret_key]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[encryption_key]` — ✓
+- `tests/unit/test_logging.py::test_sensitive_keys[client_secret]` — ✓
+- `tests/unit/test_logging.py::test_ordinary_keys_are_not_masked[email]` — ✓
+- `tests/unit/test_logging.py::test_ordinary_keys_are_not_masked[code]` — ✓
+- `tests/unit/test_logging.py::test_ordinary_keys_are_not_masked[status]` — ✓
+- `tests/unit/test_logging.py::test_ordinary_keys_are_not_masked[title]` — ✓
+- `tests/unit/test_logging.py::test_ordinary_keys_are_not_masked[platform]` — ✓
+- `tests/unit/test_logging.py::test_ordinary_keys_are_not_masked[user_id]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[Authorization: Bearer SirLi-Deger_9f8e7d]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[authorization=bearer SirLi-Deger_9f8e7d]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[{"password": "SirLi-Deger_9f8e7d", "email": "a@b.test"}]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[{'access_token': 'SirLi-Deger_9f8e7d'}]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[password=SirLi-Deger_9f8e7d&email=a@b.test]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[/oauth/callback?state=x&access_token=SirLi-Deger_9f8e7d]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[api_key: SirLi-Deger_9f8e7d]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[refresh_token=SirLi-Deger_9f8e7d]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_hides_secret[giri\u015f denemesi, parola password=SirLi-Deger_9f8e7d reddedildi]` — ✓
+- `tests/unit/test_logging.py::test_mask_text_keeps_ordinary_content` — ✓
+- `tests/unit/test_logging.py::test_mask_value_is_recursive_and_does_not_mutate_input` — ✓
+- `tests/unit/test_logging.py::test_log_file_is_json_lines_without_secrets` — ✓
+- `tests/unit/test_logging.py::test_exception_traceback_is_masked` — ✓
+- `tests/unit/test_logging.py::test_configure_logging_is_idempotent` — ✓
+- `tests/unit/test_logging.py::test_app_writes_masked_log_for_unexpected_error` — ✓
+- `tests/unit/test_logging.py::test_uvicorn_default_handlers_are_replaced` — ✓
+- `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /api/social-accounts/callback?code=SirLi-Deger_9f8e7d&state=s1 HTTP/1.1" 200]` — ✓
+- `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /api/social-accounts/callback?state=s1&code=SirLi-Deger_9f8e7d HTTP/1.1" 409]` — ✓
+- `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /sosyal-hesaplar/geri-donus?code=c1&state=SirLi-Deger_9f8e7d HTTP/1.1" 200]` — ✓
+- `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /api/sandbox/oauth/authorize?platform=TIKTOK&state=SirLi-Deger_9f8e7d HTTP/1.1"]` — ✓
+- `tests/unit/test_logging.py::test_error_code_field_not_masked` — ✓
+- `tests/unit/test_security.py::test_default_cost_is_12` — ✓
+- `tests/unit/test_security.py::test_password_round_trip` — ✓
+- `tests/unit/test_security.py::test_same_password_gets_different_salt` — ✓
+- `tests/unit/test_security.py::test_turkish_password_over_72_bytes_is_fully_compared` — ✓
+- `tests/unit/test_security.py::test_password_at_exactly_72_bytes` — ✓
+- `tests/unit/test_security.py::test_verify_with_malformed_hash_is_false[]` — ✓
+- `tests/unit/test_security.py::test_verify_with_malformed_hash_is_false[duz-metin]` — ✓
+- `tests/unit/test_security.py::test_verify_with_malformed_hash_is_false[$2b$12$kisa]` — ✓
+- `tests/unit/test_security.py::test_token_round_trip` — ✓
+- `tests/unit/test_security.py::test_same_plaintext_gives_different_ciphertext` — ✓
+- `tests/unit/test_security.py::test_wrong_key_cannot_decrypt` — ✓
+- `tests/unit/test_security.py::test_tampered_ciphertext_is_rejected` — ✓
+- `tests/unit/test_security.py::test_malformed_ciphertext_is_rejected[]` — ✓
+- `tests/unit/test_security.py::test_malformed_ciphertext_is_rejected[v1:]` — ✓
+- `tests/unit/test_security.py::test_malformed_ciphertext_is_rejected[v2:AAAA]` — ✓
+- `tests/unit/test_security.py::test_malformed_ciphertext_is_rejected[v1:@@@]` — ✓
+- `tests/unit/test_security.py::test_malformed_ciphertext_is_rejected[v1:AAAAA]` — ✓
+- `tests/unit/test_security.py::test_malformed_ciphertext_is_rejected[v1:AAAAAAAA]` — ✓
+- `tests/unit/test_security.py::test_malformed_ciphertext_is_rejected[duz-metin]` — ✓
+- `tests/unit/test_security.py::test_cipher_requires_256_bit_key[0]` — ✓
+- `tests/unit/test_security.py::test_cipher_requires_256_bit_key[16]` — ✓
+- `tests/unit/test_security.py::test_cipher_requires_256_bit_key[31]` — ✓
+- `tests/unit/test_security.py::test_cipher_requires_256_bit_key[33]` — ✓
+- `tests/unit/test_security.py::test_cipher_requires_256_bit_key[64]` — ✓
+- `tests/unit/test_security.py::test_cipher_from_settings_key` — ✓
+- `tests/unit/test_security.py::test_empty_string_round_trip` — ✓
+- `tests/unit/test_security.py::test_session_tokens_are_random_and_long` — ✓
+- `tests/unit/test_security.py::test_session_token_hash_is_stable_sha256_hex` — ✓
+- `tests/unit/test_users.py::test_password_is_stored_hashed` — ✓
+
+### NFR-04 — Erişim kontrolü
+
+- `tests/api/test_access_matrix.py::test_every_route_is_classified` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[DELETE-/api/series/{series_id}/topics/{topic_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[DELETE-/api/social-accounts/{account_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/admin/users]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/auth/me]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/brand-profile]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/me/quota]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/notifications]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/posts]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/posts/{post_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/projects]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/projects/{project_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/projects/{project_id}/video]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/series]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/series/{series_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/series/{series_id}/runs]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/series/{series_id}/topics]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/social-accounts]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/social-accounts/callback]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[PATCH-/api/admin/users/{user_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[PATCH-/api/posts/{post_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[PATCH-/api/series/{series_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[PATCH-/api/series/{series_id}/topics/{topic_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/auth/logout]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/notifications/{notification_id}/read]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/posts]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/posts/{post_id}/approve]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/posts/{post_id}/cancel]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/posts/{post_id}/reject]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/projects]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/projects/{project_id}/captions/generate]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/projects/{project_id}/render]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/projects/{project_id}/script]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/projects/{project_id}/script/manual]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/series]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/series/{series_id}/activate]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/series/{series_id}/pause]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/series/{series_id}/stop]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/series/{series_id}/topics]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/series/{series_id}/topics/suggest]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/social-accounts/connect]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[PUT-/api/brand-profile]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[PUT-/api/projects/{project_id}/captions/{platform}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[PUT-/api/projects/{project_id}/script]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[DELETE-/api/series/{series_id}/topics/{topic_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[DELETE-/api/series/{series_id}/topics/{topic_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[DELETE-/api/social-accounts/{account_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[DELETE-/api/social-accounts/{account_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/admin/users-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/admin/users-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/auth/me-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/auth/me-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/brand-profile-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/brand-profile-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/me/quota-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/me/quota-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/notifications-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/notifications-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/posts-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/posts-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/posts/{post_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/posts/{post_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/video-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/video-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}/runs-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}/runs-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}/topics-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series/{series_id}/topics-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts/callback-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts/callback-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/admin/users/{user_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/admin/users/{user_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/posts/{post_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/posts/{post_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/series/{series_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/series/{series_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/series/{series_id}/topics/{topic_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/series/{series_id}/topics/{topic_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/auth/logout-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/auth/logout-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/notifications/{notification_id}/read-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/notifications/{notification_id}/read-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/approve-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/approve-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/cancel-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/cancel-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/reject-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/posts/{post_id}/reject-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/captions/generate-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/captions/generate-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/render-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/render-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/script-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/script-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/script/manual-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/projects/{project_id}/script/manual-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/activate-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/activate-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/pause-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/pause-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/stop-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/stop-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics/suggest-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics/suggest-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/social-accounts/connect-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/social-accounts/connect-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/brand-profile-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/brand-profile-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/captions/{platform}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/captions/{platform}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/script-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/script-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/series/{series_id}/topics/{topic_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/series/{series_id}/topics/{topic_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/series/{series_id}/topics/{topic_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/social-accounts/{account_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/social-accounts/{account_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[DELETE-/api/social-accounts/{account_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/admin/users-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/admin/users-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/admin/users-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/auth/me-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/auth/me-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/auth/me-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/brand-profile-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/brand-profile-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/brand-profile-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/me/quota-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/me/quota-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/me/quota-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/notifications-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/notifications-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/notifications-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts/{post_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts/{post_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/posts/{post_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/runs-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/runs-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/runs-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/topics-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/topics-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/series/{series_id}/topics-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/posts/{post_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/posts/{post_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/posts/{post_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}/topics/{topic_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}/topics/{topic_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/series/{series_id}/topics/{topic_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/auth/logout-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/auth/logout-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/auth/logout-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/notifications/{notification_id}/read-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/notifications/{notification_id}/read-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/notifications/{notification_id}/read-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/approve-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/approve-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/approve-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/cancel-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/cancel-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/cancel-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/reject-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/reject-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/posts/{post_id}/reject-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/captions/generate-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/captions/generate-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/captions/generate-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/render-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/render-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/render-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script/manual-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script/manual-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/projects/{project_id}/script/manual-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/activate-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/activate-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/activate-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/pause-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/pause-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/pause-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/stop-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/stop-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/stop-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics/suggest-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics/suggest-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/series/{series_id}/topics/suggest-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/captions/{platform}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/captions/{platform}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/captions/{platform}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/script-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/script-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/projects/{project_id}/script-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[DELETE-/api/series/{series_id}/topics/{topic_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[DELETE-/api/social-accounts/{account_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/posts/{post_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/projects/{project_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/projects/{project_id}/video]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/series/{series_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/series/{series_id}/runs]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/series/{series_id}/topics]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PATCH-/api/posts/{post_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PATCH-/api/series/{series_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PATCH-/api/series/{series_id}/topics/{topic_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/notifications/{notification_id}/read]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/posts/{post_id}/approve]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/posts/{post_id}/cancel]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/posts/{post_id}/reject]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/projects/{project_id}/captions/generate]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/projects/{project_id}/render]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/projects/{project_id}/script]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/projects/{project_id}/script/manual]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/series/{series_id}/activate]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/series/{series_id}/pause]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/series/{series_id}/stop]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/series/{series_id}/topics]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/series/{series_id}/topics/suggest]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PUT-/api/projects/{project_id}/captions/{platform}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PUT-/api/projects/{project_id}/script]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_ids_in_query_or_body_are_404[GET-/api/posts?series_id=1-None]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_ids_in_query_or_body_are_404[POST-/api/posts-body1]` — ✓
+- `tests/api/test_access_matrix.py::test_ownership_matrix_covers_every_id_route` — ✓
+- `tests/api/test_auth_login.py::test_logout_requires_valid_token[headers0]` — ✓
+- `tests/api/test_auth_login.py::test_logout_requires_valid_token[headers1]` — ✓
+- `tests/api/test_auth_login.py::test_logout_requires_valid_token[headers2]` — ✓
+- `tests/api/test_auth_login.py::test_logout_requires_valid_token[headers3]` — ✓
+- `tests/api/test_authorization.py::test_business_reaches_business_endpoint` — ✓
+- `tests/api/test_authorization.py::test_admin_reaches_admin_endpoint` — ✓
+- `tests/api/test_authorization.py::test_role_mismatch_is_403[elif@kahveci.test-/api/_probe/admin]` — ✓
+- `tests/api/test_authorization.py::test_role_mismatch_is_403[admin@aivo.test-/api/_probe/business]` — ✓
+- `tests/api/test_authorization.py::test_missing_or_invalid_token_is_401[headers0]` — ✓
+- `tests/api/test_authorization.py::test_missing_or_invalid_token_is_401[headers1]` — ✓
+- `tests/api/test_authorization.py::test_missing_or_invalid_token_is_401[headers2]` — ✓
+- `tests/api/test_authorization.py::test_expired_token_is_401` — ✓
+- `tests/api/test_authorization.py::test_logged_out_token_is_401` — ✓
+- `tests/api/test_authorization.py::test_suspended_users_existing_token_is_rejected` — ✓
+- `tests/api/test_authorization.py::test_own_resource_is_returned` — ✓
+- `tests/api/test_authorization.py::test_other_accounts_resource_looks_missing` — ✓
+- `tests/api/test_brand_profile.py::test_profiles_are_per_account` — ✓
+- `tests/api/test_brand_profile_required.py::test_another_accounts_profile_does_not_count` — ✓
+- `tests/api/test_brand_profile_required.py::test_auth_checks_come_first[ADMIN-403-FORBIDDEN]` — ✓
+- `tests/api/test_brand_profile_required.py::test_auth_checks_come_first[None-401-UNAUTHENTICATED]` — ✓
+- `tests/api/test_error_handlers.py::test_unknown_route_is_not_found_in_srs_shape` — ✓
+- `tests/api/test_notifications_api.py::test_mark_read_other_or_missing_is_404` — ✓
+- `tests/api/test_projects_captions.py::test_other_users_project_404` — ✓
+- `tests/api/test_projects_edit_script.py::test_other_users_project_404` — ✓
+- `tests/api/test_projects_list.py::test_only_own_projects_listed_and_detail_404` — ✓
+- `tests/api/test_projects_manual_script.py::test_other_users_project_404` — ✓
+- `tests/api/test_projects_render.py::test_render_other_users_project_404` — ✓
+- `tests/api/test_projects_script.py::test_other_users_project_is_404` — ✓
+- `tests/api/test_projects_script.py::test_missing_project_is_404` — ✓
+- `tests/api/test_projects_video.py::test_path_outside_media_is_404` — ✓
+- `tests/api/test_projects_video.py::test_other_users_video_is_404` — ✓
+- `tests/api/test_run_next_api.py::test_off_by_default_404` — ✓
+- `tests/api/test_run_next_api.py::test_access` — ✓
+- `tests/api/test_sandbox_oauth.py::test_consent_page_escapes_input` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-https://evil.test/cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-//evil.test/cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-/\\evil.test]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/authorize-]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-https://evil.test/cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-//evil.test/cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-/\\evil.test]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-cb]` — ✓
+- `tests/api/test_sandbox_oauth.py::test_open_redirect_rejected[/api/sandbox/oauth/decision-]` — ✓
+- `tests/api/test_test_mode.py::test_off_by_default_everything_404[GET-/api/test/clock]` — ✓
+- `tests/api/test_test_mode.py::test_off_by_default_everything_404[POST-/api/test/clock/advance]` — ✓
+- `tests/api/test_test_mode.py::test_off_by_default_everything_404[POST-/api/test/faults/publish]` — ✓
+- `tests/api/test_test_mode.py::test_business_forbidden_and_anonymous_401[GET-/api/test/clock]` — ✓
+- `tests/api/test_test_mode.py::test_business_forbidden_and_anonymous_401[POST-/api/test/clock/advance]` — ✓
+- `tests/api/test_test_mode.py::test_business_forbidden_and_anonymous_401[POST-/api/test/faults/publish]` — ✓
+- `tests/api/test_test_mode.py::test_publish_faults_validation_and_roles` — ✓
+- `tests/unit/test_notifications.py::test_mark_read_ignores_other_users_notifications` — ✓
+- `tests/unit/test_post_approval.py::test_other_users_post_is_404` — ✓
+
+### NFR-05 — Girdi doğrulama ve hata yönetimi
+
+- `tests/api/test_error_handlers.py::test_app_error_is_rendered_with_catalog_status` — ✓
+- `tests/api/test_error_handlers.py::test_validation_error_becomes_400_with_fields` — ✓
+- `tests/api/test_error_handlers.py::test_missing_field_and_wrong_type_are_reported` — ✓
+- `tests/api/test_error_handlers.py::test_malformed_json_is_validation_error` — ✓
+- `tests/api/test_error_handlers.py::test_path_parameter_type_error_is_validation_error` — ✓
+- `tests/api/test_error_handlers.py::test_unknown_route_is_not_found_in_srs_shape` — ✓
+- `tests/api/test_error_handlers.py::test_wrong_method_is_not_found` — ✓
+- `tests/api/test_error_handlers.py::test_unexpected_error_hides_internals[/api/_t/boom]` — ✓
+- `tests/api/test_error_handlers.py::test_unexpected_error_hides_internals[/api/_t/sql]` — ✓
+- `tests/api/test_error_handlers.py::test_service_keeps_answering_after_unexpected_error` — ✓
+- `tests/api/test_health.py::test_health_returns_ok_without_authentication` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params0-status]` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params1-platform]` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params2-created_from]` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params3-page]` — ✓
+- `tests/api/test_projects_list.py::test_invalid_filters[params4-created_to]` — ✓
+- `tests/api/test_projects_script.py::test_faults_leave_project_draft[timeout-503-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/api/test_projects_script.py::test_faults_leave_project_draft[server_error-503-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/api/test_projects_script.py::test_faults_leave_project_draft[invalid_output-502-AI_INVALID_OUTPUT]` — ✓
+- `tests/api/test_projects_script.py::test_faults_leave_project_draft[banned_word-502-AI_INVALID_OUTPUT]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[' OR '1'='1]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[' OR 1=1 --]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads['; DROP TABLE users; --]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[" OR ""="]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[1; SELECT * FROM users]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[' UNION SELECT email, password_hash FROM users --]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[admin'--]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[' AND SLEEP(5) --]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[') OR ('a'='a]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[%' OR 1=1; --]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[1' AND (SELECT COUNT(*) FROM sqlite_master) > 0 --]` — ✓
+- `tests/security/test_input_robustness.py::test_sql_injection_payloads[Robert'); DELETE FROM series; --]` — ✓
+- `tests/security/test_input_robustness.py::test_injected_text_is_stored_verbatim` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[script-timeout]` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[script-server_error]` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[script-invalid_output]` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[caption-timeout]` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[caption-server_error]` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[caption-invalid_output]` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[topic-timeout]` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[topic-server_error]` — ✓
+- `tests/security/test_input_robustness.py::test_text_adapter_faults[topic-invalid_output]` — ✓
+- `tests/security/test_input_robustness.py::test_media_adapter_faults[speech-timeout-TTS_FAILED]` — ✓
+- `tests/security/test_input_robustness.py::test_media_adapter_faults[speech-server_error-TTS_FAILED]` — ✓
+- `tests/security/test_input_robustness.py::test_media_adapter_faults[speech-invalid_output-TTS_FAILED]` — ✓
+- `tests/security/test_input_robustness.py::test_media_adapter_faults[visual-timeout-VISUAL_FAILED]` — ✓
+- `tests/security/test_input_robustness.py::test_media_adapter_faults[visual-server_error-VISUAL_FAILED]` — ✓
+- `tests/security/test_input_robustness.py::test_media_adapter_faults[visual-invalid_output-VISUAL_FAILED]` — ✓
+- `tests/unit/test_adapter_guard.py::test_run_with_timeout_returns_value` — ✓
+- `tests/unit/test_adapter_guard.py::test_run_with_timeout_does_not_wait_for_slow_call` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_error_mapping[exc0-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_error_mapping[exc1-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_error_mapping[exc2-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_error_mapping[exc3-AI_INVALID_OUTPUT]` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_app_error_passes_through` — ✓
+- `tests/unit/test_adapter_guard.py::test_ai_slow_call_times_out` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc0-PLATFORM_TIMEOUT-True]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc1-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc2-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc3-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc4-PLATFORM_429-True]` — ✓
+- `tests/unit/test_adapter_guard.py::test_injected_faults_return_codes_and_app_keeps_serving[timeout-0-503-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_injected_faults_return_codes_and_app_keeps_serving[server_error-0-503-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_injected_faults_return_codes_and_app_keeps_serving[none-1000-503-AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_adapter_guard.py::test_invalid_output_from_real_mock_is_validated_by_service` — ✓
+- `tests/unit/test_adapters.py::test_text_fault_raises[timeout-AdapterTimeout]` — ✓
+- `tests/unit/test_adapters.py::test_text_fault_raises[server_error-AdapterUnavailable]` — ✓
+- `tests/unit/test_adapters.py::test_output_faults_are_returned_to_mock[none]` — ✓
+- `tests/unit/test_adapters.py::test_output_faults_are_returned_to_mock[invalid_output]` — ✓
+- `tests/unit/test_adapters.py::test_output_faults_are_returned_to_mock[banned_word]` — ✓
+- `tests/unit/test_errors.py::test_srs_table_is_parsed` — ✓
+- `tests/unit/test_errors.py::test_catalog_matches_srs_6_5_exactly` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[ACCOUNT_ALREADY_CONNECTED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[ACCOUNT_LOCKED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[ACCOUNT_NOT_AVAILABLE]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[ACCOUNT_SUSPENDED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[AI_INVALID_OUTPUT]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[AI_SERVICE_UNAVAILABLE]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[APPROVAL_WINDOW_CLOSED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[BRAND_PROFILE_REQUIRED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[BRAND_WORD_VIOLATION]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[CANCEL_WINDOW_CLOSED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[CANNOT_SUSPEND_SELF]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[CAPTION_INVALID]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[DURATION_OUT_OF_RANGE]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[EMAIL_ALREADY_EXISTS]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[FORBIDDEN]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[INTERNAL_ERROR]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[INVALID_CREDENTIALS]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[NOT_FOUND]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[PLATFORM_NOT_TARGETED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[POST_STATE_INVALID]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[PROJECT_HAS_ACTIVE_POSTS]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[PROJECT_STATE_INVALID]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[QUEUE_EMPTY]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[QUEUE_FULL]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[QUOTA_EXCEEDED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[SCHEDULE_CONFLICT]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[SCHEDULE_OUT_OF_WINDOW]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[SERIES_LIMIT_EXCEEDED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[SERIES_STATE_INVALID]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[TOPIC_DUPLICATE]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[TOPIC_STATE_INVALID]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[UNAUTHENTICATED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[VALIDATION_ERROR]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[VIDEO_NOT_RENDERED]` — ✓
+- `tests/unit/test_errors.py::test_app_error_takes_status_and_message_from_catalog` — ✓
+- `tests/unit/test_errors.py::test_app_error_fields_default_to_empty` — ✓
+- `tests/unit/test_errors.py::test_app_error_rejects_unknown_code` — ✓
+- `tests/unit/test_errors.py::test_app_error_to_body_has_srs_shape` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_timeout_maps_to_adapter_timeout` — ✓
+- `tests/unit/test_mock_speech.py::test_injected_errors[timeout-AdapterTimeout]` — ✓
+- `tests/unit/test_mock_speech.py::test_injected_errors[server_error-AdapterUnavailable]` — ✓
+- `tests/unit/test_mock_speech.py::test_invalid_output_writes_broken_file` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_all_text_mocks_raise_injected_errors[timeout-AdapterTimeout]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_all_text_mocks_raise_injected_errors[server_error-AdapterUnavailable]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_invalid_output_faults` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_banned_word_faults` — ✓
+- `tests/unit/test_mock_visual.py::test_injected_errors[timeout-AdapterTimeout]` — ✓
+- `tests/unit/test_mock_visual.py::test_injected_errors[server_error-AdapterUnavailable]` — ✓
+- `tests/unit/test_mock_visual.py::test_invalid_output_has_wrong_size` — ✓
+- `tests/unit/test_script_service.py::test_slow_ai_times_out` — ✓
+- `tests/unit/test_series_production.py::test_unexpected_error_in_step1_skips_run` — ✓
+- `tests/unit/test_series_production.py::test_unexpected_error_in_step2_skips_run` — ✓
+
+### NFR-06 — Kalıcılık ve yeniden başlatma
+
+- `tests/api/test_background_wiring.py::test_background_thread_starts_and_stops_with_app` — ✓
+- `tests/api/test_db_dependency.py::test_get_db_gives_a_working_session_per_request` — ✓
+- `tests/api/test_db_dependency.py::test_app_engine_uses_configured_database` — ✓
+- `tests/api/test_db_dependency.py::test_db_fixture_gives_clean_session` — ✓
+- `tests/integration/test_migrations.py::test_upgrade_head_then_models_match_schema` — ✓
+- `tests/integration/test_migrations.py::test_downgrade_to_base_and_upgrade_again` — ✓
+- `tests/integration/test_restart.py::test_kill_and_restart_preserves_committed_and_recovers_interrupted` — ✓
+- `tests/unit/test_db.py::test_file_database_uses_wal_and_foreign_keys` — ✓
+- `tests/unit/test_db.py::test_foreign_key_violation_is_rejected` — ✓
+- `tests/unit/test_db.py::test_memory_database_is_shared_between_connections` — ✓
+- `tests/unit/test_db.py::test_non_sqlite_url_gets_no_sqlite_pragmas` — ✓
+- `tests/unit/test_db.py::test_session_scope_commits_on_success` — ✓
+- `tests/unit/test_db.py::test_session_scope_rolls_back_on_error` — ✓
+- `tests/unit/test_db.py::test_objects_stay_usable_after_commit` — ✓
+- `tests/unit/test_jobs.py::test_recovery_fails_interrupted_jobs_and_runs_hooks` — ✓
+- `tests/unit/test_project_model.py::test_project_round_trip` — ✓
+- `tests/unit/test_project_model.py::test_scenes_ordered_by_position` — ✓
+- `tests/unit/test_project_model.py::test_scene_position_unique_per_project` — ✓
+- `tests/unit/test_project_model.py::test_removing_scene_from_list_deletes_it` — ✓
+- `tests/unit/test_project_model.py::test_deleting_user_deletes_projects_and_scenes` — ✓
+- `tests/unit/test_project_states.py::test_every_state_reachable_from_draft` — ✓
+- `tests/unit/test_publishing.py::test_recovery_fails_interrupted_publishing` — ✓
+- `tests/unit/test_publishing.py::test_recovery_keeps_existing_attempt_result` — ✓
+- `tests/unit/test_render_recovery.py::test_rendering_becomes_failed_with_notification[QUEUED]` — ✓
+- `tests/unit/test_render_recovery.py::test_rendering_becomes_failed_with_notification[RUNNING]` — ✓
+- `tests/unit/test_render_recovery.py::test_queued_job_after_recovery_does_nothing` — ✓
+- `tests/unit/test_render_recovery.py::test_project_without_open_job` — ✓
+- `tests/unit/test_render_recovery.py::test_registered_as_recovery_hook_and_calls_render_hooks` — ✓
+- `tests/unit/test_series_production.py::test_recovery_skips_running_runs` — ✓
+- `tests/unit/test_users.py::test_notification_requires_existing_user` — ✓
+
+### NFR-07 — Kullanılabilirlik
+
+_Otomatik test yok._ 
+
+### NFR-08 — Zamanlayıcı zamanlılığı
+
+- `tests/unit/test_jobs.py::test_background_loop_processes_jobs_and_stops` — ✓
+- `tests/unit/test_reference_data.py::test_reference_size_matches_srs` — ✓
+- `tests/unit/test_reference_data.py::test_full_reference_counts` — ✓
+- `tests/unit/test_reference_data.py::test_accounts_and_login` — ✓
+- `tests/unit/test_reference_data.py::test_data_respects_business_rules` — ✓
+- `tests/unit/test_reference_data.py::test_deterministic_and_idempotent` — ✓
+- `tests/unit/test_reference_data.py::test_sizes_must_divide_evenly` — ✓
+
+### NFR-09 — Bakım yapılabilirlik
+
+- `tests/unit/test_traceability_tool.py::test_parse_requirements_orders_and_reads_columns` — ✓
+- `tests/unit/test_traceability_tool.py::test_parse_real_srs_has_all_46` — ✓
+- `tests/unit/test_traceability_tool.py::test_frontend_ids_from_titles` — ✓
+- `tests/unit/test_traceability_tool.py::test_build_rows_status_and_render` — ✓
+- `tests/unit/test_traceability_tool.py::test_requirement_without_any_evidence_is_reported` — ✓
+
+### BR-01 — Konu metni, baştaki ve sondaki boşluklar kırpıldıktan sonra en az 10, …
+
+- `tests/api/test_projects_create.py::test_valid_request_creates_draft` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_five_valid_deterministic_topics` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_long_pillar_keeps_topics_within_limit` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[aaaaaaaaa-False]` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[aaaaaaaaaa-True]` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[topic2-True]` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[topic3-False]` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[   aaaaaaaaa   -False]` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[topic5-True]` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[-False]` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[None-False]` — ✓
+- `tests/unit/test_rules_project.py::test_topic_length[12345678901-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[aaaaaaaaa-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[aaaaaaaaaa-True]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[text2-True]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[text3-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[None-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[42-False]` — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › geçerli taslakta hata yok — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 0 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 1 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 2 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 3 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 4 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 0 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 1 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 2 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 14 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 15 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 60 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 61 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 30.5 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre  — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre abc — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform yokken yalnızca alt sınır — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › ses–dil uyuşmazlığı ve boş seçimler — ✓
+
+### BR-02 — Hedef süre tamsayı saniyedir; 15 ≤ süre ≤ hedef platformların azami sü…
+
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override0-topic]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override1-target_platforms]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override2-target_platforms]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override3-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override4-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override5-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override6-voice]` — ✓
+- `tests/api/test_series_api.py::test_duration_uses_account_platform` — ✓
+- `tests/api/test_series_api.py::test_patch_revalidates_merged_values` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[15-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[15-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[16-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[16-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[30-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[30-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[45-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[45-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[60-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[60-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[61-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[61-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[89-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[89-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[90-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[90-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[120-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[120-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[179-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[179-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[180-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[180-EN]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms0-14-False]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms1-15-True]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms2-60-True]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms3-61-False]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms4-180-True]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms5-181-False]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms6-90-True]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms7-91-False]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms8-60-True]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds[platforms9-61-False]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_must_be_integer[30.5]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_must_be_integer[30.0]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_must_be_integer[30]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_must_be_integer[True]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_must_be_integer[None]` — ✓
+- `tests/unit/test_rules_project.py::test_duration_bounds_example` — ✓
+- `tests/unit/test_rules_project.py::test_invalid_platforms_only_flags_platforms` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[YOUTUBE_SHORTS-14-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[YOUTUBE_SHORTS-15-True]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[YOUTUBE_SHORTS-60-True]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[YOUTUBE_SHORTS-61-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[INSTAGRAM_REELS-90-True]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[INSTAGRAM_REELS-91-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-180-True]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-181-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-30.0-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-30-False]` — ✓
+- `tests/unit/test_rules_series.py::test_duration_bounded_by_account_platform[TIKTOK-True-False]` — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › geçerli taslakta hata yok — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 0 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 1 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 2 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 3 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 4 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 0 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 1 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 2 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 14 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 15 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 60 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 61 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 30.5 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre  — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre abc — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform yokken yalnızca alt sınır — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › ses–dil uyuşmazlığı ve boş seçimler — ✓
+- arayüz: seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46) › geçerli taslakta hata yok; sınır değerler — ✓
+- arayüz: seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46) › her alan için hata — ✓
+
+### BR-03 — Aylık render kotası Free planda 10, Pro planda 100'dür. Kullanım = içi…
+
+- `tests/api/test_me_quota.py::test_quota_for_new_free_account` — ✓
+- `tests/api/test_projects_render.py::test_render_end_to_end` — ✓
+- `tests/api/test_projects_render.py::test_render_tts_fault_fails_project` — ✓
+- `tests/unit/test_clock.py::test_month_start_utc_uses_istanbul_calendar[now0-expected_start0]` — ✓
+- `tests/unit/test_clock.py::test_month_start_utc_uses_istanbul_calendar[now1-expected_start1]` — ✓
+- `tests/unit/test_clock.py::test_month_start_utc_uses_istanbul_calendar[now2-expected_start2]` — ✓
+- `tests/unit/test_clock.py::test_month_start_utc_uses_istanbul_calendar[now3-expected_start3]` — ✓
+- `tests/unit/test_clock.py::test_month_start_utc_uses_istanbul_calendar[now4-expected_start4]` — ✓
+- `tests/unit/test_clock.py::test_month_start_utc_uses_istanbul_calendar[now5-expected_start5]` — ✓
+- `tests/unit/test_clock.py::test_month_start_utc_uses_istanbul_calendar[now6-expected_start6]` — ✓
+- `tests/unit/test_clock.py::test_month_start_utc_uses_istanbul_calendar[now7-expected_start7]` — ✓
+- `tests/unit/test_clock.py::test_next_month_start_utc[now0-expected_next0]` — ✓
+- `tests/unit/test_clock.py::test_next_month_start_utc[now1-expected_next1]` — ✓
+- `tests/unit/test_clock.py::test_next_month_start_utc[now2-expected_next2]` — ✓
+- `tests/unit/test_clock.py::test_month_start_accepts_any_offset` — ✓
+- `tests/unit/test_quota.py::test_plan_limits` — ✓
+- `tests/unit/test_quota.py::test_free_boundary[8-True]` — ✓
+- `tests/unit/test_quota.py::test_free_boundary[9-True]` — ✓
+- `tests/unit/test_quota.py::test_free_boundary[10-False]` — ✓
+- `tests/unit/test_quota.py::test_free_boundary[11-False]` — ✓
+- `tests/unit/test_quota.py::test_pro_boundary[99-True]` — ✓
+- `tests/unit/test_quota.py::test_pro_boundary[100-False]` — ✓
+- `tests/unit/test_quota.py::test_failed_jobs_not_counted_others_are` — ✓
+- `tests/unit/test_quota.py::test_counts_all_projects_of_user_only` — ✓
+- `tests/unit/test_quota.py::test_month_rollover_uses_istanbul_time` — ✓
+- `tests/unit/test_quota.py::test_previous_months_not_counted` — ✓
+- `tests/unit/test_render_service.py::test_start_quota_exceeded_changes_nothing` — ✓
+- `tests/unit/test_render_service.py::test_state_checked_before_quota` — ✓
+- `tests/unit/test_render_service.py::test_started_job_counts_toward_quota` — ✓
+- `tests/unit/test_series_production.py::test_quota_filled_meanwhile_skips_run` — ✓
+- `tests/unit/test_series_runs.py::test_s3_quota_exceeded_pauses_series` — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › taslak projede video paneli yok — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › kota gösterilir; "Videoyu oluştur" render başlatır ve durum takip edilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › kota doluysa buton pasif ve mesaj görünür — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › sunucu QUOTA_EXCEEDED dönerse mesaj gösterilir, durum değişmez — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (TTS_FAILED) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (RENDER_TIMEOUT) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (INTERRUPTED) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (BILINMEYEN) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › video alınamazsa hata gösterilir — ✓
+
+### BR-04 — Yayınlanacak videonun gerçek süresi, hedef sosyal hesabın platform pro…
+
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[15-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[15-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[16-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[16-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[30-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[30-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[45-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[45-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[60-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[60-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[61-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[61-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[89-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[89-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[90-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[90-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[120-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[120-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[179-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[179-EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[180-TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_valid_and_matches_target[180-EN]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-14.9-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-15.0-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-90.0-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-90.1-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[INSTAGRAM_REELS-92.0-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[TIKTOK-92.0-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[YOUTUBE_SHORTS-60.0-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r4_duration[YOUTUBE_SHORTS-60.1-False]` — ✓
+
+### BR-05 — Yayın zamanı, sunucu zamanına göre en erken 15 dakika, en geç 30 gün (…
+
+- `tests/unit/test_post_changes.py::test_reschedule_window[14-False]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window[15-True]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window[43200-True]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window[43201-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[-60-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[14-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[15-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[43200-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window[43201-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r5_window_uses_seconds_of_server_time` — ✓
+
+### BR-06 — Aynı sosyal hesaptaki iki yayının planlanan zamanları arasında en az 6…
+
+- `tests/unit/test_post_changes.py::test_reschedule_ignores_itself[30]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_ignores_itself[59]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_ignores_itself[-59]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_conflict_with_other_post[59-False]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_conflict_with_other_post[60-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[59-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[60-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[-59-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[-60-True]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_conflict_boundaries[0-False]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[SCHEDULED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[RETRY_WAIT]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[PUBLISHING]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[PUBLISHED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[FAILED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[CANCELLED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[REJECTED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_statuses_in_comparison[EXPIRED]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r6_other_account_does_not_conflict` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[SCHEDULED]` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[RETRY_WAIT]` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[PUBLISHING]` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[PUBLISHED]` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[FAILED]` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[CANCELLED]` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[REJECTED]` — ✓
+- `tests/unit/test_post_states.py::test_slot_statuses_for_br06[EXPIRED]` — ✓
+- `tests/unit/test_series_production.py::test_post_conflict_at_publish_time_skips_run` — ✓
+- `tests/unit/test_series_runs.py::test_s4_schedule_conflict_keeps_series_active[offset0-True]` — ✓
+- `tests/unit/test_series_runs.py::test_s4_schedule_conflict_keeps_series_active[offset1-True]` — ✓
+- `tests/unit/test_series_runs.py::test_s4_schedule_conflict_keeps_series_active[offset2-False]` — ✓
+
+### BR-07 — Açıklama en az 1 karakter olmalıdır. Hashtag sayısı 0–30; her hashtag …
+
+- `tests/api/test_projects_captions.py::test_generate_with_mock` — ✓
+- `tests/api/test_projects_captions.py::test_save_flow` — ✓
+- `tests/unit/test_caption_service.py::test_invalid_ai_output[bad0]` — ✓
+- `tests/unit/test_caption_service.py::test_invalid_ai_output[bad1]` — ✓
+- `tests/unit/test_caption_service.py::test_invalid_ai_output[bad2]` — ✓
+- `tests/unit/test_caption_service.py::test_invalid_ai_output[bad3]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[YOUTUBE_SHORTS-text0-tags0-fields0]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[YOUTUBE_SHORTS-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-tags1-fields1]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[TIKTOK-metin-tags2-fields2]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[TIKTOK-   -tags3-fields3]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[TIKTOK-None-None-fields4]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07[TIKTOK-metin-tags5-fields5]` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07_checked_before_br13` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_caption_valid_for_platform[YOUTUBE_SHORTS]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_caption_valid_for_platform[TIKTOK]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_caption_valid_for_platform[INSTAGRAM_REELS]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_long_title_trimmed_to_youtube_limit` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_title_longer_than_limit_is_cut` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_max_hashtags_and_dedupe` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_hashtags_skip_banned_and_empty` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_empty_title_falls_back_to_business` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_caption_invalid[caption0-caption.text]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_caption_invalid[caption1-caption.text]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_caption_invalid[caption2-caption.hashtags.1]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_caption_invalid[caption3-caption.hashtags.0]` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_publish_text_limit_boundary` — ✓
+- `tests/unit/test_rules_caption.py::test_valid_hashtags[#a]` — ✓
+- `tests/unit/test_rules_caption.py::test_valid_hashtags[#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]` — ✓
+- `tests/unit/test_rules_caption.py::test_valid_hashtags[#kahve_2026]` — ✓
+- `tests/unit/test_rules_caption.py::test_valid_hashtags[#\u0130stanbul]` — ✓
+- `tests/unit/test_rules_caption.py::test_valid_hashtags[#\xe7ay\u011f\xfc\u015f\xf6\u0131]` — ✓
+- `tests/unit/test_rules_caption.py::test_valid_hashtags[#\xc7AY]` — ✓
+- `tests/unit/test_rules_caption.py::test_valid_hashtags[#_]` — ✓
+- `tests/unit/test_rules_caption.py::test_valid_hashtags[#2026]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[#]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[#aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[kahve]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[##kahve]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[#kahve sever]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[#kahve-sever]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[#kahve!]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[#kahve\n]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[ #kahve]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[]` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_hashtags[#\U0001f600]` — ✓
+- `tests/unit/test_rules_caption.py::test_non_string_hashtag_is_invalid[None]` — ✓
+- `tests/unit/test_rules_caption.py::test_non_string_hashtag_is_invalid[5]` — ✓
+- `tests/unit/test_rules_caption.py::test_non_string_hashtag_is_invalid[value2]` — ✓
+- `tests/unit/test_rules_caption.py::test_publish_text_format` — ✓
+- `tests/unit/test_rules_caption.py::test_normalize_strips_text_and_tags` — ✓
+- `tests/unit/test_rules_caption.py::test_text_at_least_one_char[-False]` — ✓
+- `tests/unit/test_rules_caption.py::test_text_at_least_one_char[   -False]` — ✓
+- `tests/unit/test_rules_caption.py::test_text_at_least_one_char[a-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_youtube_publish_text_boundary[99-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_youtube_publish_text_boundary[100-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_youtube_publish_text_boundary[101-False]` — ✓
+- `tests/unit/test_rules_caption.py::test_tiktok_text_only_boundary[2199-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_tiktok_text_only_boundary[2200-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_tiktok_text_only_boundary[2201-False]` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtag_count_boundary[0-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtag_count_boundary[1-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtag_count_boundary[29-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtag_count_boundary[30-True]` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtag_count_boundary[31-False]` — ✓
+- `tests/unit/test_rules_caption.py::test_profile_max_hashtags_applies` — ✓
+- `tests/unit/test_rules_caption.py::test_invalid_tag_reported_by_index` — ✓
+- `tests/unit/test_rules_caption.py::test_duplicate_case_insensitive[pair0]` — ✓
+- `tests/unit/test_rules_caption.py::test_duplicate_case_insensitive[pair1]` — ✓
+- `tests/unit/test_rules_caption.py::test_duplicate_case_insensitive[pair2]` — ✓
+- `tests/unit/test_rules_caption.py::test_duplicate_case_insensitive[pair3]` — ✓
+- `tests/unit/test_rules_caption.py::test_turkish_dotless_i_is_not_duplicate_of_i` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtags_must_be_a_list[None]` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtags_must_be_a_list[#kahve]` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtags_must_be_a_list[value2]` — ✓
+- `tests/unit/test_rules_caption.py::test_hashtags_must_be_a_list[3]` — ✓
+- `tests/unit/test_rules_caption.py::test_text_must_be_a_string[None]` — ✓
+- `tests/unit/test_rules_caption.py::test_text_must_be_a_string[5]` — ✓
+- `tests/unit/test_rules_caption.py::test_text_must_be_a_string[value2]` — ✓
+- `tests/unit/test_rules_caption.py::test_all_errors_reported_together` — ✓
+- `tests/unit/test_series_production.py::test_caption_failure_falls_back_to_title[timeout]` — ✓
+- `tests/unit/test_series_production.py::test_caption_failure_falls_back_to_title[server_error]` — ✓
+- `tests/unit/test_series_production.py::test_caption_failure_falls_back_to_title[invalid_output]` — ✓
+- `tests/unit/test_series_production.py::test_caption_failure_falls_back_to_title[banned_word]` — ✓
+- arayüz: yayın metni ön doğrulaması (BR-07, K-33) › yayın metni uzunluğu açıklama + boşluk + hashtag — ✓
+- arayüz: yayın metni ön doğrulaması (BR-07, K-33) › YouTube sınırı 99 karakter — ✓
+- arayüz: yayın metni ön doğrulaması (BR-07, K-33) › YouTube sınırı 100 karakter — ✓
+- arayüz: yayın metni ön doğrulaması (BR-07, K-33) › YouTube sınırı 101 karakter — ✓
+- arayüz: yayın metni ön doğrulaması (BR-07, K-33) › hashtag deseni, sayı ve tekrar (Türkçe büyük/küçük harf) — ✓
+
+### BR-08 — Yalnızca SCHEDULED durumundaki yayın; sunucu zamanı ≤ planlanan zaman …
+
+- `tests/unit/test_post_changes.py::test_cancel_window[before0-True]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before1-True]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before2-False]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before3-False]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_window[before4-False]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[PENDING_APPROVAL]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[RETRY_WAIT]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[PUBLISHING]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[PUBLISHED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[FAILED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[CANCELLED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[REJECTED]` — ✓
+- `tests/unit/test_post_changes.py::test_cancel_requires_scheduled[EXPIRED]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window_uses_current_time[before0-None]` — ✓
+- `tests/unit/test_post_changes.py::test_reschedule_window_uses_current_time[before1-CANCEL_WINDOW_CLOSED]` — ✓
+
+### BR-09 — Geçici hata: 60 sn içinde yanıt alınamaması, HTTP 5xx veya HTTP 429. K…
+
+- `tests/api/test_test_mode.py::test_publish_faults_queue_then_default` — ✓
+- `tests/unit/test_adapter_guard.py::test_timeout_constants` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc0-PLATFORM_TIMEOUT-True]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc1-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc2-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc3-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_error_mapping[exc4-PLATFORM_429-True]` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_slow_call_is_transient_timeout` — ✓
+- `tests/unit/test_adapter_guard.py::test_platform_success` — ✓
+- `tests/unit/test_adapter_guard.py::test_publish_faults_through_guard` — ✓
+- `tests/unit/test_adapters.py::test_publish_fault_classification[timeout-PLATFORM_TIMEOUT-True]` — ✓
+- `tests/unit/test_adapters.py::test_publish_fault_classification[server_error-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_adapters.py::test_publish_fault_classification[rate_limit-PLATFORM_429-True]` — ✓
+- `tests/unit/test_adapters.py::test_publish_fault_classification[permanent-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_adapters.py::test_publish_queue_then_default` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome[1-True-RETRY_WAIT-delay0]` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome[2-True-RETRY_WAIT-delay1]` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome[3-True-RETRY_WAIT-delay2]` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome[4-True-FAILED-None]` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome[1-False-FAILED-None]` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome[3-False-FAILED-None]` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome[4-False-FAILED-None]` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome_rejects_out_of_range_attempt[0]` — ✓
+- `tests/unit/test_post_states.py::test_failure_outcome_rejects_out_of_range_attempt[5]` — ✓
+- `tests/unit/test_publishing.py::test_three_transient_then_success` — ✓
+- `tests/unit/test_publishing.py::test_four_transient_failures_fail` — ✓
+- `tests/unit/test_publishing.py::test_permanent_error_fails_immediately` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[expired]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[removed]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[bad_token]` — ✓
+- `tests/unit/test_publishing.py::test_account_and_video_problems_are_permanent[no_video]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[none-PUBLISHED-SUCCEEDED-None-POST_PUBLISHED]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[rate_limit-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_429-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[timeout-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_TIMEOUT-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[server_error-RETRY_WAIT-TRANSIENT_ERROR-PLATFORM_5XX-None]` — ✓
+- `tests/unit/test_publishing_system.py::test_error_classes_through_job_system[permanent-FAILED-PERMANENT_ERROR-PLATFORM_4XX-POST_FAILED]` — ✓
+- `tests/unit/test_publishing_system.py::test_full_retry_ladder_with_clock` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_invalid_token_is_permanent` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_missing_video_is_permanent` — ✓
+- `tests/unit/test_sandbox_publisher.py::test_queued_faults_then_success` — ✓
+
+### BR-10 — Var olan bir hesapta ardışık 5 başarısız girişte hesap, 5. başarısız d…
+
+- `tests/api/test_auth_login.py::test_lock_after_five_failures` — ✓
+- `tests/unit/test_auth_service.py::test_unknown_email_never_locks` — ✓
+- `tests/unit/test_auth_service.py::test_fourth_failure_does_not_lock` — ✓
+- `tests/unit/test_auth_service.py::test_fifth_failure_locks_for_15_minutes` — ✓
+- `tests/unit/test_auth_service.py::test_correct_password_rejected_while_locked_and_lock_not_extended` — ✓
+- `tests/unit/test_auth_service.py::test_lock_ends_at_15_minutes_and_success_resets_counter` — ✓
+- `tests/unit/test_auth_service.py::test_lock_expiry_resets_counter_before_new_failure` — ✓
+- `tests/unit/test_auth_service.py::test_success_resets_counter_so_failures_must_be_consecutive` — ✓
+- `tests/unit/test_seed.py::test_seed_is_repeatable_and_resets_demo_accounts` — ✓
+- arayüz: giriş (FR-02, BR-10) › BUSINESS girişte panoya, belirteç saklanır — ✓
+- arayüz: giriş (FR-02, BR-10) › ADMIN girişte yönetime gider — ✓
+- arayüz: giriş (FR-02, BR-10) › hatalı bilgide genel hata mesajı — ✓
+- arayüz: giriş (FR-02, BR-10) › kilitte 15 dakika bilgisi verilir — ✓
+- arayüz: giriş (FR-02, BR-10) › eksik alan sunucu hatası alanın yanında gösterilir — ✓
+
+### BR-11 — Parola 8–64 karakter olmalı; en az bir büyük harf, bir küçük harf ve b…
+
+- `tests/api/test_auth_register.py::test_password_rule[Abcdef1-400]` — ✓
+- `tests/api/test_auth_register.py::test_password_rule[Abcdefg1-201]` — ✓
+- `tests/api/test_auth_register.py::test_password_rule[A1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-201]` — ✓
+- `tests/api/test_auth_register.py::test_password_rule[A1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-400]` — ✓
+- `tests/api/test_auth_register.py::test_password_rule[abcdefg1-400]` — ✓
+- `tests/api/test_auth_register.py::test_password_rule[ABCDEFG1-400]` — ✓
+- `tests/api/test_auth_register.py::test_password_rule[Abcdefgh-400]` — ✓
+- `tests/unit/test_cli.py::test_create_admin_command_validation[admin@aivo.test-zayif-Parola]` — ✓
+- `tests/unit/test_cli.py::test_create_admin_command_validation[gecersiz-GucluParola1-E-posta]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[Abcdef1-False]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[Abcdefg1-True]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[A1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-True]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[A1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb-False]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[abcdefg1-False]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[ABCDEFG1-False]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[Abcdefgh-False]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[\u015eifre\u011f\xfc\u015f1-True]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[\u015e\u0130FRE\u011e\xdc1-False]` — ✓
+- `tests/unit/test_rules_account.py::test_password_rule_br_11[-False]` — ✓
+- `tests/unit/test_security.py::test_turkish_password_over_72_bytes_is_fully_compared` — ✓
+- `tests/unit/test_seed.py::test_seed_rejects_weak_demo_password` — ✓
+- `tests/unit/test_seed.py::test_seed_rejects_weak_password_for_existing_account` — ✓
+- `tests/unit/test_users.py::test_weak_password_is_rejected` — ✓
+- arayüz: kayıt (FR-01, BR-11) › zayıf parola sunucuya gitmeden alanın yanında hata verir — ✓
+- arayüz: kayıt (FR-01, BR-11) › geçersiz e-posta alanın yanında hata verir — ✓
+- arayüz: kayıt (FR-01, BR-11) › başarılı kayıttan sonra giriş yapılır ve panoya gidilir — ✓
+- arayüz: kayıt (FR-01, BR-11) › kayıtlı e-posta sunucu hatası e-posta alanının yanında — ✓
+- arayüz: kayıt (FR-01, BR-11) › sunucuya ulaşılamazsa genel hata — ✓
+- arayüz: parola kuralı (BR-11) › Abcdef1 → geçerli: false — ✓
+- arayüz: parola kuralı (BR-11) › Abcdefg1 → geçerli: true — ✓
+- arayüz: parola kuralı (BR-11) › A1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb → geçerli: true — ✓
+- arayüz: parola kuralı (BR-11) › A1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb → geçerli: false — ✓
+- arayüz: parola kuralı (BR-11) › abcdefg1 → geçerli: false — ✓
+- arayüz: parola kuralı (BR-11) › ABCDEFG1 → geçerli: false — ✓
+- arayüz: parola kuralı (BR-11) › Abcdefgh → geçerli: false — ✓
+- arayüz: parola kuralı (BR-11) › Şifreğüş1 → geçerli: true — ✓
+- arayüz: parola kuralı (BR-11) › Ğ1üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü → geçerli: true — ✓
+
+### BR-12 — Marka profili: işletme adı 2–80 karakter; hedef kitle 10–300 karakter;…
+
+- `tests/api/test_brand_profile.py::test_create_then_read_profile` — ✓
+- `tests/api/test_brand_profile.py::test_values_are_trimmed_and_empty_cta_is_null` — ✓
+- `tests/api/test_brand_profile.py::test_invalid_profile_rejected_and_not_saved[changes0-business_name]` — ✓
+- `tests/api/test_brand_profile.py::test_invalid_profile_rejected_and_not_saved[changes1-banned_words]` — ✓
+- `tests/api/test_brand_profile.py::test_invalid_profile_rejected_and_not_saved[changes2-audience]` — ✓
+- `tests/api/test_brand_profile.py::test_invalid_profile_rejected_and_not_saved[changes3-sector]` — ✓
+- `tests/api/test_brand_profile.py::test_two_char_name_accepted` — ✓
+- `tests/unit/test_rules_brand.py::test_moda_kahve_profile_is_valid` — ✓
+- `tests/unit/test_rules_brand.py::test_business_name_length[1-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_business_name_length[2-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_business_name_length[80-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_business_name_length[81-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_audience_length[9-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_audience_length[10-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_audience_length[300-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_audience_length[301-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_cta_length[None-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_cta_length[-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_cta_length[cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_cta_length[ccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_count[0-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_count[50-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_count[51-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_rules[u-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_rules[uc-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_rules[uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_rules[uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_rules[taze kahve-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_rules[taze\tkahve-False]` — ✓
+- `tests/unit/test_rules_brand.py::test_banned_word_rules[\u0130ndirim-True]` — ✓
+- `tests/unit/test_rules_brand.py::test_sector_and_tone_must_be_from_list[sector-KAFE]` — ✓
+- `tests/unit/test_rules_brand.py::test_sector_and_tone_must_be_from_list[sector-]` — ✓
+- `tests/unit/test_rules_brand.py::test_sector_and_tone_must_be_from_list[tone-ANGRY]` — ✓
+- `tests/unit/test_rules_brand.py::test_sector_and_tone_must_be_from_list[tone-friendly]` — ✓
+- `tests/unit/test_rules_brand.py::test_lengths_are_measured_after_trimming` — ✓
+- `tests/unit/test_rules_brand.py::test_all_errors_reported_together` — ✓
+- arayüz: marka profili (BR-12) › {} → [] — ✓
+- arayüz: marka profili (BR-12) › { business_name: 'M' } → [ 'business_name' ] — ✓
+- arayüz: marka profili (BR-12) › { …(1) } → [ 'business_name' ] — ✓
+- arayüz: marka profili (BR-12) › { business_name: '  M  ' } → [ 'business_name' ] — ✓
+- arayüz: marka profili (BR-12) › { audience: 'kkkkkkkkk' } → [ 'audience' ] — ✓
+- arayüz: marka profili (BR-12) › { …(1) } → [ 'audience' ] — ✓
+- arayüz: marka profili (BR-12) › { …(1) } → [] — ✓
+- arayüz: marka profili (BR-12) › { …(1) } → [ 'cta' ] — ✓
+- arayüz: marka profili (BR-12) › { sector: '', tone: '' } → [ 'sector', 'tone' ] — ✓
+- arayüz: marka profili (BR-12) › yasaklı kelime u → geçerli: false — ✓
+- arayüz: marka profili (BR-12) › yasaklı kelime uc → geçerli: true — ✓
+- arayüz: marka profili (BR-12) › yasaklı kelime uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu → geçerli: true — ✓
+- arayüz: marka profili (BR-12) › yasaklı kelime uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu → geçerli: false — ✓
+- arayüz: marka profili (BR-12) › yasaklı kelime çok ucuz → geçerli: false — ✓
+- arayüz: marka profili (BR-12) › 51. kelime eklenemez — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › profili olmayan hesap panodan profil ekranına yönlenir (MT-03/1) — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › profili olan hesap panoda kalır — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › kısa ad ve boş hedef kitle iki alanda hata verir, istek gitmez (MT-03/2) — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › geçerli profil kaydedilir ve gönderilen veri doğrudur (MT-03/3) — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › kayıtlı profil formda gösterilir (MT-03/4) — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › boşluklu yasaklı kelime eklenmez ve hata verir (MT-03/5) — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › tek harfli kelime eklenmez; kelime kaldırılabilir — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › sunucu alan hatası alanın yanında gösterilir — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › sunucu genel hatası uyarı kutusunda — ✓
+
+### BR-13 — Senaryo başlığı, sahne anlatımları ve yayın metni, marka profilindeki …
+
+- `tests/api/test_posts_api.py::test_banned_word` — ✓
+- `tests/api/test_projects_captions.py::test_save_flow` — ✓
+- `tests/api/test_projects_edit_script.py::test_invalid_edit_leaves_script_unchanged[body0-VALIDATION_ERROR-fields0]` — ✓
+- `tests/api/test_projects_edit_script.py::test_invalid_edit_leaves_script_unchanged[body1-VALIDATION_ERROR-fields1]` — ✓
+- `tests/api/test_projects_edit_script.py::test_invalid_edit_leaves_script_unchanged[body2-BRAND_WORD_VIOLATION-fields2]` — ✓
+- `tests/api/test_projects_edit_script.py::test_invalid_edit_leaves_script_unchanged[body3-BRAND_WORD_VIOLATION-fields3]` — ✓
+- `tests/api/test_projects_manual_script.py::test_banned_word_rejected` — ✓
+- `tests/unit/test_caption_service.py::test_banned_word_retries[1-True]` — ✓
+- `tests/unit/test_caption_service.py::test_banned_word_retries[2-True]` — ✓
+- `tests/unit/test_caption_service.py::test_banned_word_retries[3-False]` — ✓
+- `tests/unit/test_caption_service.py::test_banned_word_in_ai_hashtag_retries` — ✓
+- `tests/unit/test_caption_service.py::test_save_banned_words` — ✓
+- `tests/unit/test_caption_service.py::test_save_br07_checked_before_br13` — ✓
+- `tests/unit/test_manual_script.py::test_banned_words_map_to_form_fields` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_avoids_brand_banned_words` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_raises_when_no_word_left` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_hashtags_skip_banned_and_empty` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_banned_word_faults` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_banned_word_fault_without_banned_words_has_no_effect` — ✓
+- `tests/unit/test_post_scheduling.py::test_r7_banned_word_is_caption_invalid` — ✓
+- `tests/unit/test_post_scheduling.py::test_saved_caption_not_rechecked_for_banned_words` — ✓
+- `tests/unit/test_rules_banned_words.py::test_srs_examples[ucuza-hit0]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_srs_examples[ucuzluk-hit1]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_srs_examples[en ucuz-hit2]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_srs_examples[kucuz-hit3]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_srs_examples[UCUZ-hit4]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_srs_examples[Kahvelerimiz art\u0131k daha ucuza-hit5]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_turkish_case_rules[\u0130ND\u0130R\u0130M ba\u015flad\u0131-banned0-hit0]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_turkish_case_rules[indirim ba\u015flad\u0131-banned1-hit1]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_turkish_case_rules[I\u015eIK-banned2-hit2]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_turkish_case_rules[\u0131\u015f\u0131lt\u0131-banned3-hit3]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_turkish_case_rules[ILIK s\xfct-banned4-hit4]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_turkish_case_rules[\u0130lik-banned5-hit5]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[\xc7ok ucuz!-hit0]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[(ucuz)-hit1]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags["ucuz"-hit2]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[ucuz'a geldi-hit3]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[s\xfcper-ucuz-hit4]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[#ucuzkahve-hit5]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[#kahve #ucuz-hit6]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[ucuz.com-hit7]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[3ucuz-hit8]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[_ucuz-hit9]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_punctuation_and_hashtags[ucuz ucuza UCUZLUK-hit10]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_violation_positions_point_into_original_text` — ✓
+- `tests/unit/test_rules_banned_words.py::test_multiple_banned_words_sorted_by_position` — ✓
+- `tests/unit/test_rules_banned_words.py::test_banned_word_with_punctuation_inside` — ✓
+- `tests/unit/test_rules_banned_words.py::test_no_or_empty_banned_words[banned0]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_no_or_empty_banned_words[banned1]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_no_or_empty_banned_words[banned2]` — ✓
+- `tests/unit/test_rules_banned_words.py::test_ensure_raises_with_field_names` — ✓
+- `tests/unit/test_rules_banned_words.py::test_ensure_passes_clean_text` — ✓
+- `tests/unit/test_rules_script.py::test_banned_words_in_title_and_narration_only` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[\u0130STANBUL-istanbul]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[I\u015f\u0131k-\u0131\u015f\u0131k]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[ILIK-\u0131l\u0131k]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[\u0131l\u0131k-\u0131l\u0131k]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[\xc7\u011e\xd6\u015e\xdc-\xe7\u011f\xf6\u015f\xfc]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[Kahve-kahve]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[-]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold_keeps_length` — ✓
+- `tests/unit/test_script_service.py::test_banned_word_retried_then_succeeds[1]` — ✓
+- `tests/unit/test_script_service.py::test_banned_word_retried_then_succeeds[2]` — ✓
+- `tests/unit/test_script_service.py::test_banned_word_three_times_is_invalid_output` — ✓
+- arayüz: yasaklı kelime işaretleme (BR-13, K-19) › kelime başı ve Türkçe harf duyarsızlığı — ✓
+
+### BR-14 — Seri takvimi haftanın en az 1 gününü ve tek bir paylaşım saatini (SS:D…
+
+- `tests/api/test_series_api.py::test_invalid_input_lists_all_fields_and_saves_nothing` — ✓
+- `tests/api/test_series_states_api.py::test_active_series_limit[FREE-1]` — ✓
+- `tests/api/test_series_states_api.py::test_active_series_limit[PRO-5]` — ✓
+- `tests/api/test_series_states_api.py::test_schedule_conflict_same_account` — ✓
+- `tests/unit/test_rules_series.py::test_days[days0-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days1-True]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days2-True]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days3-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days4-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days5-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[days6-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[MON-False]` — ✓
+- `tests/unit/test_rules_series.py::test_days[None-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[00:00-True]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[23:59-True]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[18:00-True]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[24:00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[23:60-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[9:00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[09:0-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[09:00:00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[18.00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[ 18:00-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[1800-False]` — ✓
+- `tests/unit/test_rules_series.py::test_time_format[None-False]` — ✓
+- `tests/unit/test_rules_series_states.py::test_active_limits` — ✓
+- `tests/unit/test_rules_slots.py::test_slots_in_week_order_and_inclusive_bounds` — ✓
+- `tests/unit/test_rules_slots.py::test_slots_in_week_rollover` — ✓
+- arayüz: seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46) › geçerli taslakta hata yok; sınır değerler — ✓
+- arayüz: seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46) › her alan için hata — ✓
+
+### BR-15 — Konu metni BR-01'e uyar. Bir serinin kuyruğunda (QUEUED) en fazla 100 …
+
+- `tests/api/test_topics_api.py::test_errors` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_excluded_topics_skipped_turkish_case_insensitive` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[\u0130STANBUL-istanbul]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[I\u015f\u0131k-\u0131\u015f\u0131k]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[ILIK-\u0131l\u0131k]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[\u0131l\u0131k-\u0131l\u0131k]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[\xc7\u011e\xd6\u015e\xdc-\xe7\u011f\xf6\u015f\xfc]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[Kahve-kahve]` — ✓
+- `tests/unit/test_rules_text.py::test_tr_casefold[-]` — ✓
+- `tests/unit/test_rules_topics.py::test_queue_max` — ✓
+- `tests/unit/test_rules_topics.py::test_key_is_trimmed_and_case_insensitive` — ✓
+- `tests/unit/test_rules_topics.py::test_status_classes[QUEUED-True]` — ✓
+- `tests/unit/test_rules_topics.py::test_status_classes[IN_PROGRESS-True]` — ✓
+- `tests/unit/test_rules_topics.py::test_status_classes[REMOVED-False]` — ✓
+- `tests/unit/test_rules_topics.py::test_published_within_30_days[age0-True]` — ✓
+- `tests/unit/test_rules_topics.py::test_published_within_30_days[age1-True]` — ✓
+- `tests/unit/test_rules_topics.py::test_published_within_30_days[age2-True]` — ✓
+- `tests/unit/test_rules_topics.py::test_published_within_30_days[age3-False]` — ✓
+- `tests/unit/test_rules_topics.py::test_published_within_30_days[age4-False]` — ✓
+- `tests/unit/test_rules_topics.py::test_different_text_is_not_duplicate` — ✓
+- `tests/unit/test_rules_topics.py::test_published_without_time_is_not_duplicate` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[aaaaaaaaa-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[aaaaaaaaaa-True]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[text2-True]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[text3-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[None-False]` — ✓
+- `tests/unit/test_topics_service.py::test_text_bounds[42-False]` — ✓
+- `tests/unit/test_topics_service.py::test_queue_full_at_100` — ✓
+- `tests/unit/test_topics_service.py::test_full_queue_counts_only_queued` — ✓
+- `tests/unit/test_topics_service.py::test_duplicate_of_queued` — ✓
+- `tests/unit/test_topics_service.py::test_duplicate_of_recently_published[29-True]` — ✓
+- `tests/unit/test_topics_service.py::test_duplicate_of_recently_published[30-True]` — ✓
+- `tests/unit/test_topics_service.py::test_duplicate_of_recently_published[31-False]` — ✓
+- `tests/unit/test_topics_service.py::test_suggest_excludes_queue_and_duplicates` — ✓
+- arayüz: Konu kuyruğu (FR-17a, BR-15) › üretimdeki konu taşınamaz/silinemez; taşı ve sil isteği — ✓
+- arayüz: Konu kuyruğu (FR-17a, BR-15) › konu ekleme: ön doğrulama, tekrar hatası, başarı — ✓
+
+### BR-16 — Bir slot için seri çalıştırması, slot zamanından 24 saat önce başlar (…
+
+- `tests/unit/test_rules_slots.py::test_slot_on_uses_istanbul_time` — ✓
+- `tests/unit/test_rules_slots.py::test_production_time_is_24h_before` — ✓
+- `tests/unit/test_rules_slots.py::test_slots_in_week_order_and_inclusive_bounds` — ✓
+- `tests/unit/test_rules_slots.py::test_slots_in_week_rollover` — ✓
+- `tests/unit/test_rules_slots.py::test_slots_in_month_and_year_rollover` — ✓
+- `tests/unit/test_rules_slots.py::test_slots_in_every_day_and_daylong_window` — ✓
+- `tests/unit/test_rules_slots.py::test_next_slot_strictly_after` — ✓
+- `tests/unit/test_rules_slots.py::TestActivationBoundary::test_activated_before_production` — ✓
+- `tests/unit/test_rules_slots.py::TestActivationBoundary::test_activated_exactly_at_production` — ✓
+- `tests/unit/test_rules_slots.py::TestActivationBoundary::test_activated_one_second_after_production_skips_slot` — ✓
+- `tests/unit/test_rules_slots.py::TestActivationBoundary::test_activated_between_production_and_slot_skips` — ✓
+- `tests/unit/test_rules_slots.py::TestDueSlots::test_due_when_production_time_reached` — ✓
+- `tests/unit/test_rules_slots.py::TestDueSlots::test_production_before_activation_not_due` — ✓
+- `tests/unit/test_rules_slots.py::TestDueSlots::test_multiple_missed_slots_listed_in_order` — ✓
+- `tests/unit/test_series_runs.py::test_nothing_before_production_time` — ✓
+- `tests/unit/test_series_runs.py::test_s5_production_starts_at_production_time` — ✓
+- `tests/unit/test_series_runs.py::test_activated_after_production_time_skips_slot` — ✓
+- `tests/unit/test_series_runs.py::test_activated_exactly_at_production_time_runs` — ✓
+
+### BR-17 — PENDING_APPROVAL durumundaki yayın, en geç planlanan zamandan 60 dakik…
+
+- `tests/api/test_approval_api.py::test_clock_advance_expires_and_requeues` — ✓
+- `tests/unit/test_approval_expiry.py::test_tick_runs_at_least_every_60_seconds` — ✓
+- `tests/unit/test_approval_expiry.py::test_boundary[now0-False]` — ✓
+- `tests/unit/test_approval_expiry.py::test_boundary[now1-False]` — ✓
+- `tests/unit/test_approval_expiry.py::test_boundary[now2-True]` — ✓
+- `tests/unit/test_approval_expiry.py::test_boundary[now3-True]` — ✓
+- `tests/unit/test_approval_expiry.py::test_expiry_notifies_and_requeues_topic_at_front` — ✓
+- `tests/unit/test_approval_expiry.py::test_only_pending_approval` — ✓
+- `tests/unit/test_approval_expiry.py::test_several_expire_newest_first_keeps_queue_order` — ✓
+- `tests/unit/test_approval_expiry.py::test_register` — ✓
+- `tests/unit/test_post_approval.py::test_lead_is_60_minutes` — ✓
+- `tests/unit/test_post_approval.py::test_approve_schedules_and_keeps_topic` — ✓
+- `tests/unit/test_post_approval.py::test_reject_removes_topic` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset0-True-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset0-True-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset1-True-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset1-True-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset2-False-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset2-False-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset3-False-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_window_boundary[offset3-False-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[EXPIRED-False-APPROVAL_WINDOW_CLOSED-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[EXPIRED-False-APPROVAL_WINDOW_CLOSED-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[EXPIRED-True-APPROVAL_WINDOW_CLOSED-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[EXPIRED-True-APPROVAL_WINDOW_CLOSED-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[SCHEDULED-False-POST_STATE_INVALID-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[SCHEDULED-False-POST_STATE_INVALID-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[SCHEDULED-True-APPROVAL_WINDOW_CLOSED-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[SCHEDULED-True-APPROVAL_WINDOW_CLOSED-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[REJECTED-False-POST_STATE_INVALID-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[REJECTED-False-POST_STATE_INVALID-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[CANCELLED-False-POST_STATE_INVALID-approve_post]` — ✓
+- `tests/unit/test_post_approval.py::test_check_order[CANCELLED-False-POST_STATE_INVALID-reject_post]` — ✓
+- `tests/unit/test_post_approval.py::test_other_users_post_is_404` — ✓
+- `tests/unit/test_post_approval.py::test_post_out_seconds_left_never_negative` — ✓
+
+### BR-18 — Seçilen sesin dili (TR_*, EN_*) proje veya serinin diliyle aynı olmalı…
+
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override0-topic]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override1-target_platforms]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override2-target_platforms]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override3-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override4-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override5-target_duration]` — ✓
+- `tests/api/test_projects_create.py::test_invalid_request_creates_nothing[override6-voice]` — ✓
+- `tests/api/test_series_api.py::test_invalid_input_lists_all_fields_and_saves_nothing` — ✓
+- `tests/unit/test_rules_project.py::test_voice_language[TR-TR_FEMALE-True]` — ✓
+- `tests/unit/test_rules_project.py::test_voice_language[TR-TR_MALE-True]` — ✓
+- `tests/unit/test_rules_project.py::test_voice_language[EN-EN_FEMALE-True]` — ✓
+- `tests/unit/test_rules_project.py::test_voice_language[EN-EN_MALE-True]` — ✓
+- `tests/unit/test_rules_project.py::test_voice_language[TR-EN_FEMALE-False]` — ✓
+- `tests/unit/test_rules_project.py::test_voice_language[EN-TR_MALE-False]` — ✓
+- `tests/unit/test_rules_project.py::test_voice_language[TR-TR_ROBOT-False]` — ✓
+- `tests/unit/test_rules_series.py::test_voice_language[TR-TR_MALE-True]` — ✓
+- `tests/unit/test_rules_series.py::test_voice_language[EN-EN_FEMALE-True]` — ✓
+- `tests/unit/test_rules_series.py::test_voice_language[TR-EN_MALE-False]` — ✓
+- `tests/unit/test_rules_series.py::test_voice_language[EN-TR_FEMALE-False]` — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › geçerli taslakta hata yok — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 0 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 1 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 2 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 3 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › konu 4 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 0 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 1 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform sayısı 2 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 14 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 15 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 60 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 61 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre 30.5 — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre  — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › YT+TT için süre abc — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › platform yokken yalnızca alt sınır — ✓
+- arayüz: proje ön doğrulaması (BR-01, BR-02, BR-18) › ses–dil uyuşmazlığı ve boş seçimler — ✓
+- arayüz: seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46) › geçerli taslakta hata yok; sınır değerler — ✓
+- arayüz: seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46) › her alan için hata — ✓
