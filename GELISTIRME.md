@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 17 — QA dokümanları ve v1.0 sürümü |
-| Şu anki görev | T17.1 Test planı |
-| Son biten görev | 🧪 MT-15 (Geçti) |
-| Sıradaki görev | T17.1 Test planı. |
+| Şu anki görev | — |
+| Son biten görev | T17.1 Test planı |
+| Sıradaki görev | T17.2 İzlenebilirlik matrisi. |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
@@ -260,7 +260,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 > Ders yönergesinde istenen teslim belgeleri farklıysa kullanıcı bu fazı güncelleyebilir.
 
-- [ ] **T17.1 Test planı.** 👤 Malik Enes Alpaslan — `02_Test_Planning/Test_Plan.md`: kapsam, yaklaşım (seviyeler ve teknikler), ortam (SRS 2.6), giriş/çıkış ölçütleri, riskler.
+- [x] **T17.1 Test planı.** 👤 Malik Enes Alpaslan — `02_Test_Planning/Test_Plan.md`: kapsam, yaklaşım (seviyeler ve teknikler), ortam (SRS 2.6), giriş/çıkış ölçütleri, riskler.
 - [ ] **T17.2 İzlenebilirlik matrisi.** `tools/traceability.py`: `@pytest.mark.req` etiketlerinden FR/NFR/BR → test listesi + sonuç tablosu üretir (`02_Test_Planning/Traceability.md`). Testi olmayan gereksinim kalmamalı (I/A doğrulamalılar gerekçeyle).
 - [ ] **T17.3 Test raporu.** `05_Dynamic_Testing/Test_Report_v1.0.md`: test sayıları, geçen/kalan, coverage, performans sonuçları, manuel test sonuçları (`MANUAL_TESTS.md`'den), bilinen hatalar.
 - [ ] **T17.4 Kullanılabilirlik testi hazırlığı (NFR-07).** Gözlem formu ve görev kartları (G1–G3), süre ölçüm tablosu: `06_Validation/Usability_Test.md`.
