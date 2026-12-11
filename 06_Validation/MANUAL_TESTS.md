@@ -163,6 +163,7 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 11.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1: rozet 10 · 2: "Videonuz hazır" → proje 5, rozet 9; "Onayınızı bekleyen…" → onay sayfası, rozet 8 · 3: kota 5/10, onay bekleyen 1 (kalan süreyle), yaklaşan 1, 5 proje, 1 aktif seri — API ile aynı. Kanıt: `evidence/MT-13_bildirimler-pano.md` |
 
 ## MT-14 — Yönetici işlemleri
 1. Yönetici girişi → hesap listesi: e-posta, işletme adı, plan, durum, kota kullanımı, aktif seri sayısı.
