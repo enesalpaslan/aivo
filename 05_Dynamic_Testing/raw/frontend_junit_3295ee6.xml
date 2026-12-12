@@ -1,0 +1,537 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="235" failures="0" errors="0" time="17.704611709">
+    <testsuite name="src/App.test.tsx" timestamp="2026-12-12T18:53:46.568Z" hostname="Malik-MacBook-Air.local" tests="5" failures="0" errors="0" skipped="0" time="0.147353583">
+        <testcase classname="src/App.test.tsx" name="uygulama iskeleti &gt; ana yerleşimde üst çubuk ve menü vardır" time="0.087661167">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="uygulama iskeleti &gt; sunucuya ulaşılamazsa durum metni bunu söyler" time="0.019783042">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="uygulama iskeleti &gt; bilinmeyen adres için &quot;Sayfa bulunamadı&quot; gösterir" time="0.011895709">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="uygulama iskeleti &gt; giriş sayfası açılır" time="0.005594958">
+        </testcase>
+        <testcase classname="src/App.test.tsx" name="uygulama iskeleti &gt; oturum düşünce (401) girişe yönlendirir" time="0.02045925">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/client.test.ts" timestamp="2026-12-12T18:53:46.569Z" hostname="Malik-MacBook-Air.local" tests="8" failures="0" errors="0" skipped="0" time="0.010759125">
+        <testcase classname="src/api/client.test.ts" name="API istemcisi &gt; belirteç varsa Bearer başlığı ve JSON gövde gönderir" time="0.0055235">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="API istemcisi &gt; belirteç yoksa Authorization başlığı eklenmez" time="0.00044825">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="API istemcisi &gt; SRS 6.5 hata gövdesini Türkçe mesaj ve alanlarla ApiError yapar" time="0.000456">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="API istemcisi &gt; 401 belirteci siler ve giriş yönlendirmesini çağırır" time="0.000909125">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="API istemcisi &gt; yanlış giriş (INVALID_CREDENTIALS) yönlendirme yapmaz" time="0.000431459">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="API istemcisi &gt; ağ hatası NETWORK_ERROR olur" time="0.000250791">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="API istemcisi &gt; beklenmeyen gövdeli hata INTERNAL_ERROR olur" time="0.000245458">
+        </testcase>
+        <testcase classname="src/api/client.test.ts" name="API istemcisi &gt; 204 yanıtında undefined döner" time="0.000142542">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/api/retry.test.ts" timestamp="2026-12-12T18:53:46.570Z" hostname="Malik-MacBook-Air.local" tests="1" failures="0" errors="0" skipped="0" time="0.002842959">
+        <testcase classname="src/api/retry.test.ts" name="sorgu yeniden deneme kuralı &gt; yalnızca bağlantı hatası bir kez denenir" time="0.001050917">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/auth/auth.test.tsx" timestamp="2026-12-12T18:53:46.570Z" hostname="Malik-MacBook-Air.local" tests="19" failures="0" errors="0" skipped="0" time="1.367921">
+        <testcase classname="src/auth/auth.test.tsx" name="korumalı rotalar (FR-03) &gt; giriş yapmamış kullanıcı panodan girişe yönlenir" time="0.089395958">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="korumalı rotalar (FR-03) &gt; ADMIN içerik sayfasını açarsa yönetime yönlenir, içerik menüsü görünmez" time="0.040077458">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="korumalı rotalar (FR-03) &gt; BUSINESS yönetim sayfasını açarsa panoya yönlenir" time="0.02992225">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="korumalı rotalar (FR-03) &gt; süresi dolmuş belirteç (401) girişe döndürür ve belirteci siler" time="0.010774042">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="korumalı rotalar (FR-03) &gt; askıdaki hesabın belirteci hata mesajı gösterir ve silinir" time="0.05731025">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="korumalı rotalar (FR-03) &gt; giriş yapmış kullanıcı giriş sayfasını açarsa kendi ana sayfasına gider" time="0.046212625">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="giriş (FR-02, BR-10) &gt; BUSINESS girişte panoya, belirteç saklanır" time="0.140939375">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="giriş (FR-02, BR-10) &gt; ADMIN girişte yönetime gider" time="0.090589208">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="giriş (FR-02, BR-10) &gt; hatalı bilgide genel hata mesajı" time="0.095080208">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="giriş (FR-02, BR-10) &gt; kilitte 15 dakika bilgisi verilir" time="0.097920458">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="giriş (FR-02, BR-10) &gt; eksik alan sunucu hatası alanın yanında gösterilir" time="0.058197459">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="kayıt (FR-01, BR-11) &gt; zayıf parola sunucuya gitmeden alanın yanında hata verir" time="0.076479708">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="kayıt (FR-01, BR-11) &gt; geçersiz e-posta alanın yanında hata verir" time="0.07983575">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="kayıt (FR-01, BR-11) &gt; başarılı kayıttan sonra giriş yapılır ve panoya gidilir" time="0.117058417">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="kayıt (FR-01, BR-11) &gt; kayıtlı e-posta sunucu hatası e-posta alanının yanında" time="0.092304958">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="kayıt (FR-01, BR-11) &gt; sunucuya ulaşılamazsa genel hata" time="0.105894042">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="çıkış (FR-02e) &gt; çıkış sunucuya bildirilir, belirteç silinir ve girişe dönülür" time="0.022332125">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="D-001: geçersiz belirteç herkese açık sayfadan atmaz &gt; /kayit açık kalır ve eski belirteç silinir" time="0.059017292">
+        </testcase>
+        <testcase classname="src/auth/auth.test.tsx" name="D-001: geçersiz belirteç herkese açık sayfadan atmaz &gt; /giris açık kalır ve eski belirteç silinir" time="0.056297125">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/components/components.test.tsx" timestamp="2026-12-12T18:53:46.571Z" hostname="Malik-MacBook-Air.local" tests="7" failures="0" errors="0" skipped="0" time="0.053310667">
+        <testcase classname="src/components/components.test.tsx" name="durum bileşenleri &gt; yükleniyor durumu erişilebilir durum metni taşır" time="0.03531525">
+        </testcase>
+        <testcase classname="src/components/components.test.tsx" name="durum bileşenleri &gt; boş durum verilen metni gösterir" time="0.002362625">
+        </testcase>
+        <testcase classname="src/components/components.test.tsx" name="durum bileşenleri &gt; hata durumu ApiError mesajını uyarı kutusunda gösterir" time="0.001714208">
+        </testcase>
+        <testcase classname="src/components/components.test.tsx" name="durum bileşenleri &gt; bilinmeyen hatada genel mesaj gösterir" time="0.001172542">
+        </testcase>
+        <testcase classname="src/components/components.test.tsx" name="form alanı (SRS 6.1: hata alanın yanında) &gt; etiketle bağlı alan ve hatasız durum" time="0.004513292">
+        </testcase>
+        <testcase classname="src/components/components.test.tsx" name="form alanı (SRS 6.1: hata alanın yanında) &gt; sunucu alan hatasını alanın yanında gösterir" time="0.003389625">
+        </testcase>
+        <testcase classname="src/components/components.test.tsx" name="form alanı (SRS 6.1: hata alanın yanında) &gt; başka alanın hatası bu alanda gösterilmez" time="0.001111334">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/datetime.test.ts" timestamp="2026-12-12T18:53:46.571Z" hostname="Malik-MacBook-Air.local" tests="5" failures="0" errors="0" skipped="0" time="0.004319167">
+        <testcase classname="src/lib/datetime.test.ts" name="tarih yardımcıları (Europe/Istanbul, C-04) &gt; UTC zamanı İstanbul saatiyle gösterir" time="0.0011485">
+        </testcase>
+        <testcase classname="src/lib/datetime.test.ts" name="tarih yardımcıları (Europe/Istanbul, C-04) &gt; İstanbul yerel girişini UTC ISO yapar" time="0.000330125">
+        </testcase>
+        <testcase classname="src/lib/datetime.test.ts" name="tarih yardımcıları (Europe/Istanbul, C-04) &gt; UTC ISO değerini datetime-local alanına İstanbul saatiyle koyar" time="0.00011275">
+        </testcase>
+        <testcase classname="src/lib/datetime.test.ts" name="tarih yardımcıları (Europe/Istanbul, C-04) &gt; gidiş-dönüş aynı değeri verir" time="0.000079583">
+        </testcase>
+        <testcase classname="src/lib/datetime.test.ts" name="tarih yardımcıları (Europe/Istanbul, C-04) &gt; geçersiz girdide hata verir" time="0.000570459">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/errorMessages.test.ts" timestamp="2026-12-12T18:53:46.572Z" hostname="Malik-MacBook-Air.local" tests="3" failures="0" errors="0" skipped="0" time="0.003847667">
+        <testcase classname="src/lib/errorMessages.test.ts" name="hata mesajı sözlüğü (SRS 6.1, 6.5) &gt; SRS 6.5 tablosundaki 34 kodun hepsi için Türkçe mesaj var" time="0.001784959">
+        </testcase>
+        <testcase classname="src/lib/errorMessages.test.ts" name="hata mesajı sözlüğü (SRS 6.1, 6.5) &gt; bilinmeyen kod için genel mesaj döner" time="0.000157833">
+        </testcase>
+        <testcase classname="src/lib/errorMessages.test.ts" name="hata mesajı sözlüğü (SRS 6.1, 6.5) &gt; ağ hatası için ayrı mesaj vardır" time="0.000129333">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/projectValidation.test.ts" timestamp="2026-12-12T18:53:46.572Z" hostname="Malik-MacBook-Air.local" tests="22" failures="0" errors="0" skipped="0" time="0.01430225">
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; geçerli taslakta hata yok" time="0.00152825">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; konu 0" time="0.001312167">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; konu 1" time="0.00022625">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; konu 2" time="0.000185292">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; konu 3" time="0.000183875">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; konu 4" time="0.000172">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; platform sayısı 0" time="0.000247625">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; platform sayısı 1" time="0.000163417">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; platform sayısı 2" time="0.000197541">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; YT+TT için süre 14" time="0.000232458">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; YT+TT için süre 15" time="0.000170958">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; YT+TT için süre 60" time="0.00016025">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; YT+TT için süre 61" time="0.00019225">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; YT+TT için süre 30.5" time="0.000158667">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; YT+TT için süre " time="0.000186416">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; YT+TT için süre abc" time="0.000160125">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; platform yokken yalnızca alt sınır" time="0.000626375">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="proje ön doğrulaması (BR-01, BR-02, BR-18) &gt; ses–dil uyuşmazlığı ve boş seçimler" time="0.002628375">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="kendi senaryosu (FR-06e) &gt; boş satırlar (boşluklu olanlar dâhil) paragraf ayırır" time="0.000550666">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="kendi senaryosu (FR-06e) &gt; metin uzunluğu, paragraf sayısı ve uzunluğu" time="0.000337333">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="senaryo düzenleme (FR-07b) &gt; sınırlar" time="0.000200667">
+        </testcase>
+        <testcase classname="src/lib/projectValidation.test.ts" name="yasaklı kelime işaretleme (BR-13, K-19) &gt; kelime başı ve Türkçe harf duyarsızlığı" time="0.001987208">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/lib/validation.test.ts" timestamp="2026-12-12T18:53:46.573Z" hostname="Malik-MacBook-Air.local" tests="31" failures="0" errors="0" skipped="0" time="0.007223958">
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; Abcdef1 → geçerli: false" time="0.00145625">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; Abcdefg1 → geçerli: true" time="0.000351541">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; A1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb → geçerli: true" time="0.000135334">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; A1bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb → geçerli: false" time="0.000066375">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; abcdefg1 → geçerli: false" time="0.000062666">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; ABCDEFG1 → geçerli: false" time="0.000058167">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; Abcdefgh → geçerli: false" time="0.000057083">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; Şifreğüş1 → geçerli: true" time="0.000458042">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="parola kuralı (BR-11) &gt; Ğ1üüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüüü → geçerli: true" time="0.00008175">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="e-posta biçimi (FR-01a) &gt; elif@kahveci.test → geçerli: true" time="0.0001395">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="e-posta biçimi (FR-01a) &gt;  elif@kahveci.test  → geçerli: true" time="0.000088958">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="e-posta biçimi (FR-01a) &gt; elifkahveci.test → geçerli: false" time="0.000056">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="e-posta biçimi (FR-01a) &gt; elif@kahveci → geçerli: false" time="0.0000555">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="e-posta biçimi (FR-01a) &gt;  → geçerli: false" time="0.000054416">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="e-posta biçimi (FR-01a) &gt; aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.test → geçerli: true" time="0.000063375">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="e-posta biçimi (FR-01a) &gt; aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa@bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.test → geçerli: false" time="0.000054417">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; {} → []" time="0.000580667">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; { business_name: &apos;M&apos; } → [ &apos;business_name&apos; ]" time="0.000112625">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; { …(1) } → [ &apos;business_name&apos; ]" time="0.00007575">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; { business_name: &apos;  M  &apos; } → [ &apos;business_name&apos; ]" time="0.0000635">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; { audience: &apos;kkkkkkkkk&apos; } → [ &apos;audience&apos; ]" time="0.000076084">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; { …(1) } → [ &apos;audience&apos; ]" time="0.000077541">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; { …(1) } → []" time="0.000064125">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; { …(1) } → [ &apos;cta&apos; ]" time="0.00007125">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; { sector: &apos;&apos;, tone: &apos;&apos; } → [ &apos;sector&apos;, &apos;tone&apos; ]" time="0.000071166">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; yasaklı kelime u → geçerli: false" time="0.0001205">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; yasaklı kelime uc → geçerli: true" time="0.000116291">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; yasaklı kelime uuuuuuuuuuuuuuuuuuuuuuuuuuuuuu → geçerli: true" time="0.0000695">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; yasaklı kelime uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu → geçerli: false" time="0.000051417">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; yasaklı kelime çok ucuz → geçerli: false" time="0.000038334">
+        </testcase>
+        <testcase classname="src/lib/validation.test.ts" name="marka profili (BR-12) &gt; 51. kelime eklenemez" time="0.000124708">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/admin/accounts.test.tsx" timestamp="2026-12-12T18:53:46.575Z" hostname="Malik-MacBook-Air.local" tests="6" failures="0" errors="0" skipped="0" time="0.283923542">
+        <testcase classname="src/pages/admin/accounts.test.tsx" name="accountsQuery &gt; filtre ve sayfa" time="0.001571">
+        </testcase>
+        <testcase classname="src/pages/admin/accounts.test.tsx" name="Yönetim — hesaplar (FR-14) &gt; tablo sütunları; kendi satırında askıya alma yok" time="0.083925334">
+        </testcase>
+        <testcase classname="src/pages/admin/accounts.test.tsx" name="Yönetim — hesaplar (FR-14) &gt; durum filtresi isteği" time="0.045936708">
+        </testcase>
+        <testcase classname="src/pages/admin/accounts.test.tsx" name="Yönetim — hesaplar (FR-14) &gt; askıya alma onay penceresiyle; vazgeçilebilir; doğru gövde" time="0.051801959">
+        </testcase>
+        <testcase classname="src/pages/admin/accounts.test.tsx" name="Yönetim — hesaplar (FR-14) &gt; plan değiştir; sunucu hatası Türkçe" time="0.034729208">
+        </testcase>
+        <testcase classname="src/pages/admin/accounts.test.tsx" name="Yönetim — hesaplar (FR-14) &gt; düşürme ve aktifleştirme metinleri; boş liste; sayfalama" time="0.063242584">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/admin/testClock.test.tsx" timestamp="2026-12-12T18:53:46.575Z" hostname="Malik-MacBook-Air.local" tests="3" failures="0" errors="0" skipped="0" time="0.228846542">
+        <testcase classname="src/pages/admin/testClock.test.tsx" name="test modu saati (C-07b) &gt; test modu kapalıysa (404) kutu görünmez" time="0.103224417">
+            <system-err>
+An update to AccountsPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() =&gt; {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you&apos;re testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+An update to TestClockPanel inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() =&gt; {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you&apos;re testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+            </system-err>
+        </testcase>
+        <testcase classname="src/pages/admin/testClock.test.tsx" name="test modu saati (C-07b) &gt; açıksa saati İstanbul saatiyle gösterir; hızlı düğme ve dakika ile ileri alır" time="0.080008584">
+        </testcase>
+        <testcase classname="src/pages/admin/testClock.test.tsx" name="test modu saati (C-07b) &gt; geçersiz dakika gönderilmez" time="0.043422125">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/approvals/approvals.test.tsx" timestamp="2026-12-12T18:53:46.576Z" hostname="Malik-MacBook-Air.local" tests="7" failures="0" errors="0" skipped="0" time="0.240494125">
+        <testcase classname="src/pages/approvals/approvals.test.tsx" name="remainingLabel &gt; biçimler" time="0.002091041">
+        </testcase>
+        <testcase classname="src/pages/approvals/approvals.test.tsx" name="Onay bekleyenler listesi (FR-19a) &gt; kalan süre ve inceleme bağlantısı" time="0.075378">
+        </testcase>
+        <testcase classname="src/pages/approvals/approvals.test.tsx" name="Onay bekleyenler listesi (FR-19a) &gt; boş liste" time="0.012808292">
+        </testcase>
+        <testcase classname="src/pages/approvals/approvals.test.tsx" name="Video onayı (FR-19a, b) &gt; video, senaryo, yayın metni, planlanan zaman ve kalan süre; onayla" time="0.052947334">
+        </testcase>
+        <testcase classname="src/pages/approvals/approvals.test.tsx" name="Video onayı (FR-19a, b) &gt; ret onay penceresiyle; vazgeçilebilir" time="0.05530875">
+        </testcase>
+        <testcase classname="src/pages/approvals/approvals.test.tsx" name="Video onayı (FR-19a, b) &gt; süre doldu hatası Türkçe" time="0.026330042">
+        </testcase>
+        <testcase classname="src/pages/approvals/approvals.test.tsx" name="Video onayı (FR-19a, b) &gt; onay beklemeyen videoda düğme yok" time="0.012650709">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/brand-profile/BrandProfilePage.test.tsx" timestamp="2026-12-12T18:53:46.576Z" hostname="Malik-MacBook-Air.local" tests="9" failures="0" errors="0" skipped="0" time="0.833436125">
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; profili olmayan hesap panodan profil ekranına yönlenir (MT-03/1)" time="0.128120917">
+        </testcase>
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; profili olan hesap panoda kalır" time="0.054266958">
+        </testcase>
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; kısa ad ve boş hedef kitle iki alanda hata verir, istek gitmez (MT-03/2)" time="0.132445459">
+        </testcase>
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; geçerli profil kaydedilir ve gönderilen veri doğrudur (MT-03/3)" time="0.365503541">
+        </testcase>
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; kayıtlı profil formda gösterilir (MT-03/4)" time="0.01556175">
+        </testcase>
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; boşluklu yasaklı kelime eklenmez ve hata verir (MT-03/5)" time="0.050275125">
+        </testcase>
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; tek harfli kelime eklenmez; kelime kaldırılabilir" time="0.036971333">
+        </testcase>
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; sunucu alan hatası alanın yanında gösterilir" time="0.023982292">
+        </testcase>
+        <testcase classname="src/pages/brand-profile/BrandProfilePage.test.tsx" name="marka profili ekranı (FR-15a, BR-12) &gt; sunucu genel hatası uyarı kutusunda" time="0.023055125">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/notifications/notifications.test.tsx" timestamp="2026-12-12T18:53:46.577Z" hostname="Malik-MacBook-Air.local" tests="7" failures="0" errors="0" skipped="0" time="0.240498875">
+        <testcase classname="src/pages/notifications/notifications.test.tsx" name="notificationLink &gt; türüne göre ilgili sayfa" time="0.001876042">
+        </testcase>
+        <testcase classname="src/pages/notifications/notifications.test.tsx" name="Bildirimler (FR-13b, c) &gt; üst çubukta okunmamış sayısı; liste ve bağlantılar" time="0.095123125">
+        </testcase>
+        <testcase classname="src/pages/notifications/notifications.test.tsx" name="Bildirimler (FR-13b, c) &gt; okundu işaretle isteği; sayaç sıfırda rozet yok" time="0.040202084">
+        </testcase>
+        <testcase classname="src/pages/notifications/notifications.test.tsx" name="Bildirimler (FR-13b, c) &gt; boş liste, rozet gösterilmez" time="0.012360417">
+        </testcase>
+        <testcase classname="src/pages/notifications/notifications.test.tsx" name="Bildirimler (FR-13b, c) &gt; sayfalama" time="0.024241">
+        </testcase>
+        <testcase classname="src/pages/notifications/notifications.test.tsx" name="Pano (SRS 6.1) &gt; kota, onay bekleyenler, yaklaşan yayınlar (en yakın önce), projeler, seriler" time="0.039466666">
+        </testcase>
+        <testcase classname="src/pages/notifications/notifications.test.tsx" name="Pano (SRS 6.1) &gt; boş durumlar" time="0.0248995">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/posts/posts.test.tsx" timestamp="2026-12-12T18:53:46.577Z" hostname="Malik-MacBook-Air.local" tests="21" failures="0" errors="0" skipped="0" time="3.4276525">
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; yalnızca hedef platformlardaki hesaplar listelenir; süresi dolan işaretlenir" time="0.244336875">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; hesap seçilince kayıtlı açıklama forma dolar; planla İstanbul saatini UTC gönderir" time="1.061041792">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; hesap ve zaman seçilmeden gönderilmez" time="0.04931925">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; SCHEDULE_OUT_OF_WINDOW hatası ilgili alanın yanında gösterilir" time="0.122838167">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; SCHEDULE_CONFLICT hatası ilgili alanın yanında gösterilir" time="0.096363375">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; ACCOUNT_NOT_AVAILABLE hatası ilgili alanın yanında gösterilir" time="0.11329625">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; DURATION_OUT_OF_RANGE hatası ilgili alanın yanında gösterilir" time="0.105049958">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; açıklama hataları alan bazında gösterilir (yasaklı kelime dâhil)" time="0.120667708">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; hedef platformda hesap yoksa bağlama önerilir" time="1.05259575">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın planlama (FR-10, UC-04) &gt; video hazır değilse planlama paneli görünmez" time="0.025259167">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın listesi (FR-13a, FR-11) &gt; sorgu metni filtrelerden kurulur" time="0.000266417">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın listesi (FR-13a, FR-11) &gt; yayınları durum etiketiyle ve İstanbul saatiyle listeler; filtre sorguya eklenir" time="0.042179416">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın listesi (FR-13a, FR-11) &gt; yayın yoksa boş durum" time="0.023271917">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın listesi (FR-13a, FR-11) &gt; iptal onay penceresiyle yapılır (AC-09.1)" time="0.054997625">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın listesi (FR-13a, FR-11) &gt; iptal penceresi kapandıysa hata gösterilir (AC-09.2)" time="0.053715958">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın listesi (FR-13a, FR-11) &gt; yeniden zamanlama mevcut saati ön doldurur ve yeni zamanı gönderir (AC-09.3)" time="0.109284625">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın listesi (FR-13a, FR-11) &gt; yeniden zamanlama hatası formda gösterilir, vazgeç kapatır" time="0.060905083">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın ayrıntısı (T10.4, FR-12b) &gt; listeden ayrıntıya gidilir; deneme geçmişi ve platform bağlantısı görünür" time="0.0423635">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın ayrıntısı (T10.4, FR-12b) &gt; yeniden denenecek yayında sonraki deneme zamanı ve süren deneme" time="0.015440959">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın ayrıntısı (T10.4, FR-12b) &gt; deneme yoksa boş durum; başkasının yayını 404 mesajı" time="0.017334583">
+        </testcase>
+        <testcase classname="src/pages/posts/posts.test.tsx" name="yayın ayrıntısı (T10.4, FR-12b) &gt; bulunamayan yayın" time="0.012159875">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/projects/captions.test.tsx" timestamp="2026-12-12T18:53:46.578Z" hostname="Malik-MacBook-Air.local" tests="15" failures="0" errors="0" skipped="0" time="0.904218875">
+        <testcase classname="src/pages/projects/captions.test.tsx" name="yayın metni ön doğrulaması (BR-07, K-33) &gt; yayın metni uzunluğu açıklama + boşluk + hashtag" time="0.004989417">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="yayın metni ön doğrulaması (BR-07, K-33) &gt; YouTube sınırı 99 karakter" time="0.000601083">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="yayın metni ön doğrulaması (BR-07, K-33) &gt; YouTube sınırı 100 karakter" time="0.000257166">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="yayın metni ön doğrulaması (BR-07, K-33) &gt; YouTube sınırı 101 karakter" time="0.000231625">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="yayın metni ön doğrulaması (BR-07, K-33) &gt; hashtag deseni, sayı ve tekrar (Türkçe büyük/küçük harf)" time="0.002432834">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; taslak projede gösterilmez" time="0.131051625">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; &quot;Öneri üret&quot; her platform sekmesini doldurur (MT-06/1)" time="0.150279958">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; AI hatası gösterilir" time="0.044385833">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; YouTube sınırı aşılınca sayaç kırmızı, kayıt gitmez (MT-06/2)" time="0.056725416">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; tekrarlanan hashtag hata verir (MT-06/3)" time="0.096859416">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; yasaklı kelime sunucudan döner ve işaretlenir (MT-06/4)" time="0.0733215">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; sunucu hashtag hatası ilgili etiketle gösterilir" time="0.098188167">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; geçerli metin kaydedilir; istek kırpılmış metin ve hashtag listesi gönderir (MT-06/5)" time="0.114560875">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; video hazırlanırken salt okunur" time="0.015387375">
+        </testcase>
+        <testcase classname="src/pages/projects/captions.test.tsx" name="açıklama düzenleyici (FR-09, MT-06) &gt; D-002: onay mesajı düzenlemeye başlayınca ve sekme değişince kalkar" time="0.1108875">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/projects/projects.test.tsx" timestamp="2026-12-12T18:53:46.579Z" hostname="Malik-MacBook-Air.local" tests="19" failures="0" errors="0" skipped="0" time="1.727026666">
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje oluşturma (FR-05, MT-04/1–2) &gt; dil EN iken yalnızca İngilizce sesler listelenir ve TR sesi temizlenir" time="0.225398417">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje oluşturma (FR-05, MT-04/1–2) &gt; hatalı alanlar istek gönderilmeden işaretlenir; süre sınırı platformdan gelir" time="0.1497235">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje oluşturma (FR-05, MT-04/1–2) &gt; platform seçilmezse hata gösterilir" time="0.039281333">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje oluşturma (FR-05, MT-04/1–2) &gt; geçerli form gönderilir ve proje sayfasına gidilir" time="0.190908625">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje oluşturma (FR-05, MT-04/1–2) &gt; sunucu alan hatası alanın yanında, genel hata kutuda gösterilir" time="0.142992542">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje oluşturma (FR-05, MT-04/1–2) &gt; marka profili yoksa profil ekranına yönlenir" time="0.016579084">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje listesi (FR-13a, MT-04/7) &gt; durum filtresi sorguya eklenir; sayfalama çalışır" time="0.131215667">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje listesi (FR-13a, MT-04/7) &gt; liste hatası gösterilir" time="0.012017458">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; AI ile senaryo üretilir; durum ve sahneler güncellenir" time="0.036900042">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; AI hatası mesajla gösterilir, proje taslak kalır (AC-04.4)" time="0.020066459">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; kendi senaryosu: 4 paragraf gönderilir; yasaklı kelime işaretlenir (AC-04.6, AC-12.5)" time="0.140317958">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; kendi senaryosu formu vazgeç ile kapanır; sunucu genel hatası gösterilir" time="0.091191584">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; sahne ekle, sil, taşı ve kaydet (MT-04/5)" time="0.17169425">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; en az 3 sahnede silme, 8 sahnede ekleme kapalıdır; sahne sayısı hatası" time="0.176514">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; düzenlemede yasaklı kelime anlatımın yanında işaretlenir (MT-04/4)" time="0.1004435">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; D-004: aktif yayın varken kayıt reddinde önce yayını iptal etmesi söylenir (AC-05.4)" time="0.03188875">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; video hazır projede düzenleme uyarısı; render sırasında salt okunur" time="0.018350875">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; render sırasında senaryo salt okunurdur" time="0.016407834">
+        </testcase>
+        <testcase classname="src/pages/projects/projects.test.tsx" name="proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) &gt; olmayan proje bulunamadı mesajı gösterir" time="0.012878291">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/projects/render.test.tsx" timestamp="2026-12-12T18:53:46.580Z" hostname="Malik-MacBook-Air.local" tests="9" failures="0" errors="0" skipped="0" time="3.463450125">
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; taslak projede video paneli yok" time="0.152781125">
+        </testcase>
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; kota gösterilir; &quot;Videoyu oluştur&quot; render başlatır ve durum takip edilir" time="3.13215675">
+        </testcase>
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; kota doluysa buton pasif ve mesaj görünür" time="0.030272">
+        </testcase>
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; sunucu QUOTA_EXCEEDED dönerse mesaj gösterilir, durum değişmez" time="0.038609083">
+        </testcase>
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; başarısız render nedeni gösterilir (TTS_FAILED) ve yeniden denenebilir" time="0.020933334">
+        </testcase>
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; başarısız render nedeni gösterilir (RENDER_TIMEOUT) ve yeniden denenebilir" time="0.020607125">
+        </testcase>
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; başarısız render nedeni gösterilir (INTERRUPTED) ve yeniden denenebilir" time="0.018276791">
+        </testcase>
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; başarısız render nedeni gösterilir (BILINMEYEN) ve yeniden denenebilir" time="0.0148765">
+        </testcase>
+        <testcase classname="src/pages/projects/render.test.tsx" name="video oluşturma ve önizleme (FR-08, BR-03, MT-05) &gt; video alınamazsa hata gösterilir" time="0.030985208">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/series/series.test.tsx" timestamp="2026-12-12T18:53:46.581Z" hostname="Malik-MacBook-Air.local" tests="25" failures="0" errors="0" skipped="0" time="4.379285167">
+        <testcase classname="src/pages/series/series.test.tsx" name="seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46) &gt; geçerli taslakta hata yok; sınır değerler" time="0.001862917">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46) &gt; her alan için hata" time="0.000398333">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri listesi (FR-16) &gt; durum rozeti, takvim ve sistem duraklatma nedeni" time="0.14220825">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri listesi (FR-16) &gt; boş liste" time="0.017402958">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri formu (FR-16a, c) &gt; ön doğrulama, sonra doğru gövdeyle oluşturur ve detaya gider" time="0.415450291">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri formu (FR-16a, c) &gt; sunucu alan hatası ilgili alanın yanında" time="0.032843167">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri formu (FR-16a, c) &gt; ACTIVE seride düzenleme formu açılmaz" time="0.013434792">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri formu (FR-16a, c) &gt; STOPPED seride düzenleme formu açılmaz" time="0.013310125">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri formu (FR-16a, c) &gt; bağlı hesap yoksa yönlendirir" time="0.010262833">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri durumu (FR-16b, d) &gt; aktifleştirme hatası Türkçe gösterilir; kuyruk değişince kalkar" time="0.104423958">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri durumu (FR-16b, d) &gt; aktif seride duraklat; düzenleme yok" time="0.022998125">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri durumu (FR-16b, d) &gt; durdurma uyarıyla onaylanır; vazgeçilebilir" time="0.051377834">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri durumu (FR-16b, d) &gt; durdurulmuş seride işlem yok, kuyruk salt okunur" time="0.017200459">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Seri durumu (FR-16b, d) &gt; sistem duraklatma uyarısı" time="0.01335775">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Konu kuyruğu (FR-17a, BR-15) &gt; üretimdeki konu taşınamaz/silinemez; taşı ve sil isteği" time="0.04384225">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Konu kuyruğu (FR-17a, BR-15) &gt; konu ekleme: ön doğrulama, tekrar hatası, başarı" time="0.226468667">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="AI konu önerisi (FR-17b) &gt; öneriler kuyruğa eklenmez; seçilen eklenir" time="0.037549292">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="AI konu önerisi (FR-17b) &gt; AI hatası ve boş öneri" time="0.03760775">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Test modu: sonraki slotu şimdi üret (C-07a) &gt; test modu kapalıysa (404) düğme yok" time="0.015298375">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Test modu: sonraki slotu şimdi üret (C-07a) &gt; test modunda (işletmeye 403) çalıştırır ve sonucu gösterir" time="0.036065375">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Test modu: sonraki slotu şimdi üret (C-07a) &gt; atlanan çalıştırmanın nedeni Türkçe; sunucu hatası gösterilir" time="0.040231166">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Test modu: sonraki slotu şimdi üret (C-07a) &gt; aktif olmayan seride panel yok" time="0.01388375">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Çalıştırma geçmişi (FR-18e) &gt; boş geçmiş" time="0.020151375">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Çalıştırma geçmişi (FR-18e) &gt; slot, konu, durum, Türkçe neden, proje ve yayın bağlantıları" time="0.024440375">
+        </testcase>
+        <testcase classname="src/pages/series/series.test.tsx" name="Çalıştırma geçmişi (FR-18e) &gt; üretim sürerken tablo kendiliğinden yenilenir" time="3.024349166">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/pages/social-accounts/socialAccounts.test.tsx" timestamp="2026-12-12T18:53:46.582Z" hostname="Malik-MacBook-Air.local" tests="13" failures="0" errors="0" skipped="0" time="0.363898791">
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="sosyal hesaplar ekranı (FR-04, MT-07) &gt; bağlı hesapları durumuyla listeler; belirteç gösterilmez (AC-03.1)" time="0.055470125">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="sosyal hesaplar ekranı (FR-04, MT-07) &gt; hesap yoksa boş durum gösterir" time="0.018540583">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="sosyal hesaplar ekranı (FR-04, MT-07) &gt; &quot;Bağla&quot; bağlamayı başlatır ve izin sayfasına gider" time="0.064888292">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="sosyal hesaplar ekranı (FR-04, MT-07) &gt; kaldırma uygulama içi onay ister; vazgeçince istek gitmez" time="0.037683417">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="sosyal hesaplar ekranı (FR-04, MT-07) &gt; Escape onay penceresini kapatır" time="0.034529167">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="sosyal hesaplar ekranı (FR-04, MT-07) &gt; onaylanınca hesap listeden kalkar (AC-03.4)" time="0.037149333">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="sosyal hesaplar ekranı (FR-04, MT-07) &gt; kaldırma hatası pencerede gösterilir" time="0.04447725">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="platform geri dönüşü (UC-01) &gt; başarıda listeye döner ve bağlanan hesabı bildirir" time="0.018186">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="platform geri dönüşü (UC-01) &gt; reddedilen izin: &quot;Bağlantı iptal edildi&quot;, istek gitmez (E1)" time="0.009794625">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="platform geri dönüşü (UC-01) &gt; ACCOUNT_ALREADY_CONNECTED hatası anlaşılır mesajla gösterilir" time="0.010606375">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="platform geri dönüşü (UC-01) &gt; VALIDATION_ERROR hatası anlaşılır mesajla gösterilir" time="0.011662083">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="platform geri dönüşü (UC-01) &gt; INTERNAL_ERROR hatası anlaşılır mesajla gösterilir" time="0.008923458">
+        </testcase>
+        <testcase classname="src/pages/social-accounts/socialAccounts.test.tsx" name="platform geri dönüşü (UC-01) &gt; ağ hatası da platforma ulaşılamıyor sayılır" time="0.009364708">
+        </testcase>
+    </testsuite>
+</testsuites>
