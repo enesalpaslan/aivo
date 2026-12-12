@@ -61,6 +61,49 @@ Windows veya Linux'ta aynı araçları kendi paket yöneticinle kurman yeterli. 
 
 Demo hesaplar (`tools/seed_demo.py` ile oluşturulur, Faz 2'den itibaren) `.env.example` içindeki `DEMO_*` değerleridir. Bunlar yalnızca yerel test içindir.
 
+## Teslim bilgileri (final projesi)
+
+| Alan | Değer |
+|---|---|
+| Depo | https://github.com/enesalpaslan/aivo |
+| Sürümler | `v1.0` (`11aca35`, ilk test edilmiş sürüm) · `v1.1` (teslim; CR-01 sonrası) — `git tag -l` |
+| Teslim commit'i | `v1.1` etiketinin gösterdiği commit (`git rev-parse v1.1`) |
+| CI | https://github.com/enesalpaslan/aivo/actions (`.github/workflows/ci.yml`) |
+| Yönerge eksik analizi | `08_Final_Assessment/Yonerge_Eksik_Analizi.md` |
+
+### Teslim belgeleri
+
+| Yönerge | Belge |
+|---|---|
+| §2 Aşama 1 | `01_Requirements/` — Project_Vision, SRS, User_Stories, Use_Case_Specs, Requirements_Review (PDF), `Review_Evidence/` |
+| §3 STP, test tasarımı | `02_Test_Planning/Software_Test_Plan.pdf`, `Risk_Analysis.xlsx`, `Test_Cases.xlsx`, `Traceability_Matrix.xlsx`, `Test_Data/` |
+| §4.3–4.4 İnceleme ve statik analiz | `04_Static_Verification/Code_Review_Report.pdf`, `Static_Analysis_Report.pdf` |
+| §5 Dinamik testler, CI | `05_Dynamic_Testing/Unit_Test_Report.pdf`, `Integration_Test_Report.pdf`, `System_Test_Report.pdf`, `CI_Report.pdf`, `Coverage_Report/`, `raw/`, `reports/` |
+| §6.1 UAT | `06_Validation/UAT_Report.pdf` (değerlendirici grup doldurur), `UAT_Guide.pdf`, `Usability_Test.pdf` |
+| §6.2–6.3 Hata, değişiklik, regresyon | `07_Defect_Management/Bug_Report.xlsx`, `Change_Request.pdf`, `Regression_Test_Report.pdf`, `Defect_Log.md` |
+| §7–8 Sonuç | `08_Final_Assessment/Quality_Metrics_Report.pdf`, `VV_Summary_Report.pdf`, `Individual_Contributions.pdf`, `AI_Usage_Declaration.pdf` |
+
+### Testleri ve raporları yeniden üretme
+
+| Komut (depo kökünden) | Çıktı |
+|---|---|
+| `tools/check.sh` | Tüm statik analiz ve otomatik testler, kapsam |
+| `cd 03_Application/frontend && npm run test:coverage` | Arayüz kapsamı |
+| `tools/loadtest/run_loadtest.sh` | NFR-01 yük testi (Locust) |
+| `tools/perf/run_render_benchmark.sh` · `tools/perf/run_scheduler_timeliness.sh` | NFR-02, NFR-08 ölçümleri |
+| `cd 03_Application/backend && uv run python ../../tools/traceability/traceability.py` | `02_Test_Planning/Traceability.md` |
+| `uv run --no-project --with openpyxl python tools/reports/build_deliverables.py` | Risk, Test Cases, RTM, Bug Report (XLSX) |
+| `uv run --no-project --with markdown python tools/reports/md_to_pdf.py` | Raporların PDF hâlleri (Google Chrome gerekir) |
+| `tools/reports/create_issues.sh` | Hata kayıtlarını GitHub Issues'a aktarır (`gh auth login` gerekir) |
+
+### Araçlar ve sürümler
+
+Python 3.12 (uv) · FastAPI 0.166 · SQLAlchemy 2.1 · pytest 9.2 · coverage.py 7.18 · ruff 0.17 · mypy 2.4 · bandit 1.9 · radon 6.0 · Locust 2.48 · Node 24+ · React 19.3 · Vite 8.4 · Vitest 5.1 · TypeScript 7.0 · oxlint 1.97 · FFmpeg. Ayrıntı: `02_Test_Planning/Test_Plan.md` §4.1.
+
+### Test verisi
+
+Kurgusal; demo hesaplar `tools/seed_demo.py`, referans veri `tools/seed_reference.py`. Ayrıntı: `02_Test_Planning/Test_Data/README.md`.
+
 ## Temel teknik kararlar
 
 - **Teknoloji yığını:** Backend Python + FastAPI, frontend React (Vite), testler pytest.

@@ -1,98 +1,86 @@
-# Final Projesi Yönergesi — Eksik Analizi
+# Final Projesi Yönergesi — Eksik Analizi ve Tamamlanma Durumu
 
-12.12.2026 tarihinde `main` (`3295ee6`) yönergenin her maddesiyle karşılaştırıldı. **Final teslim: 12.12.2026 · Sunum: 17.12.2026.**
+İlk analiz 12.12.2026 (`3295ee6`); **güncelleme 12.12.2026, belge tamamlama turu sonrası (etiket `v1.1`)**. Final teslim: 12.12.2026 · Sunum: 17.12.2026.
 
-Durum: ✅ var · 🟡 içerik var, biçim/ayrıntı eksik · ❌ yok · 👥 yalnızca ekip üyeleri / başka grup yapabilir
+Durum: ✅ tamamlandı · ☑️ belge hazır, içeriği ekip/başka grup dolduracak · ⏳ yalnızca insan/başka grup yapabilir (yapılmadı)
 
-## 1. Özet: en kritik eksikler
+## 1. Özet
 
-| # | Eksik | Yönerge | Puan etkisi | Kim yapabilir |
-|---|---|---|---|---|
-| 1 | **Code Review**: her öğrenci diğerinin kodunu en az bir **Pull Request** üzerinden incelemeli; bağlantı, bulgu, yanıt, kapanış kanıtı | §4.3 | 10 puanlık kriterin parçası | 👥 iki öğrenci (Claude rapor taslağı hazırlar) |
-| 2 | **Bağımsız UAT**: başka grubun yürüttüğü UAT ve `UAT_Report.pdf` | §6.1 | 5 | 👥 eşleştirilen grup (kılavuz hazır) |
-| 3 | **v1.0 / v1.1 etiketleri**, değişiklik talebi (CR), regresyon raporu | §4.2, §6.3 | 5 + 5 | Claude (etiket ve GitHub Release kullanıcı onayıyla) |
-| 4 | **Hatalar GitHub Issues'ta** takip edilmeli; `Bug_Report.xlsx` Issue bağlantılı, severity + priority, New → … → Closed akışı | §6.2 | 5 | Claude (Issue açmak kullanıcı onayıyla) |
-| 5 | **Excel teslimleri**: `Risk_Analysis.xlsx`, `Test_Cases.xlsx`, `Traceability_Matrix.xlsx`, `Bug_Report.xlsx` | §3, §4, §6, §8 | 7 + 10 + 5 + 5 | Claude |
-| 6 | **PDF teslimleri**: tüm raporların PDF hâli | §8 | tümü | Claude |
-| 7 | **Kullanılabilirlik testi** (≥ 3 gerçek katılımcı) | §5.2 | 7'nin parçası | 👥 (rehber hazır; önce D-008 düzeltilmeli) |
-| 8 | **Bireysel katkı** ve **yapay zekâ kullanım beyanı** | §8.1 | 5 | 👥 içerik ekipten; Claude taslak |
-
-## 2. Madde madde karşılaştırma
-
-### Aşama 1 — İşveren (`01_Requirements/`) ✅
-
-| Teslim | Durum | Not |
+| Durum | Sayı | Maddeler |
 |---|---|---|
-| Project_Vision.pdf | ✅ | |
-| SRS.pdf (ID, öncelik, doğrulama yöntemi) | ✅ | 19 FR / 9 NFR / 18 BR (asgari 8 / 4 / 3) |
-| User_Stories.pdf (Given–When–Then, pozitif/negatif) | ✅ | 16 hikâye (asgari 6) |
-| Use_Case_Specs.pdf | ✅ | |
-| Requirements_Review.pdf (ilk ve düzeltilmiş sürüm) | ✅ | `Review_Evidence/` içinde v0.1, v1.0, v1.1 taslak |
-| Kapsam: 2 rol / 3 modül | ✅ | İşletme + Yönetici; hesap, proje/render, yayın, seri, yönetim |
+| ✅ Tamamlandı | tümü belge düzeyinde | Aşağıdaki tablolar |
+| ☑️ Şablon/taslak hazır | 4 | UAT_Report (değerlendirici grup), Individual_Contributions ve AI_Usage_Declaration (öğrenci onayı/imzası), Code_Review CR-REV-02 bölümü |
+| ⏳ İnsan eylemi gerekir | 5 | Bağımsız UAT, kullanılabilirlik testi, karşı yön kod incelemesi (PR), GitHub Issues'ın açılması (`tools/reports/create_issues.sh`), imzalar |
 
-### Aşama 2 — Test planı ve tasarım (`02_Test_Planning/`)
+**Belge eksiği kalmadı:** yönergede adı geçen her teslim dosyası depoda mevcut. Kalan işler, yalnızca insanların veya başka bir grubun yapabileceği faaliyetler ve bunların sonuçlarının ilgili belgelere yazılmasıdır.
 
-| Teslim | Durum | Eksik |
+## 2. Madde madde
+
+### Aşama 1 — `01_Requirements/`
+
+| Teslim | Durum | Dosya |
 |---|---|---|
-| Software_Test_Plan.pdf | 🟡 | `Test_Plan.md` var. Eksik: **risk tablosunda olasılık (1–5) × etki (1–5) = skor ve sorumlu**; "araçlar ve sürümler", "veri yönetimi" başlıkları; çıkış ölçütüne "yürütülen testlerin ≥ %95'i başarılı" eklenmeli. Yönerge STP'nin **kod geliştirmeden önce** kaydedilmesini ister: test kuralları (`TESTING.md`) baştan beri vardı, ama `Test_Plan.md` 11.12.2026'da (T17.1) yazıldı — dürüstçe belirtilmeli. |
-| Risk_Analysis.xlsx | ❌ | Olasılık, etki, skor, önlem, sorumlu |
-| Test_Cases.xlsx | ❌ | Her test için ID, gereksinim, amaç, seviye, teknik, pozitif/negatif, ön koşul, veri, adımlar, beklenen; yürütme: gerçek sonuç, Pass/Fail/Blocked/Not Run, tarih, commit, kanıt, Bug ID; aynı testin farklı sürümleri ayrı satırda. 2.233 otomatik testin tamamı değil, temsilî TC seti + MT'ler + otomatik testlere bağlantı önerilir. |
-| Test tasarım teknikleri (EP, BVA, karar tablosu, durum geçişi) — tasarım tablosu + türetilen testler | 🟡 | Testler var; tasarım tabloları `Unit_Test_Report.md` §3'e eklendi. Test_Cases.xlsx'e de girmeli. |
-| Traceability_Matrix.xlsx (çift yönlü, AC bağlantılı, Bug ID, Retest, öncelik, seviye, sürüm, kanıt) | 🟡 | `Traceability.md` var (gereksinim → test → sonuç). Eksik: **User Story / AC sütunu, Bug ID, Retest, test seviyesi, sürüm** ve Excel biçimi. |
-| Test_Data/ | ❌ | Demo ve referans veri betikleri var (`tools/seed_demo.py`, `tools/seed_reference.py`); klasör ve açıklama eklenmeli. |
+| Project_Vision.pdf | ✅ | `01_Requirements/Project_Vision.pdf` |
+| SRS.pdf | ✅ | `01_Requirements/SRS.pdf` (19 FR / 9 NFR / 18 BR) |
+| User_Stories.pdf | ✅ | `01_Requirements/User_Stories.pdf` (16 hikâye) |
+| Use_Case_Specs.pdf | ✅ | `01_Requirements/Use_Case_Specs.pdf` |
+| Requirements_Review.pdf + ilk/düzeltilmiş sürüm | ✅ | `01_Requirements/Requirements_Review.pdf`, `Review_Evidence/` |
+
+### Test planlama — `02_Test_Planning/`
+
+| Teslim | Durum | Dosya / not |
+|---|---|---|
+| Software_Test_Plan.pdf | ✅ | `Software_Test_Plan.pdf` (STP 1.1): belge geçmişi (test yaklaşımı ve MT tasarımları ilk koddan önce, `6b9a6c2`), araçlar ve sürümler, veri yönetimi, sürümler, %95 çıkış ölçütü, puanlı risk tablosu |
+| Risk_Analysis.xlsx | ✅ | Olasılık × etki = skor, seviye, önlem, öncelikli testler, sorumlu, gerçekleşme |
+| Test_Cases.xlsx | ✅ | Test Case Specification (temsilî UT/IT/MT/PT/UX/UAT), yürütme kaydı (v1.0 ve v1.1 ayrı satırlar, MT yeniden denemeleri ayrı satır), 2.233 otomatik testin tam listesi, Pass/Fail/Blocked/Not Run özeti |
+| Traceability_Matrix.xlsx | ✅ | Çift yönlü (gereksinim → test, test → gereksinim); öncelik, Story/AC, seviye, v1.0/v1.1 sonucu, Bug ID, Retest, kanıt |
+| Test_Data/ | ✅ | `Test_Data/README.md` |
+| Test tasarım teknikleri (tablo + türetilen testler) | ✅ | `05_Dynamic_Testing/Unit_Test_Report.pdf` §3, `Test_Cases.xlsx` |
 
 ### Geliştirme, inceleme, statik analiz
 
-| Teslim | Durum | Eksik |
+| Teslim | Durum | Dosya / not |
 |---|---|---|
-| Kaynak kod + testler GitHub'da; README (kurulum, örnek veri, komutlar) | ✅ | README'ye **teslim bilgileri**, araç sürümleri ve doküman bağlantıları eklenmeli (§8). |
-| v1.0 ve v1.1 etiketleri | ❌ | Hiç etiket yok. |
-| "Her ekip üyesi kendi hesabıyla çalışmalı" | 🟡 | 223 commit'in 222'si bir hesaptan (birleştirme commit'i dâhil); ekip arkadaşının 1 commit'i (PR #1). Sunumda ve bireysel katkıda açıklanmalı. |
-| Code_Review_Report.pdf (PR üzerinden, iki yönlü) | ❌ | 👥 Her öğrencinin diğerinin bir PR'ını incelemesi gerekir. Şu an tek PR var (#1, arkadaşın) ve inceleme yorumu yok. |
-| Static_Analysis_Report.pdf (≥ 3 ölçüt, **önce–sonra** aynı araçla) | 🟡 | `Static_Analysis_Report.md` var (kapsam, CC, ruff/mypy/bandit). Eksik: **LOC**, **kod tekrarı** ölçümü ve **önce–sonra karşılaştırması** (git geçmişindeki eski bir commit'te aynı araçlarla ölçülebilir). |
+| Kaynak kod + testler, README (kurulum, örnek veri, komutlar, teslim bilgileri, araç sürümleri, belge bağlantıları) | ✅ | `README.md` "Teslim bilgileri" |
+| v1.0 ve v1.1 etiketleri | ✅ | `v1.0` → `11aca35`, `v1.1` → teslim commit'i |
+| Code_Review_Report.pdf | ✅ / ⏳ | `04_Static_Verification/Code_Review_Report.pdf`: CR-REV-01 (PR #1, Malik inceledi) tamamlandı. **⏳ CR-REV-02:** ekip arkadaşının Malik'in bir PR'ını incelemesi gerekiyor (yönerge "her öğrenci"). |
+| Static_Analysis_Report.pdf (≥ 3 ölçüt, önce–sonra) | ✅ | LOC, CC, MI, kod tekrarı, lint, tip, güvenlik, kapsam; v1.0 → v1.1 aynı araç/ayarla; bulgular önceliklendirildi; düzeltilen bulgu örneği (`1068ee4` → `fa657c8`) |
+| "Her ekip üyesi kendi hesabıyla" | ⏳ | 223 commit'in 222'si tek hesaptan; `Individual_Contributions.pdf`'te açıkça belirtildi |
 
-### Dinamik testler (`05_Dynamic_Testing/`)
+### Dinamik testler — `05_Dynamic_Testing/`
 
-| Teslim | Durum | Not |
+| Teslim | Durum | Dosya |
 |---|---|---|
-| Unit_Test_Report.pdf | ✅ (md) | 12.12.2026'da yazıldı; PDF'e dönüştürülecek |
-| Integration_Test_Report.pdf | ✅ (md) | 〃 |
-| System_Test_Report.pdf (fonksiyonel olmayan dâhil) | ✅ (md) | 〃; kullanılabilirlik Not Run |
-| Coverage_Report/ | ✅ | HTML (backend + arayüz) ve XML eklendi |
-| CI yapılandırması + bir başarılı **ve bir başarısız** çalışmanın açıklaması | 🟡 | `.github/workflows/ci.yml` var; 30 başarılı ve 5 doğal başarısız çalışma mevcut (ör. https://github.com/enesalpaslan/aivo/actions/runs/48767759970). Bir başarısız çalışmanın nedenini açıklayan kısa bölüm yazılmalı. |
-| Asgari sayılar | ✅ | Unit 1.637 (≥ 15), Integration 596 (≥ 6), System 15 (≥ 8), kapsam %100/%100 (≥ %80/%70), gereksinim kapsamı 45/46 (NFR-07 bekliyor) |
-| Regresyon: ≥ 5 test yeniden yürütüldü, retest ile regresyon ayrı | 🟡 | MT retest'leri var; v1.1 değişikliği sonrası **Regression_Test_Report** yok. |
+| Unit_Test_Report.pdf | ✅ | 1.637 test |
+| Integration_Test_Report.pdf | ✅ | 596 test |
+| System_Test_Report.pdf (fonksiyonel olmayan dâhil) | ✅ | MT-01…MT-17, PT-01…03, ST-01…07, UX-01 (Not Run) |
+| Coverage_Report/ | ✅ | coverage.py ve V8 HTML/XML (v1.0 ve v1.1) |
+| CI yapılandırması + başarılı/başarısız çalışma açıklaması | ✅ | `.github/workflows/ci.yml`, `CI_Report.pdf` (doğal başarısızlıklar: ruff E501 ve FFmpeg kurulumu) |
+| Özgün test çıktıları | ✅ | `raw/` (JUnit XML, gereksinim etiketleri, retest kanıtı), `reports/` (Locust CSV) |
 
-### Geçerleme ve hata yönetimi (`06_Validation/`, `07_Defect_Management/`)
+### Geçerleme ve hata yönetimi
 
-| Teslim | Durum | Eksik |
+| Teslim | Durum | Dosya / not |
 |---|---|---|
-| UAT_Report.pdf (değerlendirici grup, sürüm, AC, G-W-T, sonuç, karar, onay) | ❌ | 👥 Başka grup yürütür. `UAT_Guide.md` hazır; rapor şablonu hazırlanabilir. |
-| Bug_Report.xlsx (GitHub Issue bağlantılı) | ❌ | `Defect_Log.md` var (D-001…D-009). Eksik: **GitHub Issues**, **priority (P1–P4)**, sorumlu, ortam, tespit/düzeltme sürümü, kök neden, durum akışı (New → … → Closed). |
-| Change_Request.pdf | ❌ | Faz 18'de planlı (kullanıcının kendi LLM anahtarı); henüz yazılmadı. Daha küçük ve gerçek bir CR seçilebilir (ör. D-007…D-009 düzeltmeleri + CR). |
-| Regression_Test_Report.pdf | ❌ | v1.1 sonrası |
-| Açık hatalar | 🟡 | D-007, D-008, D-009 açık; düzeltilmeli (D-008 kullanılabilirlik testini engeller). |
+| UAT_Report.pdf | ☑️ ⏳ | `06_Validation/UAT_Report.pdf`: 7 senaryo, 22 kabul kriteri (Given–When–Then) hazır; **değerlendirici grup** doldurur. Kılavuz: `UAT_Guide.pdf`. |
+| Bug_Report.xlsx (Issue bağlantılı) | ✅ / ⏳ | `07_Defect_Management/Bug_Report.xlsx`: severity, priority, ortam, sürümler, kök neden, düzeltme commit'i, retest, durum akışı. **⏳ GitHub Issues** henüz açılmadı: `tools/reports/create_issues.sh` (gerekir: `gh auth login`); sonra Issue bağlantıları tabloya eklenir. |
+| Change_Request.pdf | ✅ | CR-01 (D-005, D-006 + kalite araçları), gerekçe, etki, risk, onay |
+| Regression_Test_Report.pdf | ✅ | Retest (3 test v1.0'da Fail, v1.1'de Pass) ve regresyon (1.991 test, değişen 0) ayrı |
+| Kullanılabilirlik testi | ⏳ | `Usability_Test.pdf` + `Kurulum_ve_Test_Rehberi.md` hazır; gerçek katılımcılarla yapılmalı (D-008 geçici çözümüyle) |
 
-### Sonuç değerlendirmesi (`08_Final_Assessment/`)
+### Sonuç değerlendirmesi — `08_Final_Assessment/`
 
-| Teslim | Durum | Eksik |
+| Teslim | Durum | Dosya |
 |---|---|---|
-| Quality_Metrics_Report.pdf (v1.0 ve v1.1; Pass rate, Requirements coverage, Defect density / KLOC, Defect closure rate, statement/branch; Pass/Fail/Blocked/Not Run ham sayılar) | ❌ | Ölçümler var, rapor yok; LOC ölçülmeli |
-| VV_Summary_Report.pdf (doğrulama vs geçerleme, hangi kanıt hangi iddiayı destekler, açık hatalar, kalan riskler, kabul kararı, dersler, kapsamın hatasızlık garantisi olmadığı) | ❌ | `Test_Report_v1.0.md` iyi bir başlangıç |
-| Individual_Contributions.pdf | ❌ | 👥 |
-| AI_Usage_Declaration.pdf | ❌ | 👥 + Claude taslak. Proje yoğun biçimde Claude Code ile geliştirildi; araç, amaç, doğrulama yöntemi (testler, MT'ler, ekip incelemesi) ve düzeltmeler (D-001…D-009, kendi yanlışlarımın düzeltilmesi) açıkça yazılmalı. |
+| Quality_Metrics_Report.pdf | ✅ | v1.0 ve v1.1; ham Pass/Fail/Blocked/Not Run; tüm yönerge metrikleri |
+| VV_Summary_Report.pdf | ✅ | Doğrulama vs geçerleme, kanıt–iddia eşlemesi, hedef–gerçekleşen, açık hatalar, kalan riskler, koşullu kabul, dersler |
+| Individual_Contributions.pdf | ☑️ | Taslak; öğrenciler kendi bölümlerini doldurup imzalar |
+| AI_Usage_Declaration.pdf | ☑️ | Taslak; öğrenciler kontrol edip imzalar |
 
-## 3. Önerilen sıra (bugün teslim)
+## 3. Teslimden önce yapılacaklar (insan eylemi)
 
-1. **Açık hataları düzelt** (D-007, D-008, D-009) — kısa, D-008 kullanılabilirlik testini açar. *(Claude)*
-2. **v1.0.0 etiketi + GitHub Release** *(kullanıcı onayıyla)*; MT-16 temiz kurulum testi. *(Claude)*
-3. **GitHub Issues**: D-001…D-009 için Issue aç, durumlarını işle *(kullanıcı onayıyla)*; `Bug_Report.xlsx`. *(Claude)*
-4. **Excel'ler**: Risk_Analysis, Test_Cases, Traceability_Matrix (AC, Bug, Retest sütunlarıyla). *(Claude)*
-5. **STP güncellemesi** (risk skoru, araç sürümleri, veri yönetimi, %95 çıkış ölçütü). *(Claude)*
-6. **Statik analiz önce–sonra** + LOC + tekrar. *(Claude)*
-7. **Change Request + v1.1 + Regression_Test_Report** — küçük ve gerçek bir değişiklik (ör. D-007/D-008/D-009 düzeltmeleri bir CR altında) en hızlısı; büyük Faz 18 (gerçek LLM) teslime yetişmeyebilir. *(Claude; etiket kullanıcı onayıyla)*
-8. **Quality_Metrics + VV_Summary** (v1.0 ve v1.1). *(Claude)*
-9. **Code Review**: iki öğrenci birbirinin PR'ını GitHub'da inceler; Claude raporu derler. *(👥)*
-10. **Individual_Contributions, AI_Usage_Declaration**: Claude taslak, ekip doldurur ve onaylar. *(👥)*
-11. **Kullanılabilirlik testi** ve **UAT** (başka grup). *(👥)*
-12. **PDF'ler**: tüm Markdown raporlar PDF'e çevrilir; README'ye teslim bilgileri. *(Claude)*
+1. **GitHub Issues:** `brew install gh && gh auth login`, ardından `tools/reports/create_issues.sh`; açılan Issue bağlantılarını `Bug_Report.xlsx`'teki "GitHub Issue" sütununa yaz.
+2. **Bireysel katkı ve AI beyanı:** taslakları kontrol edin, Aşama 1 katkılarını ekleyin, imzalayın.
+3. **Karşı yön kod incelemesi (CR-REV-02):** küçük bir değişiklik için PR açılıp ekip arkadaşı GitHub'da incelesin; `Code_Review_Report.md` §3'e işlensin.
+4. **Kullanılabilirlik testi ve bağımsız UAT:** sonuçlar `Usability_Test.md` ve `UAT_Report.md`'ye; ardından metrik ve V&V raporu güncellenir.
+5. **Teslim bildirimi:** depo URL'si, `v1.1` etiketi ve `git rev-parse v1.1` çıktısı (commit SHA).

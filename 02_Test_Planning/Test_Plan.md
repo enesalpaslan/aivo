@@ -2,10 +2,21 @@
 
 | Alan | Değer |
 |---|---|
-| Belge | Test Planı · sürüm 1.0 · 11.12.2026 |
+| Belge | Software Test Plan (STP) · sürüm 1.1 · 12.12.2026 (ilk sürüm 1.0: 11.12.2026) |
 | Ürün | AIVO v1.0 (SRS v1.1'e göre) |
 | Hazırlayan | Geliştirme + QA ekibi (Claude ile) |
 | İlgili belgeler | `01_Requirements/src/SRS.md` (v1.1), `Project_Vision.md` (BO, SC), `User_Stories.md` (AC, UAT senaryoları), `Use_Case_Specs.md`; `02_Test_Planning/TESTING.md` (test kuralları), `Traceability.md` (T17.2) |
+
+
+### Belge geçmişi
+
+| Sürüm | Tarih | Commit | Değişiklik |
+|---|---|---|---|
+| 0.1 | 10.12.2026 18:22 | `6b9a6c2` | Test yaklaşımı (`TESTING.md`: seviyeler, teknikler, etiketleme, "bitti" tanımı) ve tarayıcı kabul testi tasarımları (`MANUAL_TESTS.md`, MT-01…MT-17) — **ilk uygulama kodundan önce** (ilk kod commit'i `58b8e0f`, 18:31) GitHub'a kaydedildi. |
+| 1.0 | 11.12.2026 | `17783e2` | Bu belge: kapsam, yaklaşım, ortamlar, giriş/çıkış ölçütleri, riskler (T17.1). |
+| 1.1 | 12.12.2026 | — | Final yönergesine göre: puanlı risk tablosu (olasılık × etki, sorumlu), araçlar ve sürümler, test verisi yönetimi, %95 çıkış ölçütü, v1.0/v1.1 sürüm tanımı. |
+
+Not: Tek belge hâlindeki STP 1.0 kod geliştirmeyle birlikte yazıldı; kodlamadan önce kaydedilen test planı içeriği 0.1 sürümündeki `TESTING.md` ve `MANUAL_TESTS.md`'dir.
 
 Bu plan, AIVO v1.0'ın **neyi, nasıl, nerede ve hangi ölçütlerle** doğrulayıp geçerleyeceğini tanımlar. Günlük test yazım kuralları (seviyeler, teknikler, etiketleme, `tools/check.sh`, "bitti" tanımı) `TESTING.md`'dedir; bu plan onları tekrar etmez, çerçeveyi verir.
 
@@ -84,6 +95,36 @@ Her backend testi `@pytest.mark.req("FR-xx", ...)` ile etiketlenir (etiketsiz te
 
 Dış ağ kullanılmaz; testler yalnızca mock/sandbox adaptörlerle çalışır. Gerçek parola, anahtar veya kişisel veri kullanılmaz (C-02).
 
+### 4.1. Araçlar ve sürümler
+
+| Amaç | Araç | Sürüm |
+|---|---|---|
+| Backend birim/entegrasyon testi | pytest · pytest-cov · coverage.py | 9.2.0 · 7.1.0 · 7.18.0 |
+| Backend çatısı | Python · FastAPI · SQLAlchemy · Alembic · uvicorn | 3.12.16 · 0.166.0 · 2.1.10 · 1.20.1 · 0.56.0 |
+| Arayüz testi | Vitest · Testing Library · @vitest/coverage-v8 | 5.1.2 · 16.3.3 · 5.1.2 |
+| Arayüz çatısı | React · Vite · TypeScript · Node | 19.3.1 · 8.4.2 · 7.0.2 · 26.15 |
+| Statik analiz | ruff · mypy (strict) · bandit · radon · oxlint · tsc | 0.17.6 · 2.4.1 · 1.9.4 · 6.0.1 · 1.97.0 · 7.0.2 |
+| Performans | Locust · ölçüm betikleri (`tools/perf/`) | 2.48.0 |
+| Video | FFmpeg | 9.1 |
+| CI | GitHub Actions (ubuntu-latest) | `.github/workflows/ci.yml` |
+| Sistem/kabul | Claude in Chrome, Claude yerleşik tarayıcı (gerçek tarayıcıda kullanıcı gibi) | — |
+
+### 4.2. Test verisi yönetimi
+
+- **Kurgusal veri:** tüm test verisi uydurmadır ("Moda Kahve", "Elif'in Kahvecisi", `*.test` / `*.example` alan adları). Gerçek kişisel veri, gerçek parola veya gerçek sosyal medya hesabı kullanılmaz.
+- **Otomatik testler:** her test kendi verisini fikstür ve fabrika fonksiyonlarıyla kurar; bellek içi veya geçici SQLite; testler birbirinden bağımsızdır.
+- **Demo verisi:** `tools/seed_demo.py` — yönetici ve örnek işletme hesabı; parolalar `.env`'deki `DEMO_*` değişkenlerinden (örnek değerler `.env.example`'da).
+- **Referans verisi (SRS 2.6):** `tools/seed_reference.py` — 50 işletme, 1.000 proje, 100 seri, 2.000 planlı yayın; deterministik, iş kurallarına uygun (testle doğrulanır).
+- **Gizli bilgi:** anahtarlar yalnızca `.env`'de (git dışı); `check.sh` gizli bilgi taraması yapar.
+- Ayrıntı: `02_Test_Planning/Test_Data/README.md`.
+
+### 4.3. Sürümler
+
+| Etiket | Commit | Tanım |
+|---|---|---|
+| `v1.0` | `11aca35` (11.12.2026) | İlk çalışan ve sistem testinden geçen sürüm (tüm Must işlevleri, MT-01…MT-14, NFR-01…NFR-06, NFR-02 ölçümü) |
+| `v1.1` | teslim commit'i | CR-01 (D-005, D-006 düzeltmeleri ve izlenebilirlik/kapsam araçları) sonrası; regresyon: `07_Defect_Management/Regression_Test_Report.md` |
+
 ## 5. Giriş, çıkış ve askıya alma ölçütleri
 
 ### 5.1. Giriş ölçütleri
@@ -98,6 +139,7 @@ Dış ağ kullanılmaz; testler yalnızca mock/sandbox adaptörlerle çalışır
 | Ölçüt | Hedef |
 |---|---|
 | Otomatik testler | %100 geçer (`tools/check.sh` yeşil; CI yeşil) |
+| Yürütülen testlerin başarı oranı (yönerge) | ≥ %95 Pass (Pass ÷ (Pass + Fail)) |
 | Kapsam (NFR-09) | statement ≥ %80, branch ≥ %70 (backend ve arayüz) |
 | Karmaşıklık | CC > 10 fonksiyon yok ya da gerekçeli |
 | Statik analiz | kritik/blocker açık bulgu yok |
@@ -145,17 +187,21 @@ Test etkinlikleri geliştirme fazlarına gömülüdür (`GELISTIRME.md` §3): he
 
 ## 9. Riskler ve önlemler
 
-| # | Risk | Etki | Önlem |
-|---|---|---|---|
-| R1 | Gerçek dış servisler yerine mock kullanılması, gerçek ortamdaki davranışı göstermeyebilir | Orta | Adaptör arayüzü (C-01) + mock'larda hata/gecikme enjeksiyonu; sandbox OAuth ve yükleme akışı uçtan uca; gerçek LLM v1.1'de MT-17 ile |
-| R2 | Zamana bağlı mantığın (slot, onay penceresi, kota ayı, yeniden deneme) gerçek zamanda test edilememesi | Yüksek | Enjekte saat (C-06) ile birim/entegrasyon testleri; test modu saati (C-07) ile tarayıcıda uçtan uca (MT-11, MT-12, MT-15); gerçek saatle zamanlayıcı ölçümü (NFR-08) |
-| R3 | Test verisinin gerçekçi olmaması (performans sonuçlarını iyimser gösterebilir) | Orta | SRS 2.6 hacminde deterministik referans verisi, iş kurallarına uygunluğu testle doğrulanır (D-005 bu yolla bulundu) |
-| R4 | Arka plan işlerinde beklenmeyen hatanın sessizce kaybolması | Yüksek | İş kuyruğu hataları günlüğe yazar; seri hattında beklenmeyen hata SKIPPED + bildirim (D-006); SIGKILL yeniden başlatma testi (NFR-06) |
-| R5 | Erişim kontrolünün yeni uç noktalarda unutulması | Yüksek | Erişim matrisi rota listesinden üretilir; tabloya yazılmayan uç nokta testi kırmızı yapar (NFR-04) |
-| R6 | Gizli bilginin depoya veya günlüğe sızması | Yüksek | `.env` gitignore, `check.sh` gizli bilgi taraması, günlük maskeleme ve NFR-03 uçtan uca tarama testi |
-| R7 | İki kişilik ekipte aynı işe aynı anda girilmesi | Düşük | Görev sahiplenme commit'i (`GELISTIRME.md`), her görev sonunda push, devirde oturum günlüğü |
-| R8 | Tarayıcı otomasyonunun (eklenti) kullanılamaması | Orta | Yerleşik tarayıcı yedeği; iki oturum için ayrı kökenler (`localhost` / `[::1]`) |
-| R9 | Kullanılabilirlik ve UAT için ekip dışı kişilere erişim | Orta | Erken planlama; görev kartları ve kılavuz hazır (T17.4, T17.6); bu adımlar `[KULLANICI]` olarak işaretli |
+Olasılık (O) ve etki (E) 1–5; skor = O × E. Skor ≥ 12 olan riskler **yüksek**tir ve ilgili gereksinimler önce test edilir (aşağıdaki "öncelikli testler"). Excel sürümü: `02_Test_Planning/Risk_Analysis.xlsx`.
+
+| ID | Risk | İlgili gereksinim | O | E | Skor | Önlem | Öncelikli testler | Sorumlu | Gerçekleşti mi? |
+|---|---|---|---|---|---|---|---|---|---|
+| R1 | Gerçek dış servisler yerine mock kullanılması gerçek davranışı göstermeyebilir | FR-06, FR-08, FR-12, C-01 | 3 | 3 | 9 | Adaptör arayüzü + hata/gecikme enjeksiyonu; sandbox OAuth ve yükleme uçtan uca; gerçek LLM v1.1 kapsamında | Hata enjeksiyonu (NFR-05d), MT-07, MT-09 | Malik E. Alpaslan | Kısmen (kalan risk) |
+| R2 | Zamana bağlı mantığın (slot, onay penceresi, kota ayı, yeniden deneme) yanlış çalışması | FR-12, FR-18, FR-19, BR-08, BR-16, BR-17, NFR-08 | 4 | 4 | **16** | Enjekte saat (C-06), test modu saati (C-07), gerçek saatle NFR-08 ölçümü | Durum/zaman testleri, MT-09, MT-11, MT-12, MT-15, PT-03 | Malik E. Alpaslan | Evet → D-009 (test zamana bağlıydı) |
+| R3 | Test verisinin gerçekçi olmaması | NFR-01, NFR-02, NFR-08 | 3 | 3 | 9 | SRS 2.6 hacminde deterministik referans verisi, testle doğrulanır | `test_reference_data.py` | Malik E. Alpaslan | Evet → D-005 |
+| R4 | Arka plan işlerinde beklenmeyen hatanın sessizce kaybolması | FR-18, NFR-05, NFR-06 | 3 | 5 | **15** | Günlük, SKIPPED + bildirim, SIGKILL yeniden başlatma testi | IT-08, `test_series_production.py` | Malik E. Alpaslan | Evet → D-006 |
+| R5 | Erişim kontrolünün bir uç noktada unutulması | NFR-04, FR-03 | 3 | 5 | **15** | Rota listesinden üretilen erişim matrisi | ST-01 (288 test) | Malik E. Alpaslan | Hayır |
+| R6 | Gizli bilginin depoya, yanıta veya günlüğe sızması | NFR-03, C-02 | 3 | 5 | **15** | `.env` git dışı, gizli bilgi taraması, günlük maskeleme, uçtan uca tarama | ST-02, MT-07 | Malik E. Alpaslan | Evet → D-003 (günlükte OAuth kodu) |
+| R7 | İki kişilik ekipte aynı işe aynı anda girilmesi | — | 2 | 2 | 4 | Görev sahiplenme commit'i, devir notları | — | Ekip | Hayır |
+| R8 | Tarayıcı otomasyonunun kullanılamaması | Sistem testleri | 3 | 2 | 6 | Yerleşik tarayıcı yedeği, iki köken | — | Malik E. Alpaslan | Evet (yedek kullanıldı) |
+| R9 | Kullanılabilirlik ve UAT için ekip dışı kişilere erişim | NFR-07, SC-07 | 4 | 3 | **12** | Erken hazırlık; kılavuz ve kartlar hazır | UX-01, UAT-01…07 | Ekip arkadaşı (tigergetir) | Açık |
+| R10 | Farklı işletim sistemlerinde kurulumun bozulması | README, C-03 | 3 | 3 | 9 | Temiz kurulum testi (MT-16), farklı ortamda kurulum denemesi | MT-16, kurulum denemesi | Ekip arkadaşı (tigergetir) | Evet → D-007 (Windows CRLF) |
+| R11 | Kullanılabilirlik test protokolünün ortam koşullarıyla çakışması | NFR-07, FR-04 | 3 | 3 | 9 | Moderatör deneme turu | Deneme turu | Ekip arkadaşı (tigergetir) | Evet → D-008 |
 
 ## 10. Hata yönetimi
 

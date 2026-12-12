@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="3" skipped="0" tests="3" time="2.081" timestamp="2026-12-12T22:15:10.535167+03:00" hostname="Malik-MacBook-Air.local"><testcase classname="tests.unit.test_series_production" name="test_unexpected_error_in_step1_skips_run" time="1.532"><failure message="LookupError: bozuk kayıt">p = &lt;tests.unit.test_series_production.Prod object at 0x10a869430&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10b49de50&gt;
+
+    @pytest.mark.req("NFR-05")
+    def test_unexpected_error_in_step1_skips_run(p: Prod, monkeypatch: pytest.MonkeyPatch) -&gt; None:
+        """D-006: beklenmeyen hata çalıştırmayı RUNNING'de bırakmaz; INTERNAL_ERROR ile SKIPPED."""
+        from app.services import series_production
+    
+        def boom(*_a: object, **_k: object) -&gt; None:
+            raise LookupError("bozuk kayıt")
+    
+        monkeypatch.setattr(series_production, "generate_script", boom)
+&gt;       run = p.start()
+              ^^^^^^^^^
+
+tests/unit/test_series_production.py:349: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_series_production.py:70: in start
+    self.line.produce(self.db, run_id)
+app/services/series_production.py:112: in produce
+    self._start(session, run, *context)
+app/services/series_production.py:140: in _start
+    generate_script(session, self.clock, project, profile, self.factory.script_generator(user))
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (&lt;sqlalchemy.orm.session.Session object at 0x10b49e390&gt;, &lt;app.clock.FakeClock object at 0x10b3fd550&gt;, &lt;app.models.proj....brand_profile.BrandProfile object at 0x10b4b4c50&gt;, &lt;app.adapters.mock.text.MockScriptGenerator object at 0x10b5ce9f0&gt;)
+_k = {}
+
+    def boom(*_a: object, **_k: object) -&gt; None:
+&gt;       raise LookupError("bozuk kayıt")
+E       LookupError: bozuk kayıt
+
+tests/unit/test_series_production.py:346: LookupError</failure></testcase><testcase classname="tests.unit.test_series_production" name="test_unexpected_error_in_step2_skips_run" time="0.020"><failure message="RuntimeError: beklenmeyen">p = &lt;tests.unit.test_series_production.Prod object at 0x10b49d3d0&gt;
+monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x10b4a8650&gt;
+
+    @pytest.mark.req("NFR-05")
+    def test_unexpected_error_in_step2_skips_run(p: Prod, monkeypatch: pytest.MonkeyPatch) -&gt; None:
+        from app.services import series_production
+    
+        run = p.start()
+    
+        def boom(*_a: object, **_k: object) -&gt; None:
+            raise RuntimeError("beklenmeyen")
+    
+        monkeypatch.setattr(series_production, "schedule_post", boom)
+&gt;       p.rendered()
+
+tests/unit/test_series_production.py:363: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/unit/test_series_production.py:88: in rendered
+    self.line.after_render(self.db, self.clock, project, reason)
+app/services/series_production.py:162: in after_render
+    self._publish(session, run, project, *context)
+app/services/series_production.py:198: in _publish
+    post = schedule_post(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+_a = (&lt;sqlalchemy.orm.session.Session object at 0x10b3fb4d0&gt;, &lt;app.clock.FakeClock object at 0x10b49d670&gt;, &lt;app.models.user..., social_account_id=1, scheduled_at=datetime.datetime(2027, 1, 12, 15, 0, tzinfo=datetime.timezone.utc), caption=None))
+_k = {'initial_status': &lt;PostStatus.PENDING_APPROVAL: 'PENDING_APPROVAL'&gt;}
+
+    def boom(*_a: object, **_k: object) -&gt; None:
+&gt;       raise RuntimeError("beklenmeyen")
+E       RuntimeError: beklenmeyen
+
+tests/unit/test_series_production.py:360: RuntimeError</failure></testcase><testcase classname="tests.unit.test_reference_data" name="test_full_reference_counts" time="0.339"><failure message="LookupError: 'BEAUTY' is not among the defined enum values. Enum name: sector. Possible values: FOOD_BEVERA.., RETAIL, BEAUTY_CARE, ..., OTHER">self = Enum('FOOD_BEVERAGE', 'RETAIL', 'BEAUTY_CARE', 'HEALTH_SPORT', 'REAL_ESTATE', 'EDUCATION', 'SERVICE', 'OTHER', name='sector', _create_events=False, native_enum=False, length=16)
+elem = 'BEAUTY'
+
+    def _object_value_for_elem(self, elem: str) -&gt; Union[str, enum.Enum]:
+        try:
+            # Value will not be None because key is not None
+&gt;           return self._object_lookup[elem]  # type: ignore[return-value]
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^
+E           KeyError: 'BEAUTY'
+
+.venv/lib/python3.12/site-packages/sqlalchemy/sql/sqltypes.py:1893: KeyError
+
+The above exception was the direct cause of the following exception:
+
+db = &lt;sqlalchemy.orm.session.Session object at 0x10b4a2060&gt;
+
+    def test_full_reference_counts(db: Session) -&gt; None:
+        report = seed_reference(
+            db, FakeClock(NOW), REFERENCE, password="Referans2026", cipher=CIPHER, rounds=4
+        )
+        assert _count(db, User) == 50
+        assert _count(db, VideoProject) == 1000
+        assert _count(db, Series) == 100
+        assert _count(db, ScheduledPost) == 2000
+        assert report == ["50 işletme", "1000 proje", "100 seri", "2000 planlı yayın"]
+        # D-005: her profil ORM ile okunabilmeli (geçersiz sektör üretim hattını çökertir)
+&gt;       sectors = {p.sector for p in db.scalars(select(BrandProfile))}
+                                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/unit/test_reference_data.py:60: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+lib/sqlalchemy/engine/_result_cy.py:328: in iterrows
+    ???
+.venv/lib/python3.12/site-packages/sqlalchemy/orm/loading.py:233: in chunks
+    fetch = cursor._raw_all_tuples()
+            ^^^^^^^^^^^^^^^^^^^^^^^^
+lib/sqlalchemy/engine/_result_cy.py:357: in sqlalchemy.engine._result_cy.BaseResultInternal._raw_all_tuples
+    ???
+lib/sqlalchemy/engine/_result_cy.py:112: in sqlalchemy.engine._result_cy._list_map.list_map
+    ???
+lib/sqlalchemy/engine/_result_cy.py:291: in sqlalchemy.engine._result_cy.BaseResultInternal._row_getter.single_interim_row
+    ???
+lib/sqlalchemy/engine/_result_cy.py:674: in sqlalchemy.engine._result_cy._apply_processors
+    ???
+.venv/lib/python3.12/site-packages/sqlalchemy/sql/sqltypes.py:2015: in process
+    value = self._object_value_for_elem(value)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = Enum('FOOD_BEVERAGE', 'RETAIL', 'BEAUTY_CARE', 'HEALTH_SPORT', 'REAL_ESTATE', 'EDUCATION', 'SERVICE', 'OTHER', name='sector', _create_events=False, native_enum=False, length=16)
+elem = 'BEAUTY'
+
+    def _object_value_for_elem(self, elem: str) -&gt; Union[str, enum.Enum]:
+        try:
+            # Value will not be None because key is not None
+            return self._object_lookup[elem]  # type: ignore[return-value]
+        except KeyError as err:
+&gt;           raise LookupError(
+                "'%s' is not among the defined enum values. "
+                "Enum name: %s. Possible values: %s"
+                % (
+                    elem,
+                    self.name,
+                    langhelpers.repr_tuple_names(self.enums),
+                )
+            ) from err
+E           LookupError: 'BEAUTY' is not among the defined enum values. Enum name: sector. Possible values: FOOD_BEVERA.., RETAIL, BEAUTY_CARE, ..., OTHER
+
+.venv/lib/python3.12/site-packages/sqlalchemy/sql/sqltypes.py:1895: LookupError</failure></testcase></testsuite></testsuites>

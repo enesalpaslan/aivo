@@ -1,6 +1,6 @@
 # Statik Analiz ve Bakım Yapılabilirlik Raporu (NFR-09)
 
-- **Tarih:** 11.12.2026 · **Görev:** T16.9 · **Kod:** `main`, T16.8 sonrası (`a283c3d` + bu rapor)
+- **Tarih:** 11.12.2026 (T16.9), önce–sonra bölümü 12.12.2026 · **Kod:** v1.0 = `11aca35`, v1.1 = `3295ee6`
 - **Sonuç:** **Geçti.** (a) kapsam eşikleri aşıldı, (b) CC > 10 fonksiyon yok, (c) kritik/blocker açık bulgu yok.
 - **Yeniden üretme:** `tools/check.sh` (tüm kontroller, her görevde koşar). Arayüz kapsamı ayrıca: `cd 03_Application/frontend && npm run test:coverage`.
 
@@ -67,3 +67,41 @@ Arayüzde kapsamı en düşük dosyalar (hepsi eşiğin üstünde): `PostsPage.t
 - **oxlint / tsc:** 0 bulgu.
 
 Ayrıca sürekli doğrulama: her görev `tools/check.sh` yeşil olmadan kapatılmaz (lint, tip, güvenlik, test, kapsam, karmaşıklık, arayüz derlemesi, gizli bilgi taraması).
+
+## Ek ölçütler ve önce–sonra karşılaştırması (v1.0 → v1.1)
+
+Aynı araçlar ve aynı ayarlarla (`pyproject.toml`) iki sürümde ölçüldü (12.12.2026). Backend `app/` kapsamında:
+
+| Ölçüt | Araç | v1.0 (`11aca35`) | v1.1 (`3295ee6`) | Değişim |
+|---|---|---|---|---|
+| LOC / SLOC / LLOC | radon raw 6.0.1 | 8.932 / 6.483 / 5.525 | 8.940 / 6.491 / 5.534 | +8 / +8 / +9 (D-006 düzeltmesi) |
+| Yorum + docstring satırı | radon raw | 227 + 458 | 230 + 458 | +3 |
+| Ortalama cyclomatic complexity | radon cc | 2,239 (A) | 2,242 (A) | ≈ |
+| En yüksek CC / CC > 10 | radon cc | 10 / 0 | 10 / 0 | — |
+| Maintainability Index (ortalama / en düşük, 101 dosya) | radon mi | 73,7 / 41,0 | 73,7 / 41,0 | — |
+| Kod tekrarı (≥ 6 benzer satır blok) | pylint 4.2.0 `duplicate-code` | 1 | 1 | — |
+| Lint bulgusu | ruff 0.17.6 | 0 | 0 | — |
+| Tip hatası | mypy 2.4.1 (strict) | 0 | 0 | — |
+| Güvenlik bulgusu (yüksek / orta / düşük) | bandit 1.9.4 | 0 / 0 / 10 | 0 / 0 / 10 | — |
+| Statement / branch coverage | coverage.py 7.18 | %100 (4.375) / %100 (682) | %100 (4.382) / %100 (682) | +7 deyim kapsandı |
+| Otomatik test sayısı (backend) | pytest | 1.991 | 1.998 | +7 (D-005, D-006 regresyon + araç testleri) |
+
+Arayüz (`frontend/src`, test hariç): 5.706 satır TypeScript/TSX; oxlint ve tsc 0 bulgu; testler 3.320 satır.
+
+### Bulguların önceliklendirilmesi ve kararlar
+
+| Öncelik | Bulgu | Araç | Karar |
+|---|---|---|---|
+| Düşük | `routers/admin.py` `AccountOut` ile `services/admin_users.py` `AccountRow` aynı 9 alanı tekrarlıyor (R0801) | pylint | Kabul edildi: biri API yanıt şeması (pydantic), diğeri servis katmanı veri nesnesi; katman ayrımı (`ARCHITECTURE.md`) bilerek korunuyor. |
+| Düşük | bandit B105 ×5, B101 ×4, B311 ×1 | bandit | Yanlış alarm (yukarıda §(c) gerekçeli); kod satırlarında `noqa` açıklamalı. |
+| Bilgi | En düşük MI 41,0 (büyük ama düz yapılı modüller) | radon mi | MI > 20 (A sınıfı) eşiğinin üstünde; işlem gerekmedi. |
+
+### Geliştirme sürecinde statik analizle yakalanıp düzeltilen sorunlar
+
+Statik analiz her commit'te `tools/check.sh` ve CI ile zorunlu çalıştığından bulgular çoğunlukla commit'ten önce düzeltildi. Kayda geçen örnek:
+
+| Commit | Araç | Bulgu | Düzeltme |
+|---|---|---|---|
+| `1068ee4` (10.12.2026) | ruff (E501, format) | `tests/unit/test_security.py:109` satır uzunluğu 107 > 100; CI kırmızı (https://github.com/enesalpaslan/aivo/actions/runs/48591742850) | `fa657c8`: satır bölündü; ruff 0 bulgu, CI yeşil |
+
+Ayrıntı: `05_Dynamic_Testing/CI_Report.md`.
