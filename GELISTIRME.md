@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 17 — QA dokümanları ve v1.0 sürümü |
-| Şu anki görev | BEKLİYOR — T17.5 [KULLANICI] kullanılabilirlik testi; T17.7 için kullanıcı onayı |
+| Şu anki görev | BEKLİYOR — T17.5 [KULLANICI] kullanılabilirlik testi (ekip arkadaşı yürütecek; rehber `06_Validation/Kurulum_ve_Test_Rehberi.md`); T17.7 için kullanıcı onayı |
 | Son biten görev | T17.6 UAT paketi |
 | Sıradaki görev | T17.7 v1.0 sürümü (etiket + GitHub Release; kullanıcı onayı gerekir) · T17.5 [KULLANICI] bekliyor |
 | Bekleyen manuel test | — |
