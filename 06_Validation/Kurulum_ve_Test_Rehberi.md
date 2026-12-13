@@ -46,16 +46,27 @@ AIVO, küçük işletmelerin (kafe, butik, kuaför…) sosyal medya için **kıs
 
 ### Windows
 
-Windows'ta en kolay yol **WSL (Ubuntu)** kullanmaktır:
-1. PowerShell'i **yönetici olarak** aç ve `wsl --install` yaz, bilgisayarı yeniden başlat.
-2. Başlat menüsünden **Ubuntu**'yu aç; bundan sonraki tüm komutlar Ubuntu penceresinde yazılır.
-3. Araçları kur:
-   ```bash
-   sudo apt update && sudo apt install -y git ffmpeg fonts-dejavu-core curl
-   curl -fsSL https://deb.nodesource.com/setup_24.x | sudo -E bash - && sudo apt install -y nodejs
-   curl -LsSf https://astral.sh/uv/install.sh | sh && source ~/.bashrc
+Windows'ta **sanal makine, WSL veya Git Bash gerekmez.** Her şey PowerShell'de yapılır ve uygulama Windows'taki tarayıcında (Edge, Chrome) açılır.
+
+1. Başlat menüsünden **PowerShell**'i aç (yönetici olması gerekmez).
+2. Araçları kur. Her biri için "kabul ediyor musun" sorulursa `Y` yaz:
+   ```powershell
+   winget install Git.Git OpenJS.NodeJS.LTS Gyan.FFmpeg astral-sh.uv
    ```
-4. Tarayıcıyı Windows'ta normal açarsın; `http://localhost:5173` adresi çalışır.
+3. PowerShell'i **kapatıp yeniden aç** (yeni programların görünmesi için şart).
+4. Kontrol et; her satır bir sürüm numarası yazmalı:
+   ```powershell
+   git --version; node --version; ffmpeg -version | Select-Object -First 1; uv --version
+   ```
+5. Projeyi indirip başlatmak için **3. bölümü atla, şu üç komut yeterli** (4. ve 5. bölümdeki adımları betik kendisi yapar):
+   ```powershell
+   cd $HOME\Desktop
+   git clone https://github.com/enesalpaslan/aivo.git; cd aivo
+   powershell -ExecutionPolicy Bypass -File tools\dev.ps1
+   ```
+   İlk seferde birkaç dakika sürer: `.env` dosyasını gizli anahtarlarla oluşturur, bağımlılıkları kurar, veritabanını ve demo hesapları hazırlar. `AIVO çalışıyor → http://localhost:5173` yazısını görünce tarayıcıda o adresi aç. Kapatmak için `Ctrl + C`. Sonraki seferlerde yalnızca `cd $HOME\Desktop\aivo` ve son komut yeterli.
+
+> İstersen eskisi gibi WSL (Ubuntu) içinde macOS adımlarıyla da kurabilirsin; artık zorunlu değil.
 
 ---
 
@@ -271,6 +282,10 @@ Hesaplama, raporlara aktarma ve gereksinimin kapatılması ekip tarafında (Clau
 | `tools/dev.sh` → `SECRET_KEY` / `ENCRYPTION_KEY` hatası | 4. bölümdeki anahtar komutunu tekrar çalıştır. |
 | `command not found: uv` (veya `node`, `ffmpeg`) | 2. bölümdeki kurulumu tekrar yap; terminali kapatıp aç. |
 | `Permission denied: tools/dev.sh` | `chmod +x tools/*.sh` yaz, tekrar dene. |
+| Windows: "betik çalıştırma bu sistemde devre dışı" | Komutu `powershell -ExecutionPolicy Bypass -File tools\dev.ps1` olarak tam yaz. |
+| Windows: `'uv' bulunamadı` (veya `node`, `ffmpeg`) | 2. bölüm Windows adımlarını yap; PowerShell'i kapatıp yeniden aç. |
+| Windows: demo hesapları sıfırlamak | `cd 03_Application\backend; uv run python ..\..\tools\seed_demo.py` |
+| `$'\r': command not found` (WSL / Git Bash) | Eski bir kopya. Projeyi yeniden `git clone` ile indir (bu hata 13.12.2026'dan sonraki kopyalarda yoktur, D-007). |
 | Tarayıcıda sayfa açılmıyor | Terminalde "AIVO çalışıyor" yazısını gördün mü? Adresi `http://localhost:5173` olarak tam yaz. |
 | Demo hesapla giriş olmuyor | 5. bölüm 2. adımı (demo hesapları oluştur) çalıştır. |
 | Video "üretilemedi" diyor | `ffmpeg -version` çalışıyor mu kontrol et; çalışmıyorsa 2. bölümden ffmpeg'i kur. |
@@ -286,6 +301,7 @@ Hesaplama, raporlara aktarma ve gereksinimin kapatılması ekip tarafında (Clau
 3. cp .env.example .env + anahtarlar  → bir kerelik
 4. uv sync / npm ci / seed_demo.py     → ilk seferde
 5. tools/dev.sh → http://localhost:5173
+   (Windows: 2–5 yerine powershell -ExecutionPolicy Bypass -File tools\dev.ps1)
 6. Kendin bir tur dene
 7. 3–5 katılımcıyla G1, G2, G3 (süre + yardım + hata)
 8. Sonuçları ekibe gönder

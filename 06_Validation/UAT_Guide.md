@@ -11,7 +11,7 @@ Bu kılavuz, uygulamayı kendi bilgisayarınızda kurup çalıştırmanızı, te
 
 ## 1. Kurulum
 
-Gerekenler: Node.js ≥ 20, FFmpeg, [uv](https://docs.astral.sh/uv/) (Python 3.12'yi kendisi indirir), git, bash (Windows'ta WSL veya Git Bash).
+Gerekenler: Node.js ≥ 20, FFmpeg, [uv](https://docs.astral.sh/uv/) (Python 3.12'yi kendisi indirir), git. Başlatma: macOS/Linux'ta `tools/dev.sh`, Windows'ta PowerShell ile `tools\dev.ps1` (sanal makine gerekmez; bkz. `Kurulum_ve_Test_Rehberi.md` §2).
 
 ```bash
 git clone https://github.com/enesalpaslan/aivo.git && cd aivo

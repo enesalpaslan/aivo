@@ -17,6 +17,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ## 2. Açık sorunlar ve notlar
 
+- **Windows (13.12.2026):** Windows kullanıcıları artık sanal makine/WSL kurmaz: `powershell -ExecutionPolicy Bypass -File tools\dev.ps1` (`.env`, bağımlılık, DB, demo verisini ilk seferde kendisi kurar). `.gitattributes` ile satır sonları LF (D-007 → Düzeltildi). `dev.ps1` gerçek bir Windows'ta henüz denenmedi; ekip arkadaşı denemeli. `dev.sh` değişirse `dev.ps1` de güncellenmeli.
 - **Tarayıcı testleri (10.12.2026):** 🧪 MT'leri artık Claude kendisi yürütür (CLAUDE.md §5, DECISIONS K-11). Belirsizlikte durulmaz, `VARSAYIM` kaydıyla devam edilir (K-12). Döngüde yalnızca `[KULLANICI]` görevlerinde, 3 turda düzelmeyen hatada veya tarayıcı aracı tamamen çalışmazsa durulur.
 - **Klasör yapısı (10.12.2026):** Repo ders yönergesindeki aşama numaralı yapıya taşındı (CLAUDE.md §2, DECISIONS K-10). Kod `03_Application/`, betikler `tools/`. Eski `docs/`, `scripts/`, `backend/`, `frontend/` yolları artık yok.
 - Ortam (10.12.2026): Mac M1, 8 GB RAM. Homebrew 7.0, Node 26.15, FFmpeg/ffprobe 9.1, uv 0.13 (Homebrew, `/opt/homebrew/bin`), Python 3.12.16 (uv ile). Sistem Python'u 3.15 — **kullanılmaz**, her şey `uv run` ile.
@@ -283,6 +284,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 ## 4. Oturum günlüğü
 
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
+
+### 13.12.2026 — Malik Enes Alpaslan (Claude)
+- **D-007 düzeltildi:** `.gitattributes` (LF), Windows için `tools/dev.ps1`, README / Kurulum rehberi / UAT kılavuzunda sanal makinesiz Windows kurulumu. `dev.ps1` Windows'ta doğrulanmayı bekliyor.
 
 ### 11.12.2026 (3) — Malik Enes Alpaslan (Claude, /loop)
 - **Faz 13–16:** 🧪 MT-12, T14.1 bildirim API'si, T14.2 bildirimler + pano, 🧪 MT-13, T15.1–T15.3 yönetici (liste, askıya alma/plan, ekran), 🧪 MT-14, T16.1 yeniden başlatma (SIGKILL testi), T16.2 erişim matrisi, T16.3 hassas veri, T16.4 girdi güvenliği, T16.5 referans verisi, T16.6 yük testi (geçti). Hepsi push'lu; kontroller yeşil (1991 test, kapsam %100).

@@ -47,13 +47,24 @@ Gerekenler: Homebrew, Node.js ≥ 20, FFmpeg, uv. Python 3.12'yi uv kendisi indi
    ```
    `SECRET_KEY` ve `ENCRYPTION_KEY` için dosyadaki komutlarla yeni değer üretip yaz. Örnek dosyadaki sahte değerlerle uygulama açılmaz; hangi değişkenin hatalı olduğunu Türkçe bir mesajla söyler.
 
-Windows veya Linux'ta aynı araçları kendi paket yöneticinle kurman yeterli. Betikler bash gerektirir (Windows'ta WSL ya da Git Bash).
+Linux'ta aynı araçları kendi paket yöneticinle kurman yeterli.
+
+**Windows (sanal makine veya WSL gerekmez):** PowerShell'de araçları kur, PowerShell'i kapatıp yeniden aç, sonra repoyu indirip başlat:
+
+```powershell
+winget install Git.Git OpenJS.NodeJS.LTS Gyan.FFmpeg astral-sh.uv
+git clone https://github.com/enesalpaslan/aivo.git; cd aivo
+powershell -ExecutionPolicy Bypass -File tools\dev.ps1
+```
+
+`tools\dev.ps1` ilk çalıştırmada `.env`'i gizli anahtarlarıyla oluşturur, bağımlılıkları kurar, veritabanını ve demo hesapları hazırlar. Sonra tarayıcıda http://localhost:5173 açılır. Videodaki yazılar için Windows'un Arial fontu kullanılır. `tools/check.sh` gibi diğer betikler bash ister (Git Bash veya WSL).
 
 ## Çalıştırma ve test
 
 | Komut | Ne yapar |
 |---|---|
 | `tools/dev.sh` | Uygulamayı başlatır: http://localhost:5173 (API: http://localhost:8000/api/health). Ctrl+C ile kapanır. |
+| `powershell -ExecutionPolicy Bypass -File tools\dev.ps1` | Windows'ta aynısı (PowerShell; `-TestMode` ile test modu). |
 | `TEST_MODE=true tools/dev.sh` | Test modunda başlatır (saat ileri alma, seriyi hemen çalıştırma; C-07). |
 | `tools/check.sh` | Tüm otomatik kontroller: lint, tip, testler, coverage, karmaşıklık, build, gizli bilgi taraması. |
 | `tools/check.sh backend` / `frontend` | Yalnızca bir tarafın kontrolleri. |

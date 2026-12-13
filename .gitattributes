@@ -1,0 +1,19 @@
+# Satır sonları (D-007): metin dosyaları her işletim sisteminde LF olarak alınır.
+# Windows'ta core.autocrlf=true olsa bile bash betikleri ($'\r' hatası) bozulmaz.
+* text=auto eol=lf
+
+# Locust'un ürettiği ham CSV raporları olduğu gibi (CRLF) saklanır.
+05_Dynamic_Testing/reports/*.csv -text
+
+# İkili dosyalar
+*.png binary
+*.jpg binary
+*.gif binary
+*.mp4 binary
+*.mp3 binary
+*.wav binary
+*.ttf binary
+*.pdf binary
+*.xlsx binary
+*.docx binary
+*.db binary
