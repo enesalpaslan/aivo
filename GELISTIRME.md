@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 17 — QA dokümanları ve v1.0 sürümü |
-| Şu anki görev | BEKLİYOR — T17.5 [KULLANICI] kullanılabilirlik testi (ekip arkadaşı yürütecek; rehber `06_Validation/Kurulum_ve_Test_Rehberi.md`); T17.7 için kullanıcı onayı |
+| Şu anki görev | T19.1–T19.4 isteğe bağlı gerçek demo modu (Gemini + Pexels, CR-02) · ayrıca BEKLİYOR: T17.5 [KULLANICI] kullanılabilirlik testi; T17.7 için kullanıcı onayı |
 | Son biten görev | T17.6 UAT paketi |
 | Sıradaki görev | T17.7 v1.0 sürümü (etiket + GitHub Release; kullanıcı onayı gerekir) · T17.5 [KULLANICI] bekliyor |
 | Bekleyen manuel test | — |
@@ -280,6 +280,16 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [ ] **T18.5 Regresyon ve UAT düzeltmeleri.** v1.0 UAT'den gelen onaylı hatalar (`07_Defect_Management/Defect_Log.md`) burada alt görev olarak eklenir; tam `tools/check.sh` + ilgili manuel testlerin tekrarı.
 - [ ] **🧪 MT-17 [KULLANICI] — Kendi API anahtarıyla gerçek yapay zekâ senaryosu** (gerçek anahtarı yalnızca kullanıcı girer; Claude uygulamayı hazırlar ve bekler)
 - [ ] **T18.6 v1.1 sürümü.** Test raporu güncellemesi (`05_Dynamic_Testing/Test_Report_v1.1.md`, regresyon sonuçları), `08_Final_Assessment/Release_Notes.md` ve `Final_Report.md` güncellemesi, `git tag v1.1.0`, Release.
+
+### Faz 19 — İsteğe bağlı gerçek demo modu: Gemini + Pexels (CR-02)
+
+Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pexels'ten (gerçek stok fotoğraf). Varsayılan `mock` kalır; otomatik testler ve UAT her zaman mock. Anahtarlar sunucu `.env`'inde (K-75); Faz 18'deki kullanıcı başına anahtar ekranının yerini tutmaz.
+
+- [ ] **T19.1 Karar ve değişiklik talebi.** `DECISIONS.md` K-75, `07_Defect_Management/CR-02_Gercek_Demo_Modu.md`. 👤 Malik Enes Alpaslan
+- [ ] **T19.2 HTTP katmanı + Gemini metin adaptörleri** (senaryo, açıklama, konu önerisi; JSON şemalı yanıt). Testler ağa çıkmaz (sahte HTTP istemcisi). 👤 Malik Enes Alpaslan
+- [ ] **T19.3 Gemini TTS + Pexels görsel adaptörleri** (PCM → WAV; görsel arama ifadesi Gemini ile, foto 1080×1920'ye kırpılır). 👤 Malik Enes Alpaslan
+- [ ] **T19.4 `ADAPTER_MODE=real` bağlantısı** (`config.py` anahtar/model ayarları, eksik anahtarda açılışta `ConfigError`, `.env.example`). 👤 Malik Enes Alpaslan
+- [ ] **🧪 MT-18 [KULLANICI anahtarları] — Gerçek modda demo video** (kullanıcı `GEMINI_API_KEY`, `PEXELS_API_KEY` değerlerini `.env`'e kendisi yazar; Claude uygulamayı gerçek modda başlatıp bir video üretir ve izler)
 
 ## 4. Oturum günlüğü
 
