@@ -209,8 +209,8 @@ Not: Bu test, sağlayıcıya göre birkaç kuruşluk ücret doğurur. Anahtarı 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
 
-## MT-18 — Gerçek demo modu: Gemini + Pexels ile video (CR-02)
-Anahtarları **kullanıcı** kök `.env` dosyasına kendisi yazar (`GEMINI_API_KEY`, `PEXELS_API_KEY`); sohbete yazmaz. Testin geri kalanını Claude yürütür. Gemini TTS ücretlidir (video başına ~1 sent).
+## MT-18 — Gerçek demo modu: Gemini + Pixabay ile video (CR-02)
+Anahtarları **kullanıcı** kök `.env` dosyasına kendisi yazar (`GEMINI_API_KEY`, `PIXABAY_API_KEY`); sohbete yazmaz. Testin geri kalanını Claude yürütür. Gemini TTS ücretlidir (video başına ~1 sent).
 1. `.env`'de `ADAPTER_MODE=real` iken anahtarlardan biri boşsa `tools/dev.sh` açılmaz ve eksik anahtarın adını söyler.
 2. Anahtarlar dolu, `ADAPTER_MODE=real` ile `tools/dev.sh` → uygulama açılır, `/api/health` 200.
 3. İşletme hesabıyla yeni proje (Türkçe, kadın ses, Gerçekçi stil, 30 sn) → "AI ile senaryo üret" → 3–8 sahne, konuya ve marka profiline özgü, akıcı Türkçe cümleler (mock kalıbı değil).

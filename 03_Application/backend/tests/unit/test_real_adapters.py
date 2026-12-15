@@ -1,4 +1,4 @@
-"""T19.2–T19.4 — İsteğe bağlı gerçek demo modu: Gemini + Pexels adaptörleri (K-75, CR-02).
+"""T19.2–T19.4 — İsteğe bağlı gerçek demo modu: Gemini + Pixabay adaptörleri (K-75, K-76, CR-02).
 
 Testler ağa çıkmaz: `FakeHttp` istekleri kaydeder ve önceden verilen yanıtları döndürür.
 Doğrulanan: istek biçimi (adres, model, başlık, gövde), yanıt ayrıştırma, SRS sınırlarına
@@ -45,7 +45,7 @@ from app.adapters.real.gemini import (
     scene_count,
 )
 from app.adapters.real.http import HttpResponse, UrllibHttpClient, ensure_https
-from app.adapters.real.pexels import PexelsVisualProvider, gemini_query_builder
+from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builder
 from app.config import (
     DEFAULT_PLATFORM_PROFILES,
     AdapterMode,
@@ -61,7 +61,7 @@ from app.services.render import RenderAdapters, RenderPlan, produce_video
 from tests.conftest import TEST_ENCRYPTION_KEY, TEST_SECRET_KEY, make_settings
 
 GEMINI_KEY = "gem-test-key-123"
-PEXELS_KEY = "pex-test-key-456"
+PIXABAY_KEY = "pix-test-key-456"
 BRAND = BrandContext(
     business_name="Palermo Kafe",
     sector=Sector.FOOD_BEVERAGE,
@@ -123,12 +123,9 @@ def gemini_audio(pcm: bytes, mime: str = "audio/L16;codec=pcm;rate=24000") -> Ht
     return HttpResponse(200, json.dumps({"candidates": [{"content": {"parts": [part]}}]}).encode())
 
 
-def pexels_search(*ids: int) -> HttpResponse:
-    photos = [
-        {"id": i, "src": {"original": f"https://images.pexels.com/photos/{i}/p-{i}.jpeg"}}
-        for i in ids
-    ]
-    return HttpResponse(200, json.dumps({"photos": photos}).encode())
+def pixabay_search(*ids: int) -> HttpResponse:
+    hits = [{"id": i, "largeImageURL": f"https://pixabay.com/get/g{i}_1280.jpg"} for i in ids]
+    return HttpResponse(200, json.dumps({"total": len(hits), "hits": hits}).encode())
 
 
 def jpeg(size: tuple[int, int] = (800, 1200)) -> HttpResponse:
@@ -169,17 +166,17 @@ def _load(**overrides: object) -> Settings:
 def test_real_mode_is_opt_in_and_default_stays_mock() -> None:
     settings = _load()
     assert settings.adapter_mode is AdapterMode.MOCK
-    assert settings.gemini_api_key is None and settings.pexels_api_key is None
+    assert settings.gemini_api_key is None and settings.pixabay_api_key is None
 
 
 @pytest.mark.req("C-02")
 @pytest.mark.parametrize(
     ("keys", "missing"),
     [
-        ({}, ["GEMINI_API_KEY", "PEXELS_API_KEY"]),
-        ({"gemini_api_key": GEMINI_KEY}, ["PEXELS_API_KEY"]),
-        ({"gemini_api_key": "", "pexels_api_key": PEXELS_KEY}, ["GEMINI_API_KEY"]),
-        ({"gemini_api_key": "  ", "pexels_api_key": PEXELS_KEY}, ["GEMINI_API_KEY"]),
+        ({}, ["GEMINI_API_KEY", "PIXABAY_API_KEY"]),
+        ({"gemini_api_key": GEMINI_KEY}, ["PIXABAY_API_KEY"]),
+        ({"gemini_api_key": "", "pixabay_api_key": PIXABAY_KEY}, ["GEMINI_API_KEY"]),
+        ({"gemini_api_key": "  ", "pixabay_api_key": PIXABAY_KEY}, ["GEMINI_API_KEY"]),
     ],
 )
 def test_real_mode_without_keys_does_not_start(keys: dict[str, str], missing: list[str]) -> None:
@@ -192,8 +189,8 @@ def test_real_mode_without_keys_does_not_start(keys: dict[str, str], missing: li
 
 @pytest.mark.req("C-02")
 def test_keys_are_secret_in_settings_repr() -> None:
-    settings = _load(adapter_mode="real", gemini_api_key=GEMINI_KEY, pexels_api_key=PEXELS_KEY)
-    assert GEMINI_KEY not in repr(settings) and PEXELS_KEY not in repr(settings)
+    settings = _load(adapter_mode="real", gemini_api_key=GEMINI_KEY, pixabay_api_key=PIXABAY_KEY)
+    assert GEMINI_KEY not in repr(settings) and PIXABAY_KEY not in repr(settings)
 
 
 @pytest.mark.req("C-01")
@@ -201,14 +198,14 @@ def test_factory_selects_real_adapters_and_shares_composer_and_publisher(
     tmp_path: Path,
 ) -> None:
     settings = make_settings(
-        tmp_path, adapter_mode="real", gemini_api_key=GEMINI_KEY, pexels_api_key=PEXELS_KEY
+        tmp_path, adapter_mode="real", gemini_api_key=GEMINI_KEY, pixabay_api_key=PIXABAY_KEY
     )
     factory = AdapterFactory(settings=settings, faults=FaultInjector(), http_client=FakeHttp())
     assert isinstance(factory.script_generator(), GeminiScriptGenerator)
     assert isinstance(factory.caption_generator(), GeminiCaptionGenerator)
     assert isinstance(factory.topic_suggester(), GeminiTopicSuggester)
     assert isinstance(factory.speech_synthesizer(), GeminiSpeechSynthesizer)
-    assert isinstance(factory.visual_provider(), PexelsVisualProvider)
+    assert isinstance(factory.visual_provider(), PixabayVisualProvider)
     assert isinstance(factory.video_composer(), FfmpegVideoComposer)
     assert type(factory.platform_publisher()).__name__ == "SandboxPlatformPublisher"
 
@@ -216,7 +213,7 @@ def test_factory_selects_real_adapters_and_shares_composer_and_publisher(
 @pytest.mark.req("C-01")
 def test_factory_uses_https_client_when_none_given(tmp_path: Path) -> None:
     settings = make_settings(
-        tmp_path, adapter_mode="real", gemini_api_key=GEMINI_KEY, pexels_api_key=PEXELS_KEY
+        tmp_path, adapter_mode="real", gemini_api_key=GEMINI_KEY, pixabay_api_key=PIXABAY_KEY
     )
     factory = AdapterFactory.from_settings(settings)
     script = factory._get(AdapterKind.SCRIPT)
@@ -571,68 +568,79 @@ def test_speech_invalid_audio(tmp_path: Path, resp: HttpResponse) -> None:
         )
 
 
-# --- Pexels görsel --------------------------------------------------------------------
+# --- Pixabay görsel ------------------------------------------------------------------
 
 
-def pexels(http: FakeHttp, query: str = "latte coffee cup") -> PexelsVisualProvider:
-    return PexelsVisualProvider(http, PEXELS_KEY, lambda _d: query)
+def pixabay(http: FakeHttp, query: str = "latte coffee cup") -> PixabayVisualProvider:
+    return PixabayVisualProvider(http, PIXABAY_KEY, lambda _d: query)
 
 
 @pytest.mark.req("FR-08", "C-01")
 @pytest.mark.parametrize(
-    ("style", "word"),
+    ("style", "image_type", "word"),
     [
-        (VisualStyle.REALISTIC, ""),
-        (VisualStyle.ILLUSTRATION, " illustration"),
-        (VisualStyle.MINIMAL, " minimal"),
+        (VisualStyle.REALISTIC, "photo", ""),
+        (VisualStyle.ILLUSTRATION, "illustration", ""),
+        (VisualStyle.MINIMAL, "photo", " minimal"),
     ],
 )
-def test_pexels_search_download_and_full_frame(
-    tmp_path: Path, style: VisualStyle, word: str
+def test_pixabay_search_download_and_full_frame(
+    tmp_path: Path, style: VisualStyle, image_type: str, word: str
 ) -> None:
-    http = FakeHttp(pexels_search(11, 22, 33), jpeg())
-    path = pexels(http).get_visual(
+    http = FakeHttp(pixabay_search(11, 22, 33), jpeg())
+    path = pixabay(http).get_visual(
         description="İmza kahvemiz", style=style, output_path=tmp_path / "g.png"
     )
     with Image.open(path) as image:
         assert (image.format, image.size) == ("PNG", (1080, 1920))
     search = urlsplit(http.calls[0]["url"])
     params = parse_qs(search.query)
-    assert search.netloc == "api.pexels.com"
-    assert params["query"] == [f"latte coffee cup{word}"]
-    assert params["orientation"] == ["portrait"]
-    assert http.calls[0]["headers"] == {"Authorization": PEXELS_KEY}
+    assert (search.netloc, search.path) == ("pixabay.com", "/api/")
+    assert params["key"] == [PIXABAY_KEY]
+    assert params["q"] == [f"latte coffee cup{word}"]
+    assert params["image_type"] == [image_type]
+    assert params["orientation"] == ["vertical"]
+    assert params["safesearch"] == ["true"]
     download = urlsplit(http.calls[1]["url"])
-    assert download.netloc == "images.pexels.com"
-    assert parse_qs(download.query)["w"] == ["1080"] and parse_qs(download.query)["h"] == ["1920"]
-    assert "Authorization" not in http.calls[1]["headers"]  # anahtar görsel sunucusuna gitmez
+    assert download.netloc == "pixabay.com" and download.path.startswith("/get/")
+    assert PIXABAY_KEY not in http.calls[1]["url"]  # anahtar görsel adresine gitmez
 
 
 @pytest.mark.req("FR-08")
-def test_pexels_pick_is_deterministic_per_description(tmp_path: Path) -> None:
+def test_pixabay_falls_back_to_webformat_url(tmp_path: Path) -> None:
+    hit = {"webformatURL": "https://cdn.pixabay.com/photo/x_640.jpg"}
+    http = FakeHttp(HttpResponse(200, json.dumps({"hits": [hit]}).encode()), jpeg())
+    pixabay(http).get_visual(
+        description="d", style=VisualStyle.REALISTIC, output_path=tmp_path / "g.png"
+    )
+    assert http.calls[1]["url"] == hit["webformatURL"]
+
+
+@pytest.mark.req("FR-08")
+def test_pixabay_pick_is_deterministic_per_description(tmp_path: Path) -> None:
     def download_url(desc: str) -> str:
-        http = FakeHttp(pexels_search(*range(1, 11)), jpeg())
-        pexels(http).get_visual(
+        http = FakeHttp(pixabay_search(*range(1, 11)), jpeg())
+        pixabay(http).get_visual(
             description=desc, style=VisualStyle.REALISTIC, output_path=tmp_path / "g.png"
         )
         return str(http.calls[1]["url"])
 
     assert download_url("sahne bir") == download_url("sahne bir")
     urls = {download_url(f"sahne {i}") for i in range(8)}
-    assert len(urls) > 1  # farklı sahneler farklı fotoğraf alabilir
+    assert len(urls) > 1  # farklı sahneler farklı görsel alabilir
 
 
 @pytest.mark.req("FR-08")
-def test_pexels_retries_with_shorter_query_then_fails(tmp_path: Path) -> None:
-    http = FakeHttp(pexels_search(), pexels_search(5), jpeg())
-    pexels(http, "warm cozy cafe interior").get_visual(
+def test_pixabay_retries_with_shorter_query_then_fails(tmp_path: Path) -> None:
+    http = FakeHttp(pixabay_search(), pixabay_search(5), jpeg())
+    pixabay(http, "warm cozy cafe interior").get_visual(
         description="d", style=VisualStyle.REALISTIC, output_path=tmp_path / "g.png"
     )
-    assert parse_qs(urlsplit(http.calls[1]["url"]).query)["query"] == ["warm cozy"]
+    assert parse_qs(urlsplit(http.calls[1]["url"]).query)["q"] == ["warm cozy"]
 
-    empty = FakeHttp(pexels_search(), pexels_search())
+    empty = FakeHttp(pixabay_search(), pixabay_search())
     with pytest.raises(AdapterInvalidOutput):
-        pexels(empty, "warm cozy cafe").get_visual(
+        pixabay(empty, "warm cozy cafe").get_visual(
             description="d", style=VisualStyle.REALISTIC, output_path=tmp_path / "h.png"
         )
 
@@ -643,34 +651,48 @@ def test_pexels_retries_with_shorter_query_then_fails(tmp_path: Path) -> None:
     [
         (
             HttpResponse(
-                200,
-                json.dumps({"photos": [{"src": {"original": "https://evil.test/x.jpg"}}]}).encode(),
+                200, json.dumps({"hits": [{"largeImageURL": "https://evil.test/x.jpg"}]}).encode()
             ),
         ),
-        (HttpResponse(200, json.dumps({"photos": [{"src": {}}]}).encode()),),
-        (HttpResponse(200, json.dumps({"photos": ["x"]}).encode()),),
-        (pexels_search(1), HttpResponse(200, b"not an image")),
+        (
+            HttpResponse(
+                200, json.dumps({"hits": [{"largeImageURL": "http://pixabay.com/x.jpg"}]}).encode()
+            ),
+        ),
+        (
+            HttpResponse(
+                200,
+                json.dumps({"hits": [{"largeImageURL": "https://notpixabay.com/x.jpg"}]}).encode(),
+            ),
+        ),
+        (HttpResponse(200, json.dumps({"hits": [{}]}).encode()),),
+        (HttpResponse(200, json.dumps({"hits": ["x"]}).encode()),),
+        (HttpResponse(200, b"[]"), HttpResponse(200, b"[]")),
+        (pixabay_search(1), HttpResponse(200, b"not an image")),
     ],
 )
-def test_pexels_invalid_results(tmp_path: Path, responses: tuple[HttpResponse, ...]) -> None:
+def test_pixabay_invalid_results(tmp_path: Path, responses: tuple[HttpResponse, ...]) -> None:
     with pytest.raises(AdapterInvalidOutput):
-        pexels(FakeHttp(*responses), "a").get_visual(
+        pixabay(FakeHttp(*responses), "a b c").get_visual(
             description="d", style=VisualStyle.REALISTIC, output_path=tmp_path / "g.png"
         )
 
 
-@pytest.mark.req("NFR-05")
-@pytest.mark.parametrize("status", [401, 429, 500])
-def test_pexels_http_errors_are_unavailable(tmp_path: Path, status: int) -> None:
+@pytest.mark.req("NFR-05", "C-02")
+@pytest.mark.parametrize("status", [400, 429, 500])
+def test_pixabay_http_errors_are_unavailable_without_leaking_key(
+    tmp_path: Path, status: int, caplog: pytest.LogCaptureFixture
+) -> None:
     with pytest.raises(AdapterUnavailable) as err:
-        pexels(FakeHttp(HttpResponse(status, b""))).get_visual(
+        pixabay(FakeHttp(HttpResponse(status, b"[ERROR 400] Invalid API key"))).get_visual(
             description="d", style=VisualStyle.REALISTIC, output_path=tmp_path / "g.png"
         )
-    assert PEXELS_KEY not in str(err.value)
+    assert PIXABAY_KEY not in str(err.value)
+    assert PIXABAY_KEY not in caplog.text
 
 
 @pytest.mark.req("FR-08")
-def test_pexels_query_builder_uses_gemini() -> None:
+def test_query_builder_uses_gemini() -> None:
     http = FakeHttp(gemini_text({"query": "  latte   art  "}))
     assert gemini_query_builder(client(http))("Latte sanatı olan fincan") == "latte art"
     assert "Latte sanatı olan fincan" in http.payload()["contents"][0]["parts"][0]["text"]
@@ -685,13 +707,13 @@ def test_pexels_query_builder_uses_gemini() -> None:
 def test_render_with_real_adapters_produces_video_with_audio(tmp_path: Path) -> None:
     pcm = b"\x10\x00\xf0\xff" * 12_000  # 1 sn kare dalga benzeri ses
     http = FakeHttp(
-        gemini_audio(pcm), gemini_text({"query": "coffee"}), pexels_search(1), jpeg(),
-        gemini_audio(pcm), gemini_text({"query": "cafe"}), pexels_search(2), jpeg((1200, 800)),
+        gemini_audio(pcm), gemini_text({"query": "coffee"}), pixabay_search(1), jpeg(),
+        gemini_audio(pcm), gemini_text({"query": "cafe"}), pixabay_search(2), jpeg((1200, 800)),
     )  # fmt: skip
     gem = client(http)
     adapters = RenderAdapters(
         GeminiSpeechSynthesizer(gem),
-        PexelsVisualProvider(http, PEXELS_KEY, gemini_query_builder(gem)),
+        PixabayVisualProvider(http, PIXABAY_KEY, gemini_query_builder(gem)),
         FfmpegVideoComposer(find_font(None)),
     )
     plan = RenderPlan(

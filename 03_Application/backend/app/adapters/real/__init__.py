@@ -1,4 +1,4 @@
-"""Gerçek adaptörler (isteğe bağlı demo modu, K-75, CR-02): Gemini + Pexels.
+"""Gerçek adaptörler (isteğe bağlı demo modu, K-75, K-76, CR-02): Gemini + Pixabay.
 
 `REAL_BUILDERS`: AdapterKind → fabrikadan uygulama kurucu. Video birleştirme (FFmpeg)
 ve yayın (sandbox) mock moduyla ortaktır.
@@ -16,7 +16,7 @@ from app.adapters.real.gemini import (
     GeminiTopicSuggester,
 )
 from app.adapters.real.http import HttpClient, UrllibHttpClient
-from app.adapters.real.pexels import PexelsVisualProvider, gemini_query_builder
+from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builder
 from app.config import load_platform_profiles
 
 if TYPE_CHECKING:
@@ -61,8 +61,8 @@ def _speech(f: "AdapterFactory") -> Any:
 
 
 def _visual(f: "AdapterFactory") -> Any:
-    return PexelsVisualProvider(
-        http_client(f), _secret(f.settings.pexels_api_key), gemini_query_builder(gemini_client(f))
+    return PixabayVisualProvider(
+        http_client(f), _secret(f.settings.pixabay_api_key), gemini_query_builder(gemini_client(f))
     )
 
 

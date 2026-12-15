@@ -1,7 +1,7 @@
 """Adaptör fabrikası (C-01, ARCHITECTURE §5).
 
 Uygulama `ADAPTER_MODE`'a göre seçilir: `mock` (varsayılan, K-02) veya `real`
-(isteğe bağlı demo modu: Gemini + Pexels, K-75). Metin metotları `user` parametresini
+(isteğe bağlı demo modu: Gemini + Pixabay, K-75/K-76). Metin metotları `user` parametresini
 kabul eder; Faz 18'de kullanıcının kendi LLM anahtarı için (K-03). Bugün kullanılmaz.
 
 Uygulamalar `Builder` kayıtlarıyla bağlanır: her mod için `AdapterKind → builder`

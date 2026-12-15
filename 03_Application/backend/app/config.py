@@ -35,7 +35,7 @@ class ConfigError(RuntimeError):
 
 class AdapterMode(StrEnum):
     MOCK = "mock"  # varsayılan; testler ve UAT (DECISIONS K-02)
-    REAL = "real"  # isteğe bağlı gerçek demo modu: Gemini + Pexels (K-75, CR-02)
+    REAL = "real"  # isteğe bağlı gerçek demo modu: Gemini + Pixabay (K-75, K-76, CR-02)
 
 
 class TextFault(StrEnum):
@@ -80,7 +80,7 @@ class Settings(BaseSettings):
 
     # Gerçek demo modu (ADAPTER_MODE=real, K-75): anahtarlar yalnızca .env'de
     gemini_api_key: SecretStr | None = None
-    pexels_api_key: SecretStr | None = None
+    pixabay_api_key: SecretStr | None = None
     gemini_text_model: str = "gemini-flash-latest"
     gemini_tts_model: str = "gemini-3.1-flash-tts-preview"
 
@@ -109,7 +109,7 @@ class Settings(BaseSettings):
             raise ValueError(f"base64 çözülünce tam {ENCRYPTION_KEY_BYTES} bayt olmalı")
         return value
 
-    @field_validator("gemini_api_key", "pexels_api_key", mode="before")
+    @field_validator("gemini_api_key", "pixabay_api_key", mode="before")
     @classmethod
     def _empty_key_is_none(cls, value: object) -> object:
         return None if value == "" else value
@@ -121,7 +121,7 @@ class Settings(BaseSettings):
                 name
                 for name, key in (
                     ("GEMINI_API_KEY", self.gemini_api_key),
-                    ("PEXELS_API_KEY", self.pexels_api_key),
+                    ("PIXABAY_API_KEY", self.pixabay_api_key),
                 )
                 if key is None or not key.get_secret_value().strip()
             ]
