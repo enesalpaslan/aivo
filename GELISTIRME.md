@@ -9,15 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 17 — QA dokümanları ve v1.0 sürümü |
-| Şu anki görev | BEKLİYOR — MT-18: kullanıcı `GEMINI_API_KEY` ve `PIXABAY_API_KEY`'i `.env`'e yazacak · ayrıca BEKLİYOR: T17.5 [KULLANICI] kullanılabilirlik testi; T17.7 için kullanıcı onayı |
-| Son biten görev | T19.4 gerçek demo modu bağlantısı (CR-02) |
+| Şu anki görev | BEKLİYOR: T17.5 [KULLANICI] kullanılabilirlik testi; T17.7 için kullanıcı onayı |
+| Son biten görev | 🧪 MT-18 gerçek demo modu (Faz 19 tamam) |
 | Sıradaki görev | T17.7 v1.0 sürümü (etiket + GitHub Release; kullanıcı onayı gerekir) · T17.5 [KULLANICI] bekliyor |
-| Bekleyen manuel test | MT-18 (anahtarlar bekleniyor) |
+| Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
 
-- **Gerçek demo modu (15.12.2026, K-75, CR-02):** `ADAPTER_MODE=real` + `GEMINI_API_KEY` + `PIXABAY_API_KEY` (kök `.env`) → senaryo/açıklama/konu ve ses Gemini'den, görseller Pixabay'den. Kod `app/adapters/real/` (HTTP: stdlib, yalnızca https). Anahtar eksikse uygulama açılmaz. Testler sahte HTTP istemcisiyle (`FakeHttp`, `tests/unit/test_real_adapters.py`); ağa çıkmaz. Model adları `.env`'den (`GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL`); Google adları değiştirirse oradan güncelle. Sunum için videoyu önceden üretip sakla (önizleme TTS Türkçede kararsız olabilir).
+- **Gerçek demo modu (15.12.2026, K-75, CR-02):** `ADAPTER_MODE=real` + `GEMINI_API_KEY` + `PIXABAY_API_KEY` (kök `.env`) → senaryo/açıklama/konu ve ses Gemini'den, görseller Pixabay'den. Kod `app/adapters/real/` (HTTP: stdlib, yalnızca https). Anahtar eksikse uygulama açılmaz. Testler sahte HTTP istemcisiyle (`FakeHttp`, `tests/unit/test_real_adapters.py`); ağa çıkmaz. Model adları `.env`'den (`GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL`); Google adları değiştirirse oradan güncelle. Sunum için videoyu önceden üretip sakla (önizleme TTS Türkçede kararsız olabilir). `gemini-flash-latest` 15.12.2026'da 60 sn+ yanıt süresiyle kullanılamaz durumdaydı; Pixabay `Python-urllib` kimliğini engelliyor (K-77).
 - **Windows (13.12.2026):** Windows kullanıcıları artık sanal makine/WSL kurmaz: `powershell -ExecutionPolicy Bypass -File tools\dev.ps1` (`.env`, bağımlılık, DB, demo verisini ilk seferde kendisi kurar). `.gitattributes` ile satır sonları LF (D-007 → Düzeltildi). `dev.ps1` gerçek bir Windows'ta henüz denenmedi; ekip arkadaşı denemeli. `dev.sh` değişirse `dev.ps1` de güncellenmeli.
 - **Tarayıcı testleri (10.12.2026):** 🧪 MT'leri artık Claude kendisi yürütür (CLAUDE.md §5, DECISIONS K-11). Belirsizlikte durulmaz, `VARSAYIM` kaydıyla devam edilir (K-12). Döngüde yalnızca `[KULLANICI]` görevlerinde, 3 turda düzelmeyen hatada veya tarayıcı aracı tamamen çalışmazsa durulur.
 - **Klasör yapısı (10.12.2026):** Repo ders yönergesindeki aşama numaralı yapıya taşındı (CLAUDE.md §2, DECISIONS K-10). Kod `03_Application/`, betikler `tools/`. Eski `docs/`, `scripts/`, `backend/`, `frontend/` yolları artık yok.
@@ -290,14 +290,14 @@ Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pixa
 - [x] **T19.2 HTTP katmanı + Gemini metin adaptörleri** (senaryo, açıklama, konu önerisi; JSON şemalı yanıt). Testler ağa çıkmaz (sahte HTTP istemcisi). 👤 Malik Enes Alpaslan
 - [x] **T19.3 Gemini TTS + Pixabay görsel adaptörleri (ilk sürüm Pexels'ti, K-76 ile değişti)** (PCM → WAV; görsel arama ifadesi Gemini ile, foto 1080×1920'ye kırpılır). 👤 Malik Enes Alpaslan
 - [x] **T19.4 `ADAPTER_MODE=real` bağlantısı** (`config.py` anahtar/model ayarları, eksik anahtarda açılışta `ConfigError`, `.env.example`). 👤 Malik Enes Alpaslan
-- [ ] **🧪 MT-18 [KULLANICI anahtarları] — Gerçek modda demo video** (kullanıcı `GEMINI_API_KEY`, `PIXABAY_API_KEY` değerlerini `.env`'e kendisi yazar; Claude uygulamayı gerçek modda başlatıp bir video üretir ve izler)
+- [x] **🧪 MT-18 [KULLANICI anahtarları] — Gerçek modda demo video** (kullanıcı `GEMINI_API_KEY`, `PIXABAY_API_KEY` değerlerini `.env`'e kendisi yazar; Claude uygulamayı gerçek modda başlatıp bir video üretir ve izler)
 
 ## 4. Oturum günlüğü
 
 ### 15.12.2026 — Malik Enes Alpaslan (Claude)
 - Faz 19 (CR-02, K-75): isteğe bağlı gerçek demo modu — Gemini metin + TTS, Pixabay görsel adaptörleri (Pexels anahtar vermiyor → K-76); varsayılan mock, testler ağa çıkmaz.
 - D-009 düzeltildi (onay testleri saat sabitlendi).
-- MT-18 kullanıcının API anahtarlarını bekliyor.
+- MT-18 geçti: gerçek modda demo video (Gemini + Pixabay). Yol üstünde: metin modeli `gemini-3.5-flash-lite`, Pixabay için User-Agent, Türkçe karakter istemi (K-77).
 
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->
 

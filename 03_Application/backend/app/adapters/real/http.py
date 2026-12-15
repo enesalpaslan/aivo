@@ -47,6 +47,10 @@ class HttpClient(Protocol):
     ) -> HttpResponse: ...
 
 
+# Bazı servisler (Pixabay/Cloudflare) `Python-urllib` kimliğini 403 ile engeller (K-76).
+DEFAULT_USER_AGENT = "Mozilla/5.0 (compatible; demo-client/1.0)"
+
+
 def ensure_https(url: str) -> None:
     if urlsplit(url).scheme != "https":
         raise ValueError("yalnızca https adreslerine istek atılır")
@@ -65,7 +69,8 @@ class UrllibHttpClient:
         timeout_s: float,
     ) -> HttpResponse:
         ensure_https(url)
-        req = urllib.request.Request(url, data=body, headers=dict(headers), method=method)  # noqa: S310 — https denetlendi
+        all_headers = {"User-Agent": DEFAULT_USER_AGENT, **headers}
+        req = urllib.request.Request(url, data=body, headers=all_headers, method=method)  # noqa: S310 — https denetlendi
         try:
             with urllib.request.urlopen(req, timeout=timeout_s) as resp:  # noqa: S310  # nosec B310 — yalnızca https
                 return HttpResponse(status=resp.status, body=resp.read())

@@ -81,7 +81,7 @@ class Settings(BaseSettings):
     # Gerçek demo modu (ADAPTER_MODE=real, K-75): anahtarlar yalnızca .env'de
     gemini_api_key: SecretStr | None = None
     pixabay_api_key: SecretStr | None = None
-    gemini_text_model: str = "gemini-flash-latest"
+    gemini_text_model: str = "gemini-3.5-flash-lite"  # hızlı; flash-latest 60 sn+ (K-76)
     gemini_tts_model: str = "gemini-3.1-flash-tts-preview"
 
     # Mock hata enjeksiyonu (yalnızca manuel test; otomatik testler fikstürle açar)

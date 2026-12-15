@@ -12,6 +12,7 @@ bir ara için sonuna kısa bir sessizlik eklenir.
 
 import base64
 import binascii
+import io
 import json
 import logging
 import math
@@ -208,8 +209,21 @@ class GeminiClient:
             pcm = base64.b64decode(inline["data"], validate=True)
         except (binascii.Error, ValueError):
             raise AdapterInvalidOutput("Gemini sesi çözülemedi") from None
+        if pcm[:4] == b"RIFF":  # bazı modeller başlıklı WAV döndürür
+            return pcm_from_wav(pcm)
         match = re.search(r"rate=(\d+)", str(inline.get("mimeType", "")))
         return pcm, int(match.group(1)) if match else DEFAULT_SAMPLE_RATE
+
+
+def pcm_from_wav(data: bytes) -> tuple[bytes, int]:
+    """Başlıklı WAV → (16 bit mono PCM, örnekleme hızı); başka biçim `AdapterInvalidOutput`."""
+    try:
+        with wave.open(io.BytesIO(data)) as wav:
+            if (wav.getnchannels(), wav.getsampwidth()) != (1, PCM_SAMPLE_WIDTH):
+                raise AdapterInvalidOutput("Gemini sesi beklenen biçimde değil")
+            return wav.readframes(wav.getnframes()), wav.getframerate()
+    except (wave.Error, EOFError):
+        raise AdapterInvalidOutput("Gemini WAV sesi okunamadı") from None
 
 
 # --- Metin adaptörleri ------------------------------------------------------------
@@ -238,7 +252,8 @@ class GeminiScriptGenerator:
             f"- visual_description: sahnede görünecek görüntünün kısa tanımı (en fazla "
             f"{VISUAL_MAX} karakter); somut nesne ve ortam anlat (ör. 'latte sanatı olan "
             "kahve fincanı, ahşap masa').\n"
-            "- Emoji, hashtag ve sahne numarası yazma."
+            "- Emoji, hashtag ve sahne numarası yazma.\n"
+            "- Türkçe metinlerde Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) eksiksiz kullan."
         )
         data = self._client.generate_json(prompt, SCRIPT_SCHEMA)
         raw_scenes = data.get("scenes")
@@ -300,7 +315,8 @@ class GeminiCaptionGenerator:
             f"- text: kısa, ilgi çekici açıklama; hashtag'lerle birlikte toplam en fazla "
             f"{profile.caption_max_length} karakter. Hashtag'leri text içine yazma.\n"
             f"- hashtags: en fazla {profile.max_hashtags} adet, '#' ile başlayan, boşluksuz, "
-            "yalnızca harf/rakam/alt çizgi."
+            "yalnızca harf/rakam/alt çizgi.\n"
+            "- Türkçe metinlerde Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) eksiksiz kullan."
         )
         data = self._client.generate_json(prompt, CAPTION_SCHEMA)
         text = " ".join(str(data.get("text", "")).split())

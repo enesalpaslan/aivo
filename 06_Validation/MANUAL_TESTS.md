@@ -220,3 +220,4 @@ Anahtarları **kullanıcı** kök `.env` dosyasına kendisi yazar (`GEMINI_API_K
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 15.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 6/6 adım; yol üstünde 3 sorun bulunup düzeltildi (model zaman aşımı, Pixabay 403, Türkçe karakter — K-77). Kanıt: `evidence/MT-18_gercek-demo.md`, `evidence/MT-18_gercek-demo-kareler.png` |

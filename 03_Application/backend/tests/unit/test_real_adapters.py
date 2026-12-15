@@ -44,7 +44,12 @@ from app.adapters.real.gemini import (
     clip,
     scene_count,
 )
-from app.adapters.real.http import HttpResponse, UrllibHttpClient, ensure_https
+from app.adapters.real.http import (
+    DEFAULT_USER_AGENT,
+    HttpResponse,
+    UrllibHttpClient,
+    ensure_https,
+)
 from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builder
 from app.config import (
     DEFAULT_PLATFORM_PROFILES,
@@ -248,6 +253,7 @@ def test_https_client_success(monkeypatch: pytest.MonkeyPatch) -> None:
 
     def fake_urlopen(req: Any, timeout: float) -> _Resp:
         seen.update(url=req.full_url, timeout=timeout, key=req.get_header("X-goog-api-key"))
+        seen["ua"] = req.get_header("User-agent")
         return _Resp()
 
     monkeypatch.setattr("urllib.request.urlopen", fake_urlopen)
@@ -255,7 +261,12 @@ def test_https_client_success(monkeypatch: pytest.MonkeyPatch) -> None:
         "POST", "https://x.test/a", headers={"x-goog-api-key": "k"}, body=b"{}", timeout_s=5
     )
     assert (resp.status, resp.json()) == (200, {"ok": True})
-    assert seen == {"url": "https://x.test/a", "timeout": 5, "key": "k"}
+    assert seen == {
+        "url": "https://x.test/a",
+        "timeout": 5,
+        "key": "k",
+        "ua": DEFAULT_USER_AGENT,  # Python-urllib kimliği Pixabay'de 403 (K-76)
+    }
 
 
 @pytest.mark.req("NFR-05")
@@ -727,3 +738,36 @@ def test_render_with_real_adapters_produces_video_with_audio(tmp_path: Path) -> 
     video = produce_video(plan, adapters)
     assert video.duration_s == pytest.approx(2 * (1 + SCENE_PAUSE_S), abs=0.2)
     assert video.path.stat().st_size > 0
+
+
+def _wav_bytes(frames: bytes, rate: int, channels: int = 1, width: int = 2) -> bytes:
+    buf = io.BytesIO()
+    with wave.open(buf, "wb") as wav:
+        wav.setnchannels(channels)
+        wav.setsampwidth(width)
+        wav.setframerate(rate)
+        wav.writeframes(frames)
+    return buf.getvalue()
+
+
+@pytest.mark.req("FR-08")
+def test_speech_accepts_wav_with_header(tmp_path: Path) -> None:
+    """Bazı Gemini TTS modelleri `audio/wav` döndürür: başlık ses olarak okunmaz, hız başlıktan."""
+    http = FakeHttp(gemini_audio(_wav_bytes(b"\x01\x00" * 16_000, 16_000), mime="audio/wav"))
+    speech = GeminiSpeechSynthesizer(client(http)).synthesize(
+        text="x", voice=Voice.TR_FEMALE, output_path=tmp_path / "s.wav"
+    )
+    assert speech.duration_s == pytest.approx(1 + SCENE_PAUSE_S, abs=0.01)
+    with wave.open(str(speech.path)) as wav:
+        assert wav.getframerate() == 16_000
+
+
+@pytest.mark.req("FR-08")
+@pytest.mark.parametrize(
+    "data", [_wav_bytes(b"\x00\x00" * 10, 24_000, channels=2), b"RIFF" + b"\x00" * 40]
+)
+def test_speech_rejects_unsupported_wav(tmp_path: Path, data: bytes) -> None:
+    with pytest.raises(AdapterInvalidOutput):
+        GeminiSpeechSynthesizer(client(FakeHttp(gemini_audio(data, mime="audio/wav")))).synthesize(
+            text="x", voice=Voice.TR_FEMALE, output_path=tmp_path / "s.wav"
+        )
