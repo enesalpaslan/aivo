@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 import yaml
-from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic import Field, SecretStr, ValidationError, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 from app.enums import Platform
@@ -34,7 +34,8 @@ class ConfigError(RuntimeError):
 
 
 class AdapterMode(StrEnum):
-    MOCK = "mock"  # v1.0'da tek seçenek (DECISIONS K-02)
+    MOCK = "mock"  # varsayılan; testler ve UAT (DECISIONS K-02)
+    REAL = "real"  # isteğe bağlı gerçek demo modu: Gemini + Pexels (K-75, CR-02)
 
 
 class TextFault(StrEnum):
@@ -77,6 +78,12 @@ class Settings(BaseSettings):
     # Türkçe karakter içeren TrueType font (mock görsel, altyazı). Boşsa sistem fontu aranır.
     font_path: Path | None = None
 
+    # Gerçek demo modu (ADAPTER_MODE=real, K-75): anahtarlar yalnızca .env'de
+    gemini_api_key: SecretStr | None = None
+    pexels_api_key: SecretStr | None = None
+    gemini_text_model: str = "gemini-flash-latest"
+    gemini_tts_model: str = "gemini-3.1-flash-tts-preview"
+
     # Mock hata enjeksiyonu (yalnızca manuel test; otomatik testler fikstürle açar)
     fault_llm: TextFault = TextFault.NONE
     fault_tts: TextFault = TextFault.NONE
@@ -101,6 +108,26 @@ class Settings(BaseSettings):
         if len(raw) != ENCRYPTION_KEY_BYTES:
             raise ValueError(f"base64 çözülünce tam {ENCRYPTION_KEY_BYTES} bayt olmalı")
         return value
+
+    @field_validator("gemini_api_key", "pexels_api_key", mode="before")
+    @classmethod
+    def _empty_key_is_none(cls, value: object) -> object:
+        return None if value == "" else value
+
+    @model_validator(mode="after")
+    def _real_mode_needs_keys(self) -> "Settings":
+        if self.adapter_mode is AdapterMode.REAL:
+            missing = [
+                name
+                for name, key in (
+                    ("GEMINI_API_KEY", self.gemini_api_key),
+                    ("PEXELS_API_KEY", self.pexels_api_key),
+                )
+                if key is None or not key.get_secret_value().strip()
+            ]
+            if missing:
+                raise ValueError(f"ADAPTER_MODE=real için {', '.join(missing)} tanımlı olmalı")
+        return self
 
     @field_validator("font_path", mode="before")
     @classmethod
@@ -186,7 +213,9 @@ def _format_validation_error(exc: ValidationError) -> str:
     lines = []
     for err in exc.errors():
         env_name = "_".join(str(part) for part in err["loc"]).upper()
-        if err["type"] == "missing":
+        if not env_name:  # model düzeyi kural (ör. gerçek modda eksik anahtar)
+            lines.append(f"  - {err['msg'].removeprefix('Value error, ')}")
+        elif err["type"] == "missing":
             lines.append(f"  - {env_name}: zorunlu ama tanımlı değil")
         else:
             lines.append(f"  - {env_name}: {err['msg'].removeprefix('Value error, ')}")

@@ -1,11 +1,12 @@
 """Adaptör fabrikası (C-01, ARCHITECTURE §5).
 
-v1.0: uygulama `ADAPTER_MODE`'a göre seçilir (yalnızca `mock`, K-02). Her metot
-`user` parametresini kabul eder; v1.1'de kullanıcının kendi LLM anahtarı varsa
-gerçek adaptör seçilecek (K-03). Bugün `user` kullanılmaz.
+Uygulama `ADAPTER_MODE`'a göre seçilir: `mock` (varsayılan, K-02) veya `real`
+(isteğe bağlı demo modu: Gemini + Pexels, K-75). Metin metotları `user` parametresini
+kabul eder; Faz 18'de kullanıcının kendi LLM anahtarı için (K-03). Bugün kullanılmaz.
 
 Uygulamalar `Builder` kayıtlarıyla bağlanır: her mod için `AdapterKind → builder`
-sözlüğü. Mock uygulamaları `app/adapters/mock` paketi `MOCK_BUILDERS`'a ekler (T4.2–T4.5).
+sözlüğü. Mock: `app/adapters/mock` → `MOCK_BUILDERS`; gerçek: `app/adapters/real` →
+`REAL_BUILDERS`.
 """
 
 import time
@@ -25,6 +26,7 @@ from app.adapters.base import (
     VisualProvider,
 )
 from app.adapters.faults import FaultInjector
+from app.adapters.real.http import HttpClient
 from app.clock import Clock, SystemClock
 from app.config import AdapterMode, Settings
 from app.models.user import User
@@ -38,8 +40,9 @@ class AdapterNotAvailable(RuntimeError):
 
 def _builders_for(mode: AdapterMode) -> Mapping[AdapterKind, Builder]:
     from app.adapters.mock import MOCK_BUILDERS
+    from app.adapters.real import REAL_BUILDERS
 
-    return {AdapterMode.MOCK: MOCK_BUILDERS}[mode]
+    return {AdapterMode.MOCK: MOCK_BUILDERS, AdapterMode.REAL: REAL_BUILDERS}[mode]
 
 
 class AdapterFactory:
@@ -50,8 +53,10 @@ class AdapterFactory:
         faults: FaultInjector,
         clock: Clock | None = None,
         builders: Mapping[AdapterKind, Builder] | None = None,
+        http_client: HttpClient | None = None,
     ) -> None:
         self.settings = settings
+        self.http_client = http_client  # gerçek mod; testlerde sahte istemci
         self.faults = faults
         self.clock: Clock = clock or SystemClock()
         self._builders = builders if builders is not None else _builders_for(settings.adapter_mode)

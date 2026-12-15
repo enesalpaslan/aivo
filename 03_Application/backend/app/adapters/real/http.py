@@ -1,0 +1,85 @@
+"""Gerçek adaptörlerin ortak HTTPS istemcisi (K-75, CR-02).
+
+Yeni bağımlılık eklememek için stdlib `urllib` kullanılır. Yalnızca `https` adreslerine
+istek atılır. Ağ hatası/zaman aşımı adaptör istisnalarına çevrilir; HTTP hata kodları
+yanıt olarak döner (yorumlamak çağıranın işidir). İstek başlıkları (API anahtarı)
+hiçbir zaman loglanmaz veya hata mesajına yazılmaz.
+
+Testlerde `HttpClient` Protocol'üne uyan sahte bir istemci verilir; testler ağa çıkmaz.
+"""
+
+import json
+import urllib.error
+import urllib.request
+from collections.abc import Mapping
+from dataclasses import dataclass
+from typing import Any, Protocol
+from urllib.parse import urlsplit
+
+from app.adapters.base import AdapterInvalidOutput, AdapterTimeout, AdapterUnavailable
+
+
+@dataclass(frozen=True)
+class HttpResponse:
+    status: int
+    body: bytes
+
+    @property
+    def ok(self) -> bool:
+        return 200 <= self.status < 300
+
+    def json(self) -> Any:
+        try:
+            return json.loads(self.body)
+        except (ValueError, UnicodeDecodeError):
+            raise AdapterInvalidOutput("yanıt JSON değil") from None
+
+
+class HttpClient(Protocol):
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        headers: Mapping[str, str],
+        body: bytes | None = None,
+        timeout_s: float,
+    ) -> HttpResponse: ...
+
+
+def ensure_https(url: str) -> None:
+    if urlsplit(url).scheme != "https":
+        raise ValueError("yalnızca https adreslerine istek atılır")
+
+
+class UrllibHttpClient:
+    """`urllib` ile HTTPS; ağ hatası → `AdapterUnavailable`, zaman aşımı → `AdapterTimeout`."""
+
+    def request(
+        self,
+        method: str,
+        url: str,
+        *,
+        headers: Mapping[str, str],
+        body: bytes | None = None,
+        timeout_s: float,
+    ) -> HttpResponse:
+        ensure_https(url)
+        req = urllib.request.Request(url, data=body, headers=dict(headers), method=method)  # noqa: S310 — https denetlendi
+        try:
+            with urllib.request.urlopen(req, timeout=timeout_s) as resp:  # noqa: S310  # nosec B310 — yalnızca https
+                return HttpResponse(status=resp.status, body=resp.read())
+        except urllib.error.HTTPError as exc:
+            return HttpResponse(status=exc.code, body=exc.read() or b"")
+        except TimeoutError:
+            raise AdapterTimeout(f"{timeout_s} sn içinde yanıt yok") from None
+        except urllib.error.URLError as exc:
+            if isinstance(exc.reason, TimeoutError):
+                raise AdapterTimeout(f"{timeout_s} sn içinde yanıt yok") from None
+            raise AdapterUnavailable("servise bağlanılamadı") from None
+
+
+def raise_for_status(resp: HttpResponse, service: str) -> None:
+    """2xx dışı yanıt → `AdapterUnavailable` (mesajda yalnızca servis adı ve durum kodu)."""
+    if not resp.ok:
+        raise AdapterUnavailable(f"{service} HTTP {resp.status}")

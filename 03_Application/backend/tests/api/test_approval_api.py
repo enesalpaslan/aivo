@@ -1,7 +1,7 @@
 """`POST /api/posts/{id}/approve|reject` (FR-19; T13.1) — test modunda uçtan uca."""
 
 # ruff: noqa: F811
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from fastapi.testclient import TestClient
@@ -12,8 +12,13 @@ from tests.factories import auth_header
 
 pytestmark = pytest.mark.req("FR-19")
 
+# D-009: saat sabitlenir (İstanbul 09:00). Gerçek saatle başlayan FakeClock, 18:00 slotunun
+# onay penceresi (slot − 60 dk) kapandıktan sonra (17:00–18:00) testleri düşürüyordu.
+START = datetime(2026, 6, 1, 6, 0, tzinfo=UTC)
+
 
 def _pending_post(c: TestClient) -> tuple[int, int, dict[str, str]]:
+    c.app.state.clock.set(START)  # type: ignore[attr-defined]
     series_id, h = _seed(c)
     c.post(f"/api/test/series/{series_id}/run-next", headers=h)
     c.app.state.jobs.drain()  # type: ignore[attr-defined]

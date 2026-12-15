@@ -208,3 +208,15 @@ Not: Bu test, sağlayıcıya göre birkaç kuruşluk ücret doğurur. Anahtarı 
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+
+## MT-18 — Gerçek demo modu: Gemini + Pexels ile video (CR-02)
+Anahtarları **kullanıcı** kök `.env` dosyasına kendisi yazar (`GEMINI_API_KEY`, `PEXELS_API_KEY`); sohbete yazmaz. Testin geri kalanını Claude yürütür. Gemini TTS ücretlidir (video başına ~1 sent).
+1. `.env`'de `ADAPTER_MODE=real` iken anahtarlardan biri boşsa `tools/dev.sh` açılmaz ve eksik anahtarın adını söyler.
+2. Anahtarlar dolu, `ADAPTER_MODE=real` ile `tools/dev.sh` → uygulama açılır, `/api/health` 200.
+3. İşletme hesabıyla yeni proje (Türkçe, kadın ses, Gerçekçi stil, 30 sn) → "AI ile senaryo üret" → 3–8 sahne, konuya ve marka profiline özgü, akıcı Türkçe cümleler (mock kalıbı değil).
+4. "Videoyu oluştur" → video hazır olur; MP4'te her sahnede konuyla ilgili gerçek fotoğraf, alt kısımda altyazı ve **duyulabilir Türkçe seslendirme** vardır; süre hedefe yakındır.
+5. "Öneri üret" (açıklama) → konuya özgü açıklama ve geçerli hashtag'ler (BR-07 sınırı içinde).
+6. `.env`'de `ADAPTER_MODE=mock`'a dönülünce uygulama eskisi gibi mock çalışır.
+
+| Tarih | Test eden | Sonuç | Not |
+|---|---|---|---|

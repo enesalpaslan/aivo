@@ -1,0 +1,368 @@
+"""Gemini adaptörleri: senaryo, açıklama, konu önerisi ve seslendirme (K-75, CR-02).
+
+Metin adaptörleri JSON şemalı yanıt ister (`responseSchema`), yanıtı ayrıştırır ve
+SRS sınırlarına yumuşakça uydurur (uzun alanlar kelime sınırında kısaltılır, fazla
+sahne atılır). Kural denetimi yine servis katmanında yapılır (FR-06b, BR-07, BR-13);
+uydurulamayan çıktı `AdapterInvalidOutput`, servis hatası `AdapterUnavailable` olur.
+Mock'a sessizce düşülmez.
+
+Seslendirme 24 kHz 16 bit mono PCM döner; WAV'a yazılır ve sahneler arasında doğal
+bir ara için sonuna kısa bir sessizlik eklenir.
+"""
+
+import base64
+import binascii
+import json
+import logging
+import math
+import re
+import wave
+from pathlib import Path
+from typing import Any
+
+from app.adapters.base import (
+    AdapterInvalidOutput,
+    BrandContext,
+    Caption,
+    Script,
+    ScriptScene,
+    Speech,
+)
+from app.adapters.real.http import HttpClient, raise_for_status
+from app.config import PlatformProfile
+from app.enums import Language, Platform, Voice
+from app.rules.caption import is_valid_hashtag
+from app.rules.text import tr_casefold
+
+log = logging.getLogger("aivo.adapters.gemini")
+
+API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models"
+TEXT_TIMEOUT_S = 25.0  # servis katmanı 30 sn'de keser (FR-06d)
+TTS_TIMEOUT_S = 90.0
+
+TITLE_MAX = 100
+NARRATION_MAX = 280  # SRS sınırı 300; Gemini'ye pay bırakılır
+VISUAL_MAX = 200
+MIN_SCENES, MAX_SCENES = 3, 8
+SECONDS_PER_SCENE = 8
+WORDS_PER_SECOND = 2.3  # Türkçe/İngilizce doğal konuşma hızı (yaklaşık)
+TOPIC_COUNT = 5
+TOPIC_LENGTH = (10, 500)  # BR-01
+
+PCM_SAMPLE_WIDTH = 2
+DEFAULT_SAMPLE_RATE = 24_000
+SCENE_PAUSE_S = 0.35
+
+VOICES = {
+    Voice.TR_FEMALE: "Kore",
+    Voice.EN_FEMALE: "Kore",
+    Voice.TR_MALE: "Charon",
+    Voice.EN_MALE: "Charon",
+}
+_LANGUAGE_NAME = {Language.TR: "Türkçe", Language.EN: "İngilizce (English)"}
+_PLATFORM_NAME = {
+    Platform.YOUTUBE_SHORTS: "YouTube Shorts",
+    Platform.TIKTOK: "TikTok",
+    Platform.INSTAGRAM_REELS: "Instagram Reels",
+}
+
+_STRING = {"type": "STRING"}
+SCRIPT_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "title": _STRING,
+        "scenes": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {"narration": _STRING, "visual_description": _STRING},
+                "required": ["narration", "visual_description"],
+            },
+        },
+    },
+    "required": ["title", "scenes"],
+}
+CAPTION_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"text": _STRING, "hashtags": {"type": "ARRAY", "items": _STRING}},
+    "required": ["text", "hashtags"],
+}
+TOPICS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"topics": {"type": "ARRAY", "items": _STRING}},
+    "required": ["topics"],
+}
+QUERY_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"query": _STRING},
+    "required": ["query"],
+}
+
+
+# --- Yardımcılar -------------------------------------------------------------------
+
+
+def clip(text: str, limit: int) -> str:
+    """Boşlukları sadeleştirir; `limit`'i aşarsa son kelime sınırında keser."""
+    text = " ".join(str(text).split())
+    if len(text) <= limit:
+        return text
+    cut = text[:limit]
+    space = cut.rfind(" ")
+    return (cut[:space] if space > limit // 2 else cut).rstrip(" ,;:-—")
+
+
+def scene_count(target_duration_s: int) -> int:
+    return min(MAX_SCENES, max(MIN_SCENES, round(target_duration_s / SECONDS_PER_SCENE)))
+
+
+def _brand_lines(brand: BrandContext) -> str:
+    lines = [
+        f"İşletme adı: {brand.business_name}",
+        f"Sektör: {brand.sector}",
+        f"Hedef kitle: {brand.audience}",
+        f"Ton: {brand.tone}",
+    ]
+    if brand.cta:
+        lines.append(f"Harekete geçirici mesaj (CTA): {brand.cta}")
+    if brand.banned_words:
+        lines.append("Asla kullanılmayacak kelimeler: " + ", ".join(brand.banned_words))
+    return "\n".join(lines)
+
+
+def _first_part(data: Any) -> dict[str, Any]:
+    try:
+        part = data["candidates"][0]["content"]["parts"][0]
+    except (KeyError, IndexError, TypeError):
+        raise AdapterInvalidOutput("Gemini yanıtında içerik yok") from None
+    if not isinstance(part, dict):
+        raise AdapterInvalidOutput("Gemini yanıtı beklenen biçimde değil")
+    return part
+
+
+def _as_dict(value: Any) -> dict[str, Any]:
+    if not isinstance(value, dict):
+        raise AdapterInvalidOutput("Gemini JSON nesnesi döndürmedi")
+    return value
+
+
+def _str_list(value: Any) -> list[str]:
+    if not isinstance(value, list):
+        raise AdapterInvalidOutput("Gemini liste döndürmedi")
+    return [str(item) for item in value if isinstance(item, str | int | float)]
+
+
+# --- İstemci -------------------------------------------------------------------------
+
+
+class GeminiClient:
+    def __init__(self, http: HttpClient, api_key: str, *, text_model: str, tts_model: str) -> None:
+        self._http = http
+        self._key = api_key
+        self.text_model = text_model
+        self.tts_model = tts_model
+
+    def _post(self, model: str, payload: dict[str, Any], timeout_s: float) -> Any:
+        resp = self._http.request(
+            "POST",
+            f"{API_ROOT}/{model}:generateContent",
+            headers={"x-goog-api-key": self._key, "Content-Type": "application/json"},
+            body=json.dumps(payload).encode("utf-8"),
+            timeout_s=timeout_s,
+        )
+        if not resp.ok:
+            log.warning("Gemini hata döndürdü", extra={"status": resp.status, "model": model})
+        raise_for_status(resp, "Gemini")
+        return resp.json()
+
+    def generate_json(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": {
+                "responseMimeType": "application/json",
+                "responseSchema": schema,
+                "temperature": 0.8,
+            },
+        }
+        text = _first_part(self._post(self.text_model, payload, TEXT_TIMEOUT_S)).get("text")
+        if not isinstance(text, str):
+            raise AdapterInvalidOutput("Gemini metin döndürmedi")
+        try:
+            return _as_dict(json.loads(text))
+        except ValueError:
+            raise AdapterInvalidOutput("Gemini yanıtı JSON değil") from None
+
+    def generate_speech(self, text: str, voice_name: str) -> tuple[bytes, int]:
+        """PCM baytları ve örnekleme hızı."""
+        payload = {
+            "contents": [{"role": "user", "parts": [{"text": text}]}],
+            "generationConfig": {
+                "responseModalities": ["AUDIO"],
+                "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}},
+            },
+        }
+        inline = _first_part(self._post(self.tts_model, payload, TTS_TIMEOUT_S)).get("inlineData")
+        if not isinstance(inline, dict) or not isinstance(inline.get("data"), str):
+            raise AdapterInvalidOutput("Gemini ses döndürmedi")
+        try:
+            pcm = base64.b64decode(inline["data"], validate=True)
+        except (binascii.Error, ValueError):
+            raise AdapterInvalidOutput("Gemini sesi çözülemedi") from None
+        match = re.search(r"rate=(\d+)", str(inline.get("mimeType", "")))
+        return pcm, int(match.group(1)) if match else DEFAULT_SAMPLE_RATE
+
+
+# --- Metin adaptörleri ------------------------------------------------------------
+
+
+class GeminiScriptGenerator:
+    def __init__(self, client: GeminiClient) -> None:
+        self._client = client
+
+    def generate_script(
+        self, *, topic: str, language: Language, target_duration_s: int, brand: BrandContext
+    ) -> Script:
+        scenes = scene_count(target_duration_s)
+        words = math.ceil(target_duration_s * WORDS_PER_SECOND)
+        prompt = (
+            "Bir KOBİ için dikey kısa video (Shorts/Reels/TikTok) senaryosu yaz.\n"
+            f"{_brand_lines(brand)}\n"
+            f"Konu: {topic}\n"
+            f"Dil: {_LANGUAGE_NAME[language]} (başlık ve anlatım bu dilde)\n"
+            f"Toplam süre yaklaşık {target_duration_s} saniye: tam {scenes} sahne, "
+            f"anlatımların toplamı yaklaşık {words} kelime.\n"
+            "Kurallar:\n"
+            f"- title: en fazla {TITLE_MAX} karakter, dikkat çekici.\n"
+            f"- narration: seslendirilecek doğal, akıcı cümleler; her sahne en fazla "
+            f"{NARRATION_MAX} karakter. İlk sahne merak uyandırsın, son sahne CTA ile bitsin.\n"
+            f"- visual_description: sahnede görünecek görüntünün kısa tanımı (en fazla "
+            f"{VISUAL_MAX} karakter); somut nesne ve ortam anlat (ör. 'latte sanatı olan "
+            "kahve fincanı, ahşap masa').\n"
+            "- Emoji, hashtag ve sahne numarası yazma."
+        )
+        data = self._client.generate_json(prompt, SCRIPT_SCHEMA)
+        raw_scenes = data.get("scenes")
+        if not isinstance(raw_scenes, list):
+            raise AdapterInvalidOutput("senaryoda sahne listesi yok")
+        parsed = [
+            ScriptScene(
+                clip(s.get("narration", ""), NARRATION_MAX),
+                clip(s.get("visual_description", ""), VISUAL_MAX),
+            )
+            for s in raw_scenes[:MAX_SCENES]
+            if isinstance(s, dict)
+        ]
+        title = clip(str(data.get("title") or topic), TITLE_MAX)
+        return Script(title=title, scenes=tuple(parsed))
+
+
+MIN_CAPTION_ROOM = 40  # hashtag'ler açıklamaya en az bu kadar yer bırakır
+
+
+def fit_caption(text: str, tags: list[str], max_length: int) -> Caption:
+    """Yayın metni sınırına sığdırır: hashtag'ler açıklamaya yer kalmayacaksa sondan atılır,
+    sonra açıklama kelime sınırında kısaltılır."""
+    room_needed = min(MIN_CAPTION_ROOM, max_length // 2)
+    while tags and max_length - len(" ".join(("", *tags))) < room_needed:
+        tags.pop()
+    room = max_length - len(" ".join(("", *tags)))
+    return Caption(text=clip(text, room) or text[:1], hashtags=tuple(tags))
+
+
+def clean_hashtags(raw: list[str], limit: int) -> list[str]:
+    """`#` ekler, geçersiz ve (Türkçe kurallı) tekrarlananları atar, sayıyı sınırlar."""
+    tags: list[str] = []
+    seen: set[str] = set()
+    for item in raw:
+        tag = "#" + re.sub(r"[^\w]", "", item.strip().lstrip("#"))
+        key = tr_casefold(tag)
+        if is_valid_hashtag(tag) and key not in seen:
+            tags.append(tag)
+            seen.add(key)
+    return tags[:limit]
+
+
+class GeminiCaptionGenerator:
+    def __init__(self, client: GeminiClient, profiles: dict[Platform, PlatformProfile]) -> None:
+        self._client = client
+        self._profiles = profiles
+
+    def generate_caption(
+        self, *, script: Script, platform: Platform, brand: BrandContext
+    ) -> Caption:
+        profile = self._profiles[platform]
+        story = " ".join(s.narration for s in script.scenes)
+        prompt = (
+            f"{_PLATFORM_NAME[platform]} için video açıklaması ve hashtag'ler yaz.\n"
+            f"{_brand_lines(brand)}\n"
+            f"Video başlığı: {script.title}\nVideo metni: {story}\n"
+            "Kurallar:\n"
+            f"- text: kısa, ilgi çekici açıklama; hashtag'lerle birlikte toplam en fazla "
+            f"{profile.caption_max_length} karakter. Hashtag'leri text içine yazma.\n"
+            f"- hashtags: en fazla {profile.max_hashtags} adet, '#' ile başlayan, boşluksuz, "
+            "yalnızca harf/rakam/alt çizgi."
+        )
+        data = self._client.generate_json(prompt, CAPTION_SCHEMA)
+        text = " ".join(str(data.get("text", "")).split())
+        if not text:
+            raise AdapterInvalidOutput("açıklama boş")
+        tags = clean_hashtags(_str_list(data.get("hashtags", [])), profile.max_hashtags)
+        return fit_caption(text, tags, profile.caption_max_length)
+
+
+class GeminiTopicSuggester:
+    def __init__(self, client: GeminiClient) -> None:
+        self._client = client
+
+    def suggest_topics(
+        self, *, brand: BrandContext, pillar: str, exclude: tuple[str, ...]
+    ) -> list[str]:
+        avoid = "\n".join(f"- {e}" for e in exclude[:50])
+        prompt = (
+            f"Bir KOBİ'nin kısa video serisi için {TOPIC_COUNT + 3} farklı video konusu öner.\n"
+            f"{_brand_lines(brand)}\n"
+            f"Seri teması: {pillar}\n"
+            + (f"Şu konuları tekrar etme:\n{avoid}\n" if avoid else "")
+            + f"Her konu tek cümle, {TOPIC_LENGTH[0]}–120 karakter, Türkçe."
+        )
+        data = self._client.generate_json(prompt, TOPICS_SCHEMA)
+        excluded = {tr_casefold(e.strip()) for e in exclude}
+        topics: list[str] = []
+        for raw in _str_list(data.get("topics", [])):
+            topic = clip(raw, TOPIC_LENGTH[1])
+            key = tr_casefold(topic)
+            if len(topic) >= TOPIC_LENGTH[0] and key not in excluded:
+                excluded.add(key)
+                topics.append(topic)
+        if not topics:
+            raise AdapterInvalidOutput("geçerli konu önerisi yok")
+        return topics[:TOPIC_COUNT]
+
+
+# --- Seslendirme -------------------------------------------------------------------
+
+
+def write_wav(path: Path, pcm: bytes, sample_rate: int, pause_s: float = SCENE_PAUSE_S) -> float:
+    """Mono 16 bit WAV yazar (sonuna sessizlik ekler); süreyi saniye olarak döner."""
+    pcm = pcm[: len(pcm) - len(pcm) % PCM_SAMPLE_WIDTH]
+    silence = b"\x00" * PCM_SAMPLE_WIDTH * int(sample_rate * pause_s)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as wav:
+        wav.setnchannels(1)
+        wav.setsampwidth(PCM_SAMPLE_WIDTH)
+        wav.setframerate(sample_rate)
+        wav.writeframes(pcm + silence)
+    frames = (len(pcm) + len(silence)) // PCM_SAMPLE_WIDTH
+    return round(frames / sample_rate, 2)
+
+
+class GeminiSpeechSynthesizer:
+    def __init__(self, client: GeminiClient) -> None:
+        self._client = client
+
+    def synthesize(self, *, text: str, voice: Voice, output_path: Path) -> Speech:
+        pcm, rate = self._client.generate_speech(text, VOICES[voice])
+        if len(pcm) < PCM_SAMPLE_WIDTH:
+            raise AdapterInvalidOutput("Gemini boş ses döndürdü")
+        duration = write_wav(output_path, pcm, rate)
+        return Speech(path=output_path, duration_s=duration)
