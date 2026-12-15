@@ -40,6 +40,8 @@ def gemini_client(f: "AdapterFactory") -> GeminiClient:
         _secret(s.gemini_api_key),
         text_model=s.gemini_text_model,
         tts_model=s.gemini_tts_model,
+        text_fallback_model=s.gemini_text_fallback_model,
+        tts_fallback_model=s.gemini_tts_fallback_model,
     )
 
 

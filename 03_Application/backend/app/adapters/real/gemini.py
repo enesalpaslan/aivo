@@ -17,7 +17,9 @@ import json
 import logging
 import math
 import re
+import time
 import wave
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -131,6 +133,11 @@ def _brand_lines(brand: BrandContext) -> str:
     return "\n".join(lines)
 
 
+def _attempt_plan(model: str, fallback: str | None) -> tuple[str, ...]:
+    """Deneme sırası: model, model (tekrar), varsa farklı yedek model."""
+    return (model, model, *((fallback,) if fallback and fallback != model else ()))
+
+
 def _first_part(data: Any) -> dict[str, Any]:
     try:
         part = data["candidates"][0]["content"]["parts"][0]
@@ -156,25 +163,48 @@ def _str_list(value: Any) -> list[str]:
 # --- İstemci -------------------------------------------------------------------------
 
 
+# Geçici hatalar (aşırı yoğunluk, kota) → kısa beklemeyle aynı model bir kez daha, sonra yedek
+# model (K-78). Kalıcı hatalar (400/401/403/404) ve zaman aşımı yeniden denenmez.
+RETRY_STATUSES = frozenset({429, 500, 502, 503, 504})
+RETRY_DELAY_S = 1.5
+
+
 class GeminiClient:
-    def __init__(self, http: HttpClient, api_key: str, *, text_model: str, tts_model: str) -> None:
+    def __init__(
+        self,
+        http: HttpClient,
+        api_key: str,
+        *,
+        text_model: str,
+        tts_model: str,
+        text_fallback_model: str | None = None,
+        tts_fallback_model: str | None = None,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
         self._http = http
         self._key = api_key
-        self.text_model = text_model
-        self.tts_model = tts_model
+        self.text_models = _attempt_plan(text_model, text_fallback_model)
+        self.tts_models = _attempt_plan(tts_model, tts_fallback_model)
+        self._sleep = sleep
 
-    def _post(self, model: str, payload: dict[str, Any], timeout_s: float) -> Any:
-        resp = self._http.request(
-            "POST",
-            f"{API_ROOT}/{model}:generateContent",
-            headers={"x-goog-api-key": self._key, "Content-Type": "application/json"},
-            body=json.dumps(payload).encode("utf-8"),
-            timeout_s=timeout_s,
-        )
-        if not resp.ok:
+    def _post(self, models: tuple[str, ...], payload: dict[str, Any], timeout_s: float) -> Any:
+        body = json.dumps(payload).encode("utf-8")
+        for attempt, model in enumerate(models):
+            if attempt:
+                self._sleep(RETRY_DELAY_S)
+            resp = self._http.request(
+                "POST",
+                f"{API_ROOT}/{model}:generateContent",
+                headers={"x-goog-api-key": self._key, "Content-Type": "application/json"},
+                body=body,
+                timeout_s=timeout_s,
+            )
+            if resp.ok:
+                return resp.json()
             log.warning("Gemini hata döndürdü", extra={"status": resp.status, "model": model})
+            if resp.status not in RETRY_STATUSES:
+                break
         raise_for_status(resp, "Gemini")
-        return resp.json()
 
     def generate_json(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
         payload = {
@@ -185,7 +215,7 @@ class GeminiClient:
                 "temperature": 0.8,
             },
         }
-        text = _first_part(self._post(self.text_model, payload, TEXT_TIMEOUT_S)).get("text")
+        text = _first_part(self._post(self.text_models, payload, TEXT_TIMEOUT_S)).get("text")
         if not isinstance(text, str):
             raise AdapterInvalidOutput("Gemini metin döndürmedi")
         try:
@@ -202,7 +232,7 @@ class GeminiClient:
                 "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice_name}}},
             },
         }
-        inline = _first_part(self._post(self.tts_model, payload, TTS_TIMEOUT_S)).get("inlineData")
+        inline = _first_part(self._post(self.tts_models, payload, TTS_TIMEOUT_S)).get("inlineData")
         if not isinstance(inline, dict) or not isinstance(inline.get("data"), str):
             raise AdapterInvalidOutput("Gemini ses döndürmedi")
         try:

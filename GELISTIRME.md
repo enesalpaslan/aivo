@@ -17,7 +17,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ## 2. Açık sorunlar ve notlar
 
-- **Gerçek demo modu (15.12.2026, K-75, CR-02):** `ADAPTER_MODE=real` + `GEMINI_API_KEY` + `PIXABAY_API_KEY` (kök `.env`) → senaryo/açıklama/konu ve ses Gemini'den, görseller Pixabay'den. Kod `app/adapters/real/` (HTTP: stdlib, yalnızca https). Anahtar eksikse uygulama açılmaz. Testler sahte HTTP istemcisiyle (`FakeHttp`, `tests/unit/test_real_adapters.py`); ağa çıkmaz. Model adları `.env`'den (`GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL`); Google adları değiştirirse oradan güncelle. Sunum için videoyu önceden üretip sakla (önizleme TTS Türkçede kararsız olabilir). `gemini-flash-latest` 15.12.2026'da 60 sn+ yanıt süresiyle kullanılamaz durumdaydı; Pixabay `Python-urllib` kimliğini engelliyor (K-77).
+- **Gerçek demo modu (15.12.2026, K-75, CR-02):** `ADAPTER_MODE=real` + `GEMINI_API_KEY` + `PIXABAY_API_KEY` (kök `.env`) → senaryo/açıklama/konu ve ses Gemini'den, görseller Pixabay'den. Kod `app/adapters/real/` (HTTP: stdlib, yalnızca https). Anahtar eksikse uygulama açılmaz. Testler sahte HTTP istemcisiyle (`FakeHttp`, `tests/unit/test_real_adapters.py`); ağa çıkmaz. Model adları `.env`'den (`GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL`); Google adları değiştirirse oradan güncelle. Sunum için videoyu önceden üretip sakla (önizleme TTS Türkçede kararsız olabilir). `gemini-flash-latest` 15.12.2026'da 60 sn+ yanıt süresiyle kullanılamaz durumdaydı; Pixabay `Python-urllib` kimliğini engelliyor (K-77). Gemini zaman zaman 503 (aşırı yoğun) döndürüyor: 429/5xx'te 1,5 sn sonra aynı model, sonra yedek model denenir (K-78).
 - **Windows (13.12.2026):** Windows kullanıcıları artık sanal makine/WSL kurmaz: `powershell -ExecutionPolicy Bypass -File tools\dev.ps1` (`.env`, bağımlılık, DB, demo verisini ilk seferde kendisi kurar). `.gitattributes` ile satır sonları LF (D-007 → Düzeltildi). `dev.ps1` gerçek bir Windows'ta henüz denenmedi; ekip arkadaşı denemeli. `dev.sh` değişirse `dev.ps1` de güncellenmeli.
 - **Tarayıcı testleri (10.12.2026):** 🧪 MT'leri artık Claude kendisi yürütür (CLAUDE.md §5, DECISIONS K-11). Belirsizlikte durulmaz, `VARSAYIM` kaydıyla devam edilir (K-12). Döngüde yalnızca `[KULLANICI]` görevlerinde, 3 turda düzelmeyen hatada veya tarayıcı aracı tamamen çalışmazsa durulur.
 - **Klasör yapısı (10.12.2026):** Repo ders yönergesindeki aşama numaralı yapıya taşındı (CLAUDE.md §2, DECISIONS K-10). Kod `03_Application/`, betikler `tools/`. Eski `docs/`, `scripts/`, `backend/`, `frontend/` yolları artık yok.
@@ -297,6 +297,7 @@ Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pixa
 ### 15.12.2026 — Malik Enes Alpaslan (Claude)
 - Faz 19 (CR-02, K-75): isteğe bağlı gerçek demo modu — Gemini metin + TTS, Pixabay görsel adaptörleri (Pexels anahtar vermiyor → K-76); varsayılan mock, testler ağa çıkmaz.
 - D-009 düzeltildi (onay testleri saat sabitlendi).
+- Gemini 503 ("Yapay zekâ servisine ulaşılamıyor") → yeniden deneme + yedek model (K-78).
 - MT-18 geçti: gerçek modda demo video (Gemini + Pixabay). Yol üstünde: metin modeli `gemini-3.5-flash-lite`, Pixabay için User-Agent, Türkçe karakter istemi (K-77).
 
 <!-- En yeni kayıt en üstte. Biçim: ### GG.AA.YYYY — Ad · Görevler: ... · Not: ... -->

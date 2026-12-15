@@ -83,6 +83,9 @@ class Settings(BaseSettings):
     pixabay_api_key: SecretStr | None = None
     gemini_text_model: str = "gemini-3.5-flash-lite"  # hızlı; flash-latest 60 sn+ (K-76)
     gemini_tts_model: str = "gemini-3.1-flash-tts-preview"
+    # Geçici hatada (429/5xx) iki denemeden sonra kullanılacak yedek modeller (K-78); boş = yok
+    gemini_text_fallback_model: str | None = "gemini-3.1-flash-lite"
+    gemini_tts_fallback_model: str | None = "gemini-3.8-flash-tts"
 
     # Mock hata enjeksiyonu (yalnızca manuel test; otomatik testler fikstürle açar)
     fault_llm: TextFault = TextFault.NONE
@@ -109,7 +112,13 @@ class Settings(BaseSettings):
             raise ValueError(f"base64 çözülünce tam {ENCRYPTION_KEY_BYTES} bayt olmalı")
         return value
 
-    @field_validator("gemini_api_key", "pixabay_api_key", mode="before")
+    @field_validator(
+        "gemini_api_key",
+        "pixabay_api_key",
+        "gemini_text_fallback_model",
+        "gemini_tts_fallback_model",
+        mode="before",
+    )
     @classmethod
     def _empty_key_is_none(cls, value: object) -> object:
         return None if value == "" else value

@@ -35,6 +35,7 @@ from app.adapters.ffmpeg.composer import FfmpegVideoComposer
 from app.adapters.mock.visual import find_font
 from app.adapters.real.gemini import (
     NARRATION_MAX,
+    RETRY_DELAY_S,
     SCENE_PAUSE_S,
     GeminiCaptionGenerator,
     GeminiClient,
@@ -139,8 +140,15 @@ def jpeg(size: tuple[int, int] = (800, 1200)) -> HttpResponse:
     return HttpResponse(200, buf.getvalue())
 
 
-def client(http: FakeHttp) -> GeminiClient:
-    return GeminiClient(http, GEMINI_KEY, text_model="text-m", tts_model="tts-m")
+def _no_sleep(_seconds: float) -> None:
+    return None
+
+
+def client(http: FakeHttp, **kwargs: Any) -> GeminiClient:
+    """Testlerde yeniden deneme beklemesi yapılmaz; yedek model yalnızca verilirse."""
+    return GeminiClient(
+        http, GEMINI_KEY, text_model="text-m", tts_model="tts-m", sleep=_no_sleep, **kwargs
+    )
 
 
 def scenes_json(
@@ -327,13 +335,76 @@ def test_gemini_request_format() -> None:
 
 
 @pytest.mark.req("NFR-05")
-@pytest.mark.parametrize("status", [400, 401, 403, 404, 429, 500, 503])
-def test_gemini_http_errors_are_unavailable_without_leaking_key(status: int) -> None:
-    http = FakeHttp(HttpResponse(status, b'{"error": "x"}'))
+@pytest.mark.parametrize(
+    ("status", "calls"),
+    [(400, 1), (401, 1), (403, 1), (404, 1), (429, 2), (500, 2), (502, 2), (503, 2), (504, 2)],
+)
+def test_gemini_http_errors_are_unavailable_without_leaking_key(status: int, calls: int) -> None:
+    """Kalıcı hata tek denemede, geçici hata (429/5xx) iki denemede vazgeçer (yedek yokken)."""
+    http = FakeHttp(*[HttpResponse(status, b'{"error": "x"}')] * calls)
     with pytest.raises(AdapterUnavailable) as err:
         client(http).generate_json("p", {})
+    assert len(http.calls) == calls
     assert str(status) in str(err.value)
     assert GEMINI_KEY not in str(err.value)
+
+
+@pytest.mark.req("NFR-05")
+def test_gemini_transient_error_is_retried_after_short_wait() -> None:
+    waits: list[float] = []
+    http = FakeHttp(HttpResponse(503, b"{}"), gemini_text({"q": "ok"}))
+    gem = GeminiClient(http, GEMINI_KEY, text_model="text-m", tts_model="tts-m", sleep=waits.append)
+    assert gem.generate_json("p", {}) == {"q": "ok"}
+    assert [c["url"].rsplit("/", 1)[1] for c in http.calls] == ["text-m:generateContent"] * 2
+    assert waits == [RETRY_DELAY_S]
+
+
+@pytest.mark.req("NFR-05")
+def test_gemini_falls_back_to_backup_model_after_two_transient_errors() -> None:
+    http = FakeHttp(HttpResponse(503, b"{}"), HttpResponse(429, b"{}"), gemini_text({"q": "ok"}))
+    gem = client(http, text_fallback_model="yedek-m")
+    assert gem.generate_json("p", {}) == {"q": "ok"}
+    models = [c["url"].rsplit("/", 1)[1].split(":")[0] for c in http.calls]
+    assert models == ["text-m", "text-m", "yedek-m"]
+    assert http.payload(0) == http.payload(2)  # aynı istek gövdesi
+
+
+@pytest.mark.req("NFR-05")
+def test_gemini_gives_up_after_backup_also_fails() -> None:
+    http = FakeHttp(*[HttpResponse(503, b"{}")] * 3)
+    with pytest.raises(AdapterUnavailable):
+        client(http, text_fallback_model="yedek-m").generate_json("p", {})
+    assert len(http.calls) == 3
+
+
+@pytest.mark.req("NFR-05")
+@pytest.mark.parametrize("fallback", [None, "", "text-m"])
+def test_gemini_no_distinct_backup_means_two_attempts(fallback: str | None) -> None:
+    http = FakeHttp(*[HttpResponse(500, b"{}")] * 2)
+    with pytest.raises(AdapterUnavailable):
+        client(http, text_fallback_model=fallback).generate_json("p", {})
+    assert len(http.calls) == 2
+
+
+@pytest.mark.req("FR-08", "NFR-05")
+def test_tts_uses_its_own_backup_model(tmp_path: Path) -> None:
+    http = FakeHttp(
+        HttpResponse(503, b"{}"), HttpResponse(503, b"{}"), gemini_audio(b"\x01\x00" * 2400)
+    )
+    gem = client(http, text_fallback_model="yedek-m", tts_fallback_model="tts-yedek")
+    GeminiSpeechSynthesizer(gem).synthesize(
+        text="x", voice=Voice.TR_FEMALE, output_path=tmp_path / "s.wav"
+    )
+    assert http.calls[2]["url"].endswith("/tts-yedek:generateContent")
+
+
+@pytest.mark.req("C-01")
+def test_backup_models_default_and_can_be_disabled() -> None:
+    settings = _load()
+    assert settings.gemini_text_fallback_model == "gemini-3.1-flash-lite"
+    assert settings.gemini_tts_fallback_model == "gemini-3.8-flash-tts"
+    off = _load(gemini_text_fallback_model="", gemini_tts_fallback_model="")
+    assert off.gemini_text_fallback_model is None and off.gemini_tts_fallback_model is None
 
 
 @pytest.mark.req("NFR-05")
