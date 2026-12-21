@@ -271,8 +271,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [~] **T17.5 [KULLANICI] Kullanılabilirlik testi.** Geliştirici ekip dışından en az 3 kişiyle; sonuçlar forma işlenir, Claude rapora ekler. *Ertelendi (21.12.2026, CR-03): arayüz v2.0'da baştan yenileneceği için test yeni arayüzle T26.3'te yapılır.*
 - [x] **T17.6 UAT paketi.** 👤 Malik Enes Alpaslan — `06_Validation/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
 - [ ] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma** (etiketten önce yürütülür; adım 4 T17.7'den sonra) 👤 Malik Enes Alpaslan
-- [ ] **T17.7 v1.0 sürümü.** Tüm Must gereksinimleri karşılandı kontrolü, `08_Final_Assessment/Release_Notes.md`, `git tag v1.0.0`, GitHub Release notları. **Kullanıcı onayı alındı (21.12.2026: "Önce v1.0 etiketle")** — etiket ve Release için ayrıca sorulmaz. T17.5 ertelendiği için Release notlarına "kullanılabilirlik testi v2.0'da" diye yazılır.
-- [ ] **T17.8 Final değerlendirme raporu.** `08_Final_Assessment/Final_Report.md`: gereksinim karşılama durumu (Must/Should), başarı ölçütleri SC-01…SC-09 sonuçları, test/UAT özeti, `07_Defect_Management/Defect_Log.md`'den açık hatalar, öğrenilenler. v1.1 sonrası güncellenir.
+- [x] **T17.7 Sürüm etiketi.** 👤 Malik Enes Alpaslan — `v1.0`/`v1.1` 11–12.12.2026'da zaten atılmıştı; v2.0 öncesi güncel hâl **`v1.2.0`** (K-85). `08_Final_Assessment/Release_Notes.md` (v1.0, v1.1, v1.2.0), Release'i etiketten otomatik oluşturan `.github/workflows/release.yml`. Must gereksinimlerin tamamı karşılandı (Traceability); NFR-07 T26.3'e ertelendi.
+- [x] **T17.8 Final değerlendirme raporu.** 👤 Malik Enes Alpaslan — Ders teslimindeki `VV_Summary_Report.md` + `Quality_Metrics_Report.md` ile karşılandı (K-85); v2.0 sonunda T26.4'te güncellenir.
 
 ### Faz 18 — v1.1: Kullanıcının kendi LLM anahtarı (değişiklik talebi)
 

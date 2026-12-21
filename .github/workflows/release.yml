@@ -1,0 +1,36 @@
+name: Release
+
+# `vX.Y.Z` etiketi gönderildiğinde GitHub Release'i 08_Final_Assessment/Release_Notes.md'deki
+# aynı adlı bölümden oluşturur (K-85). Kişisel belirteç gerekmez; GITHUB_TOKEN kullanılır.
+
+on:
+  push:
+    tags: ['v*.*.*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: GitHub Release oluştur
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Sürüm notunu ayıkla
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          awk -v h="## ${tag}" '
+            $0 == h { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' 08_Final_Assessment/Release_Notes.md > notes.md
+          if [ ! -s notes.md ]; then
+            echo "Release_Notes.md içinde '## ${tag}' bölümü yok" >&2
+            exit 1
+          fi
+
+      - name: Release oluştur
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" --title "AIVO ${GITHUB_REF_NAME}" --notes-file notes.md --verify-tag
