@@ -13,6 +13,7 @@ import shutil
 import urllib.error
 import wave
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
@@ -474,6 +475,98 @@ def test_script_prompt_carries_brand_topic_language_and_duration() -> None:
     ):
         assert expected in prompt
     assert f"tam {scene_count(30)} sahne" in prompt
+
+
+@pytest.mark.req("FR-06a", "FR-20")
+def test_script_prompt_asks_for_hook_shots_and_palette() -> None:
+    http = FakeHttp(gemini_text(scenes_json(4)))
+    GeminiScriptGenerator(client(http)).generate_script(
+        topic="İmza kahveler", language=Language.TR, target_duration_s=30, brand=BRAND
+    )
+    payload = http.payload()
+    prompt = payload["contents"][0]["parts"][0]["text"]
+    for expected in ("hook", "camera", "lighting", "palette", "ilk 2 saniye"):
+        assert expected in prompt
+    schema = payload["generationConfig"]["responseSchema"]
+    assert {"hook", "palette"} <= set(schema["properties"])
+    scene_props = schema["properties"]["scenes"]["items"]["properties"]
+    assert {"narration", "subject", "camera", "lighting"} <= set(scene_props)
+
+
+RICH = {
+    "title": "Palermo Kafe — Sabah Kahvesi",
+    "hook": "Bu kahveyi denemeden geçme!",
+    "palette": "sıcak kehribar, krem, koyu ahşap",
+    "scenes": [
+        {
+            "narration": "Sabahın ilk kahvesi burada hazırlanıyor.",
+            "subject": "barista latte dökerken",
+            "camera": "yakın çekim, üstten",
+            "lighting": "pencere ışığı, sabah",
+        },
+        {
+            "narration": "Taze çekilmiş çekirdekler, özenle demleniyor.",
+            "subject": "kahve çekirdekleri öğütücüde",
+            "camera": "makro",
+            "lighting": "sıcak tezgâh ışığı",
+        },
+        {
+            "narration": "Hafta sonu dostlarınla gel.",
+            "subject": "kafede gülümseyen arkadaşlar",
+            "camera": "geniş açı",
+            "lighting": "yumuşak gün ışığı",
+        },
+    ],
+}
+
+
+@pytest.mark.req("FR-06b", "FR-20")
+def test_script_builds_shot_descriptions_hook_and_cta() -> None:
+    script = GeminiScriptGenerator(client(FakeHttp(gemini_text(RICH)))).generate_script(
+        topic="Sabah kahvesi", language=Language.TR, target_duration_s=15, brand=BRAND
+    )
+    first, _, last = script.scenes
+    assert first.visual_description == (
+        "barista latte dökerken — yakın çekim, üstten; pencere ışığı, sabah; "
+        "renkler: sıcak kehribar, krem, koyu ahşap"
+    )
+    assert first.narration.startswith("Bu kahveyi denemeden geçme! Sabahın ilk kahvesi")
+    assert last.narration.endswith("Bugün uğrayın!")  # marka CTA'sı son cümle
+    normalized = normalize_script(
+        script.title, [(s.narration, s.visual_description) for s in script.scenes]
+    )
+    assert script_errors(normalized) == {}
+
+
+@pytest.mark.req("FR-06b")
+def test_hook_and_cta_are_not_duplicated_and_fit_limits() -> None:
+    data = {
+        **RICH,
+        "scenes": [
+            {**RICH["scenes"][0], "narration": "Bu kahveyi denemeden geçme! Sabah burada."},
+            RICH["scenes"][1],
+            {**RICH["scenes"][2], "narration": "kelime " * 60 + "Bugün uğrayın!"},
+        ],
+    }
+    script = GeminiScriptGenerator(client(FakeHttp(gemini_text(data)))).generate_script(
+        topic="Sabah kahvesi", language=Language.TR, target_duration_s=15, brand=BRAND
+    )
+    assert script.scenes[0].narration.count("denemeden geçme") == 1
+    assert script.scenes[2].narration.count("Bugün uğrayın!") == 1
+    # Model CTA'yı farklı büyük harf/noktalamayla yazmışsa yeniden eklenmez (gerçek çıktıda görüldü)
+    data["scenes"][2] = {**RICH["scenes"][2], "narration": "Bu tadı kaçırma, bugün uğrayın."}
+    script = GeminiScriptGenerator(client(FakeHttp(gemini_text(data)))).generate_script(
+        topic="Sabah kahvesi", language=Language.TR, target_duration_s=15, brand=BRAND
+    )
+    assert script.scenes[2].narration == "Bu tadı kaçırma, bugün uğrayın."
+    assert all(len(s.narration) <= NARRATION_MAX for s in script.scenes)
+    long_cta = "kelime " * 60
+    data["scenes"][2] = {**RICH["scenes"][2], "narration": "Hadi gel. " * 40}
+    brand = replace(BRAND, cta=long_cta.strip())
+    script = GeminiScriptGenerator(client(FakeHttp(gemini_text(data)))).generate_script(
+        topic="Sabah kahvesi", language=Language.TR, target_duration_s=15, brand=brand
+    )
+    assert len(script.scenes[2].narration) <= NARRATION_MAX
 
 
 @pytest.mark.req("FR-06b")

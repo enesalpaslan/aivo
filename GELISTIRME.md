@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | T22.7 daha iyi senaryo (/loop) |
-| Son biten görev | T22.6 video hattının bağlanması: Google görsel + açılış klibi, ilerleme yüzdesi, gerçekleşen maliyet, maliyet kartı (K-103) |
-| Sıradaki görev | T22.7 → 🔍 T22.8 → Faz 23 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Şu anki görev | 🔍 T22.8 video kalitesi öz denetimi (/loop) |
+| Son biten görev | T22.7 daha iyi senaryo: kanca, sahne başına kamera/ışık/palet, CTA güvencesi (K-104) |
+| Sıradaki görev | 🔍 T22.8 → Faz 23 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
@@ -349,7 +349,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [x] **T22.4 Hareket ve kurgu.** `FfmpegVideoComposer`: görsellere Ken Burns (yavaş yakınlaşma/kayma), sahne geçişleri (xfade), klibin videonun başına eklenmesi, altyazı stili yenileme (okunaklı kutu, kelime vurgusu yok). Render ölçümü (`tools/perf/run_render_benchmark.sh`) yeniden. 👤 tigergetir — Ken Burns (dönüşümlü yakınlaşma/uzaklaşma), 0,4 sn geçiş, sabit altyazı katmanı, sessiz açılış klibi (K-99); NFR-02 yeniden ölçüldü: 10/10, medyan 62 sn.
 - [x] **T22.5 Maliyet tahmini ve sınırı.** `services/cost.py`: plan (sahne sayısı, klip süresi, TTS karakteri) → tahmini $; `VIDEO_COST_LIMIT_USD` (varsayılan 1.00); aşımda önce klip kısaltılır/kaldırılır, yine aşıyorsa `COST_LIMIT_EXCEEDED`. Gerçekleşen maliyet `RenderJob`'a yazılır (göç). Sınır değer ve karar tablosu testleri. 👤 tigergetir — `services/cost.py` (6 → 4 → klipsiz, eşit izinli), `start_render` sırası durum → maliyet → kota, göç 0015, hata katalog testleri SRS v2.0'a geçti (K-100, kullanıcı gözden geçirmeli).
 - [x] **T22.6 Hattın bağlanması.** Fabrika: `ADAPTER_MODE=real` → Google adaptörleri; render servisi: senaryo → görseller (paralel, en fazla 3) → klip → ses → kurgu; ilerleme yüzdesi proje yanıtında (`render_progress`), frontend ilerleme çubuğu. Hata eşleme SRS 6.5'e. — *Kısmen yapıldı (22.12.2026, tigergetir): `GET /api/projects/{id}/cost-estimate` (K-101). Kalan: fabrika bağlantısı, render hattı, ilerleme yüzdesi, arayüz; görev sahipsiz.* 👤 Malik Enes Alpaslan
-- [ ] **T22.7 Daha iyi senaryo.** Gemini istemlerinin yenilenmesi: ilk 2 sn kanca cümlesi, sahne başına görsel tarifi (kamera açısı, ışık, marka renkleri), CTA; JSON şeması genişletmesi. Yasaklı kelime ve FR-06b kontrolleri aynen. 👤 Malik Enes Alpaslan
+- [x] **T22.7 Daha iyi senaryo.** Gemini istemlerinin yenilenmesi: ilk 2 sn kanca cümlesi, sahne başına görsel tarifi (kamera açısı, ışık, marka renkleri), CTA; JSON şeması genişletmesi. Yasaklı kelime ve FR-06b kontrolleri aynen. 👤 Malik Enes Alpaslan
 - [ ] **🔍 T22.8 Öz denetim — video kalitesi.** Deneme modunda 3 farklı sektör için video üretilir, kareler çıkarılıp incelenir (kurgu, geçiş, altyazı okunurluğu, CTA); gerçek mod istemleri ve görsel tarifleri sahte HTTP kayıtları üzerinden okunup iyileştirilir.
 - [~] **🧪 MT-20 — Video hattı deneme modunda** (anahtarsız: ilerleme çubuğu, maliyet tahmini gösterimi, sınır aşımı mesajı, hareketli/geçişli video oynatma) — *Ertelendi (22.12.2026, K-102): kullanıcı isteğiyle kapsamlı testler azaltıldı; T22.8 öz denetiminde tarayıcıda kısa kontrol yeterli.*
 

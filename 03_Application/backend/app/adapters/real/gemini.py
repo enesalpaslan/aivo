@@ -70,20 +70,29 @@ _PLATFORM_NAME = {
 }
 
 _STRING = {"type": "STRING"}
+# T22.7: kanca, tek renk paleti ve sahne başına çekim tarifi (konu, kamera, ışık). Görsel tanımı
+# (SRS 200 karakter) bu alanlardan kurulur; eski biçimdeki `visual_description` de kabul edilir.
 SCRIPT_SCHEMA = {
     "type": "OBJECT",
     "properties": {
         "title": _STRING,
+        "hook": _STRING,
+        "palette": _STRING,
         "scenes": {
             "type": "ARRAY",
             "items": {
                 "type": "OBJECT",
-                "properties": {"narration": _STRING, "visual_description": _STRING},
-                "required": ["narration", "visual_description"],
+                "properties": {
+                    "narration": _STRING,
+                    "subject": _STRING,
+                    "camera": _STRING,
+                    "lighting": _STRING,
+                },
+                "required": ["narration", "subject", "camera", "lighting"],
             },
         },
     },
-    "required": ["title", "scenes"],
+    "required": ["title", "hook", "palette", "scenes"],
 }
 CAPTION_SCHEMA = {
     "type": "OBJECT",
@@ -113,6 +122,51 @@ def clip(text: str, limit: int) -> str:
     cut = text[:limit]
     space = cut.rfind(" ")
     return (cut[:space] if space > limit // 2 else cut).rstrip(" ,;:-—")
+
+
+def _shot_description(scene: dict[str, Any], palette: str) -> str:
+    """Konu önce gelir; kırpılırsa kamera/ışık/renk düşer, konu kalır."""
+    subject = " ".join(str(scene.get("subject") or "").split())
+    if not subject:
+        return clip(scene.get("visual_description", ""), VISUAL_MAX)
+    details = "; ".join(
+        part
+        for part in (
+            " ".join(str(scene.get("camera") or "").split()),
+            " ".join(str(scene.get("lighting") or "").split()),
+            f"renkler: {palette}" if palette else "",
+        )
+        if part
+    )
+    return clip(f"{subject} — {details}" if details else subject, VISUAL_MAX)
+
+
+def _phrase_pattern(phrase: str) -> re.Pattern[str]:
+    """Büyük/küçük harf ve noktalama farkını yok sayan arama kalıbı (tr_casefold'lu metin için)."""
+    words = re.findall(r"\w+", tr_casefold(phrase))
+    return re.compile(r"[\W_]*".join(map(re.escape, words)) + r"[^\w\s]*")
+
+
+def _with_hook(narration: str, hook: str) -> str:
+    """İlk sahne kanca cümlesiyle başlar (yoksa eklenir; T22.7)."""
+    if not hook or _phrase_pattern(hook).match(tr_casefold(narration)):
+        return clip(narration, NARRATION_MAX)
+    return clip(f"{hook} {narration}", NARRATION_MAX)
+
+
+def _with_cta(narration: str, cta: str | None) -> str:
+    """Son sahne marka CTA'sıyla biter (yoksa eklenir; CTA sığsın diye anlatım kısaltılır)."""
+    if not cta:
+        return clip(narration, NARRATION_MAX)
+    found = _phrase_pattern(cta).search(tr_casefold(narration))
+    if found:
+        if len(narration) <= NARRATION_MAX:
+            return narration
+        # kırpılınca kaybolmasın: çıkarıp sona yeniden eklenir (tr_casefold uzunluğu korur)
+        narration = (narration[: found.start()] + narration[found.end() :]).strip()
+    cta = clip(cta, NARRATION_MAX // 2)
+    room = NARRATION_MAX - len(cta) - 1
+    return f"{clip(narration, room)} {cta}".strip()
 
 
 def scene_count(target_duration_s: int) -> int:
@@ -277,11 +331,20 @@ class GeminiScriptGenerator:
             f"anlatımların toplamı yaklaşık {words} kelime.\n"
             "Kurallar:\n"
             f"- title: en fazla {TITLE_MAX} karakter, dikkat çekici.\n"
+            "- hook: videonun ilk 2 saniyesinde söylenecek, en fazla 7 kelimelik kanca cümlesi "
+            "(soru, şaşırtıcı bilgi veya cesur bir vaat; 'Merhaba' ile başlama). İlk sahnenin "
+            "narration'ı bu cümleyle başlasın.\n"
             f"- narration: seslendirilecek doğal, akıcı cümleler; her sahne en fazla "
-            f"{NARRATION_MAX} karakter. İlk sahne merak uyandırsın, son sahne CTA ile bitsin.\n"
-            f"- visual_description: sahnede görünecek görüntünün kısa tanımı (en fazla "
-            f"{VISUAL_MAX} karakter); somut nesne ve ortam anlat (ör. 'latte sanatı olan "
-            "kahve fincanı, ahşap masa').\n"
+            f"{NARRATION_MAX} karakter. Her sahne tek bir fikir anlatsın; son sahne CTA ile "
+            "bitsin (CTA verildiyse kelimesi kelimesine, bir kez).\n"
+            "- palette: tüm sahnelerde ortak kullanılacak 2–3 renk (markanın sektörüne ve "
+            "tonuna uygun, ör. 'sıcak kehribar, krem, koyu ahşap').\n"
+            "- subject: sahnede görünecek somut konu ve ortam, en fazla 90 karakter (ör. "
+            "'barista latte sanatı yaparken, ahşap tezgâh'). Kişi varsa yüzü net olmasın; "
+            "görselde yazı, logo veya tabela olmasın.\n"
+            "- camera: kamera açısı ve çekim ölçeği, en fazla 30 karakter (ör. 'yakın çekim, "
+            "üstten', 'geniş açı', 'makro'); art arda sahnelerde aynı açıyı tekrarlama.\n"
+            "- lighting: ışık ve atmosfer, en fazla 30 karakter (ör. 'sabah pencere ışığı').\n"
             "- Emoji, hashtag ve sahne numarası yazma.\n"
             "- Türkçe metinlerde Türkçe karakterleri (ç, ğ, ı, İ, ö, ş, ü) eksiksiz kullan."
         )
@@ -289,13 +352,16 @@ class GeminiScriptGenerator:
         raw_scenes = data.get("scenes")
         if not isinstance(raw_scenes, list):
             raise AdapterInvalidOutput("senaryoda sahne listesi yok")
+        palette = " ".join(str(data.get("palette") or "").split())
+        hook = " ".join(str(data.get("hook") or "").split())
+        items = [s for s in raw_scenes[:MAX_SCENES] if isinstance(s, dict)]
+        narrations = [" ".join(str(s.get("narration", "")).split()) for s in items]
+        if narrations:
+            narrations[0] = _with_hook(narrations[0], hook)
+            narrations[-1] = _with_cta(narrations[-1], brand.cta)
         parsed = [
-            ScriptScene(
-                clip(s.get("narration", ""), NARRATION_MAX),
-                clip(s.get("visual_description", ""), VISUAL_MAX),
-            )
-            for s in raw_scenes[:MAX_SCENES]
-            if isinstance(s, dict)
+            ScriptScene(clip(text, NARRATION_MAX), _shot_description(s, palette))
+            for text, s in zip(narrations, items, strict=True)
         ]
         title = clip(str(data.get("title") or topic), TITLE_MAX)
         return Script(title=title, scenes=tuple(parsed))
