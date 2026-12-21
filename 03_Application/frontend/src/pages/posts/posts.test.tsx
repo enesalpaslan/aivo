@@ -205,7 +205,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
       'GET /api/posts': page([POST, { ...POST, id: 12, status: 'CANCELLED' }]),
       'GET /api/posts?status=CANCELLED': page([{ ...POST, id: 12, status: 'CANCELLED' }]),
     })
-    renderAt('/paylasimlar')
+    renderAt('/paylasimlar?gorunum=liste')
     const row = await screen.findByTestId('post-11')
     expect(row).toHaveTextContent('11.01.2027 12:00')
     expect(row).toHaveTextContent('Instagram Reels @modakahve')
@@ -218,8 +218,8 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
 
   it('yayın yoksa boş durum', async () => {
     mockApi({ ...BASE, 'GET /api/posts': page([]) })
-    renderAt('/paylasimlar')
-    expect(await screen.findByText(/Bu ölçütlere uyan yayın yok/)).toBeInTheDocument()
+    renderAt('/paylasimlar?gorunum=liste')
+    expect(await screen.findByText('Henüz paylaşımın yok')).toBeInTheDocument()
   })
 
   it('iptal onay penceresiyle yapılır (AC-09.1)', async () => {
@@ -232,13 +232,15 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
         return { status: 200, body: { ...POST, status: 'CANCELLED' } }
       },
     })
-    renderAt('/paylasimlar')
+    renderAt('/paylasimlar?gorunum=liste')
     await userEvent.click(await screen.findByRole('button', { name: 'İptal et' }))
     const dialog = screen.getByRole('dialog')
-    expect(dialog).toHaveTextContent('Yayın iptal edilsin mi?')
-    await userEvent.click(within(dialog).getByRole('button', { name: 'Yayını iptal et' }))
-    expect(await screen.findByRole('status')).toHaveTextContent('Yayın iptal edildi.')
-    expect(await screen.findByText('İptal edildi', { selector: '.badge' })).toBeInTheDocument()
+    expect(dialog).toHaveTextContent('Paylaşım iptal edilsin mi?')
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Paylaşımı iptal et' }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Paylaşım iptal edildi.')
+    expect(
+      await within(screen.getByTestId('post-11')).findByText('İptal edildi'),
+    ).toBeInTheDocument()
     expect(calls.filter((c) => c.key === 'POST /api/posts/11/cancel')).toHaveLength(1)
   })
 
@@ -248,10 +250,10 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
       'GET /api/posts': page([POST]),
       'POST /api/posts/11/cancel': apiError(409, 'CANCEL_WINDOW_CLOSED'),
     })
-    renderAt('/paylasimlar')
+    renderAt('/paylasimlar?gorunum=liste')
     await userEvent.click(await screen.findByRole('button', { name: 'İptal et' }))
     await userEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Yayını iptal et' }),
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Paylaşımı iptal et' }),
     )
     expect(await screen.findByRole('alert')).toHaveTextContent('artık iptal edilemez')
   })
@@ -265,16 +267,16 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
         body: { ...POST, scheduled_at: '2027-01-11T15:00:00Z' },
       },
     })
-    renderAt('/paylasimlar')
-    await userEvent.click(await screen.findByRole('button', { name: 'Yeniden zamanla' }))
-    const form = screen.getByRole('form', { name: 'Yeniden zamanla' })
-    const input = within(form).getByLabelText('Yeni zaman')
+    renderAt('/paylasimlar?gorunum=liste')
+    await userEvent.click(await screen.findByRole('button', { name: 'Zamanı değiştir' }))
+    const form = screen.getByRole('form', { name: 'Zamanı değiştir' })
+    const input = within(form).getByLabelText('Yeni paylaşım zamanı')
     expect(input).toHaveValue('2027-01-11T12:00')
     await userEvent.clear(input)
     await userEvent.type(input, '2027-01-11T18:00')
     await userEvent.click(within(form).getByRole('button', { name: 'Kaydet' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Yayın yeni zamana taşındı: 11.01.2027 18:00',
+      'Paylaşım yeni zamana taşındı: 11.01.2027 18:00',
     )
     expect(calls.find((c) => c.key === 'PATCH /api/posts/11')?.body).toEqual({
       scheduled_at: '2027-01-11T15:00:00.000Z',
@@ -287,13 +289,13 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
       'GET /api/posts': page([POST]),
       'PATCH /api/posts/11': apiError(409, 'SCHEDULE_CONFLICT'),
     })
-    renderAt('/paylasimlar')
-    await userEvent.click(await screen.findByRole('button', { name: 'Yeniden zamanla' }))
-    const form = screen.getByRole('form', { name: 'Yeniden zamanla' })
+    renderAt('/paylasimlar?gorunum=liste')
+    await userEvent.click(await screen.findByRole('button', { name: 'Zamanı değiştir' }))
+    const form = screen.getByRole('form', { name: 'Zamanı değiştir' })
     await userEvent.click(within(form).getByRole('button', { name: 'Kaydet' }))
     expect(await within(form).findByRole('alert')).toHaveTextContent('60 dakika')
     await userEvent.click(within(form).getByRole('button', { name: 'Vazgeç' }))
-    expect(screen.queryByRole('form', { name: 'Yeniden zamanla' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('form', { name: 'Zamanı değiştir' })).not.toBeInTheDocument()
   })
 })
 
@@ -327,16 +329,16 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
       'GET /api/posts': page([PUBLISHED]),
       'GET /api/posts/11': { status: 200, body: PUBLISHED },
     })
-    renderAt('/paylasimlar')
+    renderAt('/paylasimlar?gorunum=liste')
     await userEvent.click(await screen.findByRole('link', { name: '11.01.2027 12:00' }))
     expect(await screen.findByTestId('status')).toHaveTextContent('Paylaşıldı')
     expect(screen.getByText('3 / 4')).toBeInTheDocument()
     expect(screen.getByTestId('attempt-1')).toHaveTextContent(
-      '12:00Geçici hataPlatform sunucu hatası (5xx)',
+      'Geçici sorunPlatformda geçici bir sorun vardı.',
     )
     expect(screen.getByTestId('attempt-2')).toHaveTextContent('YENI_KOD')
-    expect(screen.getByTestId('attempt-3')).toHaveTextContent('Başarılı—')
-    const link = screen.getByRole('link', { name: PUBLISHED.platform_url })
+    expect(screen.getByTestId('attempt-3')).toHaveTextContent('Paylaşıldı')
+    const link = screen.getByRole('link', { name: 'Gönderiyi platformda aç' })
     expect(link).toHaveAttribute('href', PUBLISHED.platform_url)
     expect(link).toHaveAttribute('rel', 'noreferrer')
   })
@@ -366,12 +368,150 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
   it('deneme yoksa boş durum; başkasının yayını 404 mesajı', async () => {
     mockApi({ ...BASE, 'GET /api/posts/11': { status: 200, body: { ...POST, attempts: [] } } })
     renderAt('/paylasimlar/11')
-    expect(await screen.findByText('Henüz yükleme denemesi yapılmadı.')).toBeInTheDocument()
+    expect(await screen.findByText(/Henüz paylaşma denemesi yapılmadı/)).toBeInTheDocument()
   })
 
   it('bulunamayan yayın', async () => {
     mockApi({ ...BASE, 'GET /api/posts/99': apiError(404, 'NOT_FOUND') })
     renderAt('/paylasimlar/99')
     expect(await screen.findByRole('alert')).toHaveTextContent('bulunamadı')
+  })
+})
+
+describe('paylaşım takvimi (FR-13a)', () => {
+  const WEEK = 'GET /api/posts?scheduled_from=2027-01-11&scheduled_to=2027-01-17'
+
+  it('hafta parametresiyle açılır; paylaşımlar İstanbul gününe yerleşir; sayfalar birleştirilir', async () => {
+    const late = { ...POST, id: 12, scheduled_at: '2027-01-11T21:30:00Z', status: 'PUBLISHED' }
+    const calls = mockApi({
+      ...BASE,
+      [WEEK]: {
+        status: 200,
+        body: {
+          items: [{ ...POST, id: 13, scheduled_at: '2027-01-11T15:00:00Z' }],
+          page: 1,
+          page_size: 1,
+          total: 3,
+        },
+      },
+      [`${WEEK}&page=2`]: { status: 200, body: { items: [late], page: 2, page_size: 1, total: 3 } },
+      [`${WEEK}&page=3`]: { status: 200, body: { items: [POST], page: 3, page_size: 1, total: 3 } },
+    })
+    renderAt('/paylasimlar?hafta=2027-01-13')
+    expect(await screen.findByRole('heading', { name: '11 – 17 Ocak 2027' })).toBeInTheDocument()
+    const monday = await screen.findByTestId('day-2027-01-11')
+    const times = within(monday)
+      .getAllByRole('link')
+      .map((a) => a.textContent)
+    expect(times).toEqual([expect.stringContaining('12:00'), expect.stringContaining('18:00')])
+    expect(within(monday).getAllByRole('link')[0]).toHaveAttribute('href', '/paylasimlar/11')
+    // UTC 21:30 → İstanbul salı 00:30
+    expect(screen.getByTestId('day-2027-01-12')).toHaveTextContent('00:30')
+    expect(screen.getByTestId('day-2027-01-12')).toHaveTextContent('Paylaşıldı')
+    expect(screen.getByTestId('day-2027-01-17')).toHaveTextContent('Paylaşım yok')
+    expect(calls.filter((c) => c.key.startsWith(WEEK))).toHaveLength(3)
+  })
+
+  it('hafta düğmeleri adresi değiştirir; boş hafta mesajı', async () => {
+    mockApi({
+      ...BASE,
+      [WEEK]: page([]),
+      'GET /api/posts?scheduled_from=2027-01-18&scheduled_to=2027-01-24': page([]),
+      'GET /api/posts?scheduled_from=2027-01-04&scheduled_to=2027-01-10': page([]),
+    })
+    const router = renderAt('/paylasimlar?hafta=2027-01-11')
+    expect(await screen.findByText('Bu hafta zamanlanmış paylaşım yok.')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Sonraki hafta →' }))
+    expect(router.state.location.search).toBe('?hafta=2027-01-18')
+    expect(await screen.findByRole('heading', { name: '18 – 24 Ocak 2027' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: '← Önceki hafta' }))
+    await userEvent.click(screen.getByRole('button', { name: '← Önceki hafta' }))
+    expect(await screen.findByRole('heading', { name: '4 – 10 Ocak 2027' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Bu hafta' })).toBeInTheDocument()
+  })
+
+  it('görünüm takvim ↔ liste arasında değişir; kontrol bekleyen varsa uyarı', async () => {
+    mockApi({
+      ...BASE,
+      [WEEK]: page([]),
+      'GET /api/posts': page([POST]),
+      'GET /api/posts?status=PENDING_APPROVAL': page([
+        { ...POST, id: 20 },
+        { ...POST, id: 21 },
+      ]),
+    })
+    const router = renderAt('/paylasimlar?hafta=2027-01-11')
+    const notice = await screen.findByText('2 video kontrolünü bekliyor.')
+    expect(notice.closest('[role="status"]')).toBeTruthy()
+    expect(screen.getByRole('link', { name: 'Kontrol et' })).toHaveAttribute(
+      'href',
+      '/paylasimlar/kontrol',
+    )
+    expect(screen.getByRole('link', { name: /Takvim/ })).toHaveAttribute('aria-current', 'page')
+    await userEvent.click(screen.getByRole('link', { name: /Liste/ }))
+    expect(router.state.location.search).toBe('?hafta=2027-01-11&gorunum=liste')
+    expect(await screen.findByTestId('post-11')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Liste/ })).toHaveAttribute('aria-current', 'page')
+  })
+
+  it('filtreye uyan paylaşım yoksa filtre temizlenebilir', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/posts': page([POST]),
+      'GET /api/posts?status=FAILED': page([]),
+    })
+    renderAt('/paylasimlar?gorunum=liste')
+    await screen.findByTestId('post-11')
+    await userEvent.selectOptions(screen.getByLabelText('Durum'), 'FAILED')
+    expect(await screen.findByText('Bu seçimlere uyan paylaşım yok')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Filtreleri temizle' }))
+    expect(await screen.findByTestId('post-11')).toBeInTheDocument()
+  })
+
+  it('ayrıntıda durum sade dille anlatılır; kontrol bekleyen paylaşım kontrol ekranına yönlenir', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/posts/11': {
+        status: 200,
+        body: { ...POST, status: 'PENDING_APPROVAL', attempts: [] },
+      },
+    })
+    renderAt('/paylasimlar/11')
+    expect(await screen.findByText(/senin kontrolünü bekliyor/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Videoyu kontrol et' })).toHaveAttribute(
+      'href',
+      '/paylasimlar/kontrol/11',
+    )
+  })
+
+  it('ayrıntıda zamanlanmış paylaşımın zamanı değiştirilir ve iptal edilir', async () => {
+    let status = 'SCHEDULED'
+    const calls = mockApi({
+      ...BASE,
+      'GET /api/posts/11': () => ({ status: 200, body: { ...POST, status, attempts: [] } }),
+      'PATCH /api/posts/11': {
+        status: 200,
+        body: { ...POST, scheduled_at: '2027-01-11T15:00:00Z' },
+      },
+      'POST /api/posts/11/cancel': () => {
+        status = 'CANCELLED'
+        return { status: 200, body: { ...POST, status } }
+      },
+    })
+    renderAt('/paylasimlar/11')
+    await userEvent.click(await screen.findByRole('button', { name: 'Zamanı değiştir' }))
+    const form = screen.getByRole('form', { name: 'Zamanı değiştir' })
+    const input = within(form).getByLabelText('Yeni paylaşım zamanı')
+    await userEvent.clear(input)
+    await userEvent.type(input, '2027-01-11T18:00')
+    await userEvent.click(within(form).getByRole('button', { name: 'Kaydet' }))
+    expect(await screen.findByText(/Paylaşım yeni zamana taşındı/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'İptal et' }))
+    await userEvent.click(
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Paylaşımı iptal et' }),
+    )
+    expect(await screen.findByText(/video paylaşılmayacak/)).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Zamanı değiştir' })).toBeNull()
+    expect(calls.filter((c) => c.key === 'POST /api/posts/11/cancel')).toHaveLength(1)
   })
 })

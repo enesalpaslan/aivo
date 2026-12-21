@@ -9,8 +9,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T21.6 paylaşımlar, takvim ve kontrol ekranları (/loop) |
-| Son biten görev | T21.5 yeni video sihirbazı ve video ayrıntısı (K-91) |
+| Şu anki görev | T21.7 otomatik planlar ekranı (/loop) |
+| Son biten görev | T21.6 paylaşımlar, takvim ve kontrol ekranları (K-92) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
@@ -326,7 +326,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [x] **T21.3 Giriş, kayıt ve ilk kurulum rehberi.** 👤 Malik Enes Alpaslan — `AuthShell` (tanıtım paneli + form), yeni ana sayfa (karşılama, `SetupGuide` 3 adım + ilerleme, Video hakkın / Kontrol bekleyenler / Yaklaşan paylaşımlar / Son videolar / Otomatik planlar kartları), durum etiketleri sözlüğe göre, `lib/statusTone.ts`; K-89. 375/1440 px tarayıcıda yeni hesapla denendi.
 - [x] **T21.4 Marka ekranı.** 👤 Malik Enes Alpaslan — dört kartlı form, örnek cümleli ton seçimi, canlı özet, ilk kayıtta sıradaki adım önerisi, sözlüğe uygun sektör adları ve "sen" dilinde hata mesajları; K-90. 375/1024 px tarayıcıda denendi (1024 px'te sıkışma bulundu ve düzeltildi).
 - [x] **T21.5 "Yeni video" sihirbazı ve video ayrıntısı.** Adımlar: Konu → Video metni (AI ile/kendim yazarım) → Oluştur (ilerleme çubuğu, tahmini süre) → İzle → Paylaşım yazısı → Paylaş/zamanla. Proje ayrıntısındaki paneller bu adımlara göre yeniden düzenlenir; her durum için "şimdi ne yapmalıyım?" yönlendirmesi. 👤 Malik Enes Alpaslan
-- [ ] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille. 👤 Malik Enes Alpaslan
+- [x] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille. 👤 Malik Enes Alpaslan
 - [ ] **T21.7 Otomatik video planları (seriler) ve sıradaki konular.** Seri formu sade dille ("Her Pazartesi ve Perşembe 18:00'de, şu konulardan video üret"), konu kuyruğu sürükle-bırak yerine yukarı/aşağı düğmeleri, çalıştırma geçmişi zaman çizelgesi.
 - [ ] **T21.8 Bildirimler, hesaplar, yönetici ve hata metinleri.** Hata sözlüğündeki mesajların sadeleştirilmesi (kod aynı kalır), boş ekranlar, deneme modu şeridi ("Deneme modundasın: videolar örnek görsellerle üretilir").
 - [ ] **🔍 T21.9 Öz denetim — arayüz.** Tüm ekranlar 375 px ve 1440 px'te ekran görüntüsüyle CLAUDE.md §4.1 listesine göre gözden geçirilir; kusurlar düzeltilir; kanıt `06_Validation/evidence/v2_ui/`.

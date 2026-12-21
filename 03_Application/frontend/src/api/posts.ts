@@ -59,20 +59,20 @@ export interface PostDetail extends Post {
 }
 
 export const ATTEMPT_RESULT_LABELS: Record<AttemptResult, string> = {
-  SUCCEEDED: 'Başarılı',
-  TRANSIENT_ERROR: 'Geçici hata',
-  PERMANENT_ERROR: 'Kalıcı hata',
+  SUCCEEDED: 'Paylaşıldı',
+  TRANSIENT_ERROR: 'Geçici sorun',
+  PERMANENT_ERROR: 'Kalıcı sorun',
 }
 
 /** Deneme hata kodları (K-43) → kullanıcı metni; bilinmeyen kod olduğu gibi gösterilir. */
 export const ATTEMPT_ERROR_LABELS: Record<string, string> = {
-  PLATFORM_5XX: 'Platform sunucu hatası (5xx)',
-  PLATFORM_429: 'Çok fazla istek (429)',
-  PLATFORM_TIMEOUT: 'Zaman aşımı (60 sn içinde yanıt yok)',
-  PLATFORM_4XX: 'Platform isteği reddetti (4xx)',
-  ACCOUNT_NOT_AVAILABLE: 'Sosyal hesap kullanılamıyor',
-  VIDEO_MISSING: 'Video dosyası bulunamadı',
-  INTERRUPTED: 'Uygulama yeniden başlatıldığı için yarıda kaldı',
+  PLATFORM_5XX: 'Platformda geçici bir sorun vardı.',
+  PLATFORM_429: 'Platform çok yoğundu, biraz beklemek gerekti.',
+  PLATFORM_TIMEOUT: 'Platform 60 saniye içinde yanıt vermedi.',
+  PLATFORM_4XX: 'Platform videoyu kabul etmedi.',
+  ACCOUNT_NOT_AVAILABLE: 'Bağlı hesaba ulaşılamadı; hesabı yeniden bağlaman gerekebilir.',
+  VIDEO_MISSING: 'Video dosyası bulunamadı.',
+  INTERRUPTED: 'Uygulama yeniden başlatıldığı için yarıda kaldı.',
 }
 
 export interface PostPage {
@@ -133,6 +133,28 @@ export function usePost(id: number) {
 }
 
 export const POST_POLL_MS = 5000
+
+/** En fazla bu kadar sayfa (20'şer) okunur; bir haftada 200'den fazla paylaşım beklenmez. */
+const MAX_WEEK_PAGES = 10
+
+/** Takvim: iki gün arasındaki (İstanbul, dâhil) tüm paylaşımlar, zamana göre artan. */
+export function useWeekPosts(from: string, to: string) {
+  return useQuery({
+    queryKey: [...POSTS_KEY, 'week', from, to],
+    queryFn: async () => {
+      const items: Post[] = []
+      for (let page = 1; page <= MAX_WEEK_PAGES; page++) {
+        const result = await apiFetch<PostPage>(
+          postsQuery({ scheduled_from: from, scheduled_to: to, page }),
+        )
+        items.push(...result.items)
+        if (page * result.page_size >= result.total) break
+      }
+      return items.sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
+    },
+    placeholderData: keepPreviousData,
+  })
+}
 
 function useInvalidatePosts() {
   const client = useQueryClient()

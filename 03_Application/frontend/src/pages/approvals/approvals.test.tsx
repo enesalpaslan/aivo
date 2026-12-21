@@ -87,7 +87,7 @@ describe('Onay bekleyenler listesi (FR-19a)', () => {
     renderAt('/paylasimlar/kontrol')
     const row = await screen.findByTestId('approval-11')
     expect(within(row).getByText('2 sa 15 dk')).toBeTruthy()
-    expect(within(row).getByRole('link', { name: 'İncele' }).getAttribute('href')).toBe(
+    expect(within(row).getByRole('link', { name: 'İzle ve karar ver' }).getAttribute('href')).toBe(
       '/paylasimlar/kontrol/11',
     )
     expect(calls.some((c) => c.key === 'GET /api/posts?status=PENDING_APPROVAL')).toBe(true)
@@ -102,7 +102,7 @@ describe('Onay bekleyenler listesi (FR-19a)', () => {
       },
     })
     renderAt('/paylasimlar/kontrol')
-    expect(await screen.findByText('Onay bekleyen video yok.')).toBeTruthy()
+    expect(await screen.findByText('Kontrolünü bekleyen video yok')).toBeTruthy()
   })
 })
 
@@ -128,14 +128,14 @@ describe('Video onayı (FR-19a, b)', () => {
       'POST /api/posts/11/reject': { status: 200, body: { ...POST, status: 'REJECTED' } },
     })
     renderAt('/paylasimlar/kontrol/11')
-    await userEvent.click(await screen.findByRole('button', { name: 'Reddet' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Paylaşma' }))
     const dialog = screen.getByRole('dialog')
-    expect(within(dialog).getByText(/kuyruğundan kaldırılır/)).toBeTruthy()
+    expect(within(dialog).getByText(/sırasından kaldırılır/)).toBeTruthy()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Vazgeç' }))
     expect(screen.queryByRole('dialog')).toBeNull()
-    await userEvent.click(screen.getByRole('button', { name: 'Reddet' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Paylaşma' }))
     await userEvent.click(
-      within(screen.getByRole('dialog')).getByRole('button', { name: 'Reddet' }),
+      within(screen.getByRole('dialog')).getByRole('button', { name: 'Paylaşma' }),
     )
     expect(calls.some((c) => c.key === 'POST /api/posts/11/reject')).toBe(true)
   })
@@ -159,7 +159,7 @@ describe('Video onayı (FR-19a, b)', () => {
       },
     })
     renderAt('/paylasimlar/kontrol/11')
-    expect(await screen.findByText(/artık onay beklemiyor/)).toBeTruthy()
+    expect(await screen.findByText(/Kontrol süresi geçti; video paylaşılmadı/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Onayla' })).toBeNull()
     expect(screen.queryByTestId('remaining')).toBeNull()
   })

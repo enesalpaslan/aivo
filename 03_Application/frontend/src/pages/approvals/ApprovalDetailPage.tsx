@@ -11,14 +11,29 @@ import { PLATFORMS, label, useProject, useVideoUrl } from '../../api/projects'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { ErrorState, LoadingState } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
+import { POST_TONE } from '../../lib/statusTone'
+import { Button, Card, PageHeader, StatusPill } from '../../ui'
 
-/** FR-19a: video, senaryo, yayın metni, planlanan zaman, kalan süre; Onayla / Reddet. */
+/** FR-19a: videoyu izle, metni ve paylaşım yazısını gör; Onayla / Paylaşma. */
 export function ApprovalDetailPage() {
   const id = Number(useParams().id)
   const post = usePost(id)
   if (post.isPending) return <LoadingState />
   if (post.isError) return <ErrorState error={post.error} />
   return <Review post={post.data} />
+}
+
+function outcome(post: PostDetail): string {
+  switch (post.status) {
+    case 'SCHEDULED':
+      return `Onayladın. Video ${formatDateTime(post.scheduled_at)} zamanında paylaşılacak.`
+    case 'REJECTED':
+      return '“Paylaşma” dedin; bu video paylaşılmayacak.'
+    case 'EXPIRED':
+      return 'Kontrol süresi geçti; video paylaşılmadı.'
+    default:
+      return 'Bu video artık kontrolünü beklemiyor.'
+  }
 }
 
 function Review({ post }: { post: PostDetail }) {
@@ -29,84 +44,87 @@ function Review({ post }: { post: PostDetail }) {
     decide.mutate({ id: post.id, decision }, { onSettled: () => setConfirmReject(false) })
 
   return (
-    <section>
-      <p>
-        <Link to="/paylasimlar/kontrol">← Onay bekleyenler</Link>
-      </p>
-      <div className="page-head">
-        <h1>Video onayı</h1>
-        <span className={`badge badge-post-${post.status.toLowerCase()}`} data-testid="status">
-          {POST_STATUS_LABELS[post.status]}
-        </span>
-      </div>
-      <dl className="facts">
-        <dt>Hesap</dt>
-        <dd>
-          {label(PLATFORMS, post.platform)} {post.account_handle}
-        </dd>
-        <dt>Planlanan zaman</dt>
-        <dd>{formatDateTime(post.scheduled_at)}</dd>
-        {pending && post.approval_deadline && (
-          <>
-            <dt>Onay için kalan süre</dt>
-            <dd data-testid="remaining">
-              {remainingLabel(post.approval_seconds_left ?? 0)} (son:{' '}
-              {formatDateTime(post.approval_deadline)})
-            </dd>
-          </>
-        )}
-        <dt>Yayın metni</dt>
-        <dd className="caption-text">{post.caption_text || '—'}</dd>
-      </dl>
-      {pending ? (
-        <div className="actions">
-          <button type="button" disabled={decide.isPending} onClick={() => run('approve')}>
-            Onayla
-          </button>
-          <button
-            type="button"
-            className="danger"
-            disabled={decide.isPending}
-            onClick={() => setConfirmReject(true)}
-          >
-            Reddet
-          </button>
+    <section className="approval-review">
+      <PageHeader
+        title="Videoyu kontrol et"
+        back={{ to: '/paylasimlar/kontrol', label: 'Kontrol bekleyenler' }}
+        status={
+          <span data-testid="status">
+            <StatusPill tone={POST_TONE[post.status]}>{POST_STATUS_LABELS[post.status]}</StatusPill>
+          </span>
+        }
+      />
+      <div className="review-layout">
+        <ProjectVideo projectId={post.project_id} />
+        <div className="review-side">
+          <Card>
+            <dl className="facts">
+              <dt>Hesap</dt>
+              <dd>
+                {label(PLATFORMS, post.platform)} {post.account_handle}
+              </dd>
+              <dt>Paylaşım zamanı</dt>
+              <dd>{formatDateTime(post.scheduled_at)}</dd>
+              {pending && post.approval_deadline && (
+                <>
+                  <dt>Karar için kalan</dt>
+                  <dd data-testid="remaining">
+                    {remainingLabel(post.approval_seconds_left ?? 0)} (en geç{' '}
+                    {formatDateTime(post.approval_deadline)})
+                  </dd>
+                </>
+              )}
+              <dt>Paylaşım yazısı</dt>
+              <dd className="caption-text">{post.caption_text || '—'}</dd>
+            </dl>
+            {pending ? (
+              <div className="review-actions">
+                <Button icon="check" loading={decide.isPending} onClick={() => run('approve')}>
+                  Onayla
+                </Button>
+                <Button
+                  variant="secondary"
+                  disabled={decide.isPending}
+                  onClick={() => setConfirmReject(true)}
+                >
+                  Paylaşma
+                </Button>
+              </div>
+            ) : (
+              <p className="state state-success" role="status">
+                {outcome(post)} <Link to={`/paylasimlar/${post.id}`}>Paylaşım ayrıntısı</Link>
+              </p>
+            )}
+            {decide.error && <ErrorState error={decide.error} />}
+          </Card>
+          <ProjectScript projectId={post.project_id} />
         </div>
-      ) : (
-        <p className="state" role="status">
-          Bu video artık onay beklemiyor.{' '}
-          <Link to={`/paylasimlar/${post.id}`}>Yayın ayrıntısı</Link>
-        </p>
-      )}
-      {decide.error && <ErrorState error={decide.error} />}
-      <ProjectPreview projectId={post.project_id} />
+      </div>
       {confirmReject && (
         <ConfirmDialog
-          title="Video reddedilsin mi?"
-          confirmLabel="Reddet"
+          title="Bu video paylaşılmasın mı?"
+          confirmLabel="Paylaşma"
           busy={decide.isPending}
           onConfirm={() => run('reject')}
           onCancel={() => setConfirmReject(false)}
         >
-          Reddedilen video paylaşılmaz ve konusu serinin kuyruğundan kaldırılır. Bu işlem geri
-          alınamaz.
+          Video paylaşılmaz ve konusu otomatik planın sırasından kaldırılır. Bu işlem geri alınamaz.
         </ConfirmDialog>
       )}
     </section>
   )
 }
 
-function ProjectPreview({ projectId }: { projectId: number }) {
+function ProjectVideo({ projectId }: { projectId: number }) {
   const project = useProject(projectId)
   const rendered = project.data?.status === 'RENDERED'
   const video = useVideoUrl(projectId, rendered ? (project.data?.updated_at ?? null) : null)
-  if (project.isPending) return <LoadingState />
-  if (project.isError) return <ErrorState error={project.error} />
-  const p = project.data
   return (
-    <>
-      <h2>Video</h2>
-      {video.isPending && rendered && <LoadingState />}
+    <div className="review-video">
+      {(project.isPending || (rendered && video.isPending)) && (
+        <LoadingState label="Video yükleniyor…" />
+      )}
+      {project.isError && <ErrorState error={project.error} />}
       {video.isError && <ErrorState error={video.error} />}
       {video.data && (
         <video
@@ -117,16 +135,29 @@ function ProjectPreview({ projectId }: { projectId: number }) {
           aria-label="Video önizleme"
         />
       )}
-      <h2>Senaryo</h2>
-      <p>
-        <strong>{p.script_title ?? p.topic}</strong>{' '}
-        <Link to={`/videolar/${p.id}`}>(projeye git)</Link>
-      </p>
+    </div>
+  )
+}
+
+function ProjectScript({ projectId }: { projectId: number }) {
+  const project = useProject(projectId)
+  if (!project.data) return null
+  const p = project.data
+  return (
+    <Card
+      title="Video metni"
+      actions={
+        <Link to={`/videolar/${p.id}`} className="btn btn-ghost btn-sm">
+          Videoyu aç
+        </Link>
+      }
+    >
+      <p className="review-title">{p.script_title ?? p.topic}</p>
       <ol className="scene-list">
         {p.scenes.map((scene, i) => (
           <li key={i}>{scene.narration}</li>
         ))}
       </ol>
-    </>
+    </Card>
   )
 }

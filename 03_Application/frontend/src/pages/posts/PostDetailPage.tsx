@@ -1,16 +1,25 @@
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 import {
   ATTEMPT_ERROR_LABELS,
   ATTEMPT_RESULT_LABELS,
   POST_STATUS_LABELS,
+  useCancelPost,
   usePost,
   type PostDetail,
 } from '../../api/posts'
 import { PLATFORMS, label } from '../../api/projects'
-import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews'
+import { ConfirmDialog } from '../../components/ConfirmDialog'
+import { ErrorState, LoadingState } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
+import { POST_TONE } from '../../lib/statusTone'
+import { Button, ButtonLink, Card, PageHeader, StatusPill } from '../../ui'
+import { RescheduleForm } from './PostList'
 
-/** T10.4: yayın durumu ayrıntısı — deneme geçmişi ve yayınlandıysa platform bağlantısı. */
+/** BR-09: bir paylaşım için en fazla 4 deneme. */
+const MAX_ATTEMPTS = 4
+
+/** FR-12b: paylaşımın durumu sade dille, deneme geçmişi ve paylaşıldıysa gönderi bağlantısı. */
 export function PostDetailPage() {
   const id = Number(useParams().id)
   const post = usePost(id)
@@ -19,73 +28,186 @@ export function PostDetailPage() {
   return <Detail post={post.data} />
 }
 
+function statusText(post: PostDetail): string {
+  const when = formatDateTime(post.scheduled_at)
+  switch (post.status) {
+    case 'PENDING_APPROVAL':
+      return 'Bu video paylaşılmadan önce senin kontrolünü bekliyor.'
+    case 'SCHEDULED':
+      return `${when} zamanında otomatik paylaşılacak. Bu sayfayı açık tutman gerekmez.`
+    case 'RETRY_WAIT':
+      return `Platform geçici bir sorun bildirdi. ${post.next_attempt_at ? formatDateTime(post.next_attempt_at) : 'Birazdan'} zamanında yeniden deneyeceğiz (en fazla ${MAX_ATTEMPTS} deneme).`
+    case 'PUBLISHING':
+      return 'Video şu an platforma yükleniyor.'
+    case 'PUBLISHED':
+      return 'Video paylaşıldı.'
+    case 'FAILED':
+      return 'Video paylaşılamadı. Nedenini aşağıdaki denemelerde görebilirsin; videoyu açıp yeniden zamanlayabilirsin.'
+    case 'CANCELLED':
+      return 'Bu paylaşım iptal edildi; video paylaşılmayacak.'
+    case 'REJECTED':
+      return 'Kontrol sırasında “Paylaşma” dedin; video paylaşılmayacak.'
+    case 'EXPIRED':
+      return 'Video zamanında kontrol edilmediği için paylaşılmadı.'
+  }
+}
+
 function Detail({ post }: { post: PostDetail }) {
   return (
-    <section>
-      <p>
-        <Link to="/paylasimlar">← Yayınlar</Link>
-      </p>
-      <div className="page-head">
-        <h1>
-          Yayın: {label(PLATFORMS, post.platform)} {post.account_handle}
-        </h1>
-        <span className={`badge badge-post-${post.status.toLowerCase()}`} data-testid="status">
-          {POST_STATUS_LABELS[post.status]}
-        </span>
-      </div>
-      <dl className="facts">
-        <dt>Planlanan zaman</dt>
-        <dd>{formatDateTime(post.scheduled_at)}</dd>
-        <dt>Yayın metni</dt>
-        <dd>{post.caption_text || '—'}</dd>
-        <dt>Proje</dt>
-        <dd>
-          <Link to={`/videolar/${post.project_id}`}>Projeye git</Link>
-        </dd>
-        <dt>Deneme sayısı</dt>
-        <dd>{post.attempt_count} / 4</dd>
-        {post.status === 'RETRY_WAIT' && post.next_attempt_at && (
-          <>
-            <dt>Sonraki deneme</dt>
-            <dd data-testid="next-attempt">{formatDateTime(post.next_attempt_at)}</dd>
-          </>
-        )}
-        {post.status === 'PUBLISHED' && post.platform_url && (
-          <>
-            <dt>Platformdaki gönderi</dt>
-            <dd>
-              <a href={post.platform_url} target="_blank" rel="noreferrer">
-                {post.platform_url}
-              </a>
-            </dd>
-          </>
-        )}
-      </dl>
-      <h2>Deneme geçmişi</h2>
-      {post.attempts.length === 0 ? (
-        <EmptyState message="Henüz yükleme denemesi yapılmadı." />
-      ) : (
-        <table className="list" aria-label="Deneme geçmişi">
-          <thead>
-            <tr>
-              <th>No</th>
-              <th>Başlangıç</th>
-              <th>Sonuç</th>
-              <th>Hata</th>
-            </tr>
-          </thead>
-          <tbody>
+    <section className="post-detail">
+      <PageHeader
+        title={`${label(PLATFORMS, post.platform)} ${post.account_handle}`}
+        back={{ to: '/paylasimlar', label: 'Paylaşımlar' }}
+        status={
+          <span data-testid="status">
+            <StatusPill tone={POST_TONE[post.status]}>{POST_STATUS_LABELS[post.status]}</StatusPill>
+          </span>
+        }
+        description={statusText(post)}
+        actions={
+          post.status === 'PENDING_APPROVAL' ? (
+            <ButtonLink to={`/paylasimlar/kontrol/${post.id}`}>Videoyu kontrol et</ButtonLink>
+          ) : undefined
+        }
+      />
+      <Card>
+        <dl className="facts">
+          <dt>Paylaşım zamanı</dt>
+          <dd>{formatDateTime(post.scheduled_at)}</dd>
+          <dt>Paylaşım yazısı</dt>
+          <dd className="caption-text">{post.caption_text || '—'}</dd>
+          <dt>Video</dt>
+          <dd>
+            <Link to={`/videolar/${post.project_id}`}>Videoyu aç</Link>
+          </dd>
+          <dt>Denemeler</dt>
+          <dd>
+            {post.attempt_count} / {MAX_ATTEMPTS}
+          </dd>
+          {post.status === 'RETRY_WAIT' && post.next_attempt_at && (
+            <>
+              <dt>Sonraki deneme</dt>
+              <dd data-testid="next-attempt">{formatDateTime(post.next_attempt_at)}</dd>
+            </>
+          )}
+          {post.status === 'PUBLISHED' && post.platform_url && (
+            <>
+              <dt>Platformdaki gönderi</dt>
+              <dd>
+                <a href={post.platform_url} target="_blank" rel="noreferrer">
+                  Gönderiyi platformda aç
+                </a>
+              </dd>
+            </>
+          )}
+        </dl>
+        {post.status === 'SCHEDULED' && <ManageScheduled post={post} />}
+      </Card>
+      <Card title="Denemeler">
+        {post.attempts.length === 0 ? (
+          <p className="card-description">
+            Henüz paylaşma denemesi yapılmadı. Zamanı gelince otomatik denenir.
+          </p>
+        ) : (
+          <ol className="attempts" aria-label="Denemeler">
             {post.attempts.map((a) => (
-              <tr key={a.attempt_no} data-testid={`attempt-${a.attempt_no}`}>
-                <td>{a.attempt_no}</td>
-                <td>{formatDateTime(a.started_at)}</td>
-                <td>{a.result ? ATTEMPT_RESULT_LABELS[a.result] : 'Sürüyor'}</td>
-                <td>{a.error_code ? (ATTEMPT_ERROR_LABELS[a.error_code] ?? a.error_code) : '—'}</td>
-              </tr>
+              <li key={a.attempt_no} className="attempt" data-testid={`attempt-${a.attempt_no}`}>
+                <span className="attempt-no">{a.attempt_no}. deneme</span>
+                <span className="attempt-time">{formatDateTime(a.started_at)}</span>
+                <StatusPill
+                  tone={
+                    a.result === null
+                      ? 'progress'
+                      : a.result === 'SUCCEEDED'
+                        ? 'success'
+                        : a.result === 'TRANSIENT_ERROR'
+                          ? 'warning'
+                          : 'danger'
+                  }
+                >
+                  {a.result ? ATTEMPT_RESULT_LABELS[a.result] : 'Sürüyor'}
+                </StatusPill>
+                {a.error_code && (
+                  <span className="attempt-reason">
+                    {ATTEMPT_ERROR_LABELS[a.error_code] ?? `Hata kodu: ${a.error_code}`}
+                  </span>
+                )}
+              </li>
             ))}
-          </tbody>
-        </table>
-      )}
+          </ol>
+        )}
+      </Card>
     </section>
+  )
+}
+
+/** FR-11: zamanlanmış paylaşımın zamanını değiştir veya iptal et (BR-08 sunucuda). */
+function ManageScheduled({ post }: { post: PostDetail }) {
+  const cancel = useCancelPost()
+  const [editing, setEditing] = useState(false)
+  const [confirming, setConfirming] = useState(false)
+  const [notice, setNotice] = useState<string>()
+  return (
+    <div className="post-manage">
+      {notice && (
+        <p className="state state-success" role="status">
+          {notice}
+        </p>
+      )}
+      {cancel.isError && <ErrorState error={cancel.error} />}
+      {editing ? (
+        <RescheduleForm
+          post={post}
+          onClose={() => setEditing(false)}
+          onDone={(moved) => {
+            setEditing(false)
+            setNotice(`Paylaşım yeni zamana taşındı: ${formatDateTime(moved.scheduled_at)}`)
+          }}
+        />
+      ) : (
+        <div className="actions">
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="calendar"
+            onClick={() => {
+              setNotice(undefined)
+              setEditing(true)
+            }}
+          >
+            Zamanı değiştir
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="btn-danger-text"
+            onClick={() => {
+              setNotice(undefined)
+              cancel.reset()
+              setConfirming(true)
+            }}
+          >
+            İptal et
+          </Button>
+        </div>
+      )}
+      {confirming && (
+        <ConfirmDialog
+          title="Paylaşım iptal edilsin mi?"
+          confirmLabel="Paylaşımı iptal et"
+          busy={cancel.isPending}
+          onCancel={() => setConfirming(false)}
+          onConfirm={() =>
+            cancel.mutate(post.id, {
+              onSuccess: () => setNotice('Paylaşım iptal edildi.'),
+              onSettled: () => setConfirming(false),
+            })
+          }
+        >
+          {label(PLATFORMS, post.platform)} {post.account_handle},{' '}
+          {formatDateTime(post.scheduled_at)} paylaşımı yapılmayacak. Bu işlem geri alınamaz.
+        </ConfirmDialog>
+      )}
+    </div>
   )
 }
