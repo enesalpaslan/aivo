@@ -97,3 +97,52 @@ def test_requirement_without_any_evidence_is_reported() -> None:
     rows, _ = tr.build_rows(reqs, {}, [])
     assert rows[0].status() == "Test yok"
     assert "Testi olmayan gereksinim: FR-99" in tr.render(rows, {}, 0, 0)
+
+
+def test_parse_v2_marked_business_rule() -> None:
+    text = "| BR-19 **(v2.0)** | Video başı maliyet sınırı. | `COST_LIMIT_EXCEEDED` |"
+    reqs = tr.parse_requirements(text)
+    assert list(reqs) == ["BR-19"] and reqs["BR-19"].name == "Video başı maliyet sınırı."
+
+
+def test_parse_real_srs_v2_counts() -> None:
+    reqs = tr.parse_requirements(tr.SRS_V2.read_text(encoding="utf-8"))
+    kinds = [r.split("-")[0] for r in reqs]
+    assert (kinds.count("FR"), kinds.count("NFR"), kinds.count("BR")) == (25, 11, 23)
+    assert reqs["FR-23"].priority == "Must" and reqs["NFR-11"].priority == "Should"
+
+
+MANUAL = """
+## MT-01 — A
+| Tarih | Test eden | Sonuç | Not |
+|---|---|---|---|
+| 10.12.2026 | Claude | Geçti | ok |
+
+## MT-02 — B
+| Tarih | Test eden | Sonuç | Not |
+|---|---|---|---|
+| 10.12.2026 | Claude | Kaldı | x |
+
+## MT-03 — C (henüz yürütülmedi; notta "Geçti" geçse de sayılmaz)
+| Tarih | Test eden | Sonuç | Not |
+|---|---|---|---|
+
+## MT-04 — D
+| Tarih | Test eden | Sonuç | Not |
+|---|---|---|---|
+| 10.12.2026 | Claude | Kaldı | x |
+| 11.12.2026 | Claude | Geçti | y |
+"""
+
+
+def test_passed_mts_only_counts_result_rows() -> None:
+    assert tr.passed_mts(MANUAL) == {"MT-01", "MT-04"}
+
+
+def test_unrun_mt_is_not_evidence() -> None:
+    reqs = tr.parse_requirements(SRS)
+    rows, _ = tr.build_rows(reqs, {}, [], passed={"MT-14"}, pending={})
+    by_id = {r.req.rid: r for r in rows}
+    # MT-02 (FR-01, FR-02) yürütülmedi → kanıt değil; testi de yok → "Test yok"
+    assert by_id["FR-01"].manual == [] and by_id["FR-01"].status() == "Test yok"
+    assert by_id["NFR-07"].pending == ""

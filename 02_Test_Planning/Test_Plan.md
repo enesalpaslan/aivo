@@ -15,6 +15,7 @@
 | 0.1 | 10.12.2026 18:22 | `6b9a6c2` | Test yaklaşımı (`TESTING.md`: seviyeler, teknikler, etiketleme, "bitti" tanımı) ve tarayıcı kabul testi tasarımları (`MANUAL_TESTS.md`, MT-01…MT-17) — **ilk uygulama kodundan önce** (ilk kod commit'i `58b8e0f`, 18:31) GitHub'a kaydedildi. |
 | 1.0 | 11.12.2026 | `17783e2` | Bu belge: kapsam, yaklaşım, ortamlar, giriş/çıkış ölçütleri, riskler (T17.1). |
 | 1.1 | 12.12.2026 | — | Final yönergesine göre: puanlı risk tablosu (olasılık × etki, sorumlu), araçlar ve sürümler, test verisi yönetimi, %95 çıkış ölçütü, v1.0/v1.1 sürüm tanımı. |
+| 2.0 | 21.12.2026 | — | Ek B: v2.0 (CR-03, SRS v2.0) test yaklaşımı — gerçek servis adaptörleri, DENEME/GERÇEK mod, maliyet, trend ajanı, arayüz kalite çıtası, yeni MT'ler, çıkış ölçütleri ve riskler (T20.3). |
 
 Not: Tek belge hâlindeki STP 1.0 kod geliştirmeyle birlikte yazıldı; kodlamadan önce kaydedilen test planı içeriği 0.1 sürümündeki `TESTING.md` ve `MANUAL_TESTS.md`'dir.
 
@@ -213,3 +214,68 @@ Bulunan ve görev içinde hemen düzeltilmeyen her hata `07_Defect_Management/De
 |---|---|---|---|
 | Geliştirme + QA | Malik Enes Alpaslan | | |
 | Geliştirme + QA | (ekip arkadaşı) | | |
+
+## Ek B. v2.0 test planı eki (CR-03)
+
+Kaynak gereksinimler: `01_Requirements/src/SRS_v2.0.md` (FR-20…FR-25, NFR-10, NFR-11, BR-19…BR-23, C-01/C-08/C-09). İzlenebilirlik: `02_Test_Planning/Traceability_v2.0.md` (`traceability.py --v2`; bir MT yalnızca `MANUAL_TESTS.md`'de "Geçti" satırı varsa kanıt sayılır). v1.1 matrisi ve bu planın 1–11. bölümleri v1.x için geçerliliğini korur.
+
+### B.1. Kapsam
+
+| Alan | Gereksinim | Seviyeler |
+|---|---|---|
+| Yeni arayüz, terimler sözlüğü, ilk kurulum rehberi, deneme modu şeridi | FR-25, NFR-11, NFR-07 (G4) | Bileşen (Vitest), tarayıcı kabul (MT-19), ekran görüntüsü incelemesi, kullanılabilirlik (T26.3) |
+| Gerçek video hattı, ilerleme | FR-20 | Birim (sahte HTTP), entegrasyon (render servisi + sahte adaptörler + gerçek FFmpeg), MT-20 (deneme), MT-23 (gerçek) |
+| Maliyet tahmini ve sınırı | FR-21, BR-19 | Birim (sınır değer, karar tablosu: klip 6→4→0 sn → `COST_LIMIT_EXCEEDED`), API, seri çalıştırması (SKIPPED + kuyruk başı) |
+| Gerçek platform bağlantısı, yükleme, belirteç yenileme | FR-22, BR-23, BR-09 | Birim (sahte HTTP: OAuth, yenileme, yükleme adımları, hata sınıflandırma), durum geçişi (EXPIRED), MT-21 (sandbox), MT-25 (gerçek) |
+| Trend raporu ve fikirden üretim | FR-23, FR-24, BR-20…BR-22 | Birim (BR-22 sınırları, günlük izlenme, BR-20 denetimi), karar tablosu (FAILED nedenleri), API, MT-22 (deneme), MT-24 (gerçek) |
+| Gerçek mod maliyeti ve süresi | NFR-10 | Ölçüm (T26.2), faturalama paneliyle çapraz kontrol |
+
+Kapsam dışı: harici servislerin kendi doğruluğu ve içerik kalitesinin nesnel ölçümü (çıktı kalitesi CLAUDE.md §4.1'deki öz denetim listesiyle incelenir ve kanıtlanır).
+
+### B.2. Yaklaşım
+
+- **Ağa çıkmayan testler (C-01):** Her gerçek adaptör, istek biçimini, yanıt ayrıştırmayı, zaman aşımı/5xx/429/4xx eşlemesini ve geçersiz çıktıyı sahte HTTP istemcisiyle (`FakeHttp`) test eder. Otomatik test koşusunda dış ağ isteği sayısı 0'dır; CI ağ erişimi olmadan da yeşil olmalıdır.
+- **İki mod:** Mevcut 2.000+ test DENEME modunda regresyon olarak koşar. GERÇEK mod başlangıç doğrulaması (C-08: eksik anahtar → açılmaz) birim testtir.
+- **Maliyet:** Birim fiyat tablosu yapılandırmadır; tahmin fonksiyonu sınır değerlerle (sınıra eşit kabul, 0,01 $ fazlası ret) ve plan küçültme karar tablosuyla test edilir. Gerçekleşen maliyet, sahte adaptörlerin bildirdiği kullanım miktarlarından hesaplanır.
+- **Uzun süren işlemler:** Klip üretimi ve platform yüklemesi "bekliyor → bitti / hata / zaman aşımı" dizileriyle, `FakeClock` ve sahte HTTP yanıt sırasıyla test edilir; gerçek bekleme yapılmaz.
+- **Arayüz:** Her yeni ekran için boş/yükleniyor/hata durumu testleri; sözlük dışı ham terim (DRAFT, RENDERING, hata kodu) görünmemesi testi; 375 px ve 1440 px ekran görüntüsü öz denetimi (kanıt `06_Validation/evidence/v2_ui/`).
+- **Hata kataloğu:** Yeni hata kodları eklendiğinde katalog testleri `SRS_v2.0.md` 6.5'e göre çalışır.
+
+### B.3. Yeni tarayıcı kabul testleri
+
+| MT | Konu | Mod | Kim yürütür |
+|---|---|---|---|
+| MT-19 | Yeni arayüz: ilk kez gelen kullanıcı | DENEME | Claude |
+| MT-20 | Video hattı: ilerleme, maliyet tahmini, sınır aşımı | DENEME | Claude |
+| MT-21 | Hesap bağlama ve yayın akışı | DENEME (sandbox) | Claude |
+| MT-22 | Trend fikirleri: tara → fikir → video / seri konusu | DENEME | Claude |
+| MT-23 | Gerçek yapay zekâ videosu (< 1 $) | GERÇEK | Claude, anahtarları kullanıcı girdikten sonra |
+| MT-24 | Gerçek trend raporu | GERÇEK | Claude, anahtarlardan sonra |
+| MT-25 | Üç platformda gerçek yayın | GERÇEK | Claude, hesap kurulumlarından sonra |
+
+Adımlar ilgili fazın görevinde `06_Validation/MANUAL_TESTS.md`'ye yazılır.
+
+### B.4. Ortam
+
+- DENEME modu: Bölüm 4'teki ortam aynen.
+- GERÇEK mod: aynı makine; Google Cloud projesi (Gemini, görsel, Veo, YouTube Data API), platform geliştirici uygulamaları; anahtarlar yalnızca kök `.env`'de (C-02, C-08). Gerçek mod testlerinde bütçe uyarısı (aylık 10 $) önerilir; her MT'nin gerçekleşen maliyeti kanıta yazılır.
+
+### B.5. Çıkış ölçütleri (v2.0)
+
+1. `tools/check.sh` yeşil (statement ≥ %80, branch ≥ %70; hedef mevcut %100 / %99,6 düzeyini korumak).
+2. `Traceability_v2.0.md`'de Must gereksinimlerin tamamı "Karşılandı"; NFR-07 ve NFR-10 ölçüm kanıtlı.
+3. MT-19…MT-25 "Geçti".
+4. Açık Kritik/Yüksek hata yok (`Defect_Log.md`).
+5. Faz sonu öz denetimleri (T21.9, T22.8, T23.7, T24.7, T25.1b) tamamlanmış ve kanıtlanmış.
+
+### B.6. Ek riskler
+
+| Risk | Olasılık | Etki | Önlem | Sorumlu |
+|---|---|---|---|---|
+| Servis fiyatı veya model adı değişir, maliyet sınırı aşılır | Orta | Yüksek | Birim fiyatlar ve model adları yapılandırmada; T22.1'de resmi sayfadan doğrulama; NFR-10 ölçümü | Geliştirici |
+| Platform denetimi gecikir (YouTube gizli, TikTok yalnızca ben) | Yüksek | Orta | Görünürlük kısıtı arayüzde gösterilir (FR-22(e)); kabulde gizli yükleme başarılı sayılır | Ürün sahibi |
+| OAuth dönüş adresi https ister (localhost) | Orta | Orta | T23.1'de platform kuralları; gerekirse yerel tünel, Platform_Setup.md | Geliştirici |
+| Gerçek servis kesintisi test gününde | Orta | Orta | Yeniden deneme + yedek model (K-78); MT'ler başka gün tekrarlanabilir; DENEME modu MT'leri bağımsız | Geliştirici |
+| Yapay zekâ çıktısı kalitesiz/uygunsuz | Orta | Yüksek | BR-13/BR-20 denetimleri, istem iyileştirme öz denetimleri, onay modu | Geliştirici |
+| YouTube Data API günlük kotası | Düşük | Orta | BR-21 (günde 3 rapor), rapor başına ≤ 600 birim, önbellek | Geliştirici |
+
