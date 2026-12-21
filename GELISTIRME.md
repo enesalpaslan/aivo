@@ -9,14 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 20 — v2.0 hazırlık (CR-03) |
-| Şu anki görev | T20.2 SRS v2.0 (/loop) |
-| Son biten görev | 🧪 MT-16 (geçti, D-010 düzeltildi) · T17.7 `v1.2.0` Release · T17.8 |
-| Sıradaki görev | T20.2 SRS v2.0 → T20.3 → Faz 21 arayüz … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Şu anki görev | T20.3 izlenebilirlik ve test planı (/loop) |
+| Son biten görev | T20.2 SRS v2.0 |
+| Sıradaki görev | T20.3 → Faz 21 arayüz … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
 
+- **SRS v2.0 (T20.2):** v2.0 işlerinde gereksinim kaynağı `01_Requirements/src/SRS_v2.0.md`. Hata kataloğu testi ve frontend hata sözlüğü testi hâlâ `SRS.md` (v1.1) 6.5'i okuyor; yeni hata kodu (`COST_LIMIT_EXCEEDED`, `TREND_*`) eklenen görevde bu testler `SRS_v2.0.md`'ye çevrilmeli. Sayısal varsayımlar K-86 (kullanıcı gözden geçirmeli).
 - **v2.0 planı (21.12.2026, CR-03, K-79…K-84):** Kullanıcı arayüzün baştan yenilenmesini, tüm üretimin gerçek API'lerle (tek sağlayıcı Google, video başına < 1 $), YouTube + Instagram + TikTok'a gerçek yayın ve YouTube tabanlı trend ajanı istedi. Görevler Faz 20–26. **Anahtar girişi sona bırakıldı:** Faz 20–24 anahtarsız yapılır (sahte HTTP testleri + deneme modu MT'leri); anahtar/hesap isteyen her şey Faz 25'te ([KULLANICI], döngü orada durur). T17.5 ve Faz 18 `[~]` ertelendi (döngü atlar). T17.7 için kullanıcı onayı alındı.
 - **Gerçek demo modu (15.12.2026, K-75, CR-02):** `ADAPTER_MODE=real` + `GEMINI_API_KEY` + `PIXABAY_API_KEY` (kök `.env`) → senaryo/açıklama/konu ve ses Gemini'den, görseller Pixabay'den. Kod `app/adapters/real/` (HTTP: stdlib, yalnızca https). Anahtar eksikse uygulama açılmaz. Testler sahte HTTP istemcisiyle (`FakeHttp`, `tests/unit/test_real_adapters.py`); ağa çıkmaz. Model adları `.env`'den (`GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL`); Google adları değiştirirse oradan güncelle. Sunum için videoyu önceden üretip sakla (önizleme TTS Türkçede kararsız olabilir). `gemini-flash-latest` 15.12.2026'da 60 sn+ yanıt süresiyle kullanılamaz durumdaydı; Pixabay `Python-urllib` kimliğini engelliyor (K-77). Gemini zaman zaman 503 (aşırı yoğun) döndürüyor: 429/5xx'te 1,5 sn sonra aynı model, sonra yedek model denenir (K-78).
 - **Windows (13.12.2026):** Windows kullanıcıları artık sanal makine/WSL kurmaz: `powershell -ExecutionPolicy Bypass -File tools\dev.ps1` (`.env`, bağımlılık, DB, demo verisini ilk seferde kendisi kurar). `.gitattributes` ile satır sonları LF (D-007 → Düzeltildi). `dev.ps1` gerçek bir Windows'ta henüz denenmedi; ekip arkadaşı denemeli. `dev.sh` değişirse `dev.ps1` de güncellenmeli.
@@ -311,7 +312,7 @@ Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pixa
 ### Faz 20 — v2.0 hazırlık: gereksinimler ve kararlar (CR-03)
 
 - [x] **T20.1 Değişiklik talebi ve kararlar.** `07_Defect_Management/CR-03_v2_Gercek_Servisler_ve_Yeni_Arayuz.md`, `DECISIONS.md` K-79…K-84, bu faz listesi. 👤 Malik Enes Alpaslan
-- [ ] **T20.2 SRS v2.0.** `01_Requirements/src/SRS_v2.0.md` (v1.1 kopyası + değişiklikler; v1.1 dosyası olduğu gibi kalır, CR-03 onayıyla). Yeni maddeler (öneri, numaralar SRS'te kesinleşir): FR-20 gerçek video hattı (sahne görseli, açılış klibi, ses, hareket), FR-21 maliyet tahmini ve video başı sınır, FR-22 gerçek platform bağlantısı (OAuth + belirteç yenileme), FR-23 trend raporu (arama → analiz → fikir), FR-24 fikirden video/seri konusu; BR-19 maliyet sınırı, BR-20 trend fikri yasaklı kelime ve marka uyumu; C-01/2.6/6.3 güncellemesi (gerçek servis varsayılan, mock test için); NFR-01 render süresinin gerçek servislerle yeniden tanımı; 6.5'e yeni hata kodları (`COST_LIMIT_EXCEEDED`, `PLATFORM_AUTH_EXPIRED`, `TREND_SOURCE_UNAVAILABLE` vb.). Değişiklik tablosu dosyanın başında. 👤 Malik Enes Alpaslan
+- [x] **T20.2 SRS v2.0.** 👤 Malik Enes Alpaslan — `01_Requirements/src/SRS_v2.0.md` (v1.1 dosyası değişmedi). Yeni: FR-20…FR-25, NFR-10, NFR-11, BR-19…BR-23, C-08, C-09; değişen: C-01, NFR-02 (DENEME modu), NFR-07 (G4), 6.1–6.5, 5.5 notu; Ek A.4. Sayısal varsayımlar K-86.
 - [ ] **T20.3 İzlenebilirlik ve test planı güncellemesi.** `02_Test_Planning/Test_Plan.md` v2.0 eki (gerçek servis riskleri, sahte HTTP ile test yaklaşımı, Faz 25 uçtan uca testleri); `tools/traceability/traceability.py` SRS v2.0'ı okuyabilsin (yeni maddeler "testsiz" olarak listelenir, fazlar ilerledikçe kapanır).
 
 ### Faz 21 — Arayüz yenileme: herkesin anlayacağı AIVO
