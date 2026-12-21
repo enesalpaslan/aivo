@@ -9,8 +9,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T22.2 görsel adaptörü (tigergetir) |
-| Son biten görev | T22.1 model ve fiyat doğrulaması (K-96) |
+| Şu anki görev | T22.3 açılış klibi adaptörü (tigergetir) |
+| Son biten görev | T22.2 Google görsel adaptörü (K-97) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
@@ -21,6 +21,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 - **Devir (21.12.2026 22:05):** Malik'in oturumu T21.9'u başlattı ama kod değişikliği yapmadan durdu; görev sahipsiz. Zengin veri için demo işletme hesabı (`DEMO_BUSINESS_*`, 7 video, bağlı YouTube sandbox hesabı) kullanılabilir; deneme modu şeridini görmek için uygulama `ADAPTER_MODE=mock` ile başlatılır. Bu gece çalışma en geç 01:20'de (Türkiye saati) durur.
 
+- **Kullanıcı gözden geçirmeli: K-97** (Pixabay yalnızca ayarla seçilen görsel kaynağı; Google görseli başarısız olursa otomatik stok fotoğrafa düşülmez).
 - **Faz 22 API biçimi (K-96):** görsel ve klip `POST https://generativelanguage.googleapis.com/v1beta/interactions` (`Api-Revision: 2026-05-20` başlığı), metin/TTS eski `models/{m}:generateContent` ile çalışmaya devam ediyor. T22.3 açılış klibi artık Veo değil Gemini Omni (`gemini-omni-1.2-flash`; klip kendi sesini üretir, kurguda kapatılmalı). Görevlerdeki "Veo"/"Imagen" adları bu modellerle okunmalı.
 - **Gerçek modda sahne görselleri (T21.5 gözlemi):** Pixabay stok araması konuyla zayıf eşleşebiliyor (Sevgililer Günü gül videosunda dizüstü bilgisayar fotoğrafı çıktı). Faz 22'de Google görsel üretimine geçince T22.x çıktı denetiminde mutlaka kontrol et.
 - **Arayüz v2 (T21.1–T21.2):** Metinler `03_Application/UI_GLOSSARY.md`'den (K-87). Yeni ekranlar `src/ui/` bileşenlerini (`Button`, `Card`, `PageHeader`, `StatusPill`, `Stepper`, `HelpTip`…) ve `src/styles/tokens.css` belirteçlerini kullanır; sabit renk yazılmaz. Adresler v2 (`/videolar`…); eski adresler `components/legacyRoutes.ts` ile yönlenir, OAuth dönüşü `/sosyal-hesaplar/geri-donus` değişmez. Menü `components/menus.ts` (`secondary` → dar ekranda "Daha fazla"). Ekranların içeriği T21.3–T21.8'de yenilenecek; o zamana kadar eski sınıflar belirteçlerle boyanmış hâlde çalışır.
@@ -341,8 +342,8 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 ### Faz 22 — Gerçek yapay zekâ video hattı (Google, video başına < 1 $)
 
 - [x] **T22.1 Model ve fiyat doğrulaması.** Google'ın resmi fiyat/model sayfalarından (ai.google.dev) güncel adlar ve fiyatlar: metin (Gemini Flash), TTS, görsel (Imagen 4 Fast veya Gemini Flash Image), Veo (Lite/Fast, 720p, sesli/sessiz). `.env.example`'a model adları, `app/pricing.py`'ye birim fiyat tablosu (ayar ile değiştirilebilir). 30 sn'lik örnek video maliyet hesabı DECISIONS'a. 👤 tigergetir — Imagen ve Veo 3.1 önizleme kapanmış → `gemini-3.1-flash-image` + `gemini-omni-1.2-flash`; `app/pricing.py`, `VIDEO_COST_LIMIT_USD` (0,10–5,00), 30 sn ≈ 0,78 $ (K-96).
-- [ ] **T22.2 Görsel adaptörü (Google).** `adapters/real/google_image.py`: sahne görsel tarifinden marka tonuna uygun istem, 9:16 üretim, 1080×1920'ye ölçekleme; güvenlik filtresi reddinde bir kez yumuşatılmış istemle tekrar; Pixabay yedek olarak kalır (K-80). Sahte HTTP testleri. 👤 tigergetir
-- [ ] **T22.3 Açılış klibi adaptörü (Veo).** Yeni Protocol `VideoClipProvider` (`base.py`); uzun süren işlem (operation) sorgulama, zaman aşımı, indirme; 9:16, 720p, 4–8 sn. Sahte HTTP testleri (bekleyen → biten → hata).
+- [x] **T22.2 Görsel adaptörü (Google).** `adapters/real/google_image.py`: sahne görsel tarifinden marka tonuna uygun istem, 9:16 üretim, 1080×1920'ye ölçekleme; güvenlik filtresi reddinde bir kez yumuşatılmış istemle tekrar; Pixabay yedek olarak kalır (K-80). Sahte HTTP testleri. 👤 tigergetir — `adapters/real/google_image.py` (`interactions` API, 9:16 1K, ret → 1 kez sade tanım); Pixabay çalışma anında yedek değil, yalnızca ayarla seçilir (K-97, kullanıcı gözden geçirmeli).
+- [ ] **T22.3 Açılış klibi adaptörü (Veo).** Yeni Protocol `VideoClipProvider` (`base.py`); uzun süren işlem (operation) sorgulama, zaman aşımı, indirme; 9:16, 720p, 4–8 sn. Sahte HTTP testleri (bekleyen → biten → hata). 👤 tigergetir
 - [ ] **T22.4 Hareket ve kurgu.** `FfmpegVideoComposer`: görsellere Ken Burns (yavaş yakınlaşma/kayma), sahne geçişleri (xfade), klibin videonun başına eklenmesi, altyazı stili yenileme (okunaklı kutu, kelime vurgusu yok). Render ölçümü (`tools/perf/run_render_benchmark.sh`) yeniden.
 - [ ] **T22.5 Maliyet tahmini ve sınırı.** `services/cost.py`: plan (sahne sayısı, klip süresi, TTS karakteri) → tahmini $; `VIDEO_COST_LIMIT_USD` (varsayılan 1.00); aşımda önce klip kısaltılır/kaldırılır, yine aşıyorsa `COST_LIMIT_EXCEEDED`. Gerçekleşen maliyet `RenderJob`'a yazılır (göç). Sınır değer ve karar tablosu testleri.
 - [ ] **T22.6 Hattın bağlanması.** Fabrika: `ADAPTER_MODE=real` → Google adaptörleri; render servisi: senaryo → görseller (paralel, en fazla 3) → klip → ses → kurgu; ilerleme yüzdesi proje yanıtında (`render_progress`), frontend ilerleme çubuğu. Hata eşleme SRS 6.5'e.
