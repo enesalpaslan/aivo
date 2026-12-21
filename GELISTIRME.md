@@ -9,14 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T21.5 yeni video sihirbazı ve video ayrıntısı (/loop) |
-| Son biten görev | T21.4 marka ekranı (K-90) |
+| Şu anki görev | T21.6 paylaşımlar, takvim ve kontrol ekranları (/loop) |
+| Son biten görev | T21.5 yeni video sihirbazı ve video ayrıntısı (K-91) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
 
+- **Gerçek modda sahne görselleri (T21.5 gözlemi):** Pixabay stok araması konuyla zayıf eşleşebiliyor (Sevgililer Günü gül videosunda dizüstü bilgisayar fotoğrafı çıktı). Faz 22'de Google görsel üretimine geçince T22.x çıktı denetiminde mutlaka kontrol et.
 - **Arayüz v2 (T21.1–T21.2):** Metinler `03_Application/UI_GLOSSARY.md`'den (K-87). Yeni ekranlar `src/ui/` bileşenlerini (`Button`, `Card`, `PageHeader`, `StatusPill`, `Stepper`, `HelpTip`…) ve `src/styles/tokens.css` belirteçlerini kullanır; sabit renk yazılmaz. Adresler v2 (`/videolar`…); eski adresler `components/legacyRoutes.ts` ile yönlenir, OAuth dönüşü `/sosyal-hesaplar/geri-donus` değişmez. Menü `components/menus.ts` (`secondary` → dar ekranda "Daha fazla"). Ekranların içeriği T21.3–T21.8'de yenilenecek; o zamana kadar eski sınıflar belirteçlerle boyanmış hâlde çalışır.
 - **SRS v2.0 (T20.2):** v2.0 işlerinde gereksinim kaynağı `01_Requirements/src/SRS_v2.0.md`. Hata kataloğu testi ve frontend hata sözlüğü testi hâlâ `SRS.md` (v1.1) 6.5'i okuyor; yeni hata kodu (`COST_LIMIT_EXCEEDED`, `TREND_*`) eklenen görevde bu testler `SRS_v2.0.md`'ye çevrilmeli. Sayısal varsayımlar K-86 (kullanıcı gözden geçirmeli).
 - **v2.0 planı (21.12.2026, CR-03, K-79…K-84):** Kullanıcı arayüzün baştan yenilenmesini, tüm üretimin gerçek API'lerle (tek sağlayıcı Google, video başına < 1 $), YouTube + Instagram + TikTok'a gerçek yayın ve YouTube tabanlı trend ajanı istedi. Görevler Faz 20–26. **Anahtar girişi sona bırakıldı:** Faz 20–24 anahtarsız yapılır (sahte HTTP testleri + deneme modu MT'leri); anahtar/hesap isteyen her şey Faz 25'te ([KULLANICI], döngü orada durur). T17.5 ve Faz 18 `[~]` ertelendi (döngü atlar). T17.7 için kullanıcı onayı alındı.
@@ -324,7 +325,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [x] **T21.2 Tasarım sistemi.** 👤 Malik Enes Alpaslan — `src/styles/` (belirteçler, açık tema, kontrast testi), `src/ui/` 9 bileşen + `EmptyState`, yan menü/üst çubuk/alt menü yerleşimi, v2 adresleri (`/videolar`, `/paylasimlar`, `/otomatik-planlar`, `/hesaplar`, `/markam`) ve eski adres yönlendirmeleri; K-88. 375/1440 px tarayıcıda kontrol edildi.
 - [x] **T21.3 Giriş, kayıt ve ilk kurulum rehberi.** 👤 Malik Enes Alpaslan — `AuthShell` (tanıtım paneli + form), yeni ana sayfa (karşılama, `SetupGuide` 3 adım + ilerleme, Video hakkın / Kontrol bekleyenler / Yaklaşan paylaşımlar / Son videolar / Otomatik planlar kartları), durum etiketleri sözlüğe göre, `lib/statusTone.ts`; K-89. 375/1440 px tarayıcıda yeni hesapla denendi.
 - [x] **T21.4 Marka ekranı.** 👤 Malik Enes Alpaslan — dört kartlı form, örnek cümleli ton seçimi, canlı özet, ilk kayıtta sıradaki adım önerisi, sözlüğe uygun sektör adları ve "sen" dilinde hata mesajları; K-90. 375/1024 px tarayıcıda denendi (1024 px'te sıkışma bulundu ve düzeltildi).
-- [ ] **T21.5 "Yeni video" sihirbazı ve video ayrıntısı.** Adımlar: Konu → Video metni (AI ile/kendim yazarım) → Oluştur (ilerleme çubuğu, tahmini süre) → İzle → Paylaşım yazısı → Paylaş/zamanla. Proje ayrıntısındaki paneller bu adımlara göre yeniden düzenlenir; her durum için "şimdi ne yapmalıyım?" yönlendirmesi. 👤 Malik Enes Alpaslan
+- [x] **T21.5 "Yeni video" sihirbazı ve video ayrıntısı.** Adımlar: Konu → Video metni (AI ile/kendim yazarım) → Oluştur (ilerleme çubuğu, tahmini süre) → İzle → Paylaşım yazısı → Paylaş/zamanla. Proje ayrıntısındaki paneller bu adımlara göre yeniden düzenlenir; her durum için "şimdi ne yapmalıyım?" yönlendirmesi. 👤 Malik Enes Alpaslan
 - [ ] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille.
 - [ ] **T21.7 Otomatik video planları (seriler) ve sıradaki konular.** Seri formu sade dille ("Her Pazartesi ve Perşembe 18:00'de, şu konulardan video üret"), konu kuyruğu sürükle-bırak yerine yukarı/aşağı düğmeleri, çalıştırma geçmişi zaman çizelgesi.
 - [ ] **T21.8 Bildirimler, hesaplar, yönetici ve hata metinleri.** Hata sözlüğündeki mesajların sadeleştirilmesi (kod aynı kalır), boş ekranlar, deneme modu şeridi ("Deneme modundasın: videolar örnek görsellerle üretilir").

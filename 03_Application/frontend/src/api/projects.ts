@@ -41,16 +41,20 @@ export const LANGUAGES: { value: Language; label: string }[] = [
 
 /** BR-18: ses dili proje diliyle aynı olmalı; liste dile göre süzülür. */
 export const VOICES: { value: Voice; label: string; language: Language }[] = [
-  { value: 'TR_FEMALE', label: 'Türkçe — kadın', language: 'TR' },
-  { value: 'TR_MALE', label: 'Türkçe — erkek', language: 'TR' },
-  { value: 'EN_FEMALE', label: 'İngilizce — kadın', language: 'EN' },
-  { value: 'EN_MALE', label: 'İngilizce — erkek', language: 'EN' },
+  { value: 'TR_FEMALE', label: 'Kadın sesi (Türkçe)', language: 'TR' },
+  { value: 'TR_MALE', label: 'Erkek sesi (Türkçe)', language: 'TR' },
+  { value: 'EN_FEMALE', label: 'Kadın sesi (İngilizce)', language: 'EN' },
+  { value: 'EN_MALE', label: 'Erkek sesi (İngilizce)', language: 'EN' },
 ]
 
-export const VISUAL_STYLES: { value: VisualStyle; label: string }[] = [
-  { value: 'REALISTIC', label: 'Gerçekçi' },
-  { value: 'ILLUSTRATION', label: 'İllüstrasyon' },
-  { value: 'MINIMAL', label: 'Minimal' },
+export const VISUAL_STYLES: { value: VisualStyle; label: string; hint: string }[] = [
+  {
+    value: 'REALISTIC',
+    label: 'Gerçekçi fotoğraf',
+    hint: 'Gerçek mekân ve ürün fotoğrafları gibi',
+  },
+  { value: 'ILLUSTRATION', label: 'Çizim', hint: 'Renkli, illüstrasyon tarzında görseller' },
+  { value: 'MINIMAL', label: 'Sade ve modern', hint: 'Az öğeli, temiz ve ferah görüntüler' },
 ]
 
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
@@ -110,12 +114,12 @@ export interface Quota {
 
 /** FR-08f render hata nedenleri (K-31) → kullanıcı metni. */
 export const RENDER_ERRORS: Record<string, string> = {
-  TTS_FAILED: 'Seslendirme üretilemedi.',
-  VISUAL_FAILED: 'Sahne görseli üretilemedi.',
-  COMPOSE_FAILED: 'Sahneler videoya birleştirilemedi.',
+  TTS_FAILED: 'Seslendirme hazırlanamadı.',
+  VISUAL_FAILED: 'Sahne görüntüleri hazırlanamadı.',
+  COMPOSE_FAILED: 'Sahneler videoda birleştirilemedi.',
   RENDER_TIMEOUT: 'Video 10 dakika içinde tamamlanamadı.',
-  INTERRUPTED: 'Sunucu yeniden başlatıldığı için video üretimi yarıda kaldı.',
-  INTERNAL_ERROR: 'Beklenmeyen bir hata oluştu.',
+  INTERRUPTED: 'Sunucu yeniden başlatıldığı için video hazırlığı yarıda kaldı.',
+  INTERNAL_ERROR: 'Beklenmeyen bir sorun oluştu.',
 }
 
 /** RENDERING sırasında proje durumunun sorgulanma aralığı (ms). */

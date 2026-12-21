@@ -46,7 +46,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       'GET /api/me/quota': quota(0),
     })
     renderAt('/videolar/7')
-    expect(await screen.findByText(/henüz senaryosu yok/)).toBeInTheDocument()
+    expect(await screen.findByText('Videonun metnini hazırla')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Videoyu oluştur' })).not.toBeInTheDocument()
   })
 
@@ -66,22 +66,24 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    expect(await screen.findByTestId('quota')).toHaveTextContent('Bu ayki video kotası: 3/10')
+    expect(await screen.findByTestId('quota')).toHaveTextContent('Bu ay 7 video hakkın kaldı')
     await user.click(screen.getByRole('button', { name: 'Videoyu oluştur' }))
 
-    expect(await screen.findByText(/birkaç dakika sürebilir/)).toBeInTheDocument()
+    expect(await screen.findByText(/Genellikle 1–3 dakika sürer/)).toBeInTheDocument()
     expect(screen.getByTestId('status')).toHaveTextContent('Video hazırlanıyor')
-    expect(screen.queryByRole('button', { name: 'Senaryoyu kaydet' })).not.toBeInTheDocument()
-    await waitFor(() => expect(screen.getByTestId('quota')).toHaveTextContent('4/10'))
+    expect(screen.queryByRole('button', { name: 'Metni kaydet' })).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.getByTestId('quota')).toHaveTextContent('Bu ay 6 video hakkın kaldı'),
+    )
 
     // periyodik sorgu RENDERED'ı getirir → oynatıcı
     const player = await screen.findByLabelText('Video önizleme', {}, { timeout: 5000 })
     expect(player).toHaveAttribute('src', 'blob:video-7')
     expect(screen.getByTestId('status')).toHaveTextContent('Video hazır')
-    expect(screen.getByText('Süre: 23,6 sn')).toBeInTheDocument()
+    expect(screen.getByText('Uzunluk: 23,6 sn')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Videoyu indir' })).toHaveAttribute(
       'download',
-      'aivo_proje_7.mp4',
+      'aivo_video_7.mp4',
     )
     const video = calls.find((c) => c.key === 'GET /api/projects/7/video')
     expect(video?.auth).toBe('Bearer tok') // K-32: başlıkla alınır
@@ -94,7 +96,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       'GET /api/me/quota': quota(10),
     })
     renderAt('/videolar/7')
-    expect(await screen.findByText('Bu ayki video üretim kotanız doldu.')).toBeInTheDocument()
+    expect(await screen.findByText(/Bu ayki video hakkın doldu/)).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Videoyu oluştur' })).toBeDisabled()
   })
 
@@ -115,10 +117,10 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
   })
 
   it.each([
-    ['TTS_FAILED', 'Seslendirme üretilemedi.'],
+    ['TTS_FAILED', 'Seslendirme hazırlanamadı.'],
     ['RENDER_TIMEOUT', 'Video 10 dakika içinde tamamlanamadı.'],
-    ['INTERRUPTED', 'Sunucu yeniden başlatıldığı için video üretimi yarıda kaldı.'],
-    ['BILINMEYEN', 'Beklenmeyen bir hata oluştu.'],
+    ['INTERRUPTED', 'Sunucu yeniden başlatıldığı için video hazırlığı yarıda kaldı.'],
+    ['BILINMEYEN', 'Beklenmeyen bir sorun oluştu.'],
   ])('başarısız render nedeni gösterilir (%s) ve yeniden denenebilir', async (code, text) => {
     mockApi({
       ...BASE,
@@ -129,7 +131,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       'GET /api/me/quota': quota(2),
     })
     renderAt('/videolar/7')
-    expect(await screen.findByRole('alert')).toHaveTextContent(`Video üretilemedi: ${text}`)
+    expect(await screen.findByRole('alert')).toHaveTextContent(`Video oluşturulamadı: ${text}`)
     expect(screen.getByRole('button', { name: 'Videoyu yeniden oluştur' })).toBeEnabled()
   })
 

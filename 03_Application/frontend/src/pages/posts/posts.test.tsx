@@ -81,8 +81,8 @@ afterEach(() => {
 
 async function openForm() {
   renderAt('/videolar/7')
-  await userEvent.click(await screen.findByRole('button', { name: 'Yayın planla' }))
-  return screen.findByRole('form', { name: 'Yayın planla' })
+  await userEvent.click(await screen.findByRole('button', { name: 'Paylaşımı zamanla' }))
+  return screen.findByRole('form', { name: 'Paylaşımı zamanla' })
 }
 
 describe('yayın planlama (FR-10, UC-04)', () => {
@@ -93,7 +93,7 @@ describe('yayın planlama (FR-10, UC-04)', () => {
       .getAllByRole('option')
       .map((o) => o.textContent)
     expect(options).toEqual([
-      'Hesap seçin',
+      'Hesap seç',
       'Instagram Reels — @modakahve',
       'TikTok — @eski (Yeniden bağlanmalı)',
     ])
@@ -103,12 +103,12 @@ describe('yayın planlama (FR-10, UC-04)', () => {
     const calls = mockApi({ ...DETAIL, 'POST /api/posts': { status: 201, body: POST } })
     const form = await openForm()
     await userEvent.selectOptions(within(form).getByLabelText('Hesap'), '3')
-    expect(within(form).getByLabelText('Açıklama')).toHaveValue('Kış menümüz')
-    expect(within(form).getByLabelText("Hashtag'ler")).toHaveValue('#kahve #kadıköy')
-    await userEvent.type(within(form).getByLabelText('Yayın zamanı'), '2027-01-11T12:00')
-    await userEvent.click(within(form).getByRole('button', { name: 'Planla' }))
+    expect(within(form).getByLabelText('Paylaşım yazısı')).toHaveValue('Kış menümüz')
+    expect(within(form).getByLabelText('Etiketler')).toHaveValue('#kahve #kadıköy')
+    await userEvent.type(within(form).getByLabelText('Paylaşım zamanı'), '2027-01-11T12:00')
+    await userEvent.click(within(form).getByRole('button', { name: 'Zamanla' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Yayın planlandı: Instagram Reels @modakahve, 11.01.2027 12:00',
+      'Paylaşım zamanlandı: Instagram Reels @modakahve, 11.01.2027 12:00',
     )
     expect(calls.find((c) => c.key === 'POST /api/posts')?.body).toEqual({
       project_id: 7,
@@ -116,7 +116,7 @@ describe('yayın planlama (FR-10, UC-04)', () => {
       scheduled_at: '2027-01-11T09:00:00.000Z',
       caption: { text: 'Kış menümüz', hashtags: ['#kahve', '#kadıköy'] },
     })
-    expect(screen.getByRole('link', { name: 'Yayınları gör' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Paylaşımlara git' })).toHaveAttribute(
       'href',
       '/paylasimlar',
     )
@@ -125,23 +125,23 @@ describe('yayın planlama (FR-10, UC-04)', () => {
   it('hesap ve zaman seçilmeden gönderilmez', async () => {
     const calls = mockApi(DETAIL)
     const form = await openForm()
-    await userEvent.click(within(form).getByRole('button', { name: 'Planla' }))
-    expect(within(form).getByText('Bir hesap seçin.')).toBeInTheDocument()
-    expect(within(form).getByText('Yayın zamanını seçin.')).toBeInTheDocument()
+    await userEvent.click(within(form).getByRole('button', { name: 'Zamanla' }))
+    expect(within(form).getByText('Paylaşılacak hesabı seç.')).toBeInTheDocument()
+    expect(within(form).getByText('Paylaşım zamanını seç.')).toBeInTheDocument()
     expect(calls.some((c) => c.key === 'POST /api/posts')).toBe(false)
   })
 
   it.each([
-    ['SCHEDULE_OUT_OF_WINDOW', 'Yayın zamanı', 'Yayın zamanı izin verilen aralığın dışında.'],
-    ['SCHEDULE_CONFLICT', 'Yayın zamanı', 'Bu hesapta 60 dakika içinde başka bir yayın var.'],
+    ['SCHEDULE_OUT_OF_WINDOW', 'Paylaşım zamanı', 'Yayın zamanı izin verilen aralığın dışında.'],
+    ['SCHEDULE_CONFLICT', 'Paylaşım zamanı', 'Bu hesapta 60 dakika içinde başka bir yayın var.'],
     ['ACCOUNT_NOT_AVAILABLE', 'Hesap', 'Seçilen sosyal medya hesabı kullanılamıyor.'],
     ['DURATION_OUT_OF_RANGE', 'Hesap', 'Video süresi bu platformun sınırları dışında.'],
   ])('%s hatası ilgili alanın yanında gösterilir', async (code, field, message) => {
     mockApi({ ...DETAIL, 'POST /api/posts': apiError(400, code) })
     const form = await openForm()
     await userEvent.selectOptions(within(form).getByLabelText('Hesap'), '3')
-    await userEvent.type(within(form).getByLabelText('Yayın zamanı'), '2027-01-11T12:00')
-    await userEvent.click(within(form).getByRole('button', { name: 'Planla' }))
+    await userEvent.type(within(form).getByLabelText('Paylaşım zamanı'), '2027-01-11T12:00')
+    await userEvent.click(within(form).getByRole('button', { name: 'Zamanla' }))
     const input = await within(form).findByLabelText(field)
     await vi.waitFor(() =>
       expect(input).toHaveAccessibleDescription(expect.stringContaining(message)),
@@ -158,19 +158,26 @@ describe('yayın planlama (FR-10, UC-04)', () => {
     })
     const form = await openForm()
     await userEvent.selectOptions(within(form).getByLabelText('Hesap'), '3')
-    await userEvent.type(within(form).getByLabelText('Yayın zamanı'), '2027-01-11T12:00')
-    await userEvent.click(within(form).getByRole('button', { name: 'Planla' }))
+    await userEvent.type(within(form).getByLabelText('Paylaşım zamanı'), '2027-01-11T12:00')
+    await userEvent.click(within(form).getByRole('button', { name: 'Zamanla' }))
     await vi.waitFor(() =>
-      expect(within(form).getByLabelText('Açıklama')).toHaveAttribute('aria-invalid', 'true'),
+      expect(within(form).getByLabelText('Paylaşım yazısı')).toHaveAttribute(
+        'aria-invalid',
+        'true',
+      ),
     )
-    expect(within(form).getByLabelText("Hashtag'ler")).toHaveAttribute('aria-invalid', 'true')
+    expect(within(form).getByLabelText('Etiketler')).toHaveAttribute('aria-invalid', 'true')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('hedef platformda hesap yoksa bağlama önerilir', async () => {
     mockApi({ ...DETAIL, 'GET /api/social-accounts': { status: 200, body: [ACCOUNTS[2]] } })
-    await openForm().catch(() => undefined)
-    expect(await screen.findByRole('link', { name: 'Sosyal hesap bağlayın' })).toBeInTheDocument()
+    renderAt('/videolar/7')
+    expect(await screen.findByRole('link', { name: 'Hesap bağla' })).toHaveAttribute(
+      'href',
+      '/hesaplar',
+    )
+    expect(screen.queryByRole('button', { name: 'Paylaşımı zamanla' })).not.toBeInTheDocument()
   })
 
   it('video hazır değilse planlama paneli görünmez', async () => {
@@ -180,7 +187,7 @@ describe('yayın planlama (FR-10, UC-04)', () => {
     })
     renderAt('/videolar/7')
     await screen.findByTestId('status')
-    expect(screen.queryByRole('button', { name: 'Yayın planla' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Paylaşımı zamanla' })).not.toBeInTheDocument()
   })
 })
 

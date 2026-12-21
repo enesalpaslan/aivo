@@ -9,6 +9,7 @@ import { ErrorState, LoadingState } from '../../components/StateViews'
 import { formatDateTime, istanbulInputToUtcIso } from '../../lib/datetime'
 import { errorMessage } from '../../lib/errorMessages'
 import { parseHashtags } from '../../lib/validation'
+import { Button, ButtonLink, Card } from '../../ui'
 
 /** Karar tablosu kodunun gösterileceği alan (SRS 6.1: hata ilgili alanın yanında). */
 const FIELD_OF_CODE: Record<string, 'account' | 'when'> = {
@@ -19,32 +20,41 @@ const FIELD_OF_CODE: Record<string, 'account' | 'when'> = {
   SCHEDULE_CONFLICT: 'when',
 }
 
-export const WINDOW_HINT = 'En erken 15 dakika, en geç 30 gün sonrası seçilebilir (İstanbul saati).'
+export const WINDOW_HINT = 'En erken 15 dakika, en geç 30 gün sonrası seçilebilir (Türkiye saati).'
 
 /** UC-04 / FR-10: RENDERED projeden yayın planlama. */
 export function SchedulePostPanel({ project }: { project: Project }) {
   const [open, setOpen] = useState(false)
   const [done, setDone] = useState<Post>()
+  const accounts = useSocialAccounts()
+  // Hesap yoksa düğme yerine doğrudan bağlama yönlendirmesi (UI_GLOSSARY §1, CLAUDE.md §4.1/4).
+  const noAccount =
+    accounts.data !== undefined &&
+    !accounts.data.some((a) => project.target_platforms.includes(a.platform))
   return (
-    <section className="panel" aria-label="Yayın planlama">
-      <h2>Yayın planlama</h2>
+    <Card
+      title="Paylaş"
+      description="Videonu bağlı hesabından, seçtiğin gün ve saatte otomatik paylaşırız."
+    >
       {done && (
         <p className="state state-success" role="status">
-          Yayın planlandı: {label(PLATFORMS, done.platform)} {done.account_handle},{' '}
-          {formatDateTime(done.scheduled_at)}. <Link to="/paylasimlar">Yayınları gör</Link>
+          Paylaşım zamanlandı: {label(PLATFORMS, done.platform)} {done.account_handle},{' '}
+          {formatDateTime(done.scheduled_at)}. <Link to="/paylasimlar">Paylaşımlara git</Link>
         </p>
       )}
-      {!open && (
+      {noAccount && <ConnectFirst />}
+      {!open && !noAccount && (
         <div className="actions">
-          <button
-            type="button"
+          <Button
+            icon="calendar"
+            variant={done ? 'secondary' : 'primary'}
             onClick={() => {
               setOpen(true)
               setDone(undefined)
             }}
           >
-            Yayın planla
-          </button>
+            {done ? 'Başka bir paylaşım zamanla' : 'Paylaşımı zamanla'}
+          </Button>
         </div>
       )}
       {open && (
@@ -57,7 +67,21 @@ export function SchedulePostPanel({ project }: { project: Project }) {
           }}
         />
       )}
-    </section>
+    </Card>
+  )
+}
+
+function ConnectFirst() {
+  return (
+    <div className="connect-first">
+      <p>
+        Bu videonun paylaşılacağı platformlarda bağlı hesabın yok. Paylaşmak için önce hesabını
+        bağla.
+      </p>
+      <ButtonLink to="/hesaplar" icon="link">
+        Hesap bağla
+      </ButtonLink>
+    </div>
   )
 }
 
@@ -102,8 +126,8 @@ function ScheduleForm({
   function onSubmit(event: FormEvent) {
     event.preventDefault()
     const problems = {
-      account: accountId === undefined ? 'Bir hesap seçin.' : undefined,
-      when: when === '' ? 'Yayın zamanını seçin.' : undefined,
+      account: accountId === undefined ? 'Paylaşılacak hesabı seç.' : undefined,
+      when: when === '' ? 'Paylaşım zamanını seç.' : undefined,
     }
     setMissing(problems)
     if (accountId === undefined || when === '') return
@@ -120,17 +144,10 @@ function ScheduleForm({
 
   if (accounts.isPending) return <LoadingState />
   if (accounts.isError) return <ErrorState error={accounts.error} />
-  if (usable.length === 0) {
-    return (
-      <p className="state state-empty">
-        Projenin hedef platformlarında bağlı hesabınız yok.{' '}
-        <Link to="/hesaplar">Sosyal hesap bağlayın</Link>.
-      </p>
-    )
-  }
+  if (usable.length === 0) return <ConnectFirst />
 
   return (
-    <form onSubmit={onSubmit} noValidate aria-label="Yayın planla">
+    <form onSubmit={onSubmit} noValidate aria-label="Paylaşımı zamanla">
       <Field
         label="Hesap"
         name="account"
@@ -143,7 +160,7 @@ function ScheduleForm({
             onChange={(e) => chooseAccount(Number(e.target.value))}
           >
             <option value="" disabled>
-              Hesap seçin
+              Hesap seç
             </option>
             {usable.map((a) => (
               <option key={a.id} value={a.id}>
@@ -155,7 +172,7 @@ function ScheduleForm({
         )}
       </Field>
       <Field
-        label="Yayın zamanı"
+        label="Paylaşım zamanı"
         name="when"
         hint={WINDOW_HINT}
         message={missing.when ?? (errField === 'when' ? err?.message : undefined)}
@@ -173,7 +190,7 @@ function ScheduleForm({
           />
         )}
       </Field>
-      <Field label="Açıklama" name="caption-text" message={captionField('text')}>
+      <Field label="Paylaşım yazısı" name="caption-text" message={captionField('text')}>
         {(p) => (
           <textarea
             {...p}
@@ -187,9 +204,9 @@ function ScheduleForm({
         )}
       </Field>
       <Field
-        label="Hashtag'ler"
+        label="Etiketler"
         name="caption-hashtags"
-        hint="Boşlukla ayırın, ör. #kahve #kadıköy"
+        hint="Boşlukla ayır, ör. #kahve #kadıköy"
         message={captionField('hashtags')}
       >
         {(p) => (
@@ -205,12 +222,12 @@ function ScheduleForm({
       </Field>
       {schedule.isError && !shownInField && <ErrorState error={schedule.error} />}
       <div className="actions">
-        <button type="submit" disabled={schedule.isPending}>
-          {schedule.isPending ? 'Planlanıyor…' : 'Planla'}
-        </button>
-        <button type="button" className="secondary" onClick={onCancel}>
+        <Button type="submit" loading={schedule.isPending}>
+          {schedule.isPending ? 'Zamanlanıyor…' : 'Zamanla'}
+        </Button>
+        <Button variant="ghost" onClick={onCancel}>
           Vazgeç
-        </button>
+        </Button>
       </div>
     </form>
   )

@@ -36,13 +36,13 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
     mockApi(BASE)
     renderAt('/videolar/yeni')
     const user = userEvent.setup()
-    const voice = await screen.findByLabelText('Ses')
-    await user.selectOptions(voice, 'Türkçe — kadın')
-    await user.selectOptions(screen.getByLabelText('Dil'), 'İngilizce')
+    const voice = await screen.findByLabelText('Seslendiren')
+    await user.selectOptions(voice, 'Kadın sesi (Türkçe)')
+    await user.selectOptions(screen.getByLabelText('Video dili'), 'İngilizce')
     const options = within(voice)
       .getAllByRole('option')
       .map((o) => o.textContent)
-    expect(options).toEqual(['Seçin…', 'İngilizce — kadın', 'İngilizce — erkek'])
+    expect(options).toEqual(['Seç…', 'Kadın sesi (İngilizce)', 'Erkek sesi (İngilizce)'])
     expect(voice).toHaveValue('')
   })
 
@@ -50,17 +50,20 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
     const calls = mockApi(BASE)
     renderAt('/videolar/yeni')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Konu'), 'Yeni menü')
+    await user.type(await screen.findByLabelText('Video ne hakkında?'), 'Yeni menü')
     await user.click(screen.getByLabelText(/YouTube Shorts/))
     await user.click(screen.getByLabelText(/TikTok/))
-    const duration = screen.getByLabelText('Hedef süre (saniye)')
+    const duration = screen.getByLabelText('Video uzunluğu (saniye)')
     await user.clear(duration)
     await user.type(duration, '61')
     expect(duration).toHaveAccessibleDescription(/15–60 saniye/)
-    await user.click(screen.getByRole('button', { name: 'Projeyi oluştur' }))
-    expect(screen.getByLabelText('Konu')).toHaveAccessibleDescription(/10–500 karakter/)
-    expect(duration).toHaveAccessibleDescription(/süre 15–60 saniye olmalı/)
-    expect(screen.getByLabelText('Ses')).toHaveAttribute('aria-invalid', 'true')
+    await user.click(screen.getByRole('button', { name: 'Devam et: video metni' }))
+    expect(screen.getByLabelText('Video ne hakkında?')).toHaveAccessibleDescription(
+      /10–500 karakter/,
+    )
+    expect(duration).toHaveAccessibleDescription(/uzunluk 15–60 saniye olmalı/)
+    expect(screen.getByLabelText('Seslendiren')).toHaveValue('TR_FEMALE')
+    expect(screen.getByLabelText(/Gerçekçi fotoğraf/)).toBeChecked()
     expect(calls.filter((c) => c.key === 'POST /api/projects')).toHaveLength(0)
   })
 
@@ -68,8 +71,8 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
     mockApi(BASE)
     renderAt('/videolar/yeni')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Projeyi oluştur' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('1–3 platform seçin.')
+    await user.click(await screen.findByRole('button', { name: 'Devam et: video metni' }))
+    expect(screen.getByText('En az bir platform seç.')).toHaveAttribute('role', 'alert')
   })
 
   it('geçerli form gönderilir ve proje sayfasına gidilir', async () => {
@@ -80,15 +83,18 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
     })
     const router = renderAt('/videolar/yeni')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Konu'), '  Filtre kahve nasıl demlenir? ')
+    await user.type(
+      await screen.findByLabelText('Video ne hakkında?'),
+      '  Filtre kahve nasıl demlenir? ',
+    )
     await user.click(screen.getByLabelText(/Instagram Reels/))
     await user.click(screen.getByLabelText(/TikTok/))
-    await user.selectOptions(screen.getByLabelText('Ses'), 'Türkçe — kadın')
-    await user.selectOptions(screen.getByLabelText('Görsel stil'), 'Minimal')
-    const duration = screen.getByLabelText('Hedef süre (saniye)')
+    await user.selectOptions(screen.getByLabelText('Seslendiren'), 'Kadın sesi (Türkçe)')
+    await user.click(screen.getByLabelText(/Sade ve modern/))
+    const duration = screen.getByLabelText('Video uzunluğu (saniye)')
     await user.clear(duration)
     await user.type(duration, '45')
-    await user.click(screen.getByRole('button', { name: 'Projeyi oluştur' }))
+    await user.click(screen.getByRole('button', { name: 'Devam et: video metni' }))
     expect(await screen.findByTestId('status')).toHaveTextContent('Metin bekliyor')
     expect(router.state.location.pathname).toBe('/videolar/7')
     expect(calls.find((c) => c.key === 'POST /api/projects')?.body).toEqual({
@@ -106,16 +112,19 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
     mockApi({ ...BASE, 'POST /api/projects': () => reply })
     renderAt('/videolar/yeni')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Konu'), 'Filtre kahve nasıl demlenir?')
+    await user.type(
+      await screen.findByLabelText('Video ne hakkında?'),
+      'Filtre kahve nasıl demlenir?',
+    )
     await user.click(screen.getByLabelText(/TikTok/))
-    await user.selectOptions(screen.getByLabelText('Ses'), 'Türkçe — erkek')
-    await user.selectOptions(screen.getByLabelText('Görsel stil'), 'Gerçekçi')
-    await user.click(screen.getByRole('button', { name: 'Projeyi oluştur' }))
-    expect(await screen.findByLabelText('Hedef süre (saniye)')).toHaveAccessibleDescription(
+    await user.selectOptions(screen.getByLabelText('Seslendiren'), 'Erkek sesi (Türkçe)')
+    await user.click(screen.getByLabelText(/Gerçekçi fotoğraf/))
+    await user.click(screen.getByRole('button', { name: 'Devam et: video metni' }))
+    expect(await screen.findByLabelText('Video uzunluğu (saniye)')).toHaveAccessibleDescription(
       /işaretli alanları düzeltin/,
     )
     reply = apiError(500, 'INTERNAL_ERROR')
-    await user.click(screen.getByRole('button', { name: 'Projeyi oluştur' }))
+    await user.click(screen.getByRole('button', { name: 'Devam et: video metni' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Beklenmeyen bir hata')
   })
 
@@ -145,11 +154,11 @@ describe('proje listesi (FR-13a, MT-04/7)', () => {
     renderAt('/videolar')
     const user = userEvent.setup()
     expect(await screen.findByText('Filtre kahve nasıl demlenir?')).toBeInTheDocument()
-    expect(screen.getByText('Sayfa 1 / 3 (45 proje)')).toBeInTheDocument()
+    expect(screen.getByText('Sayfa 1 / 3 (45 video)')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Sonraki' }))
-    expect(await screen.findByText('Sayfa 2 / 3 (45 proje)')).toBeInTheDocument()
+    expect(await screen.findByText('Sayfa 2 / 3 (45 video)')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Önceki' }))
-    await screen.findByText('Sayfa 1 / 3 (45 proje)')
+    await screen.findByText('Sayfa 1 / 3 (45 video)')
     await user.selectOptions(screen.getByLabelText('Durum'), 'Metin hazır')
     await waitFor(() => expect(screen.queryByText('Filtre kahve nasıl demlenir?')).toBeNull())
     expect(screen.getByRole('link', { name: 'Filtre kahve rehberi' })).toHaveAttribute(
@@ -166,8 +175,24 @@ describe('proje listesi (FR-13a, MT-04/7)', () => {
     })
     await user.type(screen.getByLabelText('Başlangıç tarihi'), '2026-12-01')
     await user.type(screen.getByLabelText('Bitiş tarihi'), '2026-12-31')
-    expect(await screen.findByText(/Bu ölçütlere uyan proje yok/)).toBeInTheDocument()
+    expect(await screen.findByText('Bu seçimlere uyan video yok')).toBeInTheDocument()
     expect(calls.some((c) => c.key === 'GET /api/projects?status=SCRIPT_READY')).toBe(true)
+    mockApi({ ...BASE, 'GET /api/projects': page([{ ...DRAFT_PROJECT, id: 31 }], 1) })
+    await user.click(screen.getByRole('button', { name: 'Filtreleri temizle' }))
+    expect(await screen.findByText('Filtre kahve nasıl demlenir?')).toBeInTheDocument()
+    expect(screen.getByLabelText('Durum')).toHaveValue('')
+  })
+
+  it('hiç video yoksa ilk videoyu oluşturmaya yönlendirir; tek sayfada sayfalama gizli', async () => {
+    mockApi({ ...BASE, 'GET /api/projects': page([]) })
+    renderAt('/videolar')
+    expect(await screen.findByText('Henüz videon yok')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'İlk videonu oluştur' })).toHaveAttribute(
+      'href',
+      '/videolar/yeni',
+    )
+    expect(screen.queryByRole('navigation', { name: 'Sayfalar' })).toBeNull()
+    expect(screen.queryByRole('form', { name: 'Filtreler' })).toBeNull()
   })
 
   it('liste hatası gösterilir', async () => {
@@ -186,11 +211,11 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    expect(await screen.findByText(/henüz senaryosu yok/)).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'AI ile senaryo üret' }))
+    expect(await screen.findByText('Videonun metnini hazırla')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Yapay zekâ yazsın' }))
     expect(await screen.findByTestId('status')).toHaveTextContent('Metin hazır')
     expect(screen.getAllByRole('listitem', { name: /Sahne \d/ })).toHaveLength(4)
-    expect(screen.getByRole('button', { name: 'AI ile yeniden üret' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Yapay zekâ yeniden yazsın' })).toBeInTheDocument()
   })
 
   it('AI hatası mesajla gösterilir, proje taslak kalır (AC-04.4)', async () => {
@@ -201,7 +226,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'AI ile senaryo üret' }))
+    await user.click(await screen.findByRole('button', { name: 'Yapay zekâ yazsın' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Yapay zekâ servisine şu an')
     expect(screen.getByTestId('status')).toHaveTextContent('Metin bekliyor')
   })
@@ -215,10 +240,10 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Kendi senaryomu gir' }))
-    await user.type(screen.getByLabelText('Senaryo başlığı'), 'Kış menüsü')
-    const text = screen.getByLabelText('Senaryo metni')
-    await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
+    await user.click(await screen.findByRole('button', { name: 'Kendim yazacağım' }))
+    await user.type(screen.getByLabelText('Video başlığı'), 'Kış menüsü')
+    const text = screen.getByLabelText('Video metni')
+    await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
     expect(text).toHaveAccessibleDescription(/50–1600 karakter/)
     const body = [
       'Kahvelerimiz artık daha ucuza geliyor.',
@@ -229,14 +254,14 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     await user.click(text)
     await user.paste(body)
     expect(text).toHaveAccessibleDescription(/4 paragraf/)
-    await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
-    expect(await screen.findByText('Yasaklı kelime: “ucuza”')).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
+    expect(await screen.findByText('Markanda kullanılmayan kelime: “ucuza”')).toBeInTheDocument()
     expect(text).toHaveAccessibleDescription(/yasaklanan bir kelime/)
     reply = { status: 200, body: READY_PROJECT }
     await user.clear(text)
     await user.click(text)
     await user.paste(body.replace('ucuza', 'uygun'))
-    await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
+    await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
     expect(await screen.findByTestId('status')).toHaveTextContent('Metin hazır')
     const sent = calls.filter((c) => c.key === 'POST /api/projects/7/script/manual')
     expect(sent.at(-1)?.body).toEqual({ title: 'Kış menüsü', text: body.replace('ucuza', 'uygun') })
@@ -250,14 +275,14 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Kendi senaryomu gir' }))
-    await user.type(screen.getByLabelText('Senaryo başlığı'), 'Başlık')
-    await user.click(screen.getByLabelText('Senaryo metni'))
+    await user.click(await screen.findByRole('button', { name: 'Kendim yazacağım' }))
+    await user.type(screen.getByLabelText('Video başlığı'), 'Başlık')
+    await user.click(screen.getByLabelText('Video metni'))
     await user.paste(['a'.repeat(20), 'b'.repeat(20), 'c'.repeat(20)].join('\n\n'))
-    await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
+    await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Proje şu anki durumunda')
     await user.click(screen.getByRole('button', { name: 'Vazgeç' }))
-    expect(screen.queryByLabelText('Senaryo metni')).toBeNull()
+    expect(screen.queryByLabelText('Video metni')).toBeNull()
   })
 
   it('sahne ekle, sil, taşı ve kaydet (MT-04/5)', async () => {
@@ -271,14 +296,14 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     await user.click(await screen.findByRole('button', { name: 'Sahne 2 aşağı taşı' }))
     await user.click(screen.getByRole('button', { name: 'Sahne 1 sil' }))
     await user.click(screen.getByRole('button', { name: 'Sahne ekle' }))
-    await user.type(screen.getByLabelText('Sahne 4 anlatım'), 'Yeni sahne')
-    await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
-    expect(screen.getByLabelText('Sahne 4 görsel tanımı')).toHaveAccessibleDescription(
-      /Görsel tanımı 1–200/,
+    await user.type(screen.getByLabelText('Sahne 4: seslendirilecek cümle'), 'Yeni sahne')
+    await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
+    expect(screen.getByLabelText('Sahne 4: ekranda görünecek')).toHaveAccessibleDescription(
+      /Ekranda görünecek şey 1–200/,
     )
-    await user.type(screen.getByLabelText('Sahne 4 görsel tanımı'), 'Fincan')
-    await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
-    expect(await screen.findByText('Senaryo kaydedildi.')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Sahne 4: ekranda görünecek'), 'Fincan')
+    await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
+    expect(await screen.findByText('Video metni kaydedildi.')).toBeInTheDocument()
     expect(calls.find((c) => c.key === 'PUT /api/projects/7/script')?.body).toEqual({
       title: 'Filtre kahve rehberi',
       scenes: [
@@ -308,7 +333,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     expect(screen.getByRole('button', { name: 'Sahne ekle' })).toBeDisabled()
     for (let i = 8; i > 3; i--)
       await user.click(screen.getByRole('button', { name: `Sahne ${i} sil` }))
-    await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
+    await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
     expect(await screen.findByText(/işaretli alanları düzeltin/)).toBeInTheDocument()
   })
 
@@ -322,10 +347,13 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Sahne 2 anlatım'), ' en ucuz kahve')
-    await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
-    expect(await screen.findByText('Yasaklı kelime: “ucuz”')).toBeInTheDocument()
-    expect(screen.getByLabelText('Sahne 2 anlatım')).toHaveAccessibleDescription(
+    await user.type(
+      await screen.findByLabelText('Sahne 2: seslendirilecek cümle'),
+      ' en ucuz kahve',
+    )
+    await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
+    expect(await screen.findByText('Markanda kullanılmayan kelime: “ucuz”')).toBeInTheDocument()
+    expect(screen.getByLabelText('Sahne 2: seslendirilecek cümle')).toHaveAccessibleDescription(
       /yasaklanan bir kelime/,
     )
   })
@@ -338,11 +366,11 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Senaryoyu kaydet' }))
+    await user.click(await screen.findByRole('button', { name: 'Metni kaydet' }))
     const alert = await screen.findByRole('alert')
     expect(alert).toHaveTextContent('Projenin planlı veya süren yayınları var.')
-    expect(alert).toHaveTextContent('Düzenlemek için önce bu projenin yayınlarını iptal edin')
-    expect(within(alert).getByRole('link', { name: 'Yayınlar' })).toHaveAttribute(
+    expect(alert).toHaveTextContent('Düzenlemek için önce bu videonun paylaşımlarını iptal et')
+    expect(within(alert).getByRole('link', { name: 'Paylaşımlar' })).toHaveAttribute(
       'href',
       '/paylasimlar',
     )
@@ -358,8 +386,8 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
       },
     })
     renderAt('/videolar/7')
-    expect(await screen.findByRole('note')).toHaveTextContent('mevcut video geçersiz')
-    expect(screen.queryByRole('button', { name: 'AI ile yeniden üret' })).toBeNull()
+    expect(await screen.findByRole('note')).toHaveTextContent('mevcut video silinir')
+    expect(screen.queryByRole('button', { name: 'Yapay zekâ yeniden yazsın' })).toBeNull()
     vi.unstubAllGlobals()
   })
 
@@ -372,10 +400,39 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
       },
     })
     renderAt('/videolar/8')
-    expect(await screen.findByLabelText('Başlık')).toHaveAttribute('readonly')
-    expect(screen.queryByRole('button', { name: 'Senaryoyu kaydet' })).toBeNull()
+    expect(await screen.findByLabelText('Video başlığı')).toHaveAttribute('readonly')
+    expect(screen.queryByRole('button', { name: 'Metni kaydet' })).toBeNull()
     expect(screen.getByTestId('status')).toHaveTextContent('Video hazırlanıyor')
   })
+
+  it.each([
+    [DRAFT_PROJECT, 'Video metni', 'Videonun metnini hazırla'],
+    [READY_PROJECT, 'Videoyu oluştur', 'Metni oku, beğendiysen videoyu oluştur'],
+    [{ ...READY_PROJECT, status: 'RENDERING' }, 'Videoyu oluştur', 'Video hazırlanıyor'],
+    [{ ...READY_PROJECT, status: 'RENDER_FAILED' }, 'Videoyu oluştur', 'Video oluşturulamadı'],
+    [{ ...READY_PROJECT, status: 'RENDERED' }, 'Paylaşım yazısı', 'Videon hazır!'],
+    [
+      {
+        ...READY_PROJECT,
+        status: 'RENDERED',
+        target_platforms: ['TIKTOK'],
+        captions: [{ platform: 'TIKTOK', text: 'Kış menüsü', hashtags: [] }],
+      },
+      'Paylaş',
+      'Her şey hazır',
+    ],
+  ])(
+    'adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (%#)',
+    async (body, step, hint) => {
+      mockApi({ ...BASE, 'GET /api/projects/7': { status: 200, body } })
+      renderAt('/videolar/7')
+      const region = await screen.findByRole('region', { name: 'Şimdi ne yapmalısın?' })
+      expect(region).toHaveTextContent(hint)
+      const current = within(screen.getByRole('list', { name: 'Adımlar' })).getByText(step)
+      expect(current.closest('li')).toHaveAttribute('aria-current', 'step')
+      expect(screen.getByText('Konu').closest('li')).toHaveClass('step-done')
+    },
+  )
 
   it('olmayan proje bulunamadı mesajı gösterir', async () => {
     mockApi({ ...BASE, 'GET /api/projects/99': apiError(404, 'NOT_FOUND') })

@@ -12,6 +12,7 @@ import {
 import { Field } from '../../components/Field'
 import { ErrorState } from '../../components/StateViews'
 import { errorMessage } from '../../lib/errorMessages'
+import { Button, Card } from '../../ui'
 import { bannedWordsIn, captionErrors, parseHashtags, publishLength } from '../../lib/validation'
 
 const EDITABLE = ['SCRIPT_READY', 'RENDERED']
@@ -27,15 +28,23 @@ export function CaptionEditor({ project }: { project: Project }) {
   const [savedPlatform, setSavedPlatform] = useState<Platform>()
 
   return (
-    <section className="panel" aria-label="Açıklama ve hashtag'ler">
-      <h2>Açıklama ve hashtag'ler</h2>
-      {editable && (
-        <div className="actions">
-          <button type="button" disabled={generate.isPending} onClick={() => generate.mutate()}>
-            {generate.isPending ? 'Öneri üretiliyor…' : 'Öneri üret'}
-          </button>
-        </div>
-      )}
+    <Card
+      title="Paylaşım yazısı"
+      description="Videonun altında görünecek yazı ve etiketler. Her platform için ayrı hazırlanır."
+      actions={
+        editable && (
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="sparkles"
+            loading={generate.isPending}
+            onClick={() => generate.mutate()}
+          >
+            {generate.isPending ? 'Yazılıyor…' : 'Yapay zekâ önersin'}
+          </Button>
+        )
+      }
+    >
       {generate.isError && <ErrorState error={generate.error} />}
       <div role="tablist" className="tabs" aria-label="Platformlar">
         {platforms.map((p) => (
@@ -64,7 +73,7 @@ export function CaptionEditor({ project }: { project: Project }) {
         onSaved={() => setSavedPlatform(active)}
         onEdit={() => setSavedPlatform(undefined)}
       />
-    </section>
+    </Card>
   )
 }
 
@@ -131,7 +140,7 @@ function CaptionForm({
   return (
     <form role="tabpanel" onSubmit={onSubmit} noValidate aria-label={limits.label}>
       <Field
-        label="Açıklama"
+        label="Paylaşım yazısı"
         name="text"
         message={errors.text}
         error={serverError}
@@ -140,7 +149,7 @@ function CaptionForm({
             className={length > limits.captionMax ? 'counter over' : 'counter'}
             data-testid="caption-length"
           >
-            Yayın metni: {length}/{limits.captionMax} karakter
+            Uzunluk: {length}/{limits.captionMax} karakter (etiketler dâhil)
           </span>
         }
       >
@@ -155,7 +164,7 @@ function CaptionForm({
         )}
       </Field>
       <Field
-        label="Hashtag'ler (boşlukla ayırın)"
+        label="Etiketler"
         name="hashtag-input"
         message={tagMessages.length ? tagMessages.join(' ') : undefined}
         hint={
@@ -163,7 +172,7 @@ function CaptionForm({
             className={hashtags.length > limits.maxHashtags ? 'counter over' : 'counter'}
             data-testid="hashtag-count"
           >
-            Hashtag: {hashtags.length}/{limits.maxHashtags}
+            Boşlukla ayır · {hashtags.length}/{limits.maxHashtags} etiket
           </span>
         }
       >
@@ -179,20 +188,20 @@ function CaptionForm({
       </Field>
       {marked.length > 0 && (
         <p className="field-error" role="alert">
-          Yasaklı kelime: {marked.map((w) => `“${w}”`).join(', ')}
+          Markanda kullanılmayan kelime: {marked.map((w) => `“${w}”`).join(', ')}
         </p>
       )}
       {serverError && !Object.keys(serverFields).length && <ErrorState error={serverError} />}
       {saved && (
         <p className="state state-success" role="status">
-          Açıklama kaydedildi.
+          Paylaşım yazısı kaydedildi.
         </p>
       )}
       {editable && (
         <div className="actions">
-          <button type="submit" disabled={save.isPending}>
-            {save.isPending ? 'Kaydediliyor…' : 'Açıklamayı kaydet'}
-          </button>
+          <Button type="submit" loading={save.isPending}>
+            {save.isPending ? 'Kaydediliyor…' : 'Yazıyı kaydet'}
+          </Button>
         </div>
       )}
     </form>

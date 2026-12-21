@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   QUOTA_KEY,
@@ -9,13 +9,14 @@ import {
   type Project,
 } from '../../api/projects'
 import { ErrorState, LoadingState } from '../../components/StateViews'
+import { Button, Card } from '../../ui'
 
 const CAN_RENDER = ['SCRIPT_READY', 'RENDER_FAILED']
 
 const seconds = (value: number) =>
   `${value.toLocaleString('tr-TR', { minimumFractionDigits: 1 })} sn`
 
-/** FR-08: video oluşturma, kota (BR-03), durum takibi, oynatıcı ve hata nedeni. */
+/** FR-08: videoyu oluşturma, kota (BR-03), durum takibi, oynatıcı ve hata nedeni. */
 export function RenderPanel({ project }: { project: Project }) {
   const quota = useQuota()
   const start = useStartRender(project.id)
@@ -36,50 +37,64 @@ export function RenderPanel({ project }: { project: Project }) {
   const canRender = CAN_RENDER.includes(project.status)
 
   return (
-    <div className="panel render-panel">
-      <h2>Video</h2>
-      {quota.data && (
-        <p className="field-hint" data-testid="quota">
-          Bu ayki video kotası: {quota.data.used}/{quota.data.limit}
-        </p>
-      )}
-
-      {project.status === 'RENDERING' && (
-        <p className="state state-loading" role="status">
-          Video hazırlanıyor… Bu işlem birkaç dakika sürebilir; sayfa kendiliğinden güncellenir.
-        </p>
-      )}
+    <Card
+      title="Video"
+      className="render-panel"
+      actions={
+        quota.data && (
+          <span className="field-hint" data-testid="quota">
+            Bu ay {Math.max(0, quota.data.limit - quota.data.used)} video hakkın kaldı
+          </span>
+        )
+      }
+    >
+      {project.status === 'RENDERING' && <RenderProgress since={project.updated_at} />}
 
       {project.status === 'RENDER_FAILED' && (
         <p className="state state-error" role="alert">
-          Video üretilemedi:{' '}
-          {RENDER_ERRORS[project.render_error ?? ''] ?? RENDER_ERRORS.INTERNAL_ERROR}
+          Video oluşturulamadı:{' '}
+          {RENDER_ERRORS[project.render_error ?? ''] ?? RENDER_ERRORS.INTERNAL_ERROR} Tekrar
+          deneyebilirsin; bu deneme video hakkından düşmedi.
         </p>
       )}
 
       {canRender && (
-        <div className="actions">
-          <button type="button" disabled={start.isPending || full} onClick={() => start.mutate()}>
-            {start.isPending
-              ? 'Başlatılıyor…'
-              : project.status === 'RENDER_FAILED'
-                ? 'Videoyu yeniden oluştur'
-                : 'Videoyu oluştur'}
-          </button>
-        </div>
+        <>
+          {project.status === 'SCRIPT_READY' && (
+            <p className="card-description">
+              Metin, seçtiğin ses ve görüntü tarzıyla dikey (9:16) bir videoya dönüştürülür. Bu
+              işlem bir video hakkı kullanır.
+            </p>
+          )}
+          <div className="actions">
+            <Button
+              icon="video"
+              loading={start.isPending}
+              disabled={full}
+              onClick={() => start.mutate()}
+            >
+              {start.isPending
+                ? 'Başlatılıyor…'
+                : project.status === 'RENDER_FAILED'
+                  ? 'Videoyu yeniden oluştur'
+                  : 'Videoyu oluştur'}
+            </Button>
+          </div>
+        </>
       )}
       {canRender && full && (
-        <p className="state state-error">Bu ayki video üretim kotanız doldu.</p>
+        <p className="state state-error">
+          Bu ayki video hakkın doldu. Hakların her ayın başında yenilenir.
+        </p>
       )}
       {start.isError && <ErrorState error={start.error} />}
 
       {rendered && (
         <>
-          {project.video_duration !== null && <p>Süre: {seconds(project.video_duration)}</p>}
-          {video.isPending && <LoadingState />}
+          {video.isPending && <LoadingState label="Video yükleniyor…" />}
           {video.isError && <ErrorState error={video.error} />}
           {url && (
-            <>
+            <div className="player">
               <video
                 className="preview"
                 src={url}
@@ -87,15 +102,45 @@ export function RenderPanel({ project }: { project: Project }) {
                 playsInline
                 aria-label="Video önizleme"
               />
-              <p>
-                <a href={url} download={`aivo_proje_${project.id}.mp4`}>
+              <div className="player-meta">
+                {project.video_duration !== null && (
+                  <span>Uzunluk: {seconds(project.video_duration)}</span>
+                )}
+                <a
+                  className="btn btn-secondary btn-sm"
+                  href={url}
+                  download={`aivo_video_${project.id}.mp4`}
+                >
                   Videoyu indir
                 </a>
-              </p>
-            </>
+              </div>
+            </div>
           )}
         </>
       )}
+    </Card>
+  )
+}
+
+/** Video hazırlanırken: belirsiz ilerleme çubuğu, geçen süre ve tahmini süre (gerçek yüzde bilinmez). */
+function RenderProgress({ since }: { since: string }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(timer)
+  }, [])
+  const elapsed = Math.floor((now - Date.parse(since)) / 1000)
+  const showElapsed = elapsed >= 0 && elapsed < 15 * 60
+  const clock = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
+  return (
+    <div className="render-progress" role="status">
+      <div className="meter meter-indeterminate" aria-hidden="true">
+        <span />
+      </div>
+      <p>
+        <strong>Video hazırlanıyor…</strong> Genellikle 1–3 dakika sürer.
+      </p>
+      {showElapsed && <p className="field-hint">Geçen süre: {clock}</p>}
     </div>
   )
 }

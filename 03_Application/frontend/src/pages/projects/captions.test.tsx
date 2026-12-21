@@ -1,8 +1,10 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setToken } from '../../api/client'
+import type { Project } from '../../api/projects'
 import App from '../../App'
 import { routes } from '../../routes'
 import { captionErrors, parseHashtags, publishLength } from '../../lib/validation'
@@ -15,6 +17,7 @@ import {
   quota,
   READY_PROJECT,
 } from '../../test/fetchMock'
+import { CaptionEditor } from './CaptionEditor'
 
 function renderAt(path: string) {
   const router = createMemoryRouter(routes, { initialEntries: [path] })
@@ -86,8 +89,8 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
   it('taslak projede gösterilmez', async () => {
     mockApi({ ...BASE, 'GET /api/projects/7': { status: 200, body: DRAFT_PROJECT } })
     renderAt('/videolar/7')
-    await screen.findByText(/henüz senaryosu yok/)
-    expect(screen.queryByRole('button', { name: 'Öneri üret' })).not.toBeInTheDocument()
+    await screen.findByText('Videonun metnini hazırla')
+    expect(screen.queryByRole('button', { name: 'Yapay zekâ önersin' })).not.toBeInTheDocument()
   })
 
   it('"Öneri üret" her platform sekmesini doldurur (MT-06/1)', async () => {
@@ -98,13 +101,13 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Öneri üret' }))
-    expect(await screen.findByLabelText('Açıklama')).toHaveValue('Filtre kahve rehberi')
-    expect(screen.getByLabelText(/Hashtag'ler/)).toHaveValue('#ModaKahve #shorts')
-    expect(screen.getByTestId('caption-length')).toHaveTextContent('Yayın metni: 39/100 karakter')
-    expect(screen.getByTestId('hashtag-count')).toHaveTextContent('Hashtag: 2/30')
+    await user.click(await screen.findByRole('button', { name: 'Yapay zekâ önersin' }))
+    expect(await screen.findByLabelText('Paylaşım yazısı')).toHaveValue('Filtre kahve rehberi')
+    expect(screen.getByLabelText('Etiketler')).toHaveValue('#ModaKahve #shorts')
+    expect(screen.getByTestId('caption-length')).toHaveTextContent('Uzunluk: 39/100 karakter')
+    expect(screen.getByTestId('hashtag-count')).toHaveTextContent('2/30 etiket')
     await user.click(screen.getByRole('tab', { name: 'TikTok' }))
-    expect(screen.getByLabelText('Açıklama')).toHaveValue('TikTok metni')
+    expect(screen.getByLabelText('Paylaşım yazısı')).toHaveValue('TikTok metni')
     expect(screen.getByTestId('caption-length')).toHaveTextContent('/2200')
   })
 
@@ -116,20 +119,20 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Öneri üret' }))
+    await user.click(await screen.findByRole('button', { name: 'Yapay zekâ önersin' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Yapay zekâ servisine şu an')
-    expect(screen.getByLabelText('Açıklama')).toHaveValue('Filtre kahve rehberi')
+    expect(screen.getByLabelText('Paylaşım yazısı')).toHaveValue('Filtre kahve rehberi')
   })
 
   it('YouTube sınırı aşılınca sayaç kırmızı, kayıt gitmez (MT-06/2)', async () => {
     const calls = mockApi({ ...BASE, 'GET /api/projects/7': { status: 200, body: PROJECT } })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    const text = await screen.findByLabelText('Açıklama')
+    const text = await screen.findByLabelText('Paylaşım yazısı')
     await user.click(text)
     await user.paste('a'.repeat(101))
     expect(screen.getByTestId('caption-length')).toHaveClass('over')
-    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
+    await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
     expect(screen.getByText(/en fazla 100 karakter/)).toBeInTheDocument()
     expect(calls.some((c) => c.key.startsWith('PUT'))).toBe(false)
   })
@@ -138,9 +141,9 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     mockApi({ ...BASE, 'GET /api/projects/7': { status: 200, body: PROJECT } })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Açıklama'), 'Kahve')
-    await user.type(screen.getByLabelText(/Hashtag'ler/), '#Kahve #kahve')
-    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
+    await user.type(await screen.findByLabelText('Paylaşım yazısı'), 'Kahve')
+    await user.type(screen.getByLabelText('Etiketler'), '#Kahve #kahve')
+    await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
     expect(screen.getByText(/“#kahve” birden fazla kez yazılmış/)).toBeInTheDocument()
   })
 
@@ -154,9 +157,9 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Açıklama'), 'En ucuz kahve')
-    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
-    expect(await screen.findByText('Yasaklı kelime: “ucuz”')).toBeInTheDocument()
+    await user.type(await screen.findByLabelText('Paylaşım yazısı'), 'En ucuz kahve')
+    await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
+    expect(await screen.findByText('Markanda kullanılmayan kelime: “ucuz”')).toBeInTheDocument()
     expect(
       screen.getByText('Metin, marka profilinde yasaklanan bir kelime içeriyor.'),
     ).toBeInTheDocument()
@@ -172,9 +175,9 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Açıklama'), 'Kahve')
-    await user.type(screen.getByLabelText(/Hashtag'ler/), '#kahve #ucuzluk')
-    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
+    await user.type(await screen.findByLabelText('Paylaşım yazısı'), 'Kahve')
+    await user.type(screen.getByLabelText('Etiketler'), '#kahve #ucuzluk')
+    await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
     expect(await screen.findByText(/“#ucuzluk”: Metin, marka profilinde/)).toBeInTheDocument()
   })
 
@@ -190,27 +193,42 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Açıklama'), '  Kış menümüz ')
-    await user.type(screen.getByLabelText(/Hashtag'ler/), ' #kahve   #çay ')
-    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
+    await user.type(await screen.findByLabelText('Paylaşım yazısı'), '  Kış menümüz ')
+    await user.type(screen.getByLabelText('Etiketler'), ' #kahve   #çay ')
+    await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
     const put = calls.find((c) => c.key.startsWith('PUT'))
     expect(put?.body).toEqual({ text: 'Kış menümüz', hashtags: ['#kahve', '#çay'] })
-    expect(await screen.findByLabelText('Açıklama')).toHaveValue('Kış menümüz')
+    expect(await screen.findByLabelText('Paylaşım yazısı')).toHaveValue('Kış menümüz')
     // D-002: form yeni içerikle yeniden kurulsa da onay mesajı görünür
-    expect(await screen.findByText('Açıklama kaydedildi.')).toBeInTheDocument()
+    expect(await screen.findByText('Paylaşım yazısı kaydedildi.')).toBeInTheDocument()
     const panel = screen.getByRole('tabpanel')
-    expect(within(panel).getByLabelText(/Hashtag'ler/)).toHaveValue('#kahve #çay')
+    expect(within(panel).getByLabelText('Etiketler')).toHaveValue('#kahve #çay')
   })
 
-  it('video hazırlanırken salt okunur', async () => {
-    mockApi({
-      ...BASE,
-      'GET /api/projects/7': { status: 200, body: { ...WITH_CAPTIONS, status: 'RENDERING' } },
-    })
-    renderAt('/videolar/7')
-    expect(await screen.findByLabelText('Açıklama')).toHaveAttribute('readonly')
-    expect(screen.queryByRole('button', { name: 'Açıklamayı kaydet' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Öneri üret' })).not.toBeInTheDocument()
+  it.each(['RENDERING', 'RENDER_FAILED'])(
+    'düzenlenemediği durumda (%s) gösterilmez',
+    async (status) => {
+      mockApi({
+        ...BASE,
+        'GET /api/projects/7': { status: 200, body: { ...WITH_CAPTIONS, status } },
+      })
+      renderAt('/videolar/7')
+      await screen.findByTestId('status')
+      expect(screen.queryByLabelText('Paylaşım yazısı')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'Yapay zekâ önersin' })).not.toBeInTheDocument()
+    },
+  )
+
+  it('salt okunur modda kayıt düğmeleri yoktur', async () => {
+    mockApi(BASE)
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <CaptionEditor project={{ ...WITH_CAPTIONS, status: 'RENDERING' } as Project} />
+      </QueryClientProvider>,
+    )
+    expect(screen.getByLabelText('Paylaşım yazısı')).toHaveAttribute('readonly')
+    expect(screen.queryByRole('button', { name: 'Yazıyı kaydet' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Yapay zekâ önersin' })).not.toBeInTheDocument()
   })
 
   it('D-002: onay mesajı düzenlemeye başlayınca ve sekme değişince kalkar', async () => {
@@ -225,14 +243,14 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     })
     renderAt('/videolar/7')
     const user = userEvent.setup()
-    await user.type(await screen.findByLabelText('Açıklama'), 'Kış menümüz')
-    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
-    expect(await screen.findByText('Açıklama kaydedildi.')).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Açıklama'), '!')
-    expect(screen.queryByText('Açıklama kaydedildi.')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
-    expect(await screen.findByText('Açıklama kaydedildi.')).toBeInTheDocument()
+    await user.type(await screen.findByLabelText('Paylaşım yazısı'), 'Kış menümüz')
+    await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
+    expect(await screen.findByText('Paylaşım yazısı kaydedildi.')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Paylaşım yazısı'), '!')
+    expect(screen.queryByText('Paylaşım yazısı kaydedildi.')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
+    expect(await screen.findByText('Paylaşım yazısı kaydedildi.')).toBeInTheDocument()
     await user.click(screen.getByRole('tab', { name: 'TikTok' }))
-    expect(screen.queryByText('Açıklama kaydedildi.')).not.toBeInTheDocument()
+    expect(screen.queryByText('Paylaşım yazısı kaydedildi.')).not.toBeInTheDocument()
   })
 })

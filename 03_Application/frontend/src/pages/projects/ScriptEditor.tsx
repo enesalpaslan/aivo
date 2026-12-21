@@ -5,6 +5,7 @@ import { useEditScript, type Project } from '../../api/projects'
 import { Field } from '../../components/Field'
 import { Link } from 'react-router'
 import { ErrorState } from '../../components/StateViews'
+import { Button } from '../../ui'
 import { PROJECT_LIMITS, bannedWordsIn, scriptErrors } from '../../lib/validation'
 
 interface DraftScene {
@@ -84,16 +85,14 @@ export function ScriptEditor({ project, editable, onSaved }: ScriptEditorProps) 
   const sceneCountError = errors.scenes ?? serverError?.fieldMessage('scenes')
 
   return (
-    <form className="panel" onSubmit={onSubmit} noValidate aria-label="Senaryo">
-      <h2>Senaryo</h2>
+    <form className="script-form" onSubmit={onSubmit} noValidate aria-label="Sahneler">
       {project.status !== 'SCRIPT_READY' && editable && (
         <p className="state state-empty" role="note">
-          Senaryoyu kaydederseniz proje “Senaryo hazır” durumuna döner ve mevcut video geçersiz
-          olur.
+          Metni değiştirip kaydedersen mevcut video silinir; videoyu yeniden oluşturman gerekir.
         </p>
       )}
       <Field
-        label="Başlık"
+        label="Video başlığı"
         name="title"
         message={fieldError('title')}
         error={serverError}
@@ -121,35 +120,38 @@ export function ScriptEditor({ project, editable, onSaved }: ScriptEditorProps) 
                 <strong>Sahne {n}</strong>
                 {editable && (
                   <span className="scene-tools">
-                    <button
-                      type="button"
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       aria-label={`Sahne ${n} yukarı taşı`}
                       disabled={i === 0}
                       onClick={() => move(i, -1)}
                     >
                       ↑
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       aria-label={`Sahne ${n} aşağı taşı`}
                       disabled={i === scenes.length - 1}
                       onClick={() => move(i, 1)}
                     >
                       ↓
-                    </button>
-                    <button
-                      type="button"
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
                       aria-label={`Sahne ${n} sil`}
                       disabled={scenes.length <= sMin}
                       onClick={() => remove(i)}
                     >
                       Sil
-                    </button>
+                    </Button>
                   </span>
                 )}
               </div>
               <Field
-                label={`Sahne ${n} anlatım`}
+                label={`Sahne ${n}: seslendirilecek cümle`}
                 name={`scenes.${n}.narration`}
                 message={fieldError(`scenes.${n}.narration`)}
                 error={serverError}
@@ -167,11 +169,11 @@ export function ScriptEditor({ project, editable, onSaved }: ScriptEditorProps) 
               </Field>
               {words.length > 0 && (
                 <p className="field-error">
-                  Yasaklı kelime: {words.map((w) => `“${w}”`).join(', ')}
+                  Markanda kullanılmayan kelime: {words.map((w) => `“${w}”`).join(', ')}
                 </p>
               )}
               <Field
-                label={`Sahne ${n} görsel tanımı`}
+                label={`Sahne ${n}: ekranda görünecek`}
                 name={`scenes.${n}.visual_description`}
                 message={fieldError(`scenes.${n}.visual_description`)}
                 error={serverError}
@@ -199,25 +201,20 @@ export function ScriptEditor({ project, editable, onSaved }: ScriptEditorProps) 
       {serverError?.code === 'PROJECT_HAS_ACTIVE_POSTS' ? (
         // AC-05.4 (D-004): kullanıcıya önce yayını iptal etmesi gerektiği söylenir.
         <div className="state state-error" role="alert">
-          {serverError.message} Düzenlemek için önce bu projenin yayınlarını iptal edin:{' '}
-          <Link to="/paylasimlar">Yayınlar</Link>
+          {serverError.message} Düzenlemek için önce bu videonun paylaşımlarını iptal et:{' '}
+          <Link to="/paylasimlar">Paylaşımlar</Link>
         </div>
       ) : (
         serverError && !Object.keys(serverError.fields).length && <ErrorState error={serverError} />
       )}
       {editable && (
         <div className="actions">
-          <button
-            type="button"
-            className="secondary"
-            disabled={scenes.length >= sMax}
-            onClick={add}
-          >
+          <Button variant="secondary" icon="plus" disabled={scenes.length >= sMax} onClick={add}>
             Sahne ekle
-          </button>
-          <button type="submit" disabled={save.isPending}>
-            {save.isPending ? 'Kaydediliyor…' : 'Senaryoyu kaydet'}
-          </button>
+          </Button>
+          <Button type="submit" loading={save.isPending}>
+            {save.isPending ? 'Kaydediliyor…' : 'Metni kaydet'}
+          </Button>
         </div>
       )}
     </form>

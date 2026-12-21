@@ -103,6 +103,15 @@
   margin-bottom: var(--space-4);
 }
 
+/* Başlık metni en az 220 px'lik yer bulamazsa eylemler alt satıra iner. */
+.card-head {
+  flex-wrap: wrap;
+}
+
+.card-head > div:first-child {
+  flex: 1 1 220px;
+}
+
 .card-title {
   font-size: var(--text-lg);
   margin: 0;
@@ -270,7 +279,7 @@
   flex: 1;
   min-width: 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-2);
   padding-top: var(--space-2);
   border-top: 3px solid var(--border);
@@ -292,9 +301,8 @@
 }
 
 .step-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  padding-top: 4px;
+  line-height: 1.25;
 }
 
 .step-current {
@@ -319,6 +327,14 @@
 }
 
 @media (max-width: 767px) {
+  .step {
+    flex: 0 0 auto;
+  }
+
+  .step-current {
+    flex: 1 1 auto;
+  }
+
   .step:not(.step-current) .step-label {
     display: none;
   }

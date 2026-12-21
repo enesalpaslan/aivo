@@ -116,24 +116,25 @@ export function projectErrors(
   const errors: Record<string, string> = {}
   const [tMin, tMax] = PROJECT_LIMITS.topic
   const topic = chars(draft.topic)
-  if (topic < tMin || topic > tMax) errors.topic = `Konu ${tMin}–${tMax} karakter olmalı.`
+  if (topic < tMin || topic > tMax)
+    errors.topic = `Videonun konusunu ${tMin}–${tMax} karakterle anlat.`
   const [pMin, pMax] = PROJECT_LIMITS.platforms
   const count = draft.target_platforms.length
-  if (count < pMin || count > pMax) errors.target_platforms = `${pMin}–${pMax} platform seçin.`
-  if (!draft.language) errors.language = 'Dil seçin.'
-  if (!draft.voice) errors.voice = 'Ses seçin.'
+  if (count < pMin || count > pMax) errors.target_platforms = 'En az bir platform seç.'
+  if (!draft.language) errors.language = 'Video dilini seç.'
+  if (!draft.voice) errors.voice = 'Seslendireni seç.'
   else if (draft.language && !draft.voice.startsWith(`${draft.language}_`)) {
-    errors.voice = 'Ses, seçilen dille aynı dilde olmalı.'
+    errors.voice = 'Seslendiren, video diliyle aynı dilde olmalı.'
   }
-  if (!draft.visual_style) errors.visual_style = 'Görsel stil seçin.'
+  if (!draft.visual_style) errors.visual_style = 'Görüntü tarzını seç.'
   const bounds = durationBounds(draft.target_platforms, maxByPlatform, min)
   const duration = Number(draft.target_duration)
   if (!/^\d+$/.test(draft.target_duration.trim()) || !Number.isInteger(duration)) {
-    errors.target_duration = 'Süreyi tam saniye olarak girin.'
+    errors.target_duration = 'Uzunluğu tam saniye olarak yaz (örnek: 30).'
   } else if (bounds && (duration < bounds[0] || duration > bounds[1])) {
-    errors.target_duration = `Seçilen platformlar için süre ${bounds[0]}–${bounds[1]} saniye olmalı.`
+    errors.target_duration = `Seçtiğin platformlar için uzunluk ${bounds[0]}–${bounds[1]} saniye olmalı.`
   } else if (!bounds && duration < min) {
-    errors.target_duration = `Süre en az ${min} saniye olmalı.`
+    errors.target_duration = `Uzunluk en az ${min} saniye olmalı.`
   }
   return errors
 }
@@ -151,14 +152,14 @@ export function manualScriptErrors(title: string, text: string): Record<string, 
   const [hMin, hMax] = PROJECT_LIMITS.title
   const titleLength = chars(title)
   if (titleLength < hMin || titleLength > hMax)
-    errors.title = `Başlık ${hMin}–${hMax} karakter olmalı.`
+    errors.title = `Video başlığı ${hMin}–${hMax} karakter olmalı.`
   const [mMin, mMax] = PROJECT_LIMITS.manualText
   const [sMin, sMax] = PROJECT_LIMITS.scenes
   const paragraphs = splitParagraphs(text)
   const length = chars(text)
   if (length < mMin || length > mMax) errors.text = `Metin ${mMin}–${mMax} karakter olmalı.`
   else if (paragraphs.length < sMin || paragraphs.length > sMax) {
-    errors.text = `Metni boş satırlarla ${sMin}–${sMax} paragrafa ayırın (şu an ${paragraphs.length}).`
+    errors.text = `Metni boş satırlarla ${sMin}–${sMax} paragrafa ayır (şu an ${paragraphs.length}).`
   } else if (paragraphs.some((p) => [...p].length > PROJECT_LIMITS.narration[1])) {
     errors.text = `Her paragraf en fazla ${PROJECT_LIMITS.narration[1]} karakter olabilir.`
   }
@@ -173,10 +174,10 @@ export function scriptErrors(script: {
   const [hMin, hMax] = PROJECT_LIMITS.title
   const titleLength = chars(script.title)
   if (titleLength < hMin || titleLength > hMax)
-    errors.title = `Başlık ${hMin}–${hMax} karakter olmalı.`
+    errors.title = `Video başlığı ${hMin}–${hMax} karakter olmalı.`
   const [sMin, sMax] = PROJECT_LIMITS.scenes
   if (script.scenes.length < sMin || script.scenes.length > sMax) {
-    errors.scenes = `Senaryoda ${sMin}–${sMax} sahne olmalı.`
+    errors.scenes = `Videoda ${sMin}–${sMax} sahne olmalı.`
   }
   const [nMin, nMax] = PROJECT_LIMITS.narration
   const [vMin, vMax] = PROJECT_LIMITS.visual
@@ -184,10 +185,10 @@ export function scriptErrors(script: {
     const n = chars(s.narration)
     const v = chars(s.visual_description)
     if (n < nMin || n > nMax)
-      errors[`scenes.${i + 1}.narration`] = `Anlatım ${nMin}–${nMax} karakter olmalı.`
+      errors[`scenes.${i + 1}.narration`] = `Seslendirme metni ${nMin}–${nMax} karakter olmalı.`
     if (v < vMin || v > vMax) {
       errors[`scenes.${i + 1}.visual_description`] =
-        `Görsel tanımı ${vMin}–${vMax} karakter olmalı.`
+        `Ekranda görünecek şey ${vMin}–${vMax} karakterle anlatılmalı.`
     }
   })
   return errors
@@ -233,11 +234,11 @@ export function captionErrors(
   limits: { captionMax: number; maxHashtags: number },
 ): Record<string, string> {
   const errors: Record<string, string> = {}
-  if (!text.trim()) errors.text = 'Açıklama boş olamaz.'
+  if (!text.trim()) errors.text = 'Paylaşım yazısı boş olamaz.'
   else if (publishLength(text, hashtags) > limits.captionMax)
-    errors.text = `Açıklama ve hashtag'ler birlikte en fazla ${limits.captionMax} karakter olabilir.`
+    errors.text = `Yazı ve etiketler birlikte en fazla ${limits.captionMax} karakter olabilir.`
   const max = Math.min(30, limits.maxHashtags)
-  if (hashtags.length > max) errors.hashtags = `En fazla ${max} hashtag eklenebilir.`
+  if (hashtags.length > max) errors.hashtags = `En fazla ${max} etiket ekleyebilirsin.`
   const seen = new Set<string>()
   hashtags.forEach((tag, i) => {
     if (!HASHTAG.test(tag)) {

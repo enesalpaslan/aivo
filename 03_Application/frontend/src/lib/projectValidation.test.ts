@@ -67,9 +67,9 @@ describe('proje ön doğrulaması (BR-01, BR-02, BR-18)', () => {
   it('ses–dil uyuşmazlığı ve boş seçimler', () => {
     expect(errs({ language: 'EN' }).voice).toMatch(/aynı dilde/)
     expect(errs({ voice: '', language: '', visual_style: '' })).toMatchObject({
-      voice: 'Ses seçin.',
-      language: 'Dil seçin.',
-      visual_style: 'Görsel stil seçin.',
+      voice: 'Seslendireni seç.',
+      language: 'Video dilini seç.',
+      visual_style: 'Görüntü tarzını seç.',
     })
   })
 })
@@ -93,7 +93,7 @@ describe('kendi senaryosu (FR-06e)', () => {
     expect(manualScriptErrors('Başlık', para(2)).text).toMatch(/şu an 2/)
     expect(manualScriptErrors('Başlık', para(9)).text).toMatch(/3–8/)
     expect(manualScriptErrors('', [para(1, 301), para(2)].join('\n\n'))).toEqual({
-      title: 'Başlık 1–100 karakter olmalı.',
+      title: 'Video başlığı 1–100 karakter olmalı.',
       text: 'Her paragraf en fazla 300 karakter olabilir.',
     })
   })
@@ -109,10 +109,10 @@ describe('senaryo düzenleme (FR-07b)', () => {
         scenes: [scene, { narration: ' ', visual_description: 'g'.repeat(201) }],
       }),
     ).toEqual({
-      title: 'Başlık 1–100 karakter olmalı.',
-      scenes: 'Senaryoda 3–8 sahne olmalı.',
-      'scenes.2.narration': 'Anlatım 1–300 karakter olmalı.',
-      'scenes.2.visual_description': 'Görsel tanımı 1–200 karakter olmalı.',
+      title: 'Video başlığı 1–100 karakter olmalı.',
+      scenes: 'Videoda 3–8 sahne olmalı.',
+      'scenes.2.narration': 'Seslendirme metni 1–300 karakter olmalı.',
+      'scenes.2.visual_description': 'Ekranda görünecek şey 1–200 karakterle anlatılmalı.',
     })
   })
 })

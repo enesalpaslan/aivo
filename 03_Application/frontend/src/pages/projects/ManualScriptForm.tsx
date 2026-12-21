@@ -4,6 +4,7 @@ import { ApiError } from '../../api/client'
 import { useManualScript } from '../../api/projects'
 import { Field } from '../../components/Field'
 import { ErrorState } from '../../components/StateViews'
+import { Button } from '../../ui'
 import {
   PROJECT_LIMITS,
   bannedWordsIn,
@@ -32,10 +33,10 @@ export function ManualScriptForm({ projectId, onDone }: { projectId: number; onD
   }
 
   return (
-    <form className="panel" onSubmit={onSubmit} noValidate aria-label="Kendi senaryom">
-      <h2>Kendi senaryomu gir</h2>
+    <form className="subpanel" onSubmit={onSubmit} noValidate aria-label="Kendi metnim">
+      <h3>Metni kendin yaz</h3>
       <Field
-        label="Senaryo başlığı"
+        label="Video başlığı"
         name="title"
         message={errors.title}
         error={serverError}
@@ -53,11 +54,11 @@ export function ManualScriptForm({ projectId, onDone }: { projectId: number; onD
         )}
       </Field>
       <Field
-        label="Senaryo metni"
+        label="Video metni"
         name="text"
         message={errors.text}
         error={serverError}
-        hint={`${[...text.trim()].length}/${PROJECT_LIMITS.manualText[1]} karakter · ${paragraphs} paragraf. Paragrafları boş bir satırla ayırın; her paragraf bir sahne olur (3–8).`}
+        hint={`${[...text.trim()].length}/${PROJECT_LIMITS.manualText[1]} karakter · ${paragraphs} paragraf. Paragrafları boş bir satırla ayır; her paragraf bir sahne olur (3–8 sahne).`}
       >
         {(p) => (
           <textarea
@@ -73,17 +74,17 @@ export function ManualScriptForm({ projectId, onDone }: { projectId: number; onD
       </Field>
       {marked.length > 0 && (
         <p className="field-error" role="alert">
-          Yasaklı kelime: {marked.map((w) => `“${w}”`).join(', ')}
+          Markanda kullanılmayan kelime: {marked.map((w) => `“${w}”`).join(', ')}
         </p>
       )}
       {serverError && !Object.keys(serverError.fields).length && <ErrorState error={serverError} />}
       <div className="actions">
-        <button type="submit" disabled={save.isPending}>
-          {save.isPending ? 'Kaydediliyor…' : 'Senaryoyu kaydet'}
-        </button>
-        <button type="button" className="secondary" onClick={onDone}>
+        <Button type="submit" loading={save.isPending}>
+          {save.isPending ? 'Kaydediliyor…' : 'Metni kaydet'}
+        </Button>
+        <Button variant="ghost" onClick={onDone}>
           Vazgeç
-        </button>
+        </Button>
       </div>
     </form>
   )
