@@ -306,6 +306,7 @@ Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pixa
 > - **Mock'un yeni yeri** (K-82): mock/sandbox adaptörleri yalnızca otomatik testler, UAT test modu ve anahtarsız "deneme modu" içindir. Arayüz deneme modunda bunu açıkça gösterir.
 > - Yeni gereksinimler SRS v2.0'dan (T20.2) okunur; testler `@pytest.mark.req("FR-2x")` ile etiketlenir.
 > - Arayüz metinleri T21.1'deki **terimler sözlüğüne** uyar.
+> - **Kalite çıtası** (CLAUDE.md §4.1): dümenden hiçbir şey yok, her ekran ekran görüntüsüyle kullanıcı gözüyle eleştirilir, her üretilen video/metin gerçekten incelenir; kalite kararları için kullanıcıya sorulmaz.
 
 ### Faz 20 — v2.0 hazırlık: gereksinimler ve kararlar (CR-03)
 
@@ -325,6 +326,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [ ] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille.
 - [ ] **T21.7 Otomatik video planları (seriler) ve sıradaki konular.** Seri formu sade dille ("Her Pazartesi ve Perşembe 18:00'de, şu konulardan video üret"), konu kuyruğu sürükle-bırak yerine yukarı/aşağı düğmeleri, çalıştırma geçmişi zaman çizelgesi.
 - [ ] **T21.8 Bildirimler, hesaplar, yönetici ve hata metinleri.** Hata sözlüğündeki mesajların sadeleştirilmesi (kod aynı kalır), boş ekranlar, deneme modu şeridi ("Deneme modundasın: videolar örnek görsellerle üretilir").
+- [ ] **🔍 T21.9 Öz denetim — arayüz.** Tüm ekranlar 375 px ve 1440 px'te ekran görüntüsüyle CLAUDE.md §4.1 listesine göre gözden geçirilir; kusurlar düzeltilir; kanıt `06_Validation/evidence/v2_ui/`.
 - [ ] **🧪 MT-19 — Yeni arayüz: ilk kez gelen kullanıcı** (deneme modunda; kayıt → rehber → marka → ilk video → zamanlanmış paylaşım; her ekranda terimler sözlüğüne uyum ve konsol hatası yok; adımlar T21.1'de `MANUAL_TESTS.md`'ye yazılır)
 
 ### Faz 22 — Gerçek yapay zekâ video hattı (Google, video başına < 1 $)
@@ -336,6 +338,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [ ] **T22.5 Maliyet tahmini ve sınırı.** `services/cost.py`: plan (sahne sayısı, klip süresi, TTS karakteri) → tahmini $; `VIDEO_COST_LIMIT_USD` (varsayılan 1.00); aşımda önce klip kısaltılır/kaldırılır, yine aşıyorsa `COST_LIMIT_EXCEEDED`. Gerçekleşen maliyet `RenderJob`'a yazılır (göç). Sınır değer ve karar tablosu testleri.
 - [ ] **T22.6 Hattın bağlanması.** Fabrika: `ADAPTER_MODE=real` → Google adaptörleri; render servisi: senaryo → görseller (paralel, en fazla 3) → klip → ses → kurgu; ilerleme yüzdesi proje yanıtında (`render_progress`), frontend ilerleme çubuğu. Hata eşleme SRS 6.5'e.
 - [ ] **T22.7 Daha iyi senaryo.** Gemini istemlerinin yenilenmesi: ilk 2 sn kanca cümlesi, sahne başına görsel tarifi (kamera açısı, ışık, marka renkleri), CTA; JSON şeması genişletmesi. Yasaklı kelime ve FR-06b kontrolleri aynen.
+- [ ] **🔍 T22.8 Öz denetim — video kalitesi.** Deneme modunda 3 farklı sektör için video üretilir, kareler çıkarılıp incelenir (kurgu, geçiş, altyazı okunurluğu, CTA); gerçek mod istemleri ve görsel tarifleri sahte HTTP kayıtları üzerinden okunup iyileştirilir.
 - [ ] **🧪 MT-20 — Video hattı deneme modunda** (anahtarsız: ilerleme çubuğu, maliyet tahmini gösterimi, sınır aşımı mesajı, hareketli/geçişli video oynatma)
 
 ### Faz 23 — Gerçek sosyal medya yayını (YouTube + Instagram + TikTok)
@@ -346,6 +349,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [ ] **T23.4 Instagram Reels yayıncısı.** `adapters/real/instagram.py`: konteyner oluştur → işlenmesini bekle → yayınla; T23.1 kararına göre yükleme; hata eşleme. Sahte HTTP testleri.
 - [ ] **T23.5 TikTok yayıncısı.** `adapters/real/tiktok.py`: creator info → init → dosya yükleme → durum sorgulama; denetlenmemiş uygulamada görünürlük `SELF_ONLY` (arayüzde açıkça belirtilir). Sahte HTTP testleri.
 - [ ] **T23.6 Hesaplar ekranı.** Platform kartları ("YouTube hesabını bağla"), bağlı hesabın adı/resmi, durum (Bağlı / Yeniden bağlanmalı / Yalnızca gizli paylaşabilir), kaldırma; yayın ayrıntısında platformdaki videoya bağlantı.
+- [ ] **🔍 T23.7 Öz denetim — bağlantı ve yayın akışı.** Her platform için hata durumları (izin reddi, süresi dolmuş belirteç, kota, denetlenmemiş uygulama) arayüzde anlaşılır ve çözüm yolu gösteriyor mu; kusurlar düzeltilir.
 - [ ] **🧪 MT-21 — Hesap bağlama ve yayın akışı (test modu, sandbox)** (anahtarsız: yeni ekranlarla bağlama, yeniden bağlanma uyarısı, zamanlanmış yayının sandbox'a gitmesi)
 
 ### Faz 24 — Trend ajanı: YouTube'da markana uygun popüler videolar
@@ -358,6 +362,7 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [ ] **T24.4 Ajan hattı servisi.** `services/trends.py`: beş adım, her adımın çıktısı DB'de; adım hatasında rapor `FAILED` + anlaşılır neden; arka plan işi + ilerleme. Denetçi kuralları için karar tablosu testleri.
 - [ ] **T24.5 Fikirden üretime.** "Bu fikirle video oluştur" → yeni video (senaryo istemine fikir + kaynak analiz eklenir); "Otomatik plana ekle" → seri konu kuyruğuna (BR-15 kuralları). İsteğe bağlı: seri ayarı "konuları trend fikirlerinden doldur".
 - [ ] **T24.6 Fikirler ekranı.** "Fikirler" sayfası: "Trendleri tara" düğmesi, ilerleme, kaynak video kartları (küçük resim, izlenme, neden tuttu), fikir kartları ve eylem düğmeleri; YouTube videosu yeni sekmede açılır.
+- [ ] **🔍 T24.7 Öz denetim — trend fikirleri.** 3 farklı marka profiliyle (kafe, butik, kuaför) fikirler okunur: markaya uygun, uygulanabilir, kopya değil, Türkçesi doğal mı; istemler iyileştirilir.
 - [ ] **🧪 MT-22 — Trend fikirleri (deneme modu)** (anahtarsız, mock kaynakla: tara → fikirler → fikirden video → otomatik plana ekle)
 
 ### Faz 25 — Anahtarlar, hesaplar ve gerçek uçtan uca testler [KULLANICI]
@@ -367,6 +372,7 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [ ] **T25.1 [KULLANICI] Google Cloud kurulumu.** Proje, faturalama (bütçe uyarısı önerilir: aylık 10 $), Gemini API anahtarı (`GEMINI_API_KEY`), YouTube Data API v3 etkinleştirme + API anahtarı (`YOUTUBE_API_KEY`), OAuth istemcisi (`YOUTUBE_CLIENT_ID/SECRET`), test kullanıcısı olarak kendi Google hesabı.
 - [ ] **🧪 MT-23 [KULLANICI anahtarları] — Gerçek yapay zekâ videosu** (gerçek modda 30 sn'lik video; görsel kalitesi, klip, ses, altyazı; gerçekleşen maliyet < 1 $)
 - [ ] **🧪 MT-24 [KULLANICI anahtarları] — Gerçek trend raporu** (markaya uygun gerçek YouTube Shorts listesi, analizler, fikirler, fikirden gerçek video)
+- [ ] **🔍 T25.1b Öz denetim — gerçek çıktılar.** MT-23/24'te üretilen gerçek videolar ve fikirler §4.1/3'e göre incelenir; "paylaşılmaya utanılmayacak" düzeyde değilse istem/kurgu/model ayarı düzeltilip yeniden üretilir (maliyet sınırı içinde).
 - [ ] **T25.2 [KULLANICI] Platform uygulamaları.** YouTube kanalı; Instagram İşletme/İçerik Üreticisi hesabı + Facebook sayfası + Meta geliştirici uygulaması; TikTok geliştirici uygulaması (Content Posting API). İstemci kimlikleri `.env`'e. İnceleme/denetim başvuruları (sonuçları beklenmez).
 - [ ] **🧪 MT-25 [KULLANICI hesapları] — Üç platformda gerçek yayın** (YouTube: gizli/herkese açık, Instagram Reels, TikTok yalnızca ben; zamanlanmış yayın, belirteç yenileme, hesap kaldırma)
 

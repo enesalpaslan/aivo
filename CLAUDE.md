@@ -70,6 +70,18 @@ Kullanıcı süreci `/loop` ile başlattıysa (oturum kendi kendini yeniden uyan
 5. **Kontrol et:** `tools/check.sh` çalıştır (lint, tip, test, coverage, karmaşıklık, frontend build). **Yeşil olmadan görev bitmez.** UI değiştiyse uygulamayı başlatıp tarayıcıda kendin aç ve ekranın çalıştığını gör (Claude Browser araçlarıyla; §2 notlarına bak).
 6. **Kapat:** §3'te `- [x]` yap (👤 etiketi kalabilir), §1'i güncelle (Bölüm 6), tek commit at, push et.
 
+### 4.1. Kalite çıtası (v2.0, kullanıcının açık isteği)
+
+Kullanıcı 21.12.2026'da şunu istedi: "Dümenden olmasın hiçbir şey… Her şey güzel gözüksün ve mantıklı olsun. Kendi kendine bunları ayarla. Sürekli senden şunu düzelt bunu düzeltmeni istemek istemiyorum." Bu yüzden **"testler yeşil" tek başına bitti demek değildir.** Her v2.0 görevinde ek olarak:
+
+1. **Dümenden yok:** Gerçek modda çalışmayan buton, sahte sayı, "yakında" yazısı, yer tutucu metin/görsel, TODO, işlevsiz menü bırakılmaz. Bir özellik bitmediyse arayüzde **hiç görünmez**. Deneme modunda gösterilen örnek içerik "Deneme modu" diye açıkça etiketlenir.
+2. **Kullanıcı gözüyle bak:** UI değiştiyse uygulamayı açıp ekran görüntüsü al ve şu listeyle kendin eleştir: hiç bilmeyen bir esnaf bu ekranda ne yapacağını 5 saniyede anlıyor mu; terimler `03_Application/UI_GLOSSARY.md`'ye uyuyor mu; hizalama, boşluk, yazı boyutu tutarlı mı; dar (375 px) ve geniş ekranda bozulma var mı; boş, yükleniyor ve hata durumları tasarlanmış mı; konsolda hata yok mu. Beğenmediğin her şeyi **aynı görevde** düzelt.
+3. **Çıktıya bak:** Video, ses, senaryo, açıklama, trend fikri üreten görevlerde üretilen örneği gerçekten incele (videodan kareler çıkar ve görüntüye bak, metni oku): Türkçe doğru mu, markaya uygun mu, altyazı okunuyor mu, görsel 9:16 ve kaliteli mi, ses senkron mu. "Paylaşılmaya utanılmayacak" düzeyde değilse istemi/kurguyu düzelt.
+4. **Mantık:** Akış gerçek kullanımda anlamlı mı (ör. hesap bağlamadan paylaşım butonu yerine "Önce hesabını bağla" yönlendirmesi). Kararsız kalınan tasarım noktalarında sade ve yaygın uygulamalardaki (Canva, CapCut, Buffer) alışılmış çözümü seç, `DECISIONS.md`'ye yaz, kullanıcıya sorma.
+5. **Faz sonu öz denetim:** Her v2.0 fazının sonundaki `🔍 Öz denetim` görevinde fazın tüm ekranları ve çıktıları baştan bu listeyle gözden geçirilir; bulunan her kusur düzeltilir (yapılamıyorsa `Defect_Log.md`). Kanıt (ekran görüntüleri / video kareleri) `06_Validation/evidence/`'a konur.
+
+Kullanıcıya yalnızca Bölüm 3 madde 5'teki durma koşullarında gidilir; tasarım ve kalite kararları için gidilmez.
+
 ## 5. 🧪 Tarayıcı kabul testleri (Claude kendisi yürütür)
 
 `GELISTIRME.md` §3'teki `🧪 MT-xx` maddeleri, kritik bir bileşen web sitesinde kullanılabilir hâle geldiğinde **gerçek bir tarayıcıda, bir kullanıcı gibi** denenmesi gereken noktalardır. Bu testleri **Claude kendisi** yürütür; kullanıcıya "git test et" denmez (istisna: `[KULLANICI]` etiketli MT'ler). Adımlar ve beklenen sonuçlar `06_Validation/MANUAL_TESTS.md`'dedir.
