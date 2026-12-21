@@ -2199,3 +2199,39 @@ h2.next-action-title {
     flex-wrap: wrap;
   }
 }
+
+/* --- Video hazırlama: ilerleme ve maliyet (T22.6, FR-20e, FR-21) --- */
+.render-progress .meter {
+  background: rgb(255 255 255 / 70%);
+}
+
+.cost-card {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+}
+
+.cost-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cost-card-head strong {
+  color: var(--text-strong);
+  font-size: var(--text-lg);
+}
+
+.cost-card .field-hint,
+.cost-card .state {
+  margin: 0;
+}
+
+.cost-card-over {
+  border-color: var(--danger-soft);
+}

@@ -118,6 +118,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
 
   it.each([
     ['TTS_FAILED', 'Seslendirme hazırlanamadı.'],
+    ['CLIP_FAILED', 'Açılış klibi hazırlanamadı.'],
     ['RENDER_TIMEOUT', 'Video 10 dakika içinde tamamlanamadı.'],
     ['INTERRUPTED', 'Sunucu yeniden başlatıldığı için video hazırlığı yarıda kaldı.'],
     ['BILINMEYEN', 'Beklenmeyen bir sorun oluştu.'],
@@ -146,5 +147,71 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.queryByLabelText('Video önizleme')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Videoyu/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('video hazırlama ilerlemesi ve maliyet (FR-20e, FR-21)', () => {
+  const estimate = (over: Partial<Record<string, unknown>> = {}) => ({
+    status: 200,
+    body: {
+      estimate_usd: '0.42',
+      limit_usd: '1.00',
+      within_limit: true,
+      trial: false,
+      images: 2,
+      clip_seconds: 6,
+      speech_chars: 270,
+      ...over,
+    },
+  })
+
+  it('tahmini maliyet ve kalemleri gösterilir', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/projects/7': { status: 200, body: READY_PROJECT },
+      'GET /api/me/quota': quota(0),
+      'GET /api/projects/7/cost-estimate': estimate(),
+    })
+    renderAt('/videolar/7')
+    const card = await screen.findByTestId('cost')
+    expect(card).toHaveTextContent('Tahmini maliyet0,42 $')
+    expect(card).toHaveTextContent('2 sahne görseli · 6 saniyelik açılış klibi · 270 karakter')
+    expect(card).not.toHaveTextContent('Deneme modu')
+    expect(screen.getByRole('button', { name: 'Videoyu oluştur' })).toBeEnabled()
+  })
+
+  it('deneme modunda 0 ve etiket; sınırı aşan videoda buton pasif', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/projects/7': { status: 200, body: READY_PROJECT },
+      'GET /api/me/quota': quota(0),
+      'GET /api/projects/7/cost-estimate': estimate({
+        estimate_usd: '1.20',
+        within_limit: false,
+        trial: true,
+        clip_seconds: 0,
+      }),
+    })
+    renderAt('/videolar/7')
+    const card = await screen.findByTestId('cost')
+    expect(card).toHaveTextContent('Deneme modu')
+    expect(card).not.toHaveTextContent('açılış klibi')
+    expect(card).toHaveTextContent('1,00 $ sınırını aşıyor')
+    expect(screen.getByRole('button', { name: 'Videoyu oluştur' })).toBeDisabled()
+  })
+
+  it('hazırlanırken yüzde ve adım adı gösterilir', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/projects/7': {
+        status: 200,
+        body: { ...RENDERING, render_progress: 40, render_step: 'CLIP' },
+      },
+      'GET /api/me/quota': quota(1),
+    })
+    renderAt('/videolar/7')
+    const bar = await screen.findByRole('progressbar', { name: 'Video hazırlığı' })
+    expect(bar).toHaveAttribute('aria-valuenow', '40')
+    expect(screen.getByRole('status')).toHaveTextContent('Açılış klibi hazırlanıyor… %40')
   })
 })

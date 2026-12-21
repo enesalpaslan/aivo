@@ -143,7 +143,12 @@ class Settings(BaseSettings):
                 name
                 for name, key in (
                     ("GEMINI_API_KEY", self.gemini_api_key),
-                    ("PIXABAY_API_KEY", self.pixabay_api_key),
+                    # K-97: Pixabay yalnızca GEMINI_IMAGE_MODEL boşsa görsel kaynağıdır
+                    *(
+                        ()
+                        if self.gemini_image_model.strip()
+                        else (("PIXABAY_API_KEY", self.pixabay_api_key),)
+                    ),
                 )
                 if key is None or not key.get_secret_value().strip()
             ]

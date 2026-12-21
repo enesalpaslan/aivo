@@ -36,6 +36,7 @@ GETTERS: dict[AdapterKind, Callable[[AdapterFactory], object]] = {
     AdapterKind.VISUAL: AdapterFactory.visual_provider,
     AdapterKind.PUBLISHER: AdapterFactory.platform_publisher,
     AdapterKind.COMPOSER: AdapterFactory.video_composer,
+    AdapterKind.CLIP: AdapterFactory.video_clip_provider,
 }
 
 

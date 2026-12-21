@@ -62,6 +62,21 @@ class VideoProject(Base):
             return None
         return self.render_jobs[-1].error
 
+    @property
+    def render_progress(self) -> int | None:
+        """FR-20(e): RENDERING projede son render işinin ilerlemesi (0–100)."""
+        if self.status != ProjectStatus.RENDERING or not self.render_jobs:
+            return None
+        return self.render_jobs[-1].progress or 0
+
+    @property
+    def render_step(self) -> str | None:
+        """FR-20(e): RENDERING projede o anki adım (VISUALS, CLIP, SPEECH, COMPOSE)."""
+        if self.status != ProjectStatus.RENDERING or not self.render_jobs:
+            return None
+        step = self.render_jobs[-1].step
+        return str(step) if step else None
+
 
 class Scene(Base):
     __tablename__ = "scenes"

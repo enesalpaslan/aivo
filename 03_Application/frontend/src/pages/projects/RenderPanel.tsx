@@ -1,15 +1,19 @@
 import { useEffect, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import {
+  formatUsd,
   QUOTA_KEY,
   RENDER_ERRORS,
+  RENDER_STEPS,
+  useCostEstimate,
   useQuota,
   useStartRender,
   useVideoUrl,
+  type CostEstimate,
   type Project,
 } from '../../api/projects'
 import { ErrorState, LoadingState } from '../../components/StateViews'
-import { Button, Card } from '../../ui'
+import { Button, Card, StatusPill } from '../../ui'
 
 const CAN_RENDER = ['SCRIPT_READY', 'RENDER_FAILED']
 
@@ -36,6 +40,9 @@ export function RenderPanel({ project }: { project: Project }) {
 
   const full = quota.data !== undefined && quota.data.used >= quota.data.limit
   const canRender = CAN_RENDER.includes(project.status)
+  // Maliyet tahmini metin her değiştiğinde yeniden alınır; alınamazsa kart gösterilmez.
+  const cost = useCostEstimate(project.id, canRender, project.updated_at)
+  const overLimit = cost.data !== undefined && !cost.data.within_limit
 
   return (
     <Card
@@ -49,7 +56,13 @@ export function RenderPanel({ project }: { project: Project }) {
         )
       }
     >
-      {project.status === 'RENDERING' && <RenderProgress since={project.updated_at} />}
+      {project.status === 'RENDERING' && (
+        <RenderProgress
+          since={project.updated_at}
+          percent={project.render_progress ?? null}
+          step={project.render_step ? RENDER_STEPS[project.render_step] : null}
+        />
+      )}
 
       {project.status === 'RENDER_FAILED' && (
         <p className="state state-error" role="alert">
@@ -67,11 +80,12 @@ export function RenderPanel({ project }: { project: Project }) {
               işlem bir video hakkı kullanır.
             </p>
           )}
+          {cost.data && <CostCard cost={cost.data} />}
           <div className="actions">
             <Button
               icon="video"
               loading={start.isPending}
-              disabled={full}
+              disabled={full || overLimit}
               onClick={() => start.mutate()}
             >
               {start.isPending
@@ -123,8 +137,16 @@ export function RenderPanel({ project }: { project: Project }) {
   )
 }
 
-/** Video hazırlanırken: belirsiz ilerleme çubuğu, geçen süre ve tahmini süre (gerçek yüzde bilinmez). */
-function RenderProgress({ since }: { since: string }) {
+/** Video hazırlanırken: ilerleme yüzdesi ve adım (FR-20(e)); yüzde yoksa belirsiz çubuk. */
+function RenderProgress({
+  since,
+  percent,
+  step,
+}: {
+  since: string
+  percent: number | null
+  step: string | null
+}) {
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
     const timer = setInterval(() => setNow(Date.now()), 1000)
@@ -133,15 +155,50 @@ function RenderProgress({ since }: { since: string }) {
   const elapsed = Math.floor((now - Date.parse(since)) / 1000)
   const showElapsed = elapsed >= 0 && elapsed < 15 * 60
   const clock = `${Math.floor(elapsed / 60)}:${String(elapsed % 60).padStart(2, '0')}`
+  const known = percent !== null
   return (
     <div className="render-progress" role="status">
-      <div className="meter meter-indeterminate" aria-hidden="true">
-        <span />
+      <div
+        className={known ? 'meter' : 'meter meter-indeterminate'}
+        role={known ? 'progressbar' : undefined}
+        aria-label={known ? 'Video hazırlığı' : undefined}
+        aria-valuenow={known ? percent : undefined}
+        aria-valuemin={known ? 0 : undefined}
+        aria-valuemax={known ? 100 : undefined}
+        aria-hidden={known ? undefined : true}
+      >
+        <span style={known ? { width: `${percent}%` } : undefined} />
       </div>
       <p>
-        <strong>Video hazırlanıyor…</strong> Genellikle 1–3 dakika sürer.
+        <strong>{step ? `${step}…` : 'Video hazırlanıyor…'}</strong>
+        {known ? ` %${percent}` : ''} · Genellikle 1–3 dakika sürer.
       </p>
       {showElapsed && <p className="field-hint">Geçen süre: {clock}</p>}
+    </div>
+  )
+}
+
+/** FR-21(a)(e): tahmini maliyet ve kalemleri; DENEME modunda 0 ve "Deneme modu" etiketi. */
+function CostCard({ cost }: { cost: CostEstimate }) {
+  const parts = [
+    `${cost.images} sahne görseli`,
+    cost.clip_seconds > 0 ? `${cost.clip_seconds} saniyelik açılış klibi` : null,
+    `${cost.speech_chars.toLocaleString('tr-TR')} karakter seslendirme`,
+  ].filter(Boolean)
+  return (
+    <div className={`cost-card${cost.within_limit ? '' : ' cost-card-over'}`} data-testid="cost">
+      <div className="cost-card-head">
+        <span>Tahmini maliyet</span>
+        <strong>{formatUsd(cost.estimate_usd)}</strong>
+        {cost.trial && <StatusPill tone="neutral">Deneme modu</StatusPill>}
+      </div>
+      <p className="field-hint">{parts.join(' · ')}</p>
+      {!cost.within_limit && (
+        <p className="state state-error" role="alert">
+          Bu video, video başına {formatUsd(cost.limit_usd)} sınırını aşıyor. Sahne sayısını azaltıp
+          metni kısaltırsan oluşturabilirsin.
+        </p>
+      )}
     </div>
   )
 }

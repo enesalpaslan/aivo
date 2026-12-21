@@ -29,7 +29,7 @@ from app.adapters.base import (
     Script,
     ScriptScene,
 )
-from app.adapters.factory import AdapterFactory
+from app.adapters.factory import AdapterFactory, AdapterNotAvailable
 from app.adapters.faults import FaultInjector
 from app.adapters.ffmpeg.composer import FfmpegVideoComposer
 from app.adapters.mock.visual import find_font
@@ -45,6 +45,8 @@ from app.adapters.real.gemini import (
     clip,
     scene_count,
 )
+from app.adapters.real.google_clip import GoogleClipProvider
+from app.adapters.real.google_image import GoogleImageProvider
 from app.adapters.real.http import (
     DEFAULT_USER_AGENT,
     HttpResponse,
@@ -186,8 +188,10 @@ def test_real_mode_is_opt_in_and_default_stays_mock() -> None:
 @pytest.mark.parametrize(
     ("keys", "missing"),
     [
-        ({}, ["GEMINI_API_KEY", "PIXABAY_API_KEY"]),
-        ({"gemini_api_key": GEMINI_KEY}, ["PIXABAY_API_KEY"]),
+        ({}, ["GEMINI_API_KEY"]),
+        # K-97: Pixabay anahtarı yalnızca görsel modeli boşsa (görseller Pixabay'den) gerekir
+        ({"gemini_image_model": ""}, ["GEMINI_API_KEY", "PIXABAY_API_KEY"]),
+        ({"gemini_api_key": GEMINI_KEY, "gemini_image_model": ""}, ["PIXABAY_API_KEY"]),
         ({"gemini_api_key": "", "pixabay_api_key": PIXABAY_KEY}, ["GEMINI_API_KEY"]),
         ({"gemini_api_key": "  ", "pixabay_api_key": PIXABAY_KEY}, ["GEMINI_API_KEY"]),
     ],
@@ -218,9 +222,30 @@ def test_factory_selects_real_adapters_and_shares_composer_and_publisher(
     assert isinstance(factory.caption_generator(), GeminiCaptionGenerator)
     assert isinstance(factory.topic_suggester(), GeminiTopicSuggester)
     assert isinstance(factory.speech_synthesizer(), GeminiSpeechSynthesizer)
-    assert isinstance(factory.visual_provider(), PixabayVisualProvider)
+    assert isinstance(factory.visual_provider(), GoogleImageProvider)  # K-97
+    assert isinstance(factory.video_clip_provider(), GoogleClipProvider)
     assert isinstance(factory.video_composer(), FfmpegVideoComposer)
     assert type(factory.platform_publisher()).__name__ == "SandboxPlatformPublisher"
+
+
+@pytest.mark.req("C-01")
+def test_pixabay_only_when_image_model_is_empty(tmp_path: Path) -> None:
+    settings = make_settings(
+        tmp_path,
+        adapter_mode="real",
+        gemini_api_key=GEMINI_KEY,
+        pixabay_api_key=PIXABAY_KEY,
+        gemini_image_model="",
+    )
+    factory = AdapterFactory(settings=settings, faults=FaultInjector(), http_client=FakeHttp())
+    assert isinstance(factory.visual_provider(), PixabayVisualProvider)
+
+
+@pytest.mark.req("C-01")
+def test_trial_mode_has_no_clip_provider(tmp_path: Path) -> None:
+    factory = AdapterFactory(settings=make_settings(tmp_path), faults=FaultInjector())
+    with pytest.raises(AdapterNotAvailable):
+        factory.video_clip_provider()
 
 
 @pytest.mark.req("C-01")
@@ -786,11 +811,15 @@ def test_query_builder_uses_gemini() -> None:
 @pytest.mark.ffmpeg
 @pytest.mark.req("FR-08")
 @pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg yok")
-def test_render_with_real_adapters_produces_video_with_audio(tmp_path: Path) -> None:
+def test_render_with_real_adapters_produces_video_with_audio(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr("app.services.render.MAX_PARALLEL_VISUALS", 1)  # sıralı sahte yanıtlar
     pcm = b"\x10\x00\xf0\xff" * 12_000  # 1 sn kare dalga benzeri ses
     http = FakeHttp(
-        gemini_audio(pcm), gemini_text({"query": "coffee"}), pixabay_search(1), jpeg(),
-        gemini_audio(pcm), gemini_text({"query": "cafe"}), pixabay_search(2), jpeg((1200, 800)),
+        gemini_text({"query": "coffee"}), pixabay_search(1), jpeg(),
+        gemini_text({"query": "cafe"}), pixabay_search(2), jpeg((1200, 800)),
+        gemini_audio(pcm), gemini_audio(pcm),
     )  # fmt: skip
     gem = client(http)
     adapters = RenderAdapters(

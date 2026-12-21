@@ -29,6 +29,7 @@ class AdapterKind(StrEnum):
     VISUAL = "visual"
     PUBLISHER = "publisher"
     COMPOSER = "composer"
+    CLIP = "clip"  # v2.0 açılış klibi (FR-20(b)); yalnızca gerçek modda
 
 
 # --- Hatalar -------------------------------------------------------------------

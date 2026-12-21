@@ -97,6 +97,19 @@ export interface Project extends ProjectSummary {
   captions: Caption[]
   video_duration: number | null
   render_error: string | null
+  /** FR-20(e): yalnızca RENDERING iken; 0–100 ve o anki adım. */
+  render_progress?: number | null
+  render_step?: RenderStep | null
+}
+
+export type RenderStep = 'VISUALS' | 'CLIP' | 'SPEECH' | 'COMPOSE'
+
+/** FR-20(e) adım adları (UI_GLOSSARY: "render" yerine "video hazırlama"). */
+export const RENDER_STEPS: Record<RenderStep, string> = {
+  VISUALS: 'Sahne görselleri hazırlanıyor',
+  CLIP: 'Açılış klibi hazırlanıyor',
+  SPEECH: 'Seslendirme yapılıyor',
+  COMPOSE: 'Video birleştiriliyor',
 }
 
 export interface Caption {
@@ -116,6 +129,7 @@ export interface Quota {
 export const RENDER_ERRORS: Record<string, string> = {
   TTS_FAILED: 'Seslendirme hazırlanamadı.',
   VISUAL_FAILED: 'Sahne görüntüleri hazırlanamadı.',
+  CLIP_FAILED: 'Açılış klibi hazırlanamadı.',
   COMPOSE_FAILED: 'Sahneler videoda birleştirilemedi.',
   RENDER_TIMEOUT: 'Video 10 dakika içinde tamamlanamadı.',
   INTERRUPTED: 'Sunucu yeniden başlatıldığı için video hazırlığı yarıda kaldı.',
@@ -227,6 +241,30 @@ export const QUOTA_KEY = ['quota'] as const
 export function useQuota() {
   return useQuery({ queryKey: QUOTA_KEY, queryFn: () => apiFetch<Quota>('/api/me/quota') })
 }
+
+/** FR-21(a)(e): videoyu oluşturmadan önce tahmini maliyet ve planın kalemleri. */
+export interface CostEstimate {
+  estimate_usd: string
+  limit_usd: string
+  within_limit: boolean
+  trial: boolean
+  images: number
+  clip_seconds: number
+  speech_chars: number
+}
+
+export function useCostEstimate(id: number, enabled: boolean, version: string) {
+  return useQuery({
+    queryKey: ['projects', id, 'cost-estimate', version],
+    queryFn: () => apiFetch<CostEstimate>(`/api/projects/${id}/cost-estimate`),
+    enabled,
+    retry: false,
+  })
+}
+
+/** "0.42" → "0,42 $" */
+export const formatUsd = (value: string) =>
+  `${Number(value).toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} $`
 
 /** FR-08a: render başlat; proje RENDERING döner, kota yeniden sorgulanır. */
 export function useStartRender(id: number) {

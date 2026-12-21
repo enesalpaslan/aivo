@@ -31,3 +31,6 @@ class RenderJob(Base):
     estimated_cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
     actual_cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
     clip_seconds: Mapped[int | None]
+    # FR-20(e): ilerleme yüzdesi (0–100) ve o anki adım (services/render.RenderStep)
+    progress: Mapped[int | None]
+    step: Mapped[str | None] = mapped_column(String(16))

@@ -22,6 +22,7 @@ from app.adapters.base import (
     ScriptGenerator,
     SpeechSynthesizer,
     TopicSuggester,
+    VideoClipProvider,
     VideoComposer,
     VisualProvider,
 )
@@ -98,6 +99,10 @@ class AdapterFactory:
 
     def video_composer(self) -> VideoComposer:
         return cast(VideoComposer, self._get(AdapterKind.COMPOSER))
+
+    def video_clip_provider(self) -> VideoClipProvider:
+        """Yalnızca gerçek modda kayıtlı; DENEME'de `AdapterNotAvailable` (K-100)."""
+        return cast(VideoClipProvider, self._get(AdapterKind.CLIP))
 
 
 def get_adapters(request: Request) -> AdapterFactory:

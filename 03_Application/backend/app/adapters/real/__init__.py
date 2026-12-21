@@ -1,4 +1,5 @@
-"""Gerçek adaptörler (isteğe bağlı demo modu, K-75, K-76, CR-02): Gemini + Pixabay.
+"""Gerçek adaptörler (K-75, K-76, CR-02; v2.0 K-96, K-97): Gemini (metin, ses, görsel,
+açılış klibi); `GEMINI_IMAGE_MODEL` boşsa görseller Pixabay'den.
 
 `REAL_BUILDERS`: AdapterKind → fabrikadan uygulama kurucu. Video birleştirme (FFmpeg)
 ve yayın (sandbox) mock moduyla ortaktır.
@@ -15,6 +16,8 @@ from app.adapters.real.gemini import (
     GeminiSpeechSynthesizer,
     GeminiTopicSuggester,
 )
+from app.adapters.real.google_clip import GoogleClipProvider
+from app.adapters.real.google_image import GoogleImageProvider
 from app.adapters.real.http import HttpClient, UrllibHttpClient
 from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builder
 from app.config import load_platform_profiles
@@ -63,8 +66,20 @@ def _speech(f: "AdapterFactory") -> Any:
 
 
 def _visual(f: "AdapterFactory") -> Any:
+    s = f.settings
+    if s.gemini_image_model:  # K-97: Pixabay yalnızca ayarla seçilir, çalışma anında yedek değil
+        return GoogleImageProvider(
+            http_client(f), api_key=_secret(s.gemini_api_key), model=s.gemini_image_model
+        )
     return PixabayVisualProvider(
-        http_client(f), _secret(f.settings.pixabay_api_key), gemini_query_builder(gemini_client(f))
+        http_client(f), _secret(s.pixabay_api_key), gemini_query_builder(gemini_client(f))
+    )
+
+
+def _clip(f: "AdapterFactory") -> Any:
+    s = f.settings
+    return GoogleClipProvider(
+        http_client(f), api_key=_secret(s.gemini_api_key), model=s.gemini_video_model
     )
 
 
@@ -74,6 +89,7 @@ REAL_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.TOPIC: _topic,
     AdapterKind.SPEECH: _speech,
     AdapterKind.VISUAL: _visual,
+    AdapterKind.CLIP: _clip,
     AdapterKind.COMPOSER: MOCK_BUILDERS[AdapterKind.COMPOSER],
     AdapterKind.PUBLISHER: MOCK_BUILDERS[AdapterKind.PUBLISHER],
 }

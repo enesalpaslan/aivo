@@ -58,6 +58,8 @@ class ProjectOut(BaseModel):
     captions: list[CaptionOut]
     video_duration: float | None
     render_error: str | None
+    render_progress: int | None = None  # FR-20(e), yalnızca RENDERING
+    render_step: str | None = None
     created_at: datetime
     updated_at: datetime
 

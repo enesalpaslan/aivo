@@ -14,8 +14,9 @@ Uygulama bu sırada başka isteklere yanıt vermeye devam eder.
 """
 
 import logging
+import time
 from collections.abc import Callable
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import Future, ThreadPoolExecutor
 from concurrent.futures import TimeoutError as FutureTimeout
 
 from app.adapters.base import (
@@ -37,12 +38,37 @@ _executor = ThreadPoolExecutor(max_workers=8, thread_name_prefix="adapter")
 
 def run_with_timeout[T](fn: Callable[..., T], timeout_s: float, /, **kwargs: object) -> T:
     """`fn(**kwargs)`'ı en fazla `timeout_s` saniye bekler; aşılırsa `AdapterTimeout`."""
-    future = _executor.submit(fn, **kwargs)
-    try:
-        return future.result(timeout=timeout_s)
-    except FutureTimeout:
-        future.cancel()
-        raise AdapterTimeout(f"{timeout_s} sn içinde yanıt yok") from None
+    return _wait(_executor.submit(fn, **kwargs), timeout_s, None, timeout_s)
+
+
+def run_with_progress[T](
+    fn: Callable[..., T],
+    timeout_s: float,
+    on_tick: Callable[[], None],
+    tick_s: float,
+    /,
+    **kwargs: object,
+) -> T:
+    """`run_with_timeout` gibi; beklerken her `tick_s` saniyede `on_tick` **çağıran iş
+    parçacığında** çalışır (ör. render ilerlemesini veritabanına yazmak; FR-20(e))."""
+    return _wait(_executor.submit(fn, **kwargs), timeout_s, on_tick, tick_s)
+
+
+def _wait[T](
+    future: Future[T], timeout_s: float, on_tick: Callable[[], None] | None, tick_s: float
+) -> T:
+    deadline = time.monotonic() + timeout_s
+    while True:
+        remaining = deadline - time.monotonic()
+        wait = min(tick_s, remaining)
+        try:
+            return future.result(timeout=max(wait, 0))
+        except FutureTimeout:
+            if remaining <= wait:
+                future.cancel()
+                raise AdapterTimeout(f"{timeout_s} sn içinde yanıt yok") from None
+            if on_tick is not None:
+                on_tick()
 
 
 def call_ai[T](fn: Callable[..., T], /, *, timeout_s: float = LLM_TIMEOUT_S, **kwargs: object) -> T:
