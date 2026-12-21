@@ -9,13 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T21.9 öz denetim — arayüz (/loop) |
+| Şu anki görev | — (T21.9 boşta: ekip arkadaşına devredildi, 21.12.2026 22:05) |
 | Son biten görev | T21.8 bildirimler, hesaplar, yönetici, hata metinleri, deneme modu şeridi (K-94) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
+
+- **Devir (21.12.2026 22:05):** Malik'in oturumu T21.9'u başlattı ama kod değişikliği yapmadan durdu; görev sahipsiz. Zengin veri için demo işletme hesabı (`DEMO_BUSINESS_*`, 7 video, bağlı YouTube sandbox hesabı) kullanılabilir; deneme modu şeridini görmek için uygulama `ADAPTER_MODE=mock` ile başlatılır. Bu gece çalışma en geç 01:20'de (Türkiye saati) durur.
 
 - **Gerçek modda sahne görselleri (T21.5 gözlemi):** Pixabay stok araması konuyla zayıf eşleşebiliyor (Sevgililer Günü gül videosunda dizüstü bilgisayar fotoğrafı çıktı). Faz 22'de Google görsel üretimine geçince T22.x çıktı denetiminde mutlaka kontrol et.
 - **Arayüz v2 (T21.1–T21.2):** Metinler `03_Application/UI_GLOSSARY.md`'den (K-87). Yeni ekranlar `src/ui/` bileşenlerini (`Button`, `Card`, `PageHeader`, `StatusPill`, `Stepper`, `HelpTip`…) ve `src/styles/tokens.css` belirteçlerini kullanır; sabit renk yazılmaz. Adresler v2 (`/videolar`…); eski adresler `components/legacyRoutes.ts` ile yönlenir, OAuth dönüşü `/sosyal-hesaplar/geri-donus` değişmez. Menü `components/menus.ts` (`secondary` → dar ekranda "Daha fazla"). Ekranların içeriği T21.3–T21.8'de yenilenecek; o zamana kadar eski sınıflar belirteçlerle boyanmış hâlde çalışır.
@@ -329,7 +331,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [x] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille. 👤 Malik Enes Alpaslan
 - [x] **T21.7 Otomatik video planları (seriler) ve sıradaki konular.** Seri formu sade dille ("Her Pazartesi ve Perşembe 18:00'de, şu konulardan video üret"), konu kuyruğu sürükle-bırak yerine yukarı/aşağı düğmeleri, çalıştırma geçmişi zaman çizelgesi. 👤 Malik Enes Alpaslan
 - [x] **T21.8 Bildirimler, hesaplar, yönetici ve hata metinleri.** Hata sözlüğündeki mesajların sadeleştirilmesi (kod aynı kalır), boş ekranlar, deneme modu şeridi ("Deneme modundasın: videolar örnek görsellerle üretilir"). 👤 Malik Enes Alpaslan
-- [ ] **🔍 T21.9 Öz denetim — arayüz.** Tüm ekranlar 375 px ve 1440 px'te ekran görüntüsüyle CLAUDE.md §4.1 listesine göre gözden geçirilir; kusurlar düzeltilir; kanıt `06_Validation/evidence/v2_ui/`. 👤 Malik Enes Alpaslan
+- [ ] **🔍 T21.9 Öz denetim — arayüz.** Tüm ekranlar 375 px ve 1440 px'te ekran görüntüsüyle CLAUDE.md §4.1 listesine göre gözden geçirilir; kusurlar düzeltilir; kanıt `06_Validation/evidence/v2_ui/`.
 - [ ] **🧪 MT-19 — Yeni arayüz: ilk kez gelen kullanıcı** (deneme modunda; kayıt → rehber → marka → ilk video → zamanlanmış paylaşım; her ekranda terimler sözlüğüne uyum ve konsol hatası yok; adımlar T21.1'de `MANUAL_TESTS.md`'ye yazılır)
 
 ### Faz 22 — Gerçek yapay zekâ video hattı (Google, video başına < 1 $)
