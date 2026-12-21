@@ -339,7 +339,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 
 ### Faz 22 — Gerçek yapay zekâ video hattı (Google, video başına < 1 $)
 
-- [ ] **T22.1 Model ve fiyat doğrulaması.** Google'ın resmi fiyat/model sayfalarından (ai.google.dev) güncel adlar ve fiyatlar: metin (Gemini Flash), TTS, görsel (Imagen 4 Fast veya Gemini Flash Image), Veo (Lite/Fast, 720p, sesli/sessiz). `.env.example`'a model adları, `app/pricing.py`'ye birim fiyat tablosu (ayar ile değiştirilebilir). 30 sn'lik örnek video maliyet hesabı DECISIONS'a.
+- [ ] **T22.1 Model ve fiyat doğrulaması.** Google'ın resmi fiyat/model sayfalarından (ai.google.dev) güncel adlar ve fiyatlar: metin (Gemini Flash), TTS, görsel (Imagen 4 Fast veya Gemini Flash Image), Veo (Lite/Fast, 720p, sesli/sessiz). `.env.example`'a model adları, `app/pricing.py`'ye birim fiyat tablosu (ayar ile değiştirilebilir). 30 sn'lik örnek video maliyet hesabı DECISIONS'a. 👤 tigergetir
 - [ ] **T22.2 Görsel adaptörü (Google).** `adapters/real/google_image.py`: sahne görsel tarifinden marka tonuna uygun istem, 9:16 üretim, 1080×1920'ye ölçekleme; güvenlik filtresi reddinde bir kez yumuşatılmış istemle tekrar; Pixabay yedek olarak kalır (K-80). Sahte HTTP testleri.
 - [ ] **T22.3 Açılış klibi adaptörü (Veo).** Yeni Protocol `VideoClipProvider` (`base.py`); uzun süren işlem (operation) sorgulama, zaman aşımı, indirme; 9:16, 720p, 4–8 sn. Sahte HTTP testleri (bekleyen → biten → hata).
 - [ ] **T22.4 Hareket ve kurgu.** `FfmpegVideoComposer`: görsellere Ken Burns (yavaş yakınlaşma/kayma), sahne geçişleri (xfade), klibin videonun başına eklenmesi, altyazı stili yenileme (okunaklı kutu, kelime vurgusu yok). Render ölçümü (`tools/perf/run_render_benchmark.sh`) yeniden.
