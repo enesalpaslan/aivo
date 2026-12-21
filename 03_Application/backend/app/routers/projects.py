@@ -16,6 +16,7 @@ from app.models.brand_profile import BrandProfile
 from app.models.user import User
 from app.schemas.project import (
     CaptionIn,
+    CostEstimateOut,
     EditScriptIn,
     ManualScriptIn,
     ProjectIn,
@@ -23,7 +24,7 @@ from app.schemas.project import (
     ProjectPageOut,
     ProjectSummaryOut,
 )
-from app.services import captions, render, scripts
+from app.services import captions, cost, render, scripts
 from app.services import projects as service
 from app.services.cost import CostPolicy
 
@@ -122,6 +123,32 @@ def edit_script(
     project = service.get_project(db, user, project_id)
     scripts.edit_script(db, clock, project, profile, body.title, body.scenes)
     return ProjectOut.model_validate(project, from_attributes=True)
+
+
+@router.get("/{project_id}/cost-estimate")
+def cost_estimate(
+    project_id: int,
+    user: Annotated[User, Depends(require_business)],
+    db: Annotated[Session, Depends(get_db)],
+    adapters: Annotated[AdapterFactory, Depends(get_adapters)],
+) -> CostEstimateOut:
+    """FR-21(a)(e): render planı ve tahmini maliyet (SCRIPT_READY / RENDER_FAILED)."""
+    project = service.get_project(db, user, project_id)
+    preview = cost.preview_plan(
+        project.status,
+        [scene.narration for scene in project.scenes],
+        CostPolicy.from_settings(adapters.settings),
+    )
+    plan = preview.plan
+    return CostEstimateOut(
+        estimate_usd=plan.estimate_usd,
+        limit_usd=preview.limit_usd,
+        within_limit=preview.within_limit,
+        trial=plan.trial,
+        images=plan.usage.images,
+        clip_seconds=plan.clip_seconds,
+        speech_chars=plan.usage.speech_chars,
+    )
 
 
 @router.post("/{project_id}/render", status_code=202)

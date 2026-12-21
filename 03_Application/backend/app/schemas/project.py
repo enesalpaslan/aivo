@@ -2,6 +2,7 @@
 tüm hatalı alanlar tek yanıtta dönsün; tür zorlaması yapılmaz (\"30\" ≠ 30)."""
 
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from pydantic import BaseModel
@@ -81,3 +82,15 @@ class ProjectPageOut(BaseModel):
     page: int
     page_size: int
     total: int
+
+
+class CostEstimateOut(BaseModel):
+    """FR-21(a)(e): render planı ve maliyet tahmini (ABD doları, 2 ondalık)."""
+
+    estimate_usd: Decimal
+    limit_usd: Decimal
+    within_limit: bool
+    trial: bool  # DENEME modu: tahmin 0, arayüzde "Deneme modu" etiketi
+    images: int
+    clip_seconds: int
+    speech_chars: int

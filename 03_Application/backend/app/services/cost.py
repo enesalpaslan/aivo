@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 
 from app.config import AdapterMode, Settings
+from app.enums import ProjectStatus
 from app.errors import AppError
 from app.pricing import RenderPlanUsage, UnitPrices, estimate_usd
 
@@ -71,3 +72,27 @@ TRIAL_POLICY = CostPolicy(
     limit_usd=Decimal("1.00"),
     trial=True,
 )
+
+ESTIMABLE = frozenset({ProjectStatus.SCRIPT_READY, ProjectStatus.RENDER_FAILED})  # FR-21(a)
+
+
+@dataclass(frozen=True)
+class CostPreview:
+    plan: CostPlan
+    limit_usd: Decimal
+    within_limit: bool
+
+
+def preview_plan(
+    status: ProjectStatus, narrations: Sequence[str], policy: CostPolicy
+) -> CostPreview:
+    """FR-21(a): proje ayrıntısındaki tahmin. Sınırı aşan projede en küçük (klipsiz) plan
+    `within_limit=False` ile gösterilir; render başlatılırsa `COST_LIMIT_EXCEEDED` döner."""
+    if status not in ESTIMABLE:
+        raise AppError("PROJECT_STATE_INVALID")
+    try:
+        return CostPreview(choose_plan(narrations, policy), policy.limit_usd, True)
+    except AppError:
+        usage = plan_usage(narrations, 0)
+        plan = CostPlan(0, usage, estimate_usd(usage, policy.prices), trial=False)
+        return CostPreview(plan, policy.limit_usd, False)
