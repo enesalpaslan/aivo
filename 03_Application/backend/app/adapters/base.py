@@ -165,6 +165,14 @@ class VisualProvider(Protocol):
     def get_visual(self, *, description: str, style: VisualStyle, output_path: Path) -> Path: ...
 
 
+class VideoClipProvider(Protocol):
+    """Açılış klibi (FR-20(b), v2.0): ilk sahnenin tanımından 9:16, `duration_s` saniyelik MP4."""
+
+    def generate_clip(
+        self, *, description: str, style: VisualStyle, duration_s: int, output_path: Path
+    ) -> Path: ...
+
+
 class PlatformPublisher(Protocol):
     def authorize_url(self, *, platform: Platform, state: str, redirect_uri: str) -> str: ...
 
