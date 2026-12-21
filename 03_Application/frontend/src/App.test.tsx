@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, waitFor } from '@testing-library/react'
 import { createMemoryRouter } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { apiFetch, setToken } from './api/client'
@@ -46,15 +46,17 @@ describe('uygulama iskeleti', () => {
       'href',
       '/bildirimler',
     )
-    expect(await screen.findByText('Sunucu çalışıyor')).toHaveAttribute('data-testid', 'api-status')
+    // Sunucu çalışırken durum satırı gösterilmez (yalnızca sorun varsa uyarı).
+    await screen.findByRole('heading', { name: 'Merhaba, Moda Kahve' })
+    await waitFor(() => expect(fetch).toHaveBeenCalledWith('/api/health', expect.anything()))
+    expect(screen.queryByTestId('api-status')).toBeNull()
   })
 
   it('sunucuya ulaşılamazsa durum metni bunu söyler', async () => {
     loggedIn(false)
     renderAt('/')
-    expect(await screen.findByText('Sunucuya ulaşılamadı')).toHaveAttribute(
-      'data-testid',
-      'api-status',
+    expect(await screen.findByTestId('api-status')).toHaveTextContent(
+      'Sunucuya ulaşılamıyor. İnternet bağlantını kontrol edip sayfayı yenile.',
     )
   })
 
@@ -67,13 +69,13 @@ describe('uygulama iskeleti', () => {
   it('giriş sayfası açılır', () => {
     mockApi({})
     renderAt('/giris')
-    expect(screen.getByRole('heading', { name: 'Giriş' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Giriş yap', level: 1 })).toBeInTheDocument()
   })
 
   it('oturum düşünce (401) girişe yönlendirir', async () => {
     loggedIn(true)
     const router = renderAt('/')
-    await screen.findByRole('heading', { name: 'Ana sayfa' })
+    await screen.findByRole('heading', { name: 'Merhaba, Moda Kahve' })
     mockApi({ 'GET /api/korumali': apiError(401, 'UNAUTHENTICATED') })
     await act(async () => {
       await apiFetch('/api/korumali').catch(() => undefined)

@@ -40,9 +40,9 @@ export const APPROVAL_MODES: { value: ApprovalMode; label: string; hint: string 
 ]
 
 export const SERIES_STATUS_LABELS: Record<SeriesStatus, string> = {
-  ACTIVE: 'Aktif',
-  PAUSED: 'Duraklatıldı',
-  STOPPED: 'Durduruldu',
+  ACTIVE: 'Çalışıyor',
+  PAUSED: 'Beklemede',
+  STOPPED: 'Sonlandırıldı',
 }
 
 /** Sistem duraklatma nedenleri (FR-16b, Şekil 4). */

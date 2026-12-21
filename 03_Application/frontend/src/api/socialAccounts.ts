@@ -15,8 +15,8 @@ export interface SocialAccount {
 }
 
 export const ACCOUNT_STATUS_LABELS: Record<AccountStatus, string> = {
-  ACTIVE: 'Aktif',
-  EXPIRED: 'Süresi doldu',
+  ACTIVE: 'Bağlı',
+  EXPIRED: 'Yeniden bağlanmalı',
 }
 
 export const SOCIAL_ACCOUNTS_KEY = ['social-accounts']

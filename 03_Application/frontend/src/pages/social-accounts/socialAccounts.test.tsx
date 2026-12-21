@@ -44,9 +44,9 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
     const ig = await screen.findByTestId('account-3')
     expect(ig).toHaveTextContent('Instagram Reels')
     expect(ig).toHaveTextContent('@modakahve')
-    expect(ig).toHaveTextContent('Aktif')
+    expect(ig).toHaveTextContent('Bağlı')
     expect(ig).toHaveTextContent('11.03.2027 12:00')
-    expect(screen.getByTestId('account-2')).toHaveTextContent('Süresi doldu')
+    expect(screen.getByTestId('account-2')).toHaveTextContent('Yeniden bağlanmalı')
     expect(document.body.textContent).not.toMatch(/sbx-tok|token/)
   })
 

@@ -15,15 +15,15 @@ export type PostStatus =
 
 /** SRS Şekil 3 durumları; arayüz etiketleri. */
 export const POST_STATUS_LABELS: Record<PostStatus, string> = {
-  PENDING_APPROVAL: 'Onay bekliyor',
-  SCHEDULED: 'Planlandı',
-  RETRY_WAIT: 'Yeniden denenecek',
-  PUBLISHING: 'Yayınlanıyor',
-  PUBLISHED: 'Yayınlandı',
-  FAILED: 'Başarısız',
+  PENDING_APPROVAL: 'Kontrolünü bekliyor',
+  SCHEDULED: 'Zamanlandı',
+  RETRY_WAIT: 'Tekrar denenecek',
+  PUBLISHING: 'Paylaşılıyor',
+  PUBLISHED: 'Paylaşıldı',
+  FAILED: 'Paylaşılamadı',
   CANCELLED: 'İptal edildi',
-  REJECTED: 'Reddedildi',
-  EXPIRED: 'Süresi doldu',
+  REJECTED: 'Paylaşılmadı',
+  EXPIRED: 'Kontrol süresi geçti',
 }
 
 export interface Post {

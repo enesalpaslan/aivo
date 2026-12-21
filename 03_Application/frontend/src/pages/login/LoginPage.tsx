@@ -2,13 +2,14 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { ApiError } from '../../api/client'
 import { homeFor, useLogin } from '../../auth/session'
+import { AuthShell } from '../../components/AuthShell'
 import { FormField } from '../../components/FormField'
 import { errorMessage } from '../../lib/errorMessages'
 
 /** BR-10 kilidi için kullanıcıya süreyi de söyleyen mesaj. */
 function loginErrorText(error: unknown): string {
   if (error instanceof ApiError && error.code === 'ACCOUNT_LOCKED') {
-    return 'Hesap 15 dakika kilitlendi. Çok sayıda hatalı giriş yapıldı; 15 dakika sonra tekrar deneyin.'
+    return 'Çok sayıda hatalı giriş yapıldığı için hesap 15 dakika kilitlendi. 15 dakika sonra tekrar dene.'
   }
   return error instanceof ApiError ? error.message : errorMessage('INTERNAL_ERROR')
 }
@@ -30,8 +31,15 @@ export function LoginPage() {
   }
 
   return (
-    <section className="auth-page">
-      <h1>Giriş</h1>
+    <AuthShell
+      title="Giriş yap"
+      subtitle="Videolarına ve paylaşımlarına kaldığın yerden devam et."
+      footer={
+        <>
+          Hesabın yok mu? <Link to="/kayit">Ücretsiz hesap oluştur</Link>
+        </>
+      }
+    >
       <form onSubmit={onSubmit} noValidate>
         <FormField
           label="E-posta"
@@ -60,9 +68,6 @@ export function LoginPage() {
           {login.isPending ? 'Giriş yapılıyor…' : 'Giriş yap'}
         </button>
       </form>
-      <p>
-        Hesabınız yok mu? <Link to="/kayit">Kayıt olun</Link>
-      </p>
-    </section>
+    </AuthShell>
   )
 }

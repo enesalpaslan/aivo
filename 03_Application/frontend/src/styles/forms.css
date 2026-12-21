@@ -553,18 +553,9 @@ video.preview {
 /* --- Pano ve bildirimler --- */
 .dashboard {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(20rem, 100%), 1fr));
   gap: var(--space-4);
-}
-
-.dashboard .card h2 {
-  margin-top: 0;
-  font-size: var(--text-lg);
-}
-
-.dashboard .card ul {
-  margin: 0;
-  padding-left: var(--space-5);
+  align-items: start;
 }
 
 .notification-list {

@@ -167,10 +167,10 @@ describe('Seri listesi (FR-16)', () => {
     })
     renderAt('/otomatik-planlar')
     const row = (await screen.findByRole('link', { name: 'Demleme Salıları' })).closest('tr')!
-    expect(within(row).getByText('Aktif')).toBeInTheDocument()
+    expect(within(row).getByText('Çalışıyor')).toBeInTheDocument()
     expect(within(row).getByText('Sal, Cum · 18:00')).toBeInTheDocument()
     const paused = screen.getByRole('link', { name: 'Kış menüsü' }).closest('tr')!
-    expect(within(paused).getByText('Duraklatıldı')).toBeInTheDocument()
+    expect(within(paused).getByText('Beklemede')).toBeInTheDocument()
     expect(within(paused).getByText('Konu kuyruğu boşaldı')).toBeInTheDocument()
     expect(within(paused).getByText('Hesap kaldırıldı')).toBeInTheDocument()
   })
@@ -528,7 +528,7 @@ describe('Çalıştırma geçmişi (FR-18e)', () => {
     expect(within(done).getByRole('link', { name: 'Proje' }).getAttribute('href')).toBe(
       '/videolar/7',
     )
-    const post = within(done).getByRole('link', { name: 'Onay bekliyor' })
+    const post = within(done).getByRole('link', { name: 'Kontrolünü bekliyor' })
     expect(post.getAttribute('href')).toBe('/paylasimlar/11')
     expect(within(screen.getByTestId('run-3')).getByText(/yeniden başlatıldığı/)).toBeTruthy()
     expect(within(screen.getByTestId('run-2')).getByText(/10 dakika/)).toBeTruthy()

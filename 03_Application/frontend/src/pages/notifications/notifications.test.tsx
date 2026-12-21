@@ -151,9 +151,13 @@ describe('Pano (SRS 6.1)', () => {
       },
     })
     renderAt('/')
-    expect(await screen.findByTestId('dash-quota')).toHaveTextContent('Bu ay 3 / 10 video')
+    expect(await screen.findByTestId('dash-quota')).toHaveTextContent('7 video hakkın kaldı')
+    expect(screen.getByTestId('dash-quota')).toHaveTextContent('Bu ay 10 hakkından 3 tanesini')
+    expect(
+      screen.getByRole('progressbar', { name: 'Bu ay kullanılan video hakkı' }),
+    ).toHaveAttribute('aria-valuenow', '3')
     const approvals = await screen.findByTestId('dash-approvals')
-    expect(await within(approvals).findByText(/kalan 1 sa/)).toBeTruthy()
+    expect(await within(approvals).findByText(/Karar için kalan 1 sa/)).toBeTruthy()
     const upcoming = screen.getByTestId('dash-upcoming')
     await within(upcoming).findAllByRole('link')
     expect(
@@ -162,9 +166,8 @@ describe('Pano (SRS 6.1)', () => {
         .map((a) => a.getAttribute('href')),
     ).toEqual(['/paylasimlar/20', '/paylasimlar/21'])
     expect(await screen.findByText('Filtre kahve rehberi')).toBeTruthy()
-    expect(await screen.findByText('Toplam 1 proje.', { exact: false })).toBeTruthy()
+    expect(within(screen.getByTestId('dash-projects')).getByText('Video hazır')).toBeTruthy()
     expect(await screen.findByRole('link', { name: 'Demleme Salıları' })).toBeTruthy()
-    expect(screen.getByTestId('api-status')).toHaveTextContent('Sunucu çalışıyor')
   })
 
   it('boş durumlar', async () => {
@@ -177,8 +180,13 @@ describe('Pano (SRS 6.1)', () => {
       'GET /api/series': { status: 200, body: [] },
     })
     renderAt('/')
-    expect(await screen.findByText('Onay bekleyen video yok.')).toBeTruthy()
-    expect(await screen.findByText('Planlanmış yayın yok.')).toBeTruthy()
-    expect(await screen.findByRole('link', { name: 'Seri oluştur' })).toBeTruthy()
+    expect(await screen.findByText('Kontrolünü bekleyen video yok.')).toBeTruthy()
+    expect(await screen.findByText(/Zamanlanmış paylaşım yok/)).toBeTruthy()
+    expect(await screen.findByRole('link', { name: 'Plan oluştur' })).toBeTruthy()
+    // Hiç video yoksa son videolar kartı ilk videoya yönlendirir.
+    expect(screen.getAllByRole('link', { name: 'İlk videonu oluştur' })[0]).toHaveAttribute(
+      'href',
+      '/videolar/yeni',
+    )
   })
 })

@@ -111,7 +111,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'Bu ayki video üretim kotanız doldu.',
     )
-    expect(screen.getByTestId('status')).toHaveTextContent('Senaryo hazır')
+    expect(screen.getByTestId('status')).toHaveTextContent('Metin hazır')
   })
 
   it.each([

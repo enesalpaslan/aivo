@@ -95,7 +95,7 @@ describe('yayın planlama (FR-10, UC-04)', () => {
     expect(options).toEqual([
       'Hesap seçin',
       'Instagram Reels — @modakahve',
-      'TikTok — @eski (Süresi doldu)',
+      'TikTok — @eski (Yeniden bağlanmalı)',
     ])
   })
 
@@ -202,7 +202,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
     const row = await screen.findByTestId('post-11')
     expect(row).toHaveTextContent('11.01.2027 12:00')
     expect(row).toHaveTextContent('Instagram Reels @modakahve')
-    expect(row).toHaveTextContent('Planlandı')
+    expect(row).toHaveTextContent('Zamanlandı')
     expect(within(screen.getByTestId('post-12')).queryByRole('button')).toBeNull()
     await userEvent.selectOptions(screen.getByLabelText('Durum'), 'CANCELLED')
     await vi.waitFor(() => expect(screen.queryByTestId('post-11')).not.toBeInTheDocument())
@@ -322,7 +322,7 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
     })
     renderAt('/paylasimlar')
     await userEvent.click(await screen.findByRole('link', { name: '11.01.2027 12:00' }))
-    expect(await screen.findByTestId('status')).toHaveTextContent('Yayınlandı')
+    expect(await screen.findByTestId('status')).toHaveTextContent('Paylaşıldı')
     expect(screen.getByText('3 / 4')).toBeInTheDocument()
     expect(screen.getByTestId('attempt-1')).toHaveTextContent(
       '12:00Geçici hataPlatform sunucu hatası (5xx)',

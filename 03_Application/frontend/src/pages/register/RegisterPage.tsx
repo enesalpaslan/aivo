@@ -3,6 +3,7 @@ import { useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { apiFetch, ApiError } from '../../api/client'
 import { homeFor, useLogin, type CurrentUser } from '../../auth/session'
+import { AuthShell } from '../../components/AuthShell'
 import { FormField } from '../../components/FormField'
 import { emailError, PASSWORD_HINT, passwordError } from '../../lib/validation'
 
@@ -43,8 +44,15 @@ export function RegisterPage() {
 
   const busy = register.isPending || login.isPending
   return (
-    <section className="auth-page">
-      <h1>Kayıt ol</h1>
+    <AuthShell
+      title="Hesabını oluştur"
+      subtitle="Ücretsiz planda her ay 10 video hazırlayabilirsin. Kredi kartı gerekmez."
+      footer={
+        <>
+          Zaten hesabın var mı? <Link to="/giris">Giriş yap</Link>
+        </>
+      }
+    >
       <form onSubmit={onSubmit} noValidate>
         <FormField
           label="E-posta"
@@ -73,12 +81,9 @@ export function RegisterPage() {
           </div>
         )}
         <button type="submit" disabled={busy}>
-          {busy ? 'Kaydediliyor…' : 'Kayıt ol'}
+          {busy ? 'Hesabın oluşturuluyor…' : 'Ücretsiz hesap oluştur'}
         </button>
       </form>
-      <p>
-        Zaten hesabınız var mı? <Link to="/giris">Giriş yapın</Link>
-      </p>
-    </section>
+    </AuthShell>
   )
 }

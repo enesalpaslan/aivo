@@ -9,8 +9,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T21.3 giriş, kayıt ve ilk kurulum rehberi (/loop) |
-| Son biten görev | T21.2 tasarım sistemi (K-88) |
+| Şu anki görev | T21.4 marka ekranı (/loop) |
+| Son biten görev | T21.3 giriş/kayıt + ilk kurulum rehberi (K-89) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
@@ -322,7 +322,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 
 - [x] **T21.1 Terimler sözlüğü ve bilgi mimarisi.** 👤 Malik Enes Alpaslan — `03_Application/UI_GLOSSARY.md` (yazım ilkeleri, 60+ terim, durum metinleri ve renkleri, menü/adresler, ana akışlar), K-87, MT-19 adımları `MANUAL_TESTS.md`'de.
 - [x] **T21.2 Tasarım sistemi.** 👤 Malik Enes Alpaslan — `src/styles/` (belirteçler, açık tema, kontrast testi), `src/ui/` 9 bileşen + `EmptyState`, yan menü/üst çubuk/alt menü yerleşimi, v2 adresleri (`/videolar`, `/paylasimlar`, `/otomatik-planlar`, `/hesaplar`, `/markam`) ve eski adres yönlendirmeleri; K-88. 375/1440 px tarayıcıda kontrol edildi.
-- [ ] **T21.3 Giriş, kayıt ve ilk kurulum rehberi.** Yeni giriş/kayıt ekranları; ilk girişte 3 adımlı rehber (1 Markanı tanıt → 2 Hesaplarını bağla → 3 İlk videonu oluştur) ve ana sayfada ilerleme kartı. 👤 Malik Enes Alpaslan
+- [x] **T21.3 Giriş, kayıt ve ilk kurulum rehberi.** 👤 Malik Enes Alpaslan — `AuthShell` (tanıtım paneli + form), yeni ana sayfa (karşılama, `SetupGuide` 3 adım + ilerleme, Video hakkın / Kontrol bekleyenler / Yaklaşan paylaşımlar / Son videolar / Otomatik planlar kartları), durum etiketleri sözlüğe göre, `lib/statusTone.ts`; K-89. 375/1440 px tarayıcıda yeni hesapla denendi.
 - [ ] **T21.4 Marka ekranı.** Alanlar gruplu ve açıklamalı (örnek değerlerle: "Ton: Samimi — 'Bugün kahveler bizden!'"), yasaklı kelimeler için etiket girişi, kaydetmeden önce özet önizleme.
 - [ ] **T21.5 "Yeni video" sihirbazı ve video ayrıntısı.** Adımlar: Konu → Video metni (AI ile/kendim yazarım) → Oluştur (ilerleme çubuğu, tahmini süre) → İzle → Paylaşım yazısı → Paylaş/zamanla. Proje ayrıntısındaki paneller bu adımlara göre yeniden düzenlenir; her durum için "şimdi ne yapmalıyım?" yönlendirmesi.
 - [ ] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille.

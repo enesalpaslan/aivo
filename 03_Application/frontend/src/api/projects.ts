@@ -54,11 +54,11 @@ export const VISUAL_STYLES: { value: VisualStyle; label: string }[] = [
 ]
 
 export const STATUS_LABELS: Record<ProjectStatus, string> = {
-  DRAFT: 'Taslak',
-  SCRIPT_READY: 'Senaryo hazır',
+  DRAFT: 'Metin bekliyor',
+  SCRIPT_READY: 'Metin hazır',
   RENDERING: 'Video hazırlanıyor',
   RENDERED: 'Video hazır',
-  RENDER_FAILED: 'Video üretilemedi',
+  RENDER_FAILED: 'Oluşturulamadı',
 }
 
 export const label = <T extends string>(list: { value: T; label: string }[], value: T) =>

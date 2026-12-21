@@ -28,7 +28,7 @@ describe('korumalı rotalar (FR-03)', () => {
   it('giriş yapmamış kullanıcı panodan girişe yönlenir', async () => {
     mockApi(HEALTH)
     const router = renderAt('/')
-    expect(await screen.findByRole('heading', { name: 'Giriş' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Giriş yap', level: 1 })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/giris')
   })
 
@@ -45,8 +45,7 @@ describe('korumalı rotalar (FR-03)', () => {
     setToken('tok')
     mockApi({ ...HEALTH, 'GET /api/auth/me': { status: 200, body: BUSINESS_USER } })
     const router = renderAt('/yonetim')
-    expect(await screen.findByRole('heading', { name: 'Ana sayfa' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/')
+    await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 
   it('süresi dolmuş belirteç (401) girişe döndürür ve belirteci siler', async () => {
@@ -110,7 +109,7 @@ describe('giriş (FR-02, BR-10)', () => {
     mockApi({ 'POST /api/auth/login': apiError(423, 'ACCOUNT_LOCKED') })
     renderAt('/giris')
     await submit('elif@kahveci.test', 'Yanlis1parola')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Hesap 15 dakika kilitlendi')
+    expect(await screen.findByRole('alert')).toHaveTextContent('hesap 15 dakika kilitlendi')
   })
 
   it('eksik alan sunucu hatası alanın yanında gösterilir', async () => {
@@ -131,7 +130,7 @@ describe('kayıt (FR-01, BR-11)', () => {
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('E-posta'), email)
     await user.type(screen.getByLabelText('Parola'), password)
-    await user.click(screen.getByRole('button', { name: 'Kayıt ol' }))
+    await user.click(screen.getByRole('button', { name: 'Ücretsiz hesap oluştur' }))
   }
 
   it('zayıf parola sunucuya gitmeden alanın yanında hata verir', async () => {
@@ -214,7 +213,7 @@ describe('D-001: geçersiz belirteç herkese açık sayfadan atmaz', () => {
     await waitFor(() => expect(getToken()).toBeNull())
     expect(router.state.location.pathname).toBe(path)
     expect(
-      screen.getByRole('heading', { name: path === '/kayit' ? 'Kayıt ol' : 'Giriş' }),
+      screen.getByRole('heading', { name: path === '/kayit' ? 'Hesabını oluştur' : 'Giriş yap' }),
     ).toBeInTheDocument()
   })
 })

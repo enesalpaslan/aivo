@@ -89,7 +89,7 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
     await user.clear(duration)
     await user.type(duration, '45')
     await user.click(screen.getByRole('button', { name: 'Projeyi oluştur' }))
-    expect(await screen.findByTestId('status')).toHaveTextContent('Taslak')
+    expect(await screen.findByTestId('status')).toHaveTextContent('Metin bekliyor')
     expect(router.state.location.pathname).toBe('/videolar/7')
     expect(calls.find((c) => c.key === 'POST /api/projects')?.body).toEqual({
       topic: 'Filtre kahve nasıl demlenir?',
@@ -150,7 +150,7 @@ describe('proje listesi (FR-13a, MT-04/7)', () => {
     expect(await screen.findByText('Sayfa 2 / 3 (45 proje)')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Önceki' }))
     await screen.findByText('Sayfa 1 / 3 (45 proje)')
-    await user.selectOptions(screen.getByLabelText('Durum'), 'Senaryo hazır')
+    await user.selectOptions(screen.getByLabelText('Durum'), 'Metin hazır')
     await waitFor(() => expect(screen.queryByText('Filtre kahve nasıl demlenir?')).toBeNull())
     expect(screen.getByRole('link', { name: 'Filtre kahve rehberi' })).toHaveAttribute(
       'href',
@@ -188,7 +188,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     const user = userEvent.setup()
     expect(await screen.findByText(/henüz senaryosu yok/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'AI ile senaryo üret' }))
-    expect(await screen.findByTestId('status')).toHaveTextContent('Senaryo hazır')
+    expect(await screen.findByTestId('status')).toHaveTextContent('Metin hazır')
     expect(screen.getAllByRole('listitem', { name: /Sahne \d/ })).toHaveLength(4)
     expect(screen.getByRole('button', { name: 'AI ile yeniden üret' })).toBeInTheDocument()
   })
@@ -203,7 +203,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'AI ile senaryo üret' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Yapay zekâ servisine şu an')
-    expect(screen.getByTestId('status')).toHaveTextContent('Taslak')
+    expect(screen.getByTestId('status')).toHaveTextContent('Metin bekliyor')
   })
 
   it('kendi senaryosu: 4 paragraf gönderilir; yasaklı kelime işaretlenir (AC-04.6, AC-12.5)', async () => {
@@ -237,7 +237,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     await user.click(text)
     await user.paste(body.replace('ucuza', 'uygun'))
     await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
-    expect(await screen.findByTestId('status')).toHaveTextContent('Senaryo hazır')
+    expect(await screen.findByTestId('status')).toHaveTextContent('Metin hazır')
     const sent = calls.filter((c) => c.key === 'POST /api/projects/7/script/manual')
     expect(sent.at(-1)?.body).toEqual({ title: 'Kış menüsü', text: body.replace('ucuza', 'uygun') })
   })

@@ -34,9 +34,16 @@ async function fillValid(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('marka profili ekranı (FR-15a, BR-12)', () => {
-  it('profili olmayan hesap panodan profil ekranına yönlenir (MT-03/1)', async () => {
-    mockApi({ ...ME, 'GET /api/brand-profile': { status: 200, body: null } })
+  it('profili olmayan hesap rehberden profil ekranına gider (MT-03/1, FR-25b)', async () => {
+    mockApi({
+      ...ME,
+      'GET /api/brand-profile': { status: 200, body: null },
+      'GET /api/social-accounts': { status: 200, body: [] },
+      'GET /api/projects': { status: 200, body: { items: [], page: 1, page_size: 20, total: 0 } },
+      'GET /api/health': { status: 200, body: { status: 'ok' } },
+    })
     const router = renderAt('/')
+    await userEvent.setup().click(await screen.findByRole('link', { name: 'Markanı tanıt' }))
     expect(await screen.findByRole('heading', { name: 'Marka profili' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/markam')
     expect(screen.getByRole('note')).toHaveTextContent('işletmenizi tanıtın')
@@ -49,7 +56,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
       'GET /api/health': { status: 200, body: { status: 'ok' } },
     })
     renderAt('/')
-    expect(await screen.findByRole('heading', { name: 'Ana sayfa' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Merhaba, Moda Kahve' })).toBeInTheDocument()
   })
 
   it('kısa ad ve boş hedef kitle iki alanda hata verir, istek gitmez (MT-03/2)', async () => {
