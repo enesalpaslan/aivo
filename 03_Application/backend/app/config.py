@@ -9,6 +9,7 @@ açılmaz ve hangi değişkenin düzeltileceğini Türkçe olarak söyleyen
 import base64
 import binascii
 from dataclasses import dataclass
+from decimal import Decimal
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
@@ -86,6 +87,18 @@ class Settings(BaseSettings):
     # Geçici hatada (429/5xx) iki denemeden sonra kullanılacak yedek modeller (K-78); boş = yok
     gemini_text_fallback_model: str | None = "gemini-3.1-flash-lite"
     gemini_tts_fallback_model: str | None = "gemini-3.8-flash-tts"
+    # v2.0 video hattı (K-96): Imagen ve Veo 3.1 önizleme kapandı → Nano Banana ve Gemini Omni
+    gemini_image_model: str = "gemini-3.1-flash-image"
+    gemini_video_model: str = "gemini-omni-1.2-flash"
+
+    # Video başı maliyet sınırı ve birim fiyatlar, ABD doları (BR-19, K-81, K-96)
+    video_cost_limit_usd: Decimal = Field(
+        default=Decimal("1.00"), ge=Decimal("0.10"), le=Decimal("5.00")
+    )
+    price_image_usd: Decimal = Field(default=Decimal("0.067"), ge=0)
+    price_clip_second_usd: Decimal = Field(default=Decimal("0.07"), ge=0)
+    price_speech_1k_chars_usd: Decimal = Field(default=Decimal("0.035"), ge=0)
+    price_text_call_usd: Decimal = Field(default=Decimal("0.005"), ge=0)
 
     # Mock hata enjeksiyonu (yalnızca manuel test; otomatik testler fikstürle açar)
     fault_llm: TextFault = TextFault.NONE
