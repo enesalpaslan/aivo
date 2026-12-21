@@ -78,3 +78,30 @@ export function weekRangeLabel(start: string): string {
   if (sy === ey) return `${dayMonth(start)} – ${dayMonth(end)} ${ey}`
   return `${dayMonth(start)} ${sy} – ${dayMonth(end)} ${ey}`
 }
+
+const WEEKDAY_CODES = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
+const ISTANBUL_OFFSET_H = 3 // Türkiye 2016'dan beri yaz saati uygulamıyor (sabit UTC+3).
+export const PRODUCTION_LEAD_MS = 24 * 60 * 60 * 1000 // BR-16
+
+/**
+ * Otomatik planın sıradaki üretimi: üretim zamanı (slot − 24 sa, BR-16) henüz gelmemiş ilk slot.
+ * `days` hafta günü kodları (MON…), `time` "SS:DD" (İstanbul).
+ */
+export function nextProducedSlot(
+  days: readonly string[],
+  time: string,
+  now: Date,
+): { slot: Date; production: Date } | null {
+  const match = /^(\d{2}):(\d{2})$/.exec(time)
+  if (!match || !days.length) return null
+  const today = istanbulDay(now)
+  for (let i = 0; i < 15; i++) {
+    const day = addDays(today, i)
+    if (!days.includes(WEEKDAY_CODES[toUtc(day).getUTCDay()] ?? '')) continue
+    const slot = new Date(toUtc(day).getTime())
+    slot.setUTCHours(Number(match[1]) - ISTANBUL_OFFSET_H, Number(match[2]))
+    const production = new Date(slot.getTime() - PRODUCTION_LEAD_MS)
+    if (production > now) return { slot, production }
+  }
+  return null
+}

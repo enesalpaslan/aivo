@@ -5,6 +5,7 @@ import {
   formatTime,
   isDay,
   istanbulDay,
+  nextProducedSlot,
   weekDays,
   weekRangeLabel,
   weekStart,
@@ -42,5 +43,25 @@ describe('paylaşım takvimi günleri (C-04)', () => {
     expect(isDay('2027-1-11')).toBe(false)
     expect(isDay('bozuk')).toBe(false)
     expect(isDay(null)).toBe(false)
+  })
+})
+
+describe('nextProducedSlot (BR-16)', () => {
+  it('üretim zamanı geçmemiş ilk slotu bulur', () => {
+    // 2027-01-11 pazartesi 10:00 İstanbul (07:00Z); plan Pzt + Per 18:00
+    const now = new Date('2027-01-11T07:00:00Z')
+    const next = nextProducedSlot(['MON', 'THU'], '18:00', now)
+    // Pazartesi 18:00'in üretimi Pazar 18:00'de geçti → Perşembe
+    expect(next?.slot.toISOString()).toBe('2027-01-14T15:00:00.000Z')
+    expect(next?.production.toISOString()).toBe('2027-01-13T15:00:00.000Z')
+  })
+
+  it('sınır: üretim zamanı tam şimdiyse sonraki slot; gün/saat yoksa null', () => {
+    const now = new Date('2027-01-13T15:00:00Z')
+    expect(nextProducedSlot(['THU'], '18:00', now)?.slot.toISOString()).toBe(
+      '2027-01-21T15:00:00.000Z',
+    )
+    expect(nextProducedSlot([], '18:00', now)).toBeNull()
+    expect(nextProducedSlot(['THU'], '', now)).toBeNull()
   })
 })

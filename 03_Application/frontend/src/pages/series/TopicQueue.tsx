@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { ApiError } from '../../api/client'
 import {
+  TOPIC_STATUS_LABELS,
   useAddTopic,
   useMoveTopic,
   useRemoveTopic,
@@ -10,23 +11,72 @@ import {
 } from '../../api/series'
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews'
 import { PROJECT_LIMITS } from '../../lib/validation'
+import { Button, Card, StatusPill } from '../../ui'
 
 const [MIN, MAX] = PROJECT_LIMITS.topic // BR-01 konu sınırları
 const QUEUE_MAX = 100 // BR-15
 
-/** FR-17: konu kuyruğu (ekle, sil, yukarı/aşağı) ve AI konu önerisi. */
 interface QueueProps {
   seriesId: number
   stopped: boolean
-  /** Kuyruk başarıyla değişince çağrılır. */
+  /** Sıra başarıyla değişince çağrılır. */
   onChange?: () => void
 }
 
+/** FR-17: sıradaki konular (ekle, sil, yukarı/aşağı) ve yapay zekâ konu önerisi. */
 export function TopicQueue({ seriesId, stopped, onChange }: QueueProps) {
   const topics = useTopics(seriesId)
-  const add = useAddTopic(seriesId)
   const move = useMoveTopic(seriesId)
   const remove = useRemoveTopic(seriesId)
+  const items = topics.data ?? []
+  const queued = items.filter((t) => t.status === 'QUEUED')
+  const listError = [move.error, remove.error].find((e) => e instanceof ApiError)
+  return (
+    <Card
+      title={<span id="queue-title">Sıradaki konular</span>}
+      description="Her paylaşım için listenin en üstündeki konudan video hazırlanır."
+      actions={
+        <span className="queue-count" data-testid="queue-count">
+          {queued.length}/{QUEUE_MAX} konu
+        </span>
+      }
+      className="topic-card"
+    >
+      {topics.isPending && <LoadingState />}
+      {topics.isError && <ErrorState error={topics.error} />}
+      {topics.data && items.length === 0 && (
+        <EmptyState
+          message={
+            stopped
+              ? 'Sırada konu yok.'
+              : 'Henüz konu yok. Aşağıya kendin yaz veya “Konu öner” ile yapay zekâdan fikir al.'
+          }
+        />
+      )}
+      {items.length > 0 && (
+        <ol className="topic-list" aria-labelledby="queue-title">
+          {items.map((t) => (
+            <TopicRow
+              key={t.id}
+              topic={t}
+              last={t.position === queued.length}
+              disabled={stopped || move.isPending || remove.isPending}
+              onMove={(position) =>
+                move.mutate({ topicId: t.id, position }, { onSuccess: onChange })
+              }
+              onRemove={() => remove.mutate(t.id, { onSuccess: onChange })}
+            />
+          ))}
+        </ol>
+      )}
+      {listError && <ErrorState error={listError} />}
+      {!stopped && <AddTopic seriesId={seriesId} onChange={onChange} />}
+    </Card>
+  )
+}
+
+function AddTopic({ seriesId, onChange }: { seriesId: number; onChange?: () => void }) {
+  const add = useAddTopic(seriesId)
   const suggest = useSuggestTopics(seriesId)
   const [text, setText] = useState('')
   const [checked, setChecked] = useState(false)
@@ -37,7 +87,6 @@ export function TopicQueue({ seriesId, stopped, onChange }: QueueProps) {
     checked && (length < MIN || length > MAX) ? `Konu ${MIN}–${MAX} karakter olmalı.` : undefined
   const addError = add.error instanceof ApiError ? add.error : null
   const shownError = localError ?? addError?.fieldMessage('text') ?? addError?.message
-  const listError = [move.error, remove.error].find((e) => e instanceof ApiError)
 
   function onAdd(event: FormEvent) {
     event.preventDefault()
@@ -61,108 +110,80 @@ export function TopicQueue({ seriesId, stopped, onChange }: QueueProps) {
     })
   }
 
-  const items = topics.data ?? []
-  const queued = items.filter((t) => t.status === 'QUEUED')
   return (
-    <section aria-labelledby="queue-title">
-      <h2 id="queue-title">
-        Konu kuyruğu{' '}
-        <span className="field-hint">
-          ({queued.length}/{QUEUE_MAX})
+    <>
+      <form className="topic-add" onSubmit={onAdd} noValidate>
+        <label htmlFor="topic-text" className="field-label">
+          Yeni konu
+        </label>
+        <textarea
+          id="topic-text"
+          rows={2}
+          value={text}
+          placeholder="Örnek: Hafta sonu için 3 pratik öneri"
+          aria-invalid={shownError ? true : undefined}
+          aria-describedby="topic-hint"
+          onChange={(e) => {
+            setText(e.target.value)
+            add.reset()
+          }}
+        />
+        <span id="topic-hint" className="field-hint">
+          {length}/{MAX} karakter (en az {MIN})
         </span>
-      </h2>
-      {topics.isPending && <LoadingState />}
-      {topics.isError && <ErrorState error={topics.error} />}
-      {topics.data && items.length === 0 && (
-        <EmptyState message="Kuyruk boş. Seriyi aktifleştirmek için en az bir konu ekleyin." />
-      )}
-      {items.length > 0 && (
-        <ol className="topic-queue">
-          {items.map((t) => (
-            <TopicRow
-              key={t.id}
-              topic={t}
-              last={t.position === queued.length}
-              disabled={stopped || move.isPending || remove.isPending}
-              onMove={(position) =>
-                move.mutate({ topicId: t.id, position }, { onSuccess: onChange })
-              }
-              onRemove={() => remove.mutate(t.id, { onSuccess: onChange })}
-            />
-          ))}
-        </ol>
-      )}
-      {listError && <ErrorState error={listError} />}
-      {!stopped && (
-        <>
-          <form className="topic-add" onSubmit={onAdd} noValidate>
-            <label htmlFor="topic-text">Yeni konu</label>
-            <textarea
-              id="topic-text"
-              rows={2}
-              value={text}
-              aria-invalid={shownError ? true : undefined}
-              onChange={(e) => {
-                setText(e.target.value)
-                add.reset()
-              }}
-            />
-            <span className="field-hint">
-              {length}/{MAX} — en az {MIN} karakter
-            </span>
-            {shownError && (
-              <span className="field-error" role="alert">
-                {shownError}
-              </span>
-            )}
-            <div className="actions">
-              <button type="submit" disabled={add.isPending}>
-                Konu ekle
-              </button>
-              <button
-                type="button"
-                className="secondary"
-                disabled={suggest.isPending}
-                onClick={() => {
-                  setAdded([])
-                  suggest.mutate()
-                }}
-              >
-                {suggest.isPending ? 'Öneriler hazırlanıyor…' : 'Konu öner'}
-              </button>
-            </div>
-          </form>
-          {suggest.isError && <ErrorState error={suggest.error} />}
-          {suggest.data && (
-            <div className="suggestions" aria-label="Konu önerileri">
-              <h3>Öneriler</h3>
-              {suggest.data.suggestions.length === 0 && (
-                <EmptyState message="Şu an yeni bir öneri bulunamadı." />
-              )}
-              <ul>
-                {suggest.data.suggestions.map((s) => (
-                  <li key={s}>
-                    <span>{s}</span>
-                    {added.includes(s) ? (
-                      <span className="field-hint">Eklendi</span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="secondary"
-                        disabled={add.isPending}
-                        onClick={() => addSuggestion(s)}
-                      >
-                        Kuyruğa ekle
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </div>
+        {shownError && (
+          <span className="field-error" role="alert">
+            {shownError}
+          </span>
+        )}
+        <div className="topic-add-actions">
+          <Button type="submit" icon="plus" size="sm" loading={add.isPending}>
+            Konu ekle
+          </Button>
+          <Button
+            variant="secondary"
+            size="sm"
+            icon="sparkles"
+            loading={suggest.isPending}
+            onClick={() => {
+              setAdded([])
+              suggest.mutate()
+            }}
+          >
+            {suggest.isPending ? 'Öneriler hazırlanıyor…' : 'Konu öner'}
+          </Button>
+        </div>
+      </form>
+      {suggest.isError && <ErrorState error={suggest.error} />}
+      {suggest.data && (
+        <div className="suggestions" aria-label="Konu önerileri">
+          <h3 className="suggestions-title">Yapay zekânın önerileri</h3>
+          {suggest.data.suggestions.length === 0 && (
+            <EmptyState message="Şu an yeni bir öneri bulunamadı." />
           )}
-        </>
+          <ul>
+            {suggest.data.suggestions.map((s) => (
+              <li key={s}>
+                <span>{s}</span>
+                {added.includes(s) ? (
+                  <StatusPill tone="success">Eklendi</StatusPill>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    icon="plus"
+                    disabled={add.isPending}
+                    onClick={() => addSuggestion(s)}
+                  >
+                    Sıraya ekle
+                  </Button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
-    </section>
+    </>
   )
 }
 
@@ -177,19 +198,26 @@ interface RowProps {
 function TopicRow({ topic, last, disabled, onMove, onRemove }: RowProps) {
   if (topic.position === null) {
     return (
-      <li className="topic in-progress">
-        <span>{topic.text}</span> <span className="badge">Üretimde</span>
+      <li className="topic-row is-busy">
+        <span className="topic-no" aria-hidden="true">
+          •
+        </span>
+        <span className="topic-text">{topic.text}</span>
+        <StatusPill tone="progress">{TOPIC_STATUS_LABELS[topic.status]}</StatusPill>
       </li>
     )
   }
   const pos = topic.position
   return (
-    <li className="topic">
-      <span>{topic.text}</span>
+    <li className="topic-row">
+      <span className="topic-no" aria-hidden="true">
+        {pos}
+      </span>
+      <span className="topic-text">{topic.text}</span>
       <span className="topic-actions">
         <button
           type="button"
-          className="secondary"
+          className="icon-btn"
           aria-label={`Yukarı taşı: ${topic.text}`}
           disabled={disabled || pos === 1}
           onClick={() => onMove(pos - 1)}
@@ -198,7 +226,7 @@ function TopicRow({ topic, last, disabled, onMove, onRemove }: RowProps) {
         </button>
         <button
           type="button"
-          className="secondary"
+          className="icon-btn"
           aria-label={`Aşağı taşı: ${topic.text}`}
           disabled={disabled || last}
           onClick={() => onMove(pos + 1)}
@@ -207,7 +235,7 @@ function TopicRow({ topic, last, disabled, onMove, onRemove }: RowProps) {
         </button>
         <button
           type="button"
-          className="danger"
+          className="icon-btn icon-btn-danger"
           aria-label={`Sil: ${topic.text}`}
           disabled={disabled}
           onClick={onRemove}

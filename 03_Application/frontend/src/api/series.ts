@@ -33,10 +33,14 @@ export const WEEKDAYS: { value: Weekday; label: string; short: string }[] = [
 export const APPROVAL_MODES: { value: ApprovalMode; label: string; hint: string }[] = [
   {
     value: 'MANUAL_APPROVAL',
-    label: 'Onayımı bekle',
-    hint: 'Her video yayından önce onayınıza sunulur.',
+    label: 'Bana göster, ben onaylayayım',
+    hint: 'Her video Kontrol bekleyenler’e düşer; paylaşımdan en geç 60 dakika önce onaylamazsan paylaşılmaz.',
   },
-  { value: 'AUTO_PUBLISH', label: 'Otomatik yayınla', hint: 'Videolar onay beklemeden planlanır.' },
+  {
+    value: 'AUTO_PUBLISH',
+    label: 'Kontrol etmeden paylaş',
+    hint: 'Video hazır olunca zamanı gelince kendiliğinden paylaşılır.',
+  },
 ]
 
 export const SERIES_STATUS_LABELS: Record<SeriesStatus, string> = {
@@ -47,11 +51,21 @@ export const SERIES_STATUS_LABELS: Record<SeriesStatus, string> = {
 
 /** Sistem duraklatma nedenleri (FR-16b, Şekil 4). */
 export const PAUSE_REASON_LABELS: Record<PauseReason, string> = {
-  QUEUE_EMPTY: 'Konu kuyruğu boşaldı',
-  QUOTA_EXCEEDED: 'Aylık video kotası doldu',
-  ACCOUNT_NOT_AVAILABLE: 'Sosyal hesap kullanılamıyor',
-  PLAN_DOWNGRADE: 'Plan düşürüldü',
-  ACCOUNT_SUSPENDED: 'Hesap askıya alındı',
+  QUEUE_EMPTY: 'Sıradaki konular bitti',
+  QUOTA_EXCEEDED: 'Bu ayki video hakkın doldu',
+  ACCOUNT_NOT_AVAILABLE: 'Paylaşım yapılacak hesaba ulaşılamıyor',
+  PLAN_DOWNGRADE: 'Paketin otomatik planları kapsamıyor',
+  ACCOUNT_SUSPENDED: 'Hesabın askıya alındı',
+}
+
+/** Duraklatma nedenine göre kullanıcının yapacağı iş. */
+export const PAUSE_REASON_FIX: Record<PauseReason, string> = {
+  QUEUE_EMPTY: 'Sıradaki konulara yeni konu ekle, sonra planı yeniden başlat.',
+  QUOTA_EXCEEDED: 'Hakların ayın başında yenilenince planı yeniden başlatabilirsin.',
+  ACCOUNT_NOT_AVAILABLE:
+    'Bağlı hesaplar sayfasından hesabı yeniden bağla, sonra planı yeniden başlat.',
+  PLAN_DOWNGRADE: 'Otomatik planları kullanmak için paketini yükseltmen gerekir.',
+  ACCOUNT_SUSPENDED: 'Ayrıntı için destek ekibiyle iletişime geç.',
 }
 
 export interface SeriesInput {
@@ -183,9 +197,34 @@ export const daysLabel = (days: Weekday[]) =>
     .map((d) => d.short)
     .join(', ')
 
+const WORKDAYS: Weekday[] = ['MON', 'TUE', 'WED', 'THU', 'FRI']
+
+/** "Her Pazartesi ve Perşembe, 18:00" · "Her gün, 09:30" · "Hafta içi her gün, 12:00". */
+export function scheduleSentence(days: readonly string[], time: string): string {
+  const picked = WEEKDAYS.filter((d) => days.includes(d.value))
+  if (!picked.length) return ''
+  let when: string
+  if (picked.length === 7) when = 'Her gün'
+  else if (picked.length === 5 && WORKDAYS.every((d) => days.includes(d))) {
+    when = 'Hafta içi her gün'
+  } else {
+    const names = picked.map((d) => d.label)
+    const last = names.pop()
+    when = `Her ${names.length ? `${names.join(', ')} ve ${last}` : last}`
+  }
+  return time ? `${when}, ${time}` : when
+}
+
 // --- Çalıştırma geçmişi (FR-18e; T12.6) ---
 
 export type SeriesRunStatus = 'RUNNING' | 'COMPLETED' | 'SKIPPED'
+
+export const TOPIC_STATUS_LABELS: Record<TopicStatus, string> = {
+  QUEUED: 'Sırada',
+  IN_PROGRESS: 'Hazırlanıyor',
+  PUBLISHED: 'Paylaşıldı',
+  REMOVED: 'Kaldırıldı',
+}
 
 export const RUN_STATUS_LABELS: Record<SeriesRunStatus, string> = {
   RUNNING: 'Üretiliyor',
@@ -196,7 +235,7 @@ export const RUN_STATUS_LABELS: Record<SeriesRunStatus, string> = {
 /** Atlama nedenlerinden hata metinlerinde olmayanlar (K-53). */
 export const RUN_REASON_LABELS: Record<string, string> = {
   INTERRUPTED: 'Sunucu yeniden başlatıldığı için yarıda kaldı.',
-  SERIES_STATE_INVALID: 'Seri durdurulduğu için üretim bırakıldı.',
+  SERIES_STATE_INVALID: 'Plan sonlandırıldığı için üretim bırakıldı.',
 }
 
 export interface SeriesRun {

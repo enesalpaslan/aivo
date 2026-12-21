@@ -1,6 +1,6 @@
 import type { PostStatus } from '../api/posts'
 import type { ProjectStatus } from '../api/projects'
-import type { SeriesStatus } from '../api/series'
+import type { SeriesRunStatus, SeriesStatus } from '../api/series'
 import type { AccountStatus } from '../api/socialAccounts'
 import type { Tone } from '../ui/StatusPill'
 
@@ -29,6 +29,12 @@ export const SERIES_TONE: Record<SeriesStatus, Tone> = {
   ACTIVE: 'success',
   PAUSED: 'warning',
   STOPPED: 'neutral',
+}
+
+export const RUN_TONE: Record<SeriesRunStatus, Tone> = {
+  RUNNING: 'progress',
+  COMPLETED: 'success',
+  SKIPPED: 'warning',
 }
 
 export const ACCOUNT_TONE: Record<AccountStatus, Tone> = {

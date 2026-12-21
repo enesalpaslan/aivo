@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setToken } from '../../api/client'
 import App from '../../App'
 import { seriesErrors, type SeriesDraft } from '../../lib/validation'
+import { scheduleSentence } from '../../api/series'
 import { routes } from '../../routes'
 import { apiError, BUSINESS_USER, MODA_PROFILE, mockApi, quota } from '../../test/fetchMock'
 
@@ -132,15 +133,15 @@ describe('seriesErrors (FR-16a, BR-02, BR-14, BR-18; K-46)', () => {
         'voice',
       ].sort(),
     )
-    expect(seriesErrors({ ...ok, voice: '' }, 90, 15).voice).toBe('Ses seçin.')
+    expect(seriesErrors({ ...ok, voice: '' }, 90, 15).voice).toBe('Seslendireni seç.')
     expect(seriesErrors({ ...ok, target_duration: '14' }, 90, 15).target_duration).toContain(
       '15–90',
     )
     expect(seriesErrors({ ...ok, target_duration: '14' }, null, 15).target_duration).toBe(
-      'Süre en az 15 saniye olmalı.',
+      'Uzunluk en az 15 saniye olmalı.',
     )
     expect(seriesErrors({ ...ok, target_duration: '3a' }, 90, 15).target_duration).toBe(
-      'Süreyi tam saniye olarak girin.',
+      'Uzunluğu tam saniye olarak yaz (örnek: 30).',
     )
   })
 })
@@ -166,18 +167,32 @@ describe('Seri listesi (FR-16)', () => {
       },
     })
     renderAt('/otomatik-planlar')
-    const row = (await screen.findByRole('link', { name: 'Demleme Salıları' })).closest('tr')!
+    const row = await screen.findByTestId('plan-5')
+    expect(within(row).getByRole('link', { name: 'Demleme Salıları' })).toHaveAttribute(
+      'href',
+      '/otomatik-planlar/5',
+    )
     expect(within(row).getByText('Çalışıyor')).toBeInTheDocument()
-    expect(within(row).getByText('Sal, Cum · 18:00')).toBeInTheDocument()
-    const paused = screen.getByRole('link', { name: 'Kış menüsü' }).closest('tr')!
+    expect(within(row).getByText('Her Salı ve Cuma, 18:00')).toBeInTheDocument()
+    expect(within(row).getByText(/Instagram Reels @modakahve/)).toBeInTheDocument()
+    const paused = screen.getByTestId('plan-6')
     expect(within(paused).getByText('Beklemede')).toBeInTheDocument()
-    expect(within(paused).getByText('Konu kuyruğu boşaldı')).toBeInTheDocument()
+    expect(within(paused).getByText('Durdu: Sıradaki konular bitti')).toBeInTheDocument()
     expect(within(paused).getByText('Hesap kaldırıldı')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Yeni plan' })).toHaveAttribute(
+      'href',
+      '/otomatik-planlar/yeni',
+    )
   })
   it('boş liste', async () => {
     mockApi({ ...BASE, 'GET /api/series': { status: 200, body: [] } })
     renderAt('/otomatik-planlar')
-    expect(await screen.findByText(/Henüz seriniz yok/)).toBeInTheDocument()
+    expect(await screen.findByText('Henüz otomatik planın yok')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'İlk planını kur' })).toHaveAttribute(
+      'href',
+      '/otomatik-planlar/yeni',
+    )
+    expect(screen.queryByRole('link', { name: 'Yeni plan' })).toBeNull()
   })
 })
 
@@ -189,21 +204,24 @@ describe('Seri formu (FR-16a, c)', () => {
     })
     const router = renderAt('/otomatik-planlar/yeni')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Seriyi oluştur' }))
-    expect(screen.getByText('En az bir paylaşım günü seçin.')).toBeInTheDocument()
-    expect(screen.getByText('Sosyal hesap seçin.')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Planı kaydet' }))
+    expect(screen.getByText('En az bir paylaşım günü seç.')).toBeInTheDocument()
+    expect(screen.getByText('Paylaşılacak hesabı seç.')).toBeInTheDocument()
+    expect(screen.getByText('Gün seçince planın burada özetlenir.')).toBeInTheDocument()
     expect(calls.some((c) => c.key === 'POST /api/series')).toBe(false)
 
-    await user.type(screen.getByLabelText('Seri adı'), 'Demleme Salıları')
-    await user.type(screen.getByLabelText('İçerik başlığı'), 'Kahve demleme ipuçları')
-    await user.selectOptions(screen.getByLabelText('Sosyal hesap'), '3')
+    await user.type(screen.getByLabelText('Planın adı'), 'Demleme Salıları')
+    await user.type(screen.getByLabelText('Planın konusu'), 'Kahve demleme ipuçları')
+    await user.selectOptions(screen.getByLabelText('Hangi hesapta?'), '3')
     await user.click(screen.getByLabelText('Cuma'))
     await user.click(screen.getByLabelText('Salı'))
-    await user.selectOptions(screen.getByLabelText('Ses'), 'TR_FEMALE')
-    await user.selectOptions(screen.getByLabelText('Görsel stil'), 'MINIMAL')
-    expect(screen.getByText('15–90 saniye')).toBeInTheDocument()
-    await user.click(screen.getByLabelText(/Otomatik yayınla/))
-    await user.click(screen.getByRole('button', { name: 'Seriyi oluştur' }))
+    expect(screen.getByText('Her Salı ve Cuma, 18:00')).toBeInTheDocument()
+    // Varsayılanlar: Kadın sesi (Türkçe), Gerçekçi fotoğraf, 30 sn
+    expect(screen.getByLabelText('Seslendiren')).toHaveValue('TR_FEMALE')
+    await user.click(screen.getByLabelText(/Sade ve modern/))
+    expect(screen.getByText('Bu hesap için 15–90 saniye olabilir.')).toBeInTheDocument()
+    await user.click(screen.getByLabelText(/Kontrol etmeden paylaş/))
+    await user.click(screen.getByRole('button', { name: 'Planı kaydet' }))
 
     expect(calls.find((c) => c.key === 'POST /api/series')?.body).toEqual({
       name: 'Demleme Salıları',
@@ -217,7 +235,7 @@ describe('Seri formu (FR-16a, c)', () => {
       target_duration: 30,
       approval_mode: 'AUTO_PUBLISH',
     })
-    await screen.findByRole('heading', { name: 'Demleme Salıları' })
+    await screen.findByRole('heading', { name: /Demleme Salıları/ })
     expect(router.state.location.pathname).toBe('/otomatik-planlar/5')
   })
 
@@ -228,14 +246,15 @@ describe('Seri formu (FR-16a, c)', () => {
     })
     renderAt('/otomatik-planlar/5/duzenle')
     const user = userEvent.setup()
-    expect(await screen.findByLabelText('Seri adı')).toHaveValue('Demleme Salıları')
+    expect(await screen.findByLabelText('Planın adı')).toHaveValue('Demleme Salıları')
+    expect(screen.getByLabelText('Salı')).toBeChecked()
     await user.click(screen.getByRole('button', { name: 'Kaydet' }))
-    expect(screen.getByLabelText('Seri adı')).toHaveAttribute('aria-invalid', 'true')
+    expect(screen.getByLabelText('Planın adı')).toHaveAttribute('aria-invalid', 'true')
   })
 
   it.each([
-    ['ACTIVE', 'Ayarları değiştirmek için önce seriyi duraklatın.'],
-    ['STOPPED', 'Durdurulmuş serinin ayarları değiştirilemez.'],
+    ['ACTIVE', 'Ayarları değiştirmek için önce planı beklet.'],
+    ['STOPPED', 'Sonlandırılmış planın ayarları değiştirilemez.'],
   ])('%s seride düzenleme formu açılmaz', async (status, message) => {
     mockApi({ ...DETAIL, 'GET /api/series/5': { status: 200, body: { ...SERIES, status } } })
     renderAt('/otomatik-planlar/5/duzenle')
@@ -246,7 +265,8 @@ describe('Seri formu (FR-16a, c)', () => {
   it('bağlı hesap yoksa yönlendirir', async () => {
     mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [] } })
     renderAt('/otomatik-planlar/yeni')
-    expect(await screen.findByText(/önce bir sosyal hesap bağlayın/)).toBeInTheDocument()
+    expect(await screen.findByText('Önce bir hesap bağla')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Hesap bağla' })).toHaveAttribute('href', '/hesaplar')
   })
 })
 
@@ -259,7 +279,8 @@ describe('Seri durumu (FR-16b, d)', () => {
     })
     renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Aktifleştir' }))
+    expect(await screen.findByText('Plan beklemede')).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Başlat' }))
     expect(await screen.findByText('Serinin konu kuyruğu boş.')).toBeInTheDocument()
     expect(calls.some((c) => c.key === 'POST /api/series/5/activate')).toBe(true)
     await user.type(screen.getByLabelText('Yeni konu'), 'Latte art için ipuçları')
@@ -275,7 +296,7 @@ describe('Seri durumu (FR-16b, d)', () => {
       'POST /api/series/5/pause': { status: 200, body: SERIES },
     })
     renderAt('/otomatik-planlar/5')
-    await userEvent.click(await screen.findByRole('button', { name: 'Duraklat' }))
+    await userEvent.click(await screen.findByRole('button', { name: 'Beklet' }))
     expect(calls.some((c) => c.key === 'POST /api/series/5/pause')).toBe(true)
     expect(screen.queryByRole('link', { name: 'Ayarları düzenle' })).toBeNull()
   })
@@ -287,13 +308,13 @@ describe('Seri durumu (FR-16b, d)', () => {
     })
     renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
-    await user.click(await screen.findByRole('button', { name: 'Durdur' }))
+    await user.click(await screen.findByRole('button', { name: 'Sonlandır' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText(/yeniden başlatılamaz/)).toBeInTheDocument()
     await user.click(within(dialog).getByRole('button', { name: 'Vazgeç' }))
     expect(calls.some((c) => c.key === 'POST /api/series/5/stop')).toBe(false)
-    await user.click(screen.getByRole('button', { name: 'Durdur' }))
-    await user.click(screen.getByRole('button', { name: 'Seriyi durdur' }))
+    await user.click(screen.getByRole('button', { name: 'Sonlandır' }))
+    await user.click(screen.getByRole('button', { name: 'Planı sonlandır' }))
     expect(calls.some((c) => c.key === 'POST /api/series/5/stop')).toBe(true)
   })
 
@@ -306,8 +327,8 @@ describe('Seri durumu (FR-16b, d)', () => {
       },
     })
     renderAt('/otomatik-planlar/5')
-    await screen.findByRole('heading', { name: 'Demleme Salıları' })
-    expect(screen.queryByRole('button', { name: 'Durdur' })).toBeNull()
+    expect(await screen.findByText('Bu plan sonlandırıldı')).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Sonlandır' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Konu ekle' })).toBeNull()
     expect(await screen.findByRole('button', { name: /Sil: V60/ })).toBeDisabled()
   })
@@ -318,7 +339,8 @@ describe('Seri durumu (FR-16b, d)', () => {
       'GET /api/series/5': { status: 200, body: { ...SERIES, pause_reason: 'QUOTA_EXCEEDED' } },
     })
     renderAt('/otomatik-planlar/5')
-    expect(await screen.findByText(/Aylık video kotası doldu/)).toBeInTheDocument()
+    expect(await screen.findByText('Plan durdu: Bu ayki video hakkın doldu')).toBeInTheDocument()
+    expect(screen.getByText(/ayın başında yenilenince/)).toBeInTheDocument()
   })
 })
 
@@ -332,11 +354,11 @@ describe('Konu kuyruğu (FR-17a, BR-15)', () => {
     renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
     const inProgress = (await screen.findByText('Öğütme inceliği rehberi')).closest('li')!
-    expect(within(inProgress).getByText('Üretimde')).toBeInTheDocument()
+    expect(within(inProgress).getByText('Hazırlanıyor')).toBeInTheDocument()
     expect(within(inProgress).queryByRole('button')).toBeNull()
     expect(screen.getByRole('button', { name: /Yukarı taşı: V60/ })).toBeDisabled()
     expect(screen.getByRole('button', { name: /Aşağı taşı: Soğuk/ })).toBeDisabled()
-    expect(screen.getByText('(2/100)')).toBeInTheDocument()
+    expect(screen.getByTestId('queue-count')).toHaveTextContent('2/100 konu')
 
     await user.click(screen.getByRole('button', { name: /Aşağı taşı: V60/ }))
     expect(calls.find((c) => c.key === 'PATCH /api/series/5/topics/2')?.body).toEqual({
@@ -344,7 +366,7 @@ describe('Konu kuyruğu (FR-17a, BR-15)', () => {
     })
     await user.click(await screen.findByRole('button', { name: /Sil: Soğuk/ }))
     expect(calls.some((c) => c.key === 'DELETE /api/series/5/topics/3')).toBe(true)
-    await screen.findByText('(1/100)')
+    await screen.findByText('1/100 konu')
   })
 
   it('konu ekleme: ön doğrulama, tekrar hatası, başarı', async () => {
@@ -399,7 +421,7 @@ describe('AI konu önerisi (FR-17b)', () => {
     expect(calls.some((c) => c.key === 'POST /api/series/5/topics')).toBe(false)
 
     const item = within(list).getByText('Espresso ile filtre farkı').closest('li')!
-    await user.click(within(item).getByRole('button', { name: 'Kuyruğa ekle' }))
+    await user.click(within(item).getByRole('button', { name: 'Sıraya ekle' }))
     expect(calls.find((c) => c.key === 'POST /api/series/5/topics')?.body).toEqual({
       text: 'Espresso ile filtre farkı',
     })
@@ -419,7 +441,7 @@ describe('AI konu önerisi (FR-17b)', () => {
   })
 })
 
-describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
+describe('Test modu: sıradaki videoyu şimdi üret (C-07a)', () => {
   const ACTIVE = {
     ...DETAIL,
     'GET /api/series/5': { status: 200, body: { ...SERIES, status: 'ACTIVE' } },
@@ -428,8 +450,8 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
   it('test modu kapalıysa (404) düğme yok', async () => {
     mockApi({ ...ACTIVE, 'GET /api/test/clock': apiError(404, 'NOT_FOUND') })
     renderAt('/otomatik-planlar/5')
-    await screen.findByRole('button', { name: 'Duraklat' })
-    expect(screen.queryByRole('button', { name: 'Sonraki slotu şimdi üret' })).toBeNull()
+    await screen.findByRole('button', { name: 'Beklet' })
+    expect(screen.queryByRole('button', { name: 'Sıradaki videoyu şimdi üret' })).toBeNull()
   })
 
   it('test modunda (işletmeye 403) çalıştırır ve sonucu gösterir', async () => {
@@ -442,9 +464,11 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
       },
     })
     renderAt('/otomatik-planlar/5')
-    await userEvent.click(await screen.findByRole('button', { name: 'Sonraki slotu şimdi üret' }))
+    await userEvent.click(
+      await screen.findByRole('button', { name: 'Sıradaki videoyu şimdi üret' }),
+    )
     expect(calls.some((c) => c.key === 'POST /api/test/series/5/run-next')).toBe(true)
-    expect(await screen.findByText(/slotu için çalıştırma: üretim başladı/)).toBeTruthy()
+    expect(await screen.findByText(/paylaşımı için üretim: üretim başladı/)).toBeTruthy()
   })
 
   it('atlanan çalıştırmanın nedeni Türkçe; sunucu hatası gösterilir', async () => {
@@ -463,7 +487,7 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
       'POST /api/test/series/5/run-next': () => reply,
     })
     renderAt('/otomatik-planlar/5')
-    const button = await screen.findByRole('button', { name: 'Sonraki slotu şimdi üret' })
+    const button = await screen.findByRole('button', { name: 'Sıradaki videoyu şimdi üret' })
     await userEvent.click(button)
     expect(await screen.findByText(/atlandı — Serinin konu kuyruğu boş/)).toBeTruthy()
     reply = apiError(409, 'SERIES_STATE_INVALID')
@@ -474,8 +498,8 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
   it('aktif olmayan seride panel yok', async () => {
     mockApi({ ...DETAIL, 'GET /api/test/clock': apiError(403, 'FORBIDDEN') })
     renderAt('/otomatik-planlar/5')
-    await screen.findByRole('button', { name: 'Aktifleştir' })
-    expect(screen.queryByRole('button', { name: 'Sonraki slotu şimdi üret' })).toBeNull()
+    await screen.findByRole('button', { name: 'Başlat' })
+    expect(screen.queryByRole('button', { name: 'Sıradaki videoyu şimdi üret' })).toBeNull()
   })
 })
 
@@ -498,7 +522,7 @@ describe('Çalıştırma geçmişi (FR-18e)', () => {
   it('boş geçmiş', async () => {
     mockApi({ ...DETAIL, 'GET /api/series/5/runs': { status: 200, body: [] } })
     renderAt('/otomatik-planlar/5')
-    expect(await screen.findByText(/Henüz çalıştırma yok/)).toBeTruthy()
+    expect(await screen.findByText(/Henüz otomatik üretim olmadı/)).toBeTruthy()
   })
 
   it('slot, konu, durum, Türkçe neden, proje ve yayın bağlantıları', async () => {
@@ -525,10 +549,10 @@ describe('Çalıştırma geçmişi (FR-18e)', () => {
     const done = await screen.findByTestId('run-1')
     expect(within(done).getByText('Tamamlandı')).toBeTruthy()
     expect(within(done).getByText('V60 ile filtre kahve')).toBeTruthy()
-    expect(within(done).getByRole('link', { name: 'Proje' }).getAttribute('href')).toBe(
+    expect(within(done).getByRole('link', { name: 'Videoyu aç' }).getAttribute('href')).toBe(
       '/videolar/7',
     )
-    const post = within(done).getByRole('link', { name: 'Kontrolünü bekliyor' })
+    const post = within(done).getByRole('link', { name: 'Paylaşım: Kontrolünü bekliyor' })
     expect(post.getAttribute('href')).toBe('/paylasimlar/11')
     expect(within(screen.getByTestId('run-3')).getByText(/yeniden başlatıldığı/)).toBeTruthy()
     expect(within(screen.getByTestId('run-2')).getByText(/10 dakika/)).toBeTruthy()
@@ -547,4 +571,75 @@ describe('Çalıştırma geçmişi (FR-18e)', () => {
     status = 'COMPLETED'
     expect(await screen.findByText('Tamamlandı', {}, { timeout: 5000 })).toBeTruthy()
   }, 10000)
+})
+
+describe('Planın durumu ve takvim cümlesi (FR-16, BR-16)', () => {
+  it('scheduleSentence: gün sırası, her gün, hafta içi', () => {
+    expect(scheduleSentence(['FRI', 'TUE'], '18:00')).toBe('Her Salı ve Cuma, 18:00')
+    expect(scheduleSentence(['MON', 'WED', 'SUN'], '09:30')).toBe(
+      'Her Pazartesi, Çarşamba ve Pazar, 09:30',
+    )
+    expect(scheduleSentence(['SAT'], '')).toBe('Her Cumartesi')
+    expect(scheduleSentence(['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'], '12:00')).toBe(
+      'Her gün, 12:00',
+    )
+    expect(scheduleSentence(['MON', 'TUE', 'WED', 'THU', 'FRI'], '12:00')).toBe(
+      'Hafta içi her gün, 12:00',
+    )
+    expect(scheduleSentence([], '12:00')).toBe('')
+  })
+
+  it('çalışan plan sıradaki üretimi ve kontrol yükümlülüğünü söyler', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-11T07:00:00Z')) // Pazartesi 10:00
+    mockApi({
+      ...DETAIL,
+      'GET /api/series/5': { status: 200, body: { ...SERIES, status: 'ACTIVE' } },
+      'GET /api/series/5/runs': { status: 200, body: [] },
+      'GET /api/test/clock': apiError(404, 'NOT_FOUND'),
+    })
+    renderAt('/otomatik-planlar/5')
+    const box = await screen.findByRole('region', { name: 'Planın durumu' })
+    expect(within(box).getByText('Plan çalışıyor')).toBeInTheDocument()
+    expect(box).toHaveTextContent(
+      'Sıradaki video Pazartesi 11 Ocak 18:00 hazırlanır, Salı 12 Ocak 18:00 paylaşılır.',
+    )
+    expect(within(box).getByRole('link', { name: 'Kontrol bekleyenler' })).toHaveAttribute(
+      'href',
+      '/paylasimlar/kontrol',
+    )
+    expect(screen.getByText('Her Salı ve Cuma, 18:00')).toBeInTheDocument()
+    vi.useRealTimers()
+  })
+
+  it('bekleyen planda konu yoksa önce konu eklemeyi söyler; çalışan planda uyarır', async () => {
+    mockApi({
+      ...DETAIL,
+      'GET /api/series/5/topics': { status: 200, body: [] },
+      'GET /api/series/5/runs': { status: 200, body: [] },
+    })
+    renderAt('/otomatik-planlar/5')
+    expect(await screen.findByText(/en az bir konu ekle/)).toBeInTheDocument()
+    expect(screen.getByText(/Henüz konu yok/)).toBeInTheDocument()
+  })
+
+  it('hesaba ulaşılamayınca hesaplara yönlendirir', async () => {
+    mockApi({
+      ...DETAIL,
+      'GET /api/series/5': {
+        status: 200,
+        body: { ...SERIES, pause_reason: 'ACCOUNT_NOT_AVAILABLE' },
+      },
+      'GET /api/series/5/runs': { status: 200, body: [] },
+    })
+    renderAt('/otomatik-planlar/5')
+    const box = await screen.findByRole('region', { name: 'Planın durumu' })
+    expect(
+      await within(box).findByText('Plan durdu: Paylaşım yapılacak hesaba ulaşılamıyor'),
+    ).toBeInTheDocument()
+    expect(within(box).getByRole('link', { name: 'Bağlı hesaplar' })).toHaveAttribute(
+      'href',
+      '/hesaplar',
+    )
+  })
 })

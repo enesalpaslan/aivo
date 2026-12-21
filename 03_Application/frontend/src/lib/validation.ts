@@ -278,28 +278,29 @@ export function seriesErrors(
   const errors: Record<string, string> = {}
   const [nMin, nMax] = SERIES_LIMITS.name
   const name = chars(draft.name.trim())
-  if (name < nMin || name > nMax) errors.name = `Seri adı ${nMin}–${nMax} karakter olmalı.`
+  if (name < nMin || name > nMax) errors.name = `Planın adı ${nMin}–${nMax} karakter olmalı.`
   const [pMin, pMax] = SERIES_LIMITS.pillar
   const pillar = chars(draft.pillar.trim())
   if (pillar < pMin || pillar > pMax) {
-    errors.pillar = `İçerik başlığı ${pMin}–${pMax} karakter olmalı.`
+    errors.pillar = `Planın konusu ${pMin}–${pMax} karakter olmalı.`
   }
-  if (!draft.social_account_id) errors.social_account_id = 'Sosyal hesap seçin.'
-  if (!draft.days.length) errors.days = 'En az bir paylaşım günü seçin.'
-  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time)) errors.time = 'Saati SS:DD olarak girin.'
-  if (!draft.voice) errors.voice = 'Ses seçin.'
+  if (!draft.social_account_id) errors.social_account_id = 'Paylaşılacak hesabı seç.'
+  if (!draft.days.length) errors.days = 'En az bir paylaşım günü seç.'
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(draft.time))
+    errors.time = 'Paylaşım saatini seç (örnek: 18:00).'
+  if (!draft.voice) errors.voice = 'Seslendireni seç.'
   else if (!draft.voice.startsWith(`${draft.language}_`)) {
-    errors.voice = 'Ses, seçilen dille aynı dilde olmalı.'
+    errors.voice = 'Seslendiren, video diliyle aynı dilde olmalı.'
   }
-  if (!draft.visual_style) errors.visual_style = 'Görsel stil seçin.'
+  if (!draft.visual_style) errors.visual_style = 'Görüntü tarzını seç.'
   const duration = Number(draft.target_duration)
   const max = maxDuration ?? Infinity
   if (!/^\d+$/.test(draft.target_duration.trim())) {
-    errors.target_duration = 'Süreyi tam saniye olarak girin.'
+    errors.target_duration = 'Uzunluğu tam saniye olarak yaz (örnek: 30).'
   } else if (duration < min || duration > max) {
     errors.target_duration = maxDuration
-      ? `Bu hesabın platformu için süre ${min}–${maxDuration} saniye olmalı.`
-      : `Süre en az ${min} saniye olmalı.`
+      ? `Bu hesabın platformu için uzunluk ${min}–${maxDuration} saniye olmalı.`
+      : `Uzunluk en az ${min} saniye olmalı.`
   }
   return errors
 }
