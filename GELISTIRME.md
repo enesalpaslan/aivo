@@ -8,21 +8,22 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T22.6 hattın bağlanması (tigergetir) |
-| Son biten görev | T22.5 maliyet tahmini ve sınırı (K-100) |
-| Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
+| Şu anki görev | BEKLİYOR — gece sınırı (01:20), Malik sabah devam ettirecek |
+| Son biten görev | T22.5 maliyet tahmini ve sınırı (K-100); T22.6'nın ilk parçası `cost-estimate` uç noktası (K-101) |
+| Sıradaki görev | T22.6 hattın bağlanması (kalan kısım; aşağıdaki §2 notu) → T22.7 → 🔍 T22.8 → Faz 23 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
 
+- **Devir (22.12.2026 ≈ 01:05, tigergetir / Windows):** Gece sınırı nedeniyle durduruldu; çalışma kopyası temiz, her şey push'lu. **T22.6'da kalanlar:** (1) Fabrika: `ADAPTER_MODE=real` → `GoogleImageProvider` (`GEMINI_IMAGE_MODEL` boşsa Pixabay, K-97) ve yeni `AdapterKind`/`factory.video_clip_provider()` → `GoogleClipProvider`; gerçek modda zorunlu anahtar listesi C-08'e göre gözden geçirilmeli (Pixabay artık zorunlu olmamalı). (2) `render.produce_video`: `RenderJob.clip_seconds > 0` ise ilk sahne için klip üret ve `ComposeRequest(opening_clip=...)`; görseller paralel (en fazla 3). (3) Gerçekleşen maliyet: şimdilik `_finish` tahmini yazıyor (K-100) → başarıyla üretilen adımlardan hesaplanmalı. (4) Proje yanıtında `render_progress` (0–100) + adım adı (FR-20(e)); frontend ilerleme çubuğu ve proje ayrıntısında maliyet tahmini kartı (FR-21(a)(e), deneme modunda "Deneme modu" etiketi; uç nokta hazır). Deneme modu için mock klip üreticisi yok → deneme planı klipsiz (K-100).
+
 - **Windows geliştirme ortamı (21.12.2026, tigergetir):** uv ve FFmpeg winget ile kuruldu (`%LOCALAPPDATA%\Microsoft\WinGet\Links`; `check.sh`/`dev.sh` bu klasörü PATH'e kendisi ekler), `.env` kökte (`FONT_PATH=C:/Windows/Fonts/arial.ttf`). `dev.sh` Git Bash'te çalışıyor (`lsof` yoksa `/dev/tcp` ile port denetimi), **ama** (1) uvicorn `--reload` Windows'ta backend değişikliğini almıyor → backend kodu değişince sunucuyu yeniden başlat; (2) arka plandaki `dev.sh` durdurulunca python/node alt süreçleri açık kalabiliyor → `Get-NetTCPConnection -LocalPort 8000,5173` ile sahibini bulup `taskkill /PID <üst süreç> /T /F`. Tam `check.sh` bu makinede ≈ 8 dk. Konsolda Türkçe karakter için `PYTHONIOENCODING=utf-8`.
 
-- **Devir (21.12.2026 22:05):** Malik'in oturumu T21.9'u başlattı ama kod değişikliği yapmadan durdu; görev sahipsiz. Zengin veri için demo işletme hesabı (`DEMO_BUSINESS_*`, 7 video, bağlı YouTube sandbox hesabı) kullanılabilir; deneme modu şeridini görmek için uygulama `ADAPTER_MODE=mock` ile başlatılır. Bu gece çalışma en geç 01:20'de (Türkiye saati) durur.
 
 - **Kullanıcı gözden geçirmeli: K-97, K-100** (Pixabay yalnızca ayarla seçilen görsel kaynağı; Google görseli başarısız olursa otomatik stok fotoğrafa düşülmez).
-- **Test süresi (T22.4 sonrası):** hareketli kurgu (zoompan + xfade) gerçek FFmpeg kullanan render testlerini yavaşlattı; bu Windows makinede tam pytest 7 dk → ≈ 17 dk. İleride hızlandırma: testlerde kısa ses/küçük çözünürlük veya `@pytest.mark.ffmpeg` testlerini ayrı koşma (CI süresini de izle).
+- **Test süresi (K-102):** hareketli kurgu render testlerini yavaşlattı; `check.sh` artık pytest-xdist ile paralel (bu Windows makinede tam pytest ≈ 8,5 dk, tek başına ≈ 13 dk). Daha da hızlandırmak için testlerde hafif render ayarı düşünülebilir.
 - **Faz 22 API biçimi (K-96):** görsel ve klip `POST https://generativelanguage.googleapis.com/v1beta/interactions` (`Api-Revision: 2026-05-20` başlığı), metin/TTS eski `models/{m}:generateContent` ile çalışmaya devam ediyor. T22.3 açılış klibi artık Veo değil Gemini Omni (`gemini-omni-1.2-flash`; klip kendi sesini üretir, kurguda kapatılmalı). Görevlerdeki "Veo"/"Imagen" adları bu modellerle okunmalı.
 - **Gerçek modda sahne görselleri (T21.5 gözlemi):** Pixabay stok araması konuyla zayıf eşleşebiliyor (Sevgililer Günü gül videosunda dizüstü bilgisayar fotoğrafı çıktı). Faz 22'de Google görsel üretimine geçince T22.x çıktı denetiminde mutlaka kontrol et.
 - **Arayüz v2 (T21.1–T21.2):** Metinler `03_Application/UI_GLOSSARY.md`'den (K-87). Yeni ekranlar `src/ui/` bileşenlerini (`Button`, `Card`, `PageHeader`, `StatusPill`, `Stepper`, `HelpTip`…) ve `src/styles/tokens.css` belirteçlerini kullanır; sabit renk yazılmaz. Adresler v2 (`/videolar`…); eski adresler `components/legacyRoutes.ts` ile yönlenir, OAuth dönüşü `/sosyal-hesaplar/geri-donus` değişmez. Menü `components/menus.ts` (`secondary` → dar ekranda "Daha fazla"). Ekranların içeriği T21.3–T21.8'de yenilenecek; o zamana kadar eski sınıflar belirteçlerle boyanmış hâlde çalışır.
@@ -347,10 +348,10 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [x] **T22.3 Açılış klibi adaptörü (Veo).** Yeni Protocol `VideoClipProvider` (`base.py`); uzun süren işlem (operation) sorgulama, zaman aşımı, indirme; 9:16, 720p, 4–8 sn. Sahte HTTP testleri (bekleyen → biten → hata). 👤 tigergetir — Veo kapandığı için Gemini Omni: `adapters/real/google_clip.py`, `base.VideoClipProvider` (URI teslimi + dosya sorgulama, K-98).
 - [x] **T22.4 Hareket ve kurgu.** `FfmpegVideoComposer`: görsellere Ken Burns (yavaş yakınlaşma/kayma), sahne geçişleri (xfade), klibin videonun başına eklenmesi, altyazı stili yenileme (okunaklı kutu, kelime vurgusu yok). Render ölçümü (`tools/perf/run_render_benchmark.sh`) yeniden. 👤 tigergetir — Ken Burns (dönüşümlü yakınlaşma/uzaklaşma), 0,4 sn geçiş, sabit altyazı katmanı, sessiz açılış klibi (K-99); NFR-02 yeniden ölçüldü: 10/10, medyan 62 sn.
 - [x] **T22.5 Maliyet tahmini ve sınırı.** `services/cost.py`: plan (sahne sayısı, klip süresi, TTS karakteri) → tahmini $; `VIDEO_COST_LIMIT_USD` (varsayılan 1.00); aşımda önce klip kısaltılır/kaldırılır, yine aşıyorsa `COST_LIMIT_EXCEEDED`. Gerçekleşen maliyet `RenderJob`'a yazılır (göç). Sınır değer ve karar tablosu testleri. 👤 tigergetir — `services/cost.py` (6 → 4 → klipsiz, eşit izinli), `start_render` sırası durum → maliyet → kota, göç 0015, hata katalog testleri SRS v2.0'a geçti (K-100, kullanıcı gözden geçirmeli).
-- [ ] **T22.6 Hattın bağlanması.** Fabrika: `ADAPTER_MODE=real` → Google adaptörleri; render servisi: senaryo → görseller (paralel, en fazla 3) → klip → ses → kurgu; ilerleme yüzdesi proje yanıtında (`render_progress`), frontend ilerleme çubuğu. Hata eşleme SRS 6.5'e. 👤 tigergetir
+- [ ] **T22.6 Hattın bağlanması.** Fabrika: `ADAPTER_MODE=real` → Google adaptörleri; render servisi: senaryo → görseller (paralel, en fazla 3) → klip → ses → kurgu; ilerleme yüzdesi proje yanıtında (`render_progress`), frontend ilerleme çubuğu. Hata eşleme SRS 6.5'e. — *Kısmen yapıldı (22.12.2026, tigergetir): `GET /api/projects/{id}/cost-estimate` (K-101). Kalan: fabrika bağlantısı, render hattı, ilerleme yüzdesi, arayüz; görev sahipsiz.*
 - [ ] **T22.7 Daha iyi senaryo.** Gemini istemlerinin yenilenmesi: ilk 2 sn kanca cümlesi, sahne başına görsel tarifi (kamera açısı, ışık, marka renkleri), CTA; JSON şeması genişletmesi. Yasaklı kelime ve FR-06b kontrolleri aynen.
 - [ ] **🔍 T22.8 Öz denetim — video kalitesi.** Deneme modunda 3 farklı sektör için video üretilir, kareler çıkarılıp incelenir (kurgu, geçiş, altyazı okunurluğu, CTA); gerçek mod istemleri ve görsel tarifleri sahte HTTP kayıtları üzerinden okunup iyileştirilir.
-- [ ] **🧪 MT-20 — Video hattı deneme modunda** (anahtarsız: ilerleme çubuğu, maliyet tahmini gösterimi, sınır aşımı mesajı, hareketli/geçişli video oynatma)
+- [~] **🧪 MT-20 — Video hattı deneme modunda** (anahtarsız: ilerleme çubuğu, maliyet tahmini gösterimi, sınır aşımı mesajı, hareketli/geçişli video oynatma) — *Ertelendi (22.12.2026, K-102): kullanıcı isteğiyle kapsamlı testler azaltıldı; T22.8 öz denetiminde tarayıcıda kısa kontrol yeterli.*
 
 ### Faz 23 — Gerçek sosyal medya yayını (YouTube + Instagram + TikTok)
 
@@ -361,7 +362,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [ ] **T23.5 TikTok yayıncısı.** `adapters/real/tiktok.py`: creator info → init → dosya yükleme → durum sorgulama; denetlenmemiş uygulamada görünürlük `SELF_ONLY` (arayüzde açıkça belirtilir). Sahte HTTP testleri.
 - [ ] **T23.6 Hesaplar ekranı.** Platform kartları ("YouTube hesabını bağla"), bağlı hesabın adı/resmi, durum (Bağlı / Yeniden bağlanmalı / Yalnızca gizli paylaşabilir), kaldırma; yayın ayrıntısında platformdaki videoya bağlantı.
 - [ ] **🔍 T23.7 Öz denetim — bağlantı ve yayın akışı.** Her platform için hata durumları (izin reddi, süresi dolmuş belirteç, kota, denetlenmemiş uygulama) arayüzde anlaşılır ve çözüm yolu gösteriyor mu; kusurlar düzeltilir.
-- [ ] **🧪 MT-21 — Hesap bağlama ve yayın akışı (test modu, sandbox)** (anahtarsız: yeni ekranlarla bağlama, yeniden bağlanma uyarısı, zamanlanmış yayının sandbox'a gitmesi)
+- [~] **🧪 MT-21 — Hesap bağlama ve yayın akışı (test modu, sandbox)** (anahtarsız: yeni ekranlarla bağlama, yeniden bağlanma uyarısı, zamanlanmış yayının sandbox'a gitmesi) — *Ertelendi (22.12.2026, K-102): kullanıcı isteğiyle kapsamlı testler azaltıldı; T23.7 öz denetiminde tarayıcıda kısa kontrol yeterli.*
 
 ### Faz 24 — Trend ajanı: YouTube'da markana uygun popüler videolar
 
@@ -374,7 +375,7 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [ ] **T24.5 Fikirden üretime.** "Bu fikirle video oluştur" → yeni video (senaryo istemine fikir + kaynak analiz eklenir); "Otomatik plana ekle" → seri konu kuyruğuna (BR-15 kuralları). İsteğe bağlı: seri ayarı "konuları trend fikirlerinden doldur".
 - [ ] **T24.6 Fikirler ekranı.** "Fikirler" sayfası: "Trendleri tara" düğmesi, ilerleme, kaynak video kartları (küçük resim, izlenme, neden tuttu), fikir kartları ve eylem düğmeleri; YouTube videosu yeni sekmede açılır.
 - [ ] **🔍 T24.7 Öz denetim — trend fikirleri.** 3 farklı marka profiliyle (kafe, butik, kuaför) fikirler okunur: markaya uygun, uygulanabilir, kopya değil, Türkçesi doğal mı; istemler iyileştirilir.
-- [ ] **🧪 MT-22 — Trend fikirleri (deneme modu)** (anahtarsız, mock kaynakla: tara → fikirler → fikirden video → otomatik plana ekle)
+- [~] **🧪 MT-22 — Trend fikirleri (deneme modu)** (anahtarsız, mock kaynakla: tara → fikirler → fikirden video → otomatik plana ekle) — *Ertelendi (22.12.2026, K-102): kullanıcı isteğiyle kapsamlı testler azaltıldı; T24.7 öz denetiminde tarayıcıda kısa kontrol yeterli.*
 
 ### Faz 25 — Anahtarlar, hesaplar ve gerçek uçtan uca testler [KULLANICI]
 
@@ -389,12 +390,18 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 
 ### Faz 26 — v2.0 kalite güvencesi ve sürüm
 
-- [ ] **T26.1 Regresyon ve statik analiz.** Tam `tools/check.sh`, v1.0 MT'lerinden yeni arayüzle değişenlerin güncellenip yeniden yürütülmesi (MT-04…MT-15 seçili), `04_Static_Verification/` raporu güncellemesi.
-- [ ] **T26.2 Performans.** Gerçek servislerle render süresi ve maliyet ölçümü (5 video), trend raporu süresi; `05_Dynamic_Testing/reports/`.
+- [~] **T26.1 Regresyon ve statik analiz.** Tam `tools/check.sh`, v1.0 MT'lerinden yeni arayüzle değişenlerin güncellenip yeniden yürütülmesi (MT-04…MT-15 seçili), `04_Static_Verification/` raporu güncellemesi. — *Ertelendi (22.12.2026, K-102): v1.0 MT'lerinin yeniden yürütülmesi yok; yalnızca `tools/check.sh` (T26.4 öncesi) ve statik analiz raporunun güncellenmesi T26.4'e eklendi.*
+- [~] **T26.2 Performans.** Gerçek servislerle render süresi ve maliyet ölçümü (5 video), trend raporu süresi; `05_Dynamic_Testing/reports/`. — *Ertelendi (22.12.2026, K-102): 5 gerçek videolu ölçüm yok; gerçek maliyet/süre MT-23'teki tek videoyla raporlanır.*
 - [ ] **T26.3 [KULLANICI] Kullanılabilirlik testi (yeni arayüz).** T17.5'in yerine: ekip dışından en az 3 kişi, `06_Validation/Usability_Test.md` görev kartları yeni terimlerle güncellenir.
-- [ ] **T26.4 v2.0 sürümü.** `05_Dynamic_Testing/Test_Report_v2.0.md`, izlenebilirlik matrisi, `Release_Notes.md`, `Final_Report.md` güncellemesi, `git tag v2.0.0`, GitHub Release (kullanıcı onayıyla).
+- [ ] **T26.4 v2.0 sürümü.** (K-102: önce tam `tools/check.sh` ve `04_Static_Verification/` raporu güncellemesi) `05_Dynamic_Testing/Test_Report_v2.0.md`, izlenebilirlik matrisi, `Release_Notes.md`, `Final_Report.md` güncellemesi, `git tag v2.0.0`, GitHub Release (kullanıcı onayıyla).
 
 ## 4. Oturum günlüğü
+
+### 21–22.12.2026 — tigergetir (Claude, /loop, Windows 11)
+- İlk Windows kurulumu: uv/FFmpeg winget ile, `.env`; `check.sh`/`dev.sh`/render ölçüm betiği Windows'ta çalışır (macOS davranışı aynı). Tam `check.sh` burada paralel pytest ile ≈ 10 dk.
+- Biten: 🔍 T21.9 (11 kusur, K-95), T21.F1 (D-008), 🧪 MT-19 (2. turda geçti), T22.1 (Imagen/Veo kapanmış → Nano Banana + Gemini Omni, K-96), T22.2 (K-97), T22.3 (K-98), T22.4 (hareketli kurgu, NFR-02 10/10, K-99), T22.5 (K-100), T22.6 kısmi (K-101).
+- Kullanıcı isteği (00:40): kapsamlı test görevleri ertelendi (MT-20/21/22, T26.1, T26.2 → [~]) ve check.sh pytest paralel (pytest-xdist) — K-102.
+- Gözden geçirilecek: K-97, K-100, K-101, K-102 (VARSAYIM / kapsam).
 
 ### 21.12.2026 — Malik Enes Alpaslan (Claude)
 - v2.0 planlandı: CR-03 (yeni arayüz, Google ile gerçek video hattı < 1 $/video, üç platforma gerçek yayın, YouTube trend ajanı), K-79…K-84, Faz 20–26 görevleri.

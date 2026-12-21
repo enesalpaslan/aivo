@@ -62,7 +62,8 @@ backend_checks() {
   # pytest + coverage
   printf '%s▶ pytest + coverage%s\n' "$BOLD" "$RESET"
   local log="$LOG_DIR/pytest.log"
-  if (cd "$be" && uv run pytest -q --cov --cov-report=json:"$LOG_DIR/cov.json" --cov-report=term) >"$log" 2>&1; then
+  # -n auto: pytest-xdist ile çekirdek sayısı kadar paralel (K-102; tek başına koşu ≈ 1,6 kat yavaş)
+  if (cd "$be" && uv run pytest -q -n auto --cov --cov-report=json:"$LOG_DIR/cov.json" --cov-report=term) >"$log" 2>&1; then
     record OK "pytest" "$(grep -E '^[0-9]+ passed|passed|failed' "$log" | tail -1)"
   else
     cat "$log"

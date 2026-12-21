@@ -79,6 +79,7 @@ dev = [
     "mypy>=2.4.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
+    "pytest-xdist>=3.6",
     "radon>=6.0.1",
     "ruff>=0.17.6",
     "types-pyyaml>=6.0.12.20261206",
