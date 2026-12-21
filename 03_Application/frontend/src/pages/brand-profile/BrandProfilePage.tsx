@@ -7,6 +7,7 @@ import {
   type BrandProfile,
 } from '../../api/brandProfile'
 import { ApiError } from '../../api/client'
+import { label } from '../../api/projects'
 import { Field } from '../../components/Field'
 import { ErrorState, LoadingState } from '../../components/StateViews'
 import {
@@ -15,10 +16,11 @@ import {
   brandProfileErrors,
   type BrandProfileDraft,
 } from '../../lib/validation'
+import { Button, ButtonLink, Card, Icon, PageHeader } from '../../ui'
 
 const count = (s: string, max: number) => `${[...s.trim()].length}/${max}`
 
-/** FR-15a: marka profili oluşturma/güncelleme (BR-12). */
+/** FR-15a: marka profili oluşturma/güncelleme (BR-12); "Markam" ekranı (T21.4). */
 export function BrandProfilePage() {
   const profile = useBrandProfile()
   if (profile.isPending) return <LoadingState />
@@ -39,6 +41,8 @@ function BrandProfileForm({ initial }: { initial: BrandProfile | null }) {
   const [newWord, setNewWord] = useState('')
   const [wordError, setWordError] = useState<string>()
   const [checked, setChecked] = useState(false)
+  // İlk kayıttan sonra rehberin sıradaki adımı önerilir.
+  const [firstSave] = useState(initial === null)
 
   const errors = checked ? brandProfileErrors(draft) : {}
   const serverError = save.error instanceof ApiError ? save.error : null
@@ -79,129 +83,223 @@ function BrandProfileForm({ initial }: { initial: BrandProfile | null }) {
   }
 
   const generalError = serverError && !Object.keys(serverError.fields).length ? serverError : null
+  const toneError = errors.tone ?? serverError?.fieldMessage('tone')
   return (
-    <section className="form-page">
-      <h1>Marka profili</h1>
+    <section>
+      <PageHeader
+        title="Markam"
+        description="Bu bilgiler her videonun metninde, seslendirmesinde ve paylaşım yazısında kullanılır. İstediğin zaman değiştirebilirsin."
+      />
       {initial === null && (
-        <p className="state state-empty" role="note">
-          Video ve seri oluşturmadan önce işletmenizi tanıtın. Bu bilgiler her senaryoda kullanılır.
+        <p className="state state-info brand-intro" role="note">
+          <Icon name="info" />
+          Videoları senin işletmene göre hazırlayabilmemiz için önce işletmeni tanıt. Yalnızca
+          birkaç dakika sürer.
         </p>
       )}
-      <form onSubmit={onSubmit} noValidate>
-        <Field
-          label="İşletme adı"
-          name="business_name"
-          message={errors.business_name}
-          error={serverError}
-          hint={count(draft.business_name, BRAND_LIMITS.businessName[1])}
-        >
-          {(p) => (
-            <input
-              {...p}
-              value={draft.business_name}
-              onChange={(e) => set('business_name')(e.target.value)}
-            />
-          )}
-        </Field>
-        <Field label="Sektör" name="sector" message={errors.sector} error={serverError}>
-          {(p) => (
-            <select {...p} value={draft.sector} onChange={(e) => set('sector')(e.target.value)}>
-              <option value="">Seçin…</option>
-              {SECTORS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {s.label}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <Field
-          label="Hedef kitle"
-          name="audience"
-          message={errors.audience}
-          error={serverError}
-          hint={count(draft.audience, BRAND_LIMITS.audience[1])}
-        >
-          {(p) => (
-            <textarea
-              {...p}
-              rows={3}
-              value={draft.audience}
-              onChange={(e) => set('audience')(e.target.value)}
-            />
-          )}
-        </Field>
-        <Field label="Ton" name="tone" message={errors.tone} error={serverError}>
-          {(p) => (
-            <select {...p} value={draft.tone} onChange={(e) => set('tone')(e.target.value)}>
-              <option value="">Seçin…</option>
+      <form className="brand-layout" onSubmit={onSubmit} noValidate>
+        <div className="brand-form">
+          <Card title="İşletmen">
+            <Field
+              label="İşletmenin adı"
+              name="business_name"
+              message={errors.business_name}
+              error={serverError}
+              hint={`Videolarda bu adla anılırsın. Örnek: Moda Kahve · ${count(draft.business_name, BRAND_LIMITS.businessName[1])}`}
+            >
+              {(p) => (
+                <input
+                  {...p}
+                  value={draft.business_name}
+                  onChange={(e) => set('business_name')(e.target.value)}
+                />
+              )}
+            </Field>
+            <Field
+              label="Ne iş yapıyorsun?"
+              name="sector"
+              message={errors.sector}
+              error={serverError}
+            >
+              {(p) => (
+                <select {...p} value={draft.sector} onChange={(e) => set('sector')(e.target.value)}>
+                  <option value="">Seç…</option>
+                  {SECTORS.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+          </Card>
+
+          <Card title="Müşterilerin">
+            <Field
+              label="Müşterilerin kim?"
+              name="audience"
+              message={errors.audience}
+              error={serverError}
+              hint={`Kimlere ulaşmak istiyorsun? Örnek: Kahve seven üniversite öğrencileri ve genç çalışanlar · ${count(draft.audience, BRAND_LIMITS.audience[1])}`}
+            >
+              {(p) => (
+                <textarea
+                  {...p}
+                  rows={3}
+                  value={draft.audience}
+                  onChange={(e) => set('audience')(e.target.value)}
+                />
+              )}
+            </Field>
+          </Card>
+
+          <Card title="Nasıl konuşalım?" description="Videolardaki konuşma dilini seç.">
+            <fieldset
+              className="tone-options"
+              aria-describedby={toneError ? 'tone-error' : undefined}
+            >
+              <legend className="visually-hidden">Nasıl konuşalım?</legend>
               {TONES.map((t) => (
-                <option key={t.value} value={t.value}>
-                  {t.label}
-                </option>
+                <label key={t.value} className="tone-option">
+                  <input
+                    type="radio"
+                    name="tone"
+                    value={t.value}
+                    checked={draft.tone === t.value}
+                    onChange={() => set('tone')(t.value)}
+                    aria-invalid={toneError ? true : undefined}
+                  />
+                  <span className="tone-text">
+                    <span className="tone-label">{t.label}</span>
+                    <span className="tone-example">“{t.example}”</span>
+                  </span>
+                </label>
               ))}
-            </select>
-          )}
-        </Field>
-        <Field
-          label="Kapanış çağrısı (isteğe bağlı)"
-          name="cta"
-          message={errors.cta}
-          error={serverError}
-          hint={count(draft.cta, BRAND_LIMITS.ctaMax)}
-        >
-          {(p) => <input {...p} value={draft.cta} onChange={(e) => set('cta')(e.target.value)} />}
-        </Field>
-        <Field
-          label="Yasaklı kelime ekle (isteğe bağlı)"
-          name="banned_words"
-          message={wordError}
-          error={serverError}
-          hint={`Videolarda ve açıklamalarda geçmemesi gereken kelimeler (${words.length}/${BRAND_LIMITS.bannedWordsMax}). Enter ile ekleyin.`}
-        >
-          {(p) => (
-            <div className="tag-input">
-              <input
-                {...p}
-                value={newWord}
-                onChange={(e) => {
-                  setNewWord(e.target.value)
-                  setWordError(undefined)
-                }}
-                onKeyDown={onWordKey}
-              />
-              <button type="button" onClick={addWord}>
-                Ekle
-              </button>
+            </fieldset>
+            {toneError && (
+              <p id="tone-error" className="field-error">
+                {toneError}
+              </p>
+            )}
+          </Card>
+
+          <Card title="İnce ayarlar" description="İsteğe bağlı. Boş bırakabilirsin.">
+            <Field
+              label="Videonun sonundaki çağrı"
+              name="cta"
+              message={errors.cta}
+              error={serverError}
+              hint={`Videolar bu cümleyle biter. Örnek: Siparişler için profildeki linke tıkla · ${count(draft.cta, BRAND_LIMITS.ctaMax)}`}
+            >
+              {(p) => (
+                <input {...p} value={draft.cta} onChange={(e) => set('cta')(e.target.value)} />
+              )}
+            </Field>
+            <Field
+              label="Asla kullanılmasın"
+              name="banned_words"
+              message={wordError}
+              error={serverError}
+              hint={`Videolarında ve paylaşım yazılarında geçmesini istemediğin kelimeler. Yazıp Enter'a bas (${words.length}/${BRAND_LIMITS.bannedWordsMax}).`}
+            >
+              {(p) => (
+                <div className="tag-input">
+                  <input
+                    {...p}
+                    value={newWord}
+                    placeholder="Örnek: ucuz"
+                    onChange={(e) => {
+                      setNewWord(e.target.value)
+                      setWordError(undefined)
+                    }}
+                    onKeyDown={onWordKey}
+                  />
+                  <button type="button" onClick={addWord}>
+                    Ekle
+                  </button>
+                </div>
+              )}
+            </Field>
+            {words.length > 0 && (
+              <ul className="tags" aria-label="Kullanılmayacak kelimeler">
+                {words.map((w) => (
+                  <li key={w}>
+                    {w}
+                    <button
+                      type="button"
+                      aria-label={`${w} kelimesini kaldır`}
+                      onClick={() => {
+                        setWords(words.filter((x) => x !== w))
+                        save.reset()
+                      }}
+                    >
+                      <Icon name="close" size={14} />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Card>
+        </div>
+
+        <aside className="brand-side">
+          <BrandPreview draft={draft} words={words} />
+          {generalError && <ErrorState error={generalError} />}
+          {save.isSuccess && (
+            <div className="state state-success" role="status">
+              <p>Markan kaydedildi. Bundan sonraki videolar bu bilgilerle hazırlanacak.</p>
+              {firstSave && (
+                <ButtonLink to="/hesaplar" size="sm">
+                  Sıradaki adım: Hesabını bağla
+                </ButtonLink>
+              )}
             </div>
           )}
-        </Field>
-        {words.length > 0 && (
-          <ul className="tags" aria-label="Yasaklı kelimeler">
-            {words.map((w) => (
-              <li key={w}>
-                {w}
-                <button
-                  type="button"
-                  aria-label={`${w} kelimesini kaldır`}
-                  onClick={() => setWords(words.filter((x) => x !== w))}
-                >
-                  ×
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
-        {generalError && <ErrorState error={generalError} />}
-        {save.isSuccess && (
-          <p className="state state-success" role="status">
-            Marka profili kaydedildi.
-          </p>
-        )}
-        <button type="submit" disabled={save.isPending}>
-          {save.isPending ? 'Kaydediliyor…' : 'Kaydet'}
-        </button>
+          <Button type="submit" loading={save.isPending} className="brand-save">
+            {save.isPending ? 'Kaydediliyor…' : 'Kaydet'}
+          </Button>
+        </aside>
       </form>
     </section>
+  )
+}
+
+/** Kaydetmeden önce yapay zekâya ne anlatılacağının sade özeti. */
+function BrandPreview({ draft, words }: { draft: BrandProfileDraft; words: string[] }) {
+  const name = draft.business_name.trim()
+  const audience = draft.audience.trim()
+  const tone = TONES.find((t) => t.value === draft.tone)
+  const cta = draft.cta.trim()
+  const empty = !name && !draft.sector && !audience && !tone
+  return (
+    <Card title="Özet" description="Videoların bu bilgilere göre hazırlanır." as="div">
+      {empty ? (
+        <p className="card-empty">Soldaki alanları doldurdukça özet burada görünecek.</p>
+      ) : (
+        <dl className="brand-summary" data-testid="brand-preview">
+          <dt>İşletme</dt>
+          <dd>
+            {name || '—'}
+            {draft.sector && ` · ${label(SECTORS, draft.sector as BrandProfile['sector'])}`}
+          </dd>
+          <dt>Müşteriler</dt>
+          <dd>{audience || '—'}</dd>
+          <dt>Konuşma dili</dt>
+          <dd>{tone ? `${tone.label} — “${tone.example}”` : '—'}</dd>
+          {cta && (
+            <>
+              <dt>Videonun sonu</dt>
+              <dd>“{cta}”</dd>
+            </>
+          )}
+          {words.length > 0 && (
+            <>
+              <dt>Kullanılmayacak</dt>
+              <dd>{words.join(', ')}</dd>
+            </>
+          )}
+        </dl>
+      )}
+    </Card>
   )
 }

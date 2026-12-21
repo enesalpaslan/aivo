@@ -41,10 +41,10 @@ const chars = (s: string) => [...s.trim()].length
 export function bannedWordError(word: string, existing: string[]): string | undefined {
   const value = word.trim()
   const [min, max] = BRAND_LIMITS.bannedWord
-  if (/\s/.test(value)) return 'Yasaklı kelime boşluk içeremez; her kelimeyi ayrı ekleyin.'
+  if (/\s/.test(value)) return 'Kelime boşluk içeremez; her kelimeyi ayrı ekle.'
   if (chars(value) < min || chars(value) > max) return `Her kelime ${min}–${max} karakter olmalı.`
   if (existing.length >= BRAND_LIMITS.bannedWordsMax) {
-    return `En fazla ${BRAND_LIMITS.bannedWordsMax} yasaklı kelime eklenebilir.`
+    return `En fazla ${BRAND_LIMITS.bannedWordsMax} kelime ekleyebilirsin.`
   }
   return undefined
 }
@@ -65,14 +65,14 @@ export function brandProfileErrors(draft: BrandProfileDraft): Record<string, str
   const name = chars(draft.business_name)
   const audience = chars(draft.audience)
   if (name < nMin || name > nMax)
-    errors.business_name = `İşletme adı ${nMin}–${nMax} karakter olmalı.`
-  if (!draft.sector) errors.sector = 'Sektör seçin.'
+    errors.business_name = `İşletmenin adı ${nMin}–${nMax} karakter olmalı.`
+  if (!draft.sector) errors.sector = 'Ne iş yaptığını listeden seç.'
   if (audience < aMin || audience > aMax) {
-    errors.audience = `Hedef kitle ${aMin}–${aMax} karakter olmalı.`
+    errors.audience = `Müşterilerini ${aMin}–${aMax} karakterle anlat.`
   }
-  if (!draft.tone) errors.tone = 'Ton seçin.'
+  if (!draft.tone) errors.tone = 'Videolarda nasıl konuşacağımızı seç.'
   if (chars(draft.cta) > BRAND_LIMITS.ctaMax) {
-    errors.cta = `Kapanış çağrısı en fazla ${BRAND_LIMITS.ctaMax} karakter olabilir.`
+    errors.cta = `Çağrı en fazla ${BRAND_LIMITS.ctaMax} karakter olabilir.`
   }
   return errors
 }

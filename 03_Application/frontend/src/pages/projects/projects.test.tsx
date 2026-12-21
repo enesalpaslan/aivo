@@ -122,7 +122,7 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
   it('marka profili yoksa profil ekranına yönlenir', async () => {
     mockApi({ ...BASE, 'GET /api/brand-profile': { status: 200, body: null } })
     const router = renderAt('/videolar/yeni')
-    await screen.findByRole('heading', { name: 'Marka profili' })
+    await screen.findByRole('heading', { name: 'Markam' })
     expect(router.state.location.pathname).toBe('/markam')
   })
 })

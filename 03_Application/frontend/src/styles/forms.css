@@ -599,3 +599,153 @@ video.preview {
     margin-bottom: var(--space-2);
   }
 }
+
+/* --- Markam (T21.4) --- */
+.brand-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  margin-bottom: var(--space-5);
+}
+
+.brand-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: var(--space-5);
+  align-items: start;
+}
+
+.brand-form {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.brand-form .card .field:last-child,
+.brand-form .card .tags:last-child {
+  margin-bottom: 0;
+}
+
+.brand-side {
+  position: sticky;
+  top: calc(var(--topbar-height) + var(--space-5));
+  display: grid;
+  gap: var(--space-3);
+}
+
+.brand-side .state-success {
+  margin: 0;
+}
+
+.brand-side .state-success p {
+  margin-bottom: var(--space-2);
+}
+
+.brand-side .state-success p:last-child {
+  margin-bottom: 0;
+}
+
+.brand-save {
+  width: 100%;
+}
+
+.brand-summary {
+  margin: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.brand-summary dt {
+  margin-top: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.brand-summary dt:first-child {
+  margin-top: 0;
+}
+
+.brand-summary dd {
+  margin: 0;
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.tone-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(240px, 100%), 1fr));
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.tone-option {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--surface);
+  cursor: pointer;
+  transition:
+    border-color 0.15s,
+    background 0.15s;
+}
+
+.tone-option:hover {
+  border-color: var(--primary);
+}
+
+.tone-option:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  box-shadow: 0 0 0 1px var(--primary);
+}
+
+.tone-option:has(input:focus-visible) {
+  box-shadow: var(--focus-ring);
+}
+
+.tone-option input {
+  margin-top: 3px;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--primary);
+  flex: none;
+}
+
+.tone-text {
+  display: grid;
+  gap: 2px;
+}
+
+.tone-label {
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.tone-example {
+  color: var(--muted);
+  font-size: var(--text-sm);
+  font-style: italic;
+}
+
+.tone-options + .field-error {
+  margin: var(--space-2) 0 0;
+}
+
+/* Yan menüyle birlikte form sütunu 560 px'in altına düşmesin. */
+@media (max-width: 1199px) {
+  .brand-layout {
+    grid-template-columns: 1fr;
+    max-width: 720px;
+  }
+
+  .brand-side {
+    position: static;
+  }
+}
