@@ -50,6 +50,10 @@ ERROR_CATALOG: dict[str, ErrorSpec] = {
     "PROJECT_STATE_INVALID": ErrorSpec(409, "Proje şu anki durumunda bu işleme uygun değil."),
     "PROJECT_HAS_ACTIVE_POSTS": ErrorSpec(409, "Projenin planlı veya süren yayınları var."),
     "QUOTA_EXCEEDED": ErrorSpec(409, "Bu ayki video üretim kotanız doldu."),
+    # v2.0 (SRS_v2.0 6.5)
+    "COST_LIMIT_EXCEEDED": ErrorSpec(409, "Videonun tahmini maliyeti video başı sınırı aşıyor."),
+    "TREND_LIMIT_EXCEEDED": ErrorSpec(409, "Bugünkü trend taraması hakkınız doldu."),
+    "TREND_REPORT_RUNNING": ErrorSpec(409, "Devam eden bir trend taramanız var."),
     "VIDEO_NOT_RENDERED": ErrorSpec(409, "Projenin videosu henüz hazır değil."),
     "ACCOUNT_NOT_AVAILABLE": ErrorSpec(409, "Seçilen sosyal medya hesabı kullanılamıyor."),
     "PLATFORM_NOT_TARGETED": ErrorSpec(409, "Video bu platform için hazırlanmadı."),

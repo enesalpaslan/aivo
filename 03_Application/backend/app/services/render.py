@@ -48,6 +48,7 @@ from app.models.project import VideoProject
 from app.models.render_job import RenderJob
 from app.models.user import User
 from app.rules.project_states import ProjectEvent, next_status
+from app.services.cost import TRIAL_POLICY, CostPolicy, choose_plan
 from app.services.notifications import notify
 from app.services.quota import ensure_quota
 
@@ -92,12 +93,27 @@ class RenderPlan:
 # --- başlatma ---
 
 
-def start_render(session: Session, clock: Clock, user: User, project: VideoProject) -> RenderJob:
-    """FR-08a. Durum uygun değilse PROJECT_STATE_INVALID, kota doluysa QUOTA_EXCEEDED."""
+def start_render(
+    session: Session,
+    clock: Clock,
+    user: User,
+    project: VideoProject,
+    cost: CostPolicy | None = None,
+) -> RenderJob:
+    """FR-08a, FR-21. Sıra: durum (PROJECT_STATE_INVALID) → maliyet sınırı
+    (COST_LIMIT_EXCEEDED, kota kullanılmaz) → kota (QUOTA_EXCEEDED). `cost` verilmezse
+    DENEME politikası (maliyet 0)."""
     new_status = next_status(project.status, ProjectEvent.RENDER_STARTED)
+    plan = choose_plan([scene.narration for scene in project.scenes], cost or TRIAL_POLICY)
     ensure_quota(session, clock, user)
     now = clock.now()
-    job = RenderJob(project_id=project.id, status=RenderJobStatus.QUEUED, started_at=now)
+    job = RenderJob(
+        project_id=project.id,
+        status=RenderJobStatus.QUEUED,
+        started_at=now,
+        estimated_cost_usd=plan.estimate_usd,
+        clip_seconds=plan.clip_seconds,
+    )
     session.add(job)
     project.status = new_status
     project.video_path = None
@@ -236,6 +252,8 @@ def _finish(
     now = clock.now()
     job.finished_at = now
     job.status = RenderJobStatus.FAILED if reason else RenderJobStatus.SUCCEEDED
+    # FR-21(d), VARSAYIM K-100: adım bazında ölçüm T22.6'da; şimdilik gerçekleşen = tahmin
+    job.actual_cost_usd = job.estimated_cost_usd
     job.error = reason
     event = ProjectEvent.RENDER_FAILED if reason else ProjectEvent.RENDER_SUCCEEDED
     project.status = next_status(project.status, event)

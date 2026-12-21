@@ -25,6 +25,7 @@ from app.schemas.project import (
 )
 from app.services import captions, render, scripts
 from app.services import projects as service
+from app.services.cost import CostPolicy
 
 router = APIRouter(prefix="/projects", tags=["projects"])
 
@@ -129,10 +130,11 @@ def start_render(
     user: Annotated[User, Depends(require_business)],
     db: Annotated[Session, Depends(get_db)],
     clock: Annotated[Clock, Depends(get_clock)],
+    adapters: Annotated[AdapterFactory, Depends(get_adapters)],
 ) -> ProjectOut:
-    """FR-08a: render işini başlatır (202); proje RENDERING olur, iş arka planda yürür."""
+    """FR-08a, FR-21: render işini başlatır (202); proje RENDERING olur, iş arka planda yürür."""
     project = service.get_project(db, user, project_id)
-    render.start_render(db, clock, user, project)
+    render.start_render(db, clock, user, project, CostPolicy.from_settings(adapters.settings))
     return ProjectOut.model_validate(project, from_attributes=True)
 
 

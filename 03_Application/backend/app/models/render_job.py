@@ -1,12 +1,14 @@
 """Render işi (SRS 6.4: id, project_id, status, started_at, finished_at, error).
 
 Her render başlatma bir kayıttır (SRS 1.4); `started_at` başlatma (kayıt) anıdır ve
-BR-03 kotası bu alana göre sayılır.
+BR-03 kotası bu alana göre sayılır. v2.0: tahmini ve gerçekleşen maliyet (ABD doları) ile
+planın klip süresi (FR-21(d), T22.5).
 """
 
 from datetime import datetime
+from decimal import Decimal
 
-from sqlalchemy import Enum, ForeignKey, String
+from sqlalchemy import Enum, ForeignKey, Numeric, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
@@ -26,3 +28,6 @@ class RenderJob(Base):
     started_at: Mapped[datetime] = mapped_column(index=True)
     finished_at: Mapped[datetime | None]
     error: Mapped[str | None] = mapped_column(String(500))
+    estimated_cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
+    actual_cost_usd: Mapped[Decimal | None] = mapped_column(Numeric(8, 2))
+    clip_seconds: Mapped[int | None]

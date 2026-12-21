@@ -19,6 +19,11 @@ export const ERROR_MESSAGES: Record<string, string> = {
   PROJECT_HAS_ACTIVE_POSTS:
     'Bu videonun zamanlanmış veya süren paylaşımları var; önce onları iptal et.',
   QUOTA_EXCEEDED: 'Bu ayki video hakkın doldu; hakların ayın başında yenilenir.',
+  // v2.0 (SRS_v2.0 6.5)
+  COST_LIMIT_EXCEEDED:
+    'Bu videonun tahmini maliyeti video başına belirlenen sınırı aşıyor. Sahne sayısını veya metni kısaltıp yeniden dene.',
+  TREND_LIMIT_EXCEEDED: 'Bugünkü trend taraması hakkın doldu; yarın yeniden tarayabilirsin.',
+  TREND_REPORT_RUNNING: 'Devam eden bir trend taraman var; bitince yenisini başlatabilirsin.',
   VIDEO_NOT_RENDERED: 'Video henüz hazır değil.',
   ACCOUNT_NOT_AVAILABLE:
     'Seçtiğin hesaba şu an ulaşılamıyor; Bağlı hesaplar sayfasından yeniden bağla.',

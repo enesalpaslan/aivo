@@ -39,6 +39,7 @@ from app.models.social_account import SocialAccount
 from app.models.user import User
 from app.services import topics
 from app.services.captions import generate_captions
+from app.services.cost import CostPolicy
 from app.services.notifications import notify
 from app.services.posts import CaptionInput, PostRequest, schedule_post
 from app.services.projects import create_project
@@ -142,7 +143,9 @@ class SeriesProduction:
         run.project_id = project.id
         session.flush()
         generate_script(session, self.clock, project, profile, self.factory.script_generator(user))
-        start_render(session, self.clock, user, project)
+        start_render(
+            session, self.clock, user, project, CostPolicy.from_settings(self.factory.settings)
+        )
 
     # --- 2. adım: render sonucu → açıklama → yayın ---
 

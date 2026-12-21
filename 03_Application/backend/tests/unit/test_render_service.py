@@ -3,6 +3,7 @@
 import time
 import wave
 from datetime import UTC, datetime, timedelta
+from decimal import Decimal
 from pathlib import Path
 
 import pytest
@@ -34,6 +35,8 @@ from app.enums import (
 from app.errors import AppError
 from app.models import BrandProfile, Notification, RenderJob, Scene, User, VideoProject
 from app.models.job import Job
+from app.pricing import UnitPrices
+from app.services.cost import CostPolicy
 from app.services.quota import get_quota
 from app.services.render import (
     RENDER_JOB_KIND,
@@ -401,3 +404,67 @@ def test_output_checks_reject_broken_files(tmp_path: Path) -> None:
     assert _is_wav(broken) is False
     assert _is_full_frame(broken) is False
     assert _is_wav(tmp_path / "yok.wav") is False
+
+
+# --- maliyet sınırı (FR-21, BR-19; T22.5) ---
+
+_STRICT = CostPolicy(
+    prices=UnitPrices(
+        image=Decimal("1.00"),
+        clip_second=Decimal("0"),
+        speech_per_1k_chars=Decimal("0"),
+        text_call=Decimal("0"),
+    ),
+    limit_usd=Decimal("0.50"),  # 3 sahnenin en ucuz planı bile 2,00 $
+    trial=False,
+)
+
+
+@pytest.mark.req("FR-21", "BR-19")
+def test_cost_limit_checked_before_quota_and_changes_nothing(
+    db: Session, clock: FakeClock, user: User
+) -> None:
+    _fill_quota(db, user)
+    project = make_project(db, user)
+    with pytest.raises(AppError) as err:
+        start_render(db, clock, user, project, _STRICT)
+    assert err.value.code == "COST_LIMIT_EXCEEDED"  # FR-21(c): kota kontrolünden önce
+    assert project.status is ProjectStatus.SCRIPT_READY
+    assert db.scalars(select(Job)).all() == []
+
+
+@pytest.mark.req("FR-21", "BR-03")
+def test_cost_limit_does_not_use_quota(db: Session, clock: FakeClock, user: User) -> None:
+    with pytest.raises(AppError):
+        start_render(db, clock, user, make_project(db, user), _STRICT)
+    assert get_quota(db, clock, user).used == 0
+
+
+@pytest.mark.req("FR-21")
+def test_state_checked_before_cost(db: Session, clock: FakeClock, user: User) -> None:
+    with pytest.raises(AppError) as err:
+        start_render(db, clock, user, make_project(db, user, ProjectStatus.DRAFT), _STRICT)
+    assert err.value.code == "PROJECT_STATE_INVALID"
+
+
+@pytest.mark.req("FR-21")
+def test_job_records_estimate_and_clip_plan(db: Session, clock: FakeClock, user: User) -> None:
+    policy = CostPolicy(
+        prices=UnitPrices(
+            image=Decimal("0.10"),
+            clip_second=Decimal("0.05"),
+            speech_per_1k_chars=Decimal("0"),
+            text_call=Decimal("0"),
+        ),
+        limit_usd=Decimal("1.00"),
+        trial=False,
+    )
+    job = start_render(db, clock, user, make_project(db, user), policy)
+    # 3 sahne, 6 sn klip: 2 görsel 0,20 + klip 0,30 = 0,50
+    assert (job.estimated_cost_usd, job.clip_seconds) == (Decimal("0.50"), 6)
+
+
+@pytest.mark.req("FR-21")
+def test_trial_mode_records_zero_cost(db: Session, clock: FakeClock, user: User) -> None:
+    _, job = started(db, clock, user)
+    assert (job.estimated_cost_usd, job.clip_seconds) == (Decimal("0.00"), 0)

@@ -1,4 +1,4 @@
-"""T1.4 — Hata kataloğu SRS 6.5 ile birebir (NFR-05)."""
+"""T1.4 — Hata kataloğu SRS 6.5 ile birebir (NFR-05). v2.0'dan beri kaynak SRS_v2.0.md (T22.5)."""
 
 import re
 from pathlib import Path
@@ -7,7 +7,7 @@ import pytest
 
 from app.errors import ERROR_CATALOG, AppError
 
-SRS = Path(__file__).resolve().parents[4] / "01_Requirements" / "src" / "SRS.md"
+SRS = Path(__file__).resolve().parents[4] / "01_Requirements" / "src" / "SRS_v2.0.md"
 
 
 def _srs_error_table() -> dict[str, int]:
@@ -15,7 +15,7 @@ def _srs_error_table() -> dict[str, int]:
     section = text[text.index("### 6.5.") : text.index("## 7.")]
     table: dict[str, int] = {}
     for line in section.splitlines():
-        m = re.match(r"^\|\s*([A-Z_][A-Z_, ]+?)\s*\|\s*(\d{3})\s*\|", line)
+        m = re.match(r"^\|\s*([A-Z_][A-Z_, ]+?)\s*(?:\*\*\(v2\.0\)\*\*\s*)?\|\s*(\d{3})\s*\|", line)
         if m:
             for code in m.group(1).split(","):
                 table[code.strip()] = int(m.group(2))
@@ -25,7 +25,8 @@ def _srs_error_table() -> dict[str, int]:
 @pytest.mark.req("NFR-05")
 def test_srs_table_is_parsed() -> None:
     table = _srs_error_table()
-    assert len(table) == 34  # SRS v1.1 6.5: 34 hata kodu
+    assert len(table) == 37  # SRS v2.0 6.5: v1.1'in 34 kodu + 3 yeni (v2.0)
+    assert table["COST_LIMIT_EXCEEDED"] == 409
     assert table["SCHEDULE_CONFLICT"] == 409
     assert table["ACCOUNT_LOCKED"] == 423
 
