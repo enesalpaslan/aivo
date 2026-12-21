@@ -165,7 +165,7 @@ describe('Seri listesi (FR-16)', () => {
         ],
       },
     })
-    renderAt('/seriler')
+    renderAt('/otomatik-planlar')
     const row = (await screen.findByRole('link', { name: 'Demleme Salıları' })).closest('tr')!
     expect(within(row).getByText('Aktif')).toBeInTheDocument()
     expect(within(row).getByText('Sal, Cum · 18:00')).toBeInTheDocument()
@@ -176,7 +176,7 @@ describe('Seri listesi (FR-16)', () => {
   })
   it('boş liste', async () => {
     mockApi({ ...BASE, 'GET /api/series': { status: 200, body: [] } })
-    renderAt('/seriler')
+    renderAt('/otomatik-planlar')
     expect(await screen.findByText(/Henüz seriniz yok/)).toBeInTheDocument()
   })
 })
@@ -187,7 +187,7 @@ describe('Seri formu (FR-16a, c)', () => {
       ...DETAIL,
       'POST /api/series': { status: 201, body: SERIES },
     })
-    const router = renderAt('/seriler/yeni')
+    const router = renderAt('/otomatik-planlar/yeni')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Seriyi oluştur' }))
     expect(screen.getByText('En az bir paylaşım günü seçin.')).toBeInTheDocument()
@@ -218,7 +218,7 @@ describe('Seri formu (FR-16a, c)', () => {
       approval_mode: 'AUTO_PUBLISH',
     })
     await screen.findByRole('heading', { name: 'Demleme Salıları' })
-    expect(router.state.location.pathname).toBe('/seriler/5')
+    expect(router.state.location.pathname).toBe('/otomatik-planlar/5')
   })
 
   it('sunucu alan hatası ilgili alanın yanında', async () => {
@@ -226,7 +226,7 @@ describe('Seri formu (FR-16a, c)', () => {
       ...DETAIL,
       'PATCH /api/series/5': apiError(422, 'VALIDATION_ERROR', { name: 'VALIDATION_ERROR' }),
     })
-    renderAt('/seriler/5/duzenle')
+    renderAt('/otomatik-planlar/5/duzenle')
     const user = userEvent.setup()
     expect(await screen.findByLabelText('Seri adı')).toHaveValue('Demleme Salıları')
     await user.click(screen.getByRole('button', { name: 'Kaydet' }))
@@ -238,14 +238,14 @@ describe('Seri formu (FR-16a, c)', () => {
     ['STOPPED', 'Durdurulmuş serinin ayarları değiştirilemez.'],
   ])('%s seride düzenleme formu açılmaz', async (status, message) => {
     mockApi({ ...DETAIL, 'GET /api/series/5': { status: 200, body: { ...SERIES, status } } })
-    renderAt('/seriler/5/duzenle')
+    renderAt('/otomatik-planlar/5/duzenle')
     expect(await screen.findByText(message)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Kaydet' })).toBeNull()
   })
 
   it('bağlı hesap yoksa yönlendirir', async () => {
     mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [] } })
-    renderAt('/seriler/yeni')
+    renderAt('/otomatik-planlar/yeni')
     expect(await screen.findByText(/önce bir sosyal hesap bağlayın/)).toBeInTheDocument()
   })
 })
@@ -257,7 +257,7 @@ describe('Seri durumu (FR-16b, d)', () => {
       'POST /api/series/5/activate': apiError(409, 'QUEUE_EMPTY'),
       'POST /api/series/5/topics': { status: 201, body: [...TOPICS, topic(4, 'Latte art', 3)] },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Aktifleştir' }))
     expect(await screen.findByText('Serinin konu kuyruğu boş.')).toBeInTheDocument()
@@ -274,7 +274,7 @@ describe('Seri durumu (FR-16b, d)', () => {
       'GET /api/series/5': { status: 200, body: { ...SERIES, status: 'ACTIVE' } },
       'POST /api/series/5/pause': { status: 200, body: SERIES },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     await userEvent.click(await screen.findByRole('button', { name: 'Duraklat' }))
     expect(calls.some((c) => c.key === 'POST /api/series/5/pause')).toBe(true)
     expect(screen.queryByRole('link', { name: 'Ayarları düzenle' })).toBeNull()
@@ -285,7 +285,7 @@ describe('Seri durumu (FR-16b, d)', () => {
       ...DETAIL,
       'POST /api/series/5/stop': { status: 200, body: { ...SERIES, status: 'STOPPED' } },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Durdur' }))
     const dialog = screen.getByRole('dialog')
@@ -305,7 +305,7 @@ describe('Seri durumu (FR-16b, d)', () => {
         body: { ...SERIES, status: 'STOPPED', pause_reason: null },
       },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     await screen.findByRole('heading', { name: 'Demleme Salıları' })
     expect(screen.queryByRole('button', { name: 'Durdur' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Konu ekle' })).toBeNull()
@@ -317,7 +317,7 @@ describe('Seri durumu (FR-16b, d)', () => {
       ...DETAIL,
       'GET /api/series/5': { status: 200, body: { ...SERIES, pause_reason: 'QUOTA_EXCEEDED' } },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     expect(await screen.findByText(/Aylık video kotası doldu/)).toBeInTheDocument()
   })
 })
@@ -329,7 +329,7 @@ describe('Konu kuyruğu (FR-17a, BR-15)', () => {
       'PATCH /api/series/5/topics/2': { status: 200, body: [TOPICS[0], TOPICS[2], TOPICS[1]] },
       'DELETE /api/series/5/topics/3': { status: 200, body: [TOPICS[0], TOPICS[1]] },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
     const inProgress = (await screen.findByText('Öğütme inceliği rehberi')).closest('li')!
     expect(within(inProgress).getByText('Üretimde')).toBeInTheDocument()
@@ -353,7 +353,7 @@ describe('Konu kuyruğu (FR-17a, BR-15)', () => {
       ...DETAIL,
       'POST /api/series/5/topics': () => reply,
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
     const box = await screen.findByLabelText('Yeni konu')
     await user.type(box, 'kısa')
@@ -391,7 +391,7 @@ describe('AI konu önerisi (FR-17b)', () => {
         body: [...TOPICS, topic(4, 'Espresso ile filtre farkı', 3)],
       },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Konu öner' }))
     const list = await screen.findByLabelText('Konu önerileri')
@@ -409,7 +409,7 @@ describe('AI konu önerisi (FR-17b)', () => {
   it('AI hatası ve boş öneri', async () => {
     let reply: { status: number; body?: unknown } = apiError(503, 'AI_SERVICE_UNAVAILABLE')
     mockApi({ ...DETAIL, 'POST /api/series/5/topics/suggest': () => reply })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Konu öner' }))
     expect(await screen.findByText(/Yapay zekâ servisine şu an ulaşılamıyor/)).toBeInTheDocument()
@@ -427,7 +427,7 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
 
   it('test modu kapalıysa (404) düğme yok', async () => {
     mockApi({ ...ACTIVE, 'GET /api/test/clock': apiError(404, 'NOT_FOUND') })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     await screen.findByRole('button', { name: 'Duraklat' })
     expect(screen.queryByRole('button', { name: 'Sonraki slotu şimdi üret' })).toBeNull()
   })
@@ -441,7 +441,7 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
         body: { id: 9, slot_at: '2027-01-12T15:00:00Z', status: 'RUNNING', reason: null },
       },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     await userEvent.click(await screen.findByRole('button', { name: 'Sonraki slotu şimdi üret' }))
     expect(calls.some((c) => c.key === 'POST /api/test/series/5/run-next')).toBe(true)
     expect(await screen.findByText(/slotu için çalıştırma: üretim başladı/)).toBeTruthy()
@@ -462,7 +462,7 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
       'GET /api/test/clock': { status: 200, body: { now: '2027-01-10T09:00:00Z' } },
       'POST /api/test/series/5/run-next': () => reply,
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     const button = await screen.findByRole('button', { name: 'Sonraki slotu şimdi üret' })
     await userEvent.click(button)
     expect(await screen.findByText(/atlandı — Serinin konu kuyruğu boş/)).toBeTruthy()
@@ -473,7 +473,7 @@ describe('Test modu: sonraki slotu şimdi üret (C-07a)', () => {
 
   it('aktif olmayan seride panel yok', async () => {
     mockApi({ ...DETAIL, 'GET /api/test/clock': apiError(403, 'FORBIDDEN') })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     await screen.findByRole('button', { name: 'Aktifleştir' })
     expect(screen.queryByRole('button', { name: 'Sonraki slotu şimdi üret' })).toBeNull()
   })
@@ -497,7 +497,7 @@ describe('Çalıştırma geçmişi (FR-18e)', () => {
 
   it('boş geçmiş', async () => {
     mockApi({ ...DETAIL, 'GET /api/series/5/runs': { status: 200, body: [] } })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     expect(await screen.findByText(/Henüz çalıştırma yok/)).toBeTruthy()
   })
 
@@ -521,15 +521,15 @@ describe('Çalıştırma geçmişi (FR-18e)', () => {
         ],
       },
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     const done = await screen.findByTestId('run-1')
     expect(within(done).getByText('Tamamlandı')).toBeTruthy()
     expect(within(done).getByText('V60 ile filtre kahve')).toBeTruthy()
     expect(within(done).getByRole('link', { name: 'Proje' }).getAttribute('href')).toBe(
-      '/projeler/7',
+      '/videolar/7',
     )
     const post = within(done).getByRole('link', { name: 'Onay bekliyor' })
-    expect(post.getAttribute('href')).toBe('/yayinlar/11')
+    expect(post.getAttribute('href')).toBe('/paylasimlar/11')
     expect(within(screen.getByTestId('run-3')).getByText(/yeniden başlatıldığı/)).toBeTruthy()
     expect(within(screen.getByTestId('run-2')).getByText(/10 dakika/)).toBeTruthy()
     expect(within(screen.getByTestId('run-4')).getByText('Serinin konu kuyruğu boş.')).toBeTruthy()
@@ -542,7 +542,7 @@ describe('Çalıştırma geçmişi (FR-18e)', () => {
       ...DETAIL,
       'GET /api/series/5/runs': () => ({ status: 200, body: [run(1, { status })] }),
     })
-    renderAt('/seriler/5')
+    renderAt('/otomatik-planlar/5')
     expect(await screen.findByText('Üretiliyor')).toBeTruthy()
     status = 'COMPLETED'
     expect(await screen.findByText('Tamamlandı', {}, { timeout: 5000 })).toBeTruthy()

@@ -85,7 +85,7 @@ describe('yayın metni ön doğrulaması (BR-07, K-33)', () => {
 describe('açıklama düzenleyici (FR-09, MT-06)', () => {
   it('taslak projede gösterilmez', async () => {
     mockApi({ ...BASE, 'GET /api/projects/7': { status: 200, body: DRAFT_PROJECT } })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     await screen.findByText(/henüz senaryosu yok/)
     expect(screen.queryByRole('button', { name: 'Öneri üret' })).not.toBeInTheDocument()
   })
@@ -96,7 +96,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
       'GET /api/projects/7': { status: 200, body: PROJECT },
       'POST /api/projects/7/captions/generate': { status: 200, body: WITH_CAPTIONS },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Öneri üret' }))
     expect(await screen.findByLabelText('Açıklama')).toHaveValue('Filtre kahve rehberi')
@@ -114,7 +114,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
       'GET /api/projects/7': { status: 200, body: WITH_CAPTIONS },
       'POST /api/projects/7/captions/generate': apiError(503, 'AI_SERVICE_UNAVAILABLE'),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Öneri üret' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Yapay zekâ servisine şu an')
@@ -123,7 +123,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
 
   it('YouTube sınırı aşılınca sayaç kırmızı, kayıt gitmez (MT-06/2)', async () => {
     const calls = mockApi({ ...BASE, 'GET /api/projects/7': { status: 200, body: PROJECT } })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     const text = await screen.findByLabelText('Açıklama')
     await user.click(text)
@@ -136,7 +136,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
 
   it('tekrarlanan hashtag hata verir (MT-06/3)', async () => {
     mockApi({ ...BASE, 'GET /api/projects/7': { status: 200, body: PROJECT } })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Açıklama'), 'Kahve')
     await user.type(screen.getByLabelText(/Hashtag'ler/), '#Kahve #kahve')
@@ -152,7 +152,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
         text: 'BRAND_WORD_VIOLATION',
       }),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Açıklama'), 'En ucuz kahve')
     await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))
@@ -170,7 +170,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
         'hashtags.1': 'BRAND_WORD_VIOLATION',
       }),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Açıklama'), 'Kahve')
     await user.type(screen.getByLabelText(/Hashtag'ler/), '#kahve #ucuzluk')
@@ -188,7 +188,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
       'GET /api/projects/7': { status: 200, body: PROJECT },
       'PUT /api/projects/7/captions/YOUTUBE_SHORTS': { status: 200, body: saved },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Açıklama'), '  Kış menümüz ')
     await user.type(screen.getByLabelText(/Hashtag'ler/), ' #kahve   #çay ')
@@ -207,7 +207,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
       ...BASE,
       'GET /api/projects/7': { status: 200, body: { ...WITH_CAPTIONS, status: 'RENDERING' } },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     expect(await screen.findByLabelText('Açıklama')).toHaveAttribute('readonly')
     expect(screen.queryByRole('button', { name: 'Açıklamayı kaydet' })).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Öneri üret' })).not.toBeInTheDocument()
@@ -223,7 +223,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
       'GET /api/projects/7': { status: 200, body: PROJECT },
       'PUT /api/projects/7/captions/YOUTUBE_SHORTS': { status: 200, body: saved },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Açıklama'), 'Kış menümüz')
     await user.click(screen.getByRole('button', { name: 'Açıklamayı kaydet' }))

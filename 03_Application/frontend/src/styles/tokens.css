@@ -1,0 +1,76 @@
+/*
+ * Tasarım belirteçleri (T21.2, K-88). Açık tema. Metin renkleri beyaz ve
+ * --surface-muted üzerinde WCAG AA (≥ 4.5:1) kontrastı sağlar; tokens.test.ts denetler.
+ */
+:root {
+  /* Marka */
+  --primary: #4f46e5;
+  --primary-hover: #4338ca;
+  --primary-soft: #eef0ff;
+  --primary-text: #3730a3;
+  --on-primary: #ffffff;
+
+  /* Metin */
+  --text: #1f2430;
+  --text-strong: #0f131a;
+  --muted: #5a6170;
+
+  /* Yüzeyler */
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-muted: #f0f2f7;
+  --border: #e1e4ec;
+  --border-strong: #c7ccd8;
+
+  /* Durum renkleri: *-text metin, *-soft zemin */
+  --success-text: #146c43;
+  --success-soft: #e5f5ec;
+  --success: #1f9d5a;
+  --warning-text: #8a4b00;
+  --warning-soft: #fff3df;
+  --warning: #e08a00;
+  --danger-text: #b42318;
+  --danger-soft: #fdecea;
+  --danger: #d92d20;
+  --info-text: #1d4ed8;
+  --info-soft: #e8efff;
+  --neutral-text: #4b5260;
+  --neutral-soft: #eceef3;
+
+  /* Tipografi */
+  --font: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-md: 1rem;
+  --text-lg: 1.125rem;
+  --text-xl: 1.375rem;
+  --text-2xl: 1.75rem;
+
+  /* Boşluk (4 px ızgara) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+
+  /* Köşe ve gölge */
+  --radius-sm: 6px;
+  --radius: 10px;
+  --radius-lg: 14px;
+  --radius-full: 999px;
+  --shadow-sm: 0 1px 2px rgb(16 24 40 / 6%);
+  --shadow: 0 1px 3px rgb(16 24 40 / 8%), 0 1px 2px rgb(16 24 40 / 4%);
+  --shadow-lg: 0 12px 32px rgb(16 24 40 / 14%);
+
+  /* Yerleşim */
+  --sidebar-width: 248px;
+  --topbar-height: 60px;
+  --bottombar-height: 64px;
+  --content-max: 1080px;
+  --focus-ring: 0 0 0 3px rgb(79 70 229 / 35%);
+
+  color-scheme: light;
+}

@@ -80,7 +80,7 @@ afterEach(() => {
 })
 
 async function openForm() {
-  renderAt('/projeler/7')
+  renderAt('/videolar/7')
   await userEvent.click(await screen.findByRole('button', { name: 'Yayın planla' }))
   return screen.findByRole('form', { name: 'Yayın planla' })
 }
@@ -116,7 +116,10 @@ describe('yayın planlama (FR-10, UC-04)', () => {
       scheduled_at: '2027-01-11T09:00:00.000Z',
       caption: { text: 'Kış menümüz', hashtags: ['#kahve', '#kadıköy'] },
     })
-    expect(screen.getByRole('link', { name: 'Yayınları gör' })).toHaveAttribute('href', '/yayinlar')
+    expect(screen.getByRole('link', { name: 'Yayınları gör' })).toHaveAttribute(
+      'href',
+      '/paylasimlar',
+    )
   })
 
   it('hesap ve zaman seçilmeden gönderilmez', async () => {
@@ -175,7 +178,7 @@ describe('yayın planlama (FR-10, UC-04)', () => {
       ...DETAIL,
       'GET /api/projects/7': { status: 200, body: { ...PROJECT, status: 'SCRIPT_READY' } },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     await screen.findByTestId('status')
     expect(screen.queryByRole('button', { name: 'Yayın planla' })).not.toBeInTheDocument()
   })
@@ -195,7 +198,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
       'GET /api/posts': page([POST, { ...POST, id: 12, status: 'CANCELLED' }]),
       'GET /api/posts?status=CANCELLED': page([{ ...POST, id: 12, status: 'CANCELLED' }]),
     })
-    renderAt('/yayinlar')
+    renderAt('/paylasimlar')
     const row = await screen.findByTestId('post-11')
     expect(row).toHaveTextContent('11.01.2027 12:00')
     expect(row).toHaveTextContent('Instagram Reels @modakahve')
@@ -208,7 +211,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
 
   it('yayın yoksa boş durum', async () => {
     mockApi({ ...BASE, 'GET /api/posts': page([]) })
-    renderAt('/yayinlar')
+    renderAt('/paylasimlar')
     expect(await screen.findByText(/Bu ölçütlere uyan yayın yok/)).toBeInTheDocument()
   })
 
@@ -222,7 +225,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
         return { status: 200, body: { ...POST, status: 'CANCELLED' } }
       },
     })
-    renderAt('/yayinlar')
+    renderAt('/paylasimlar')
     await userEvent.click(await screen.findByRole('button', { name: 'İptal et' }))
     const dialog = screen.getByRole('dialog')
     expect(dialog).toHaveTextContent('Yayın iptal edilsin mi?')
@@ -238,7 +241,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
       'GET /api/posts': page([POST]),
       'POST /api/posts/11/cancel': apiError(409, 'CANCEL_WINDOW_CLOSED'),
     })
-    renderAt('/yayinlar')
+    renderAt('/paylasimlar')
     await userEvent.click(await screen.findByRole('button', { name: 'İptal et' }))
     await userEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Yayını iptal et' }),
@@ -255,7 +258,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
         body: { ...POST, scheduled_at: '2027-01-11T15:00:00Z' },
       },
     })
-    renderAt('/yayinlar')
+    renderAt('/paylasimlar')
     await userEvent.click(await screen.findByRole('button', { name: 'Yeniden zamanla' }))
     const form = screen.getByRole('form', { name: 'Yeniden zamanla' })
     const input = within(form).getByLabelText('Yeni zaman')
@@ -277,7 +280,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
       'GET /api/posts': page([POST]),
       'PATCH /api/posts/11': apiError(409, 'SCHEDULE_CONFLICT'),
     })
-    renderAt('/yayinlar')
+    renderAt('/paylasimlar')
     await userEvent.click(await screen.findByRole('button', { name: 'Yeniden zamanla' }))
     const form = screen.getByRole('form', { name: 'Yeniden zamanla' })
     await userEvent.click(within(form).getByRole('button', { name: 'Kaydet' }))
@@ -317,7 +320,7 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
       'GET /api/posts': page([PUBLISHED]),
       'GET /api/posts/11': { status: 200, body: PUBLISHED },
     })
-    renderAt('/yayinlar')
+    renderAt('/paylasimlar')
     await userEvent.click(await screen.findByRole('link', { name: '11.01.2027 12:00' }))
     expect(await screen.findByTestId('status')).toHaveTextContent('Yayınlandı')
     expect(screen.getByText('3 / 4')).toBeInTheDocument()
@@ -347,7 +350,7 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
         },
       },
     })
-    renderAt('/yayinlar/11')
+    renderAt('/paylasimlar/11')
     expect(await screen.findByTestId('next-attempt')).toHaveTextContent('11.01.2027 12:02')
     expect(screen.getByTestId('attempt-1')).toHaveTextContent('Sürüyor')
     expect(screen.queryByText('Platformdaki gönderi')).not.toBeInTheDocument()
@@ -355,13 +358,13 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
 
   it('deneme yoksa boş durum; başkasının yayını 404 mesajı', async () => {
     mockApi({ ...BASE, 'GET /api/posts/11': { status: 200, body: { ...POST, attempts: [] } } })
-    renderAt('/yayinlar/11')
+    renderAt('/paylasimlar/11')
     expect(await screen.findByText('Henüz yükleme denemesi yapılmadı.')).toBeInTheDocument()
   })
 
   it('bulunamayan yayın', async () => {
     mockApi({ ...BASE, 'GET /api/posts/99': apiError(404, 'NOT_FOUND') })
-    renderAt('/yayinlar/99')
+    renderAt('/paylasimlar/99')
     expect(await screen.findByRole('alert')).toHaveTextContent('bulunamadı')
   })
 })

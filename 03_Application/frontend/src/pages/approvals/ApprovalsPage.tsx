@@ -38,7 +38,7 @@ export function ApprovalsPage() {
                 <td className="truncate">{post.caption_text || '—'}</td>
                 <td>{remainingLabel(post.approval_seconds_left ?? 0)}</td>
                 <td>
-                  <Link to={`/onay-bekleyenler/${post.id}`}>İncele</Link>
+                  <Link to={`/paylasimlar/kontrol/${post.id}`}>İncele</Link>
                 </td>
               </tr>
             ))}

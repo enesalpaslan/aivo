@@ -31,7 +31,7 @@ export function ConnectCallbackPage() {
       { code, state },
       {
         onSuccess: (account) =>
-          navigate('/sosyal-hesaplar', { replace: true, state: { connected: account.handle } }),
+          navigate('/hesaplar', { replace: true, state: { connected: account.handle } }),
       },
     )
   }, [denied, code, state, complete, navigate])
@@ -54,7 +54,7 @@ export function ConnectCallbackPage() {
     <section>
       <h1>Hesap bağlama</h1>
       {body}
-      {(denied || complete.isError) && <Link to="/sosyal-hesaplar">Sosyal hesaplara dön</Link>}
+      {(denied || complete.isError) && <Link to="/hesaplar">Sosyal hesaplara dön</Link>}
     </section>
   )
 }

@@ -1,20 +1,24 @@
-/** Rol bazlı menüler (FR-03): ADMIN içerik menülerini görmez. */
+import type { IconName } from '../ui/Icon'
 
+/** Rol bazlı menüler (FR-03; UI_GLOSSARY §4): ADMIN içerik menülerini görmez. */
 export interface MenuItem {
   to: string
   label: string
+  /** Dar ekrandaki alt menüde görünen kısa ad. */
+  short?: string
+  icon: IconName
+  /** Dar ekranda alt çubukta değil "Daha fazla" altında gösterilir. */
+  secondary?: boolean
 }
 
+// "Fikirler" (trend ajanı) Faz 24'te bittiğinde eklenir (CLAUDE.md §4.1: bitmeyen özellik görünmez).
 export const BUSINESS_MENU: MenuItem[] = [
-  { to: '/', label: 'Pano' },
-  { to: '/projeler', label: 'Projeler' },
-  { to: '/yayinlar', label: 'Yayınlar' },
-  { to: '/seriler', label: 'Seriler' },
-  { to: '/onay-bekleyenler', label: 'Onay bekleyenler' },
-  { to: '/sosyal-hesaplar', label: 'Sosyal hesaplar' },
-  { to: '/bildirimler', label: 'Bildirimler' },
-  { to: '/marka-profili', label: 'Marka profili' },
+  { to: '/', label: 'Ana sayfa', icon: 'home' },
+  { to: '/videolar', label: 'Videolarım', short: 'Videolar', icon: 'video' },
+  { to: '/paylasimlar', label: 'Paylaşımlar', icon: 'calendar' },
+  { to: '/otomatik-planlar', label: 'Otomatik planlar', short: 'Planlar', icon: 'repeat' },
+  { to: '/hesaplar', label: 'Bağlı hesaplar', icon: 'link', secondary: true },
+  { to: '/markam', label: 'Markam', icon: 'store', secondary: true },
 ]
 
-// ADMIN yalnızca yönetim ekranlarını görür (FR-03); hesap listesi FR-14 fazında gelir.
-export const ADMIN_MENU: MenuItem[] = [{ to: '/yonetim', label: 'Hesaplar' }]
+export const ADMIN_MENU: MenuItem[] = [{ to: '/yonetim', label: 'Hesaplar', icon: 'users' }]

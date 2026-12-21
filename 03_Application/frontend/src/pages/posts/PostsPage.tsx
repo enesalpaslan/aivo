@@ -116,14 +116,16 @@ export function PostsPage() {
                         }}
                       />
                     ) : (
-                      <Link to={`/yayinlar/${post.id}`}>{formatDateTime(post.scheduled_at)}</Link>
+                      <Link to={`/paylasimlar/${post.id}`}>
+                        {formatDateTime(post.scheduled_at)}
+                      </Link>
                     )}
                   </td>
                   <td>
                     {label(PLATFORMS, post.platform)} {post.account_handle}
                   </td>
                   <td>
-                    <Link to={`/projeler/${post.project_id}`}>{post.caption_text || '—'}</Link>
+                    <Link to={`/videolar/${post.project_id}`}>{post.caption_text || '—'}</Link>
                   </td>
                   <td>
                     <span className={`badge badge-post-${post.status.toLowerCase()}`}>

@@ -51,10 +51,10 @@ describe('notificationLink', () => {
   it('türüne göre ilgili sayfa', () => {
     const link = (type: string, kind: string) =>
       notificationLink(n(1, type, kind, 9) as AppNotification)
-    expect(link('RENDER_FAILED', 'project')).toBe('/projeler/9')
-    expect(link('APPROVAL_REQUIRED', 'post')).toBe('/onay-bekleyenler/9')
-    expect(link('POST_FAILED', 'post')).toBe('/yayinlar/9')
-    expect(link('SERIES_RUN_SKIPPED', 'series')).toBe('/seriler/9')
+    expect(link('RENDER_FAILED', 'project')).toBe('/videolar/9')
+    expect(link('APPROVAL_REQUIRED', 'post')).toBe('/paylasimlar/kontrol/9')
+    expect(link('POST_FAILED', 'post')).toBe('/paylasimlar/9')
+    expect(link('SERIES_RUN_SKIPPED', 'series')).toBe('/otomatik-planlar/9')
   })
 })
 
@@ -62,15 +62,15 @@ describe('Bildirimler (FR-13b, c)', () => {
   it('üst çubukta okunmamış sayısı; liste ve bağlantılar', async () => {
     mockApi({ ...BASE, 'GET /api/notifications': page(ITEMS, 2) })
     renderAt('/bildirimler')
-    const nav = await screen.findByRole('navigation', { name: 'Ana menü' })
+    const nav = await screen.findByRole('banner') // zil üst çubukta (UI_GLOSSARY §4.1)
     expect(await within(nav).findByLabelText('2 okunmamış bildirim')).toHaveTextContent('2')
     const approval = await screen.findByTestId('notification-3')
     const link = within(approval).getByRole('link', { name: /Onayınızı bekleyen/ })
-    expect(link.getAttribute('href')).toBe('/onay-bekleyenler/11')
+    expect(link.getAttribute('href')).toBe('/paylasimlar/kontrol/11')
     expect(within(approval).getByRole('button', { name: 'Okundu işaretle' })).toBeTruthy()
     const read = screen.getByTestId('notification-1')
     expect(within(read).queryByRole('button')).toBeNull()
-    expect(within(read).getByRole('link').getAttribute('href')).toBe('/projeler/7')
+    expect(within(read).getByRole('link').getAttribute('href')).toBe('/videolar/7')
   })
 
   it('okundu işaretle isteği; sayaç sıfırda rozet yok', async () => {
@@ -160,7 +160,7 @@ describe('Pano (SRS 6.1)', () => {
       within(upcoming)
         .getAllByRole('link')
         .map((a) => a.getAttribute('href')),
-    ).toEqual(['/yayinlar/20', '/yayinlar/21'])
+    ).toEqual(['/paylasimlar/20', '/paylasimlar/21'])
     expect(await screen.findByText('Filtre kahve rehberi')).toBeTruthy()
     expect(await screen.findByText('Toplam 1 proje.', { exact: false })).toBeTruthy()
     expect(await screen.findByRole('link', { name: 'Demleme Salıları' })).toBeTruthy()

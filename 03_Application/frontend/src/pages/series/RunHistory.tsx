@@ -26,10 +26,10 @@ function RunRow({ run }: { run: SeriesRun }) {
         </span>
       </td>
       <td>{run.reason ? reasonText(run.reason) : '—'}</td>
-      <td>{run.project_id ? <Link to={`/projeler/${run.project_id}`}>Proje</Link> : '—'}</td>
+      <td>{run.project_id ? <Link to={`/videolar/${run.project_id}`}>Proje</Link> : '—'}</td>
       <td>
         {run.post_id ? (
-          <Link to={`/yayinlar/${run.post_id}`}>
+          <Link to={`/paylasimlar/${run.post_id}`}>
             {run.post_status ? POST_STATUS_LABELS[run.post_status] : 'Yayın'}
           </Link>
         ) : (

@@ -23,7 +23,7 @@ function Detail({ post }: { post: PostDetail }) {
   return (
     <section>
       <p>
-        <Link to="/yayinlar">← Yayınlar</Link>
+        <Link to="/paylasimlar">← Yayınlar</Link>
       </p>
       <div className="page-head">
         <h1>
@@ -40,7 +40,7 @@ function Detail({ post }: { post: PostDetail }) {
         <dd>{post.caption_text || '—'}</dd>
         <dt>Proje</dt>
         <dd>
-          <Link to={`/projeler/${post.project_id}`}>Projeye git</Link>
+          <Link to={`/videolar/${post.project_id}`}>Projeye git</Link>
         </dd>
         <dt>Deneme sayısı</dt>
         <dd>{post.attempt_count} / 4</dd>

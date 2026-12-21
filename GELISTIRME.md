@@ -9,14 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T21.2 tasarım sistemi (/loop) |
-| Son biten görev | T21.1 terimler sözlüğü (UI_GLOSSARY.md, K-87) |
+| Şu anki görev | T21.3 giriş, kayıt ve ilk kurulum rehberi (/loop) |
+| Son biten görev | T21.2 tasarım sistemi (K-88) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
 
+- **Arayüz v2 (T21.1–T21.2):** Metinler `03_Application/UI_GLOSSARY.md`'den (K-87). Yeni ekranlar `src/ui/` bileşenlerini (`Button`, `Card`, `PageHeader`, `StatusPill`, `Stepper`, `HelpTip`…) ve `src/styles/tokens.css` belirteçlerini kullanır; sabit renk yazılmaz. Adresler v2 (`/videolar`…); eski adresler `components/legacyRoutes.ts` ile yönlenir, OAuth dönüşü `/sosyal-hesaplar/geri-donus` değişmez. Menü `components/menus.ts` (`secondary` → dar ekranda "Daha fazla"). Ekranların içeriği T21.3–T21.8'de yenilenecek; o zamana kadar eski sınıflar belirteçlerle boyanmış hâlde çalışır.
 - **SRS v2.0 (T20.2):** v2.0 işlerinde gereksinim kaynağı `01_Requirements/src/SRS_v2.0.md`. Hata kataloğu testi ve frontend hata sözlüğü testi hâlâ `SRS.md` (v1.1) 6.5'i okuyor; yeni hata kodu (`COST_LIMIT_EXCEEDED`, `TREND_*`) eklenen görevde bu testler `SRS_v2.0.md`'ye çevrilmeli. Sayısal varsayımlar K-86 (kullanıcı gözden geçirmeli).
 - **v2.0 planı (21.12.2026, CR-03, K-79…K-84):** Kullanıcı arayüzün baştan yenilenmesini, tüm üretimin gerçek API'lerle (tek sağlayıcı Google, video başına < 1 $), YouTube + Instagram + TikTok'a gerçek yayın ve YouTube tabanlı trend ajanı istedi. Görevler Faz 20–26. **Anahtar girişi sona bırakıldı:** Faz 20–24 anahtarsız yapılır (sahte HTTP testleri + deneme modu MT'leri); anahtar/hesap isteyen her şey Faz 25'te ([KULLANICI], döngü orada durur). T17.5 ve Faz 18 `[~]` ertelendi (döngü atlar). T17.7 için kullanıcı onayı alındı.
 - **Gerçek demo modu (15.12.2026, K-75, CR-02):** `ADAPTER_MODE=real` + `GEMINI_API_KEY` + `PIXABAY_API_KEY` (kök `.env`) → senaryo/açıklama/konu ve ses Gemini'den, görseller Pixabay'den. Kod `app/adapters/real/` (HTTP: stdlib, yalnızca https). Anahtar eksikse uygulama açılmaz. Testler sahte HTTP istemcisiyle (`FakeHttp`, `tests/unit/test_real_adapters.py`); ağa çıkmaz. Model adları `.env`'den (`GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL`); Google adları değiştirirse oradan güncelle. Sunum için videoyu önceden üretip sakla (önizleme TTS Türkçede kararsız olabilir). `gemini-flash-latest` 15.12.2026'da 60 sn+ yanıt süresiyle kullanılamaz durumdaydı; Pixabay `Python-urllib` kimliğini engelliyor (K-77). Gemini zaman zaman 503 (aşırı yoğun) döndürüyor: 429/5xx'te 1,5 sn sonra aynı model, sonra yedek model denenir (K-78).
@@ -320,7 +321,7 @@ Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pixa
 Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videosunu üretebilmeli ve paylaşımını planlayabilmeli. İş kuralları ve API **değişmez**; yalnızca frontend.
 
 - [x] **T21.1 Terimler sözlüğü ve bilgi mimarisi.** 👤 Malik Enes Alpaslan — `03_Application/UI_GLOSSARY.md` (yazım ilkeleri, 60+ terim, durum metinleri ve renkleri, menü/adresler, ana akışlar), K-87, MT-19 adımları `MANUAL_TESTS.md`'de.
-- [ ] **T21.2 Tasarım sistemi.** `src/styles/` tasarım belirteçleri (renk, tipografi, boşluk, köşe, gölge; açık tema; erişilebilir kontrast ≥ 4.5:1), temel bileşenler (`Button`, `Card`, `Badge`, `Stepper`, `EmptyState`, `HelpTip`, `PageHeader`, `StatusPill`), yeni yerleşim (yan menü + üst çubuk, mobilde alt menü). Bileşen testleri (Vitest). 👤 Malik Enes Alpaslan
+- [x] **T21.2 Tasarım sistemi.** 👤 Malik Enes Alpaslan — `src/styles/` (belirteçler, açık tema, kontrast testi), `src/ui/` 9 bileşen + `EmptyState`, yan menü/üst çubuk/alt menü yerleşimi, v2 adresleri (`/videolar`, `/paylasimlar`, `/otomatik-planlar`, `/hesaplar`, `/markam`) ve eski adres yönlendirmeleri; K-88. 375/1440 px tarayıcıda kontrol edildi.
 - [ ] **T21.3 Giriş, kayıt ve ilk kurulum rehberi.** Yeni giriş/kayıt ekranları; ilk girişte 3 adımlı rehber (1 Markanı tanıt → 2 Hesaplarını bağla → 3 İlk videonu oluştur) ve ana sayfada ilerleme kartı.
 - [ ] **T21.4 Marka ekranı.** Alanlar gruplu ve açıklamalı (örnek değerlerle: "Ton: Samimi — 'Bugün kahveler bizden!'"), yasaklı kelimeler için etiket girişi, kaydetmeden önce özet önizleme.
 - [ ] **T21.5 "Yeni video" sihirbazı ve video ayrıntısı.** Adımlar: Konu → Video metni (AI ile/kendim yazarım) → Oluştur (ilerleme çubuğu, tahmini süre) → İzle → Paylaşım yazısı → Paylaş/zamanla. Proje ayrıntısındaki paneller bu adımlara göre yeniden düzenlenir; her durum için "şimdi ne yapmalıyım?" yönlendirmesi.

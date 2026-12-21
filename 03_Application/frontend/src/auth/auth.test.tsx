@@ -35,7 +35,7 @@ describe('korumalı rotalar (FR-03)', () => {
   it('ADMIN içerik sayfasını açarsa yönetime yönlenir, içerik menüsü görünmez', async () => {
     setToken('tok')
     mockApi({ ...HEALTH, 'GET /api/auth/me': { status: 200, body: ADMIN_USER } })
-    const router = renderAt('/projeler')
+    const router = renderAt('/videolar')
     expect(await screen.findByRole('heading', { name: 'Yönetim' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/yonetim')
     expect(screen.queryByRole('link', { name: 'Projeler' })).not.toBeInTheDocument()
@@ -45,7 +45,7 @@ describe('korumalı rotalar (FR-03)', () => {
     setToken('tok')
     mockApi({ ...HEALTH, 'GET /api/auth/me': { status: 200, body: BUSINESS_USER } })
     const router = renderAt('/yonetim')
-    expect(await screen.findByRole('heading', { name: 'Pano' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Ana sayfa' })).toBeInTheDocument()
     expect(router.state.location.pathname).toBe('/')
   })
 
@@ -199,7 +199,7 @@ describe('çıkış (FR-02e)', () => {
       'POST /api/auth/logout': { status: 204 },
     })
     const router = renderAt('/')
-    await userEvent.setup().click(await screen.findByRole('button', { name: 'Çıkış' }))
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Çıkış yap' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/giris'))
     expect(getToken()).toBeNull()
     expect(calls.find((c) => c.key === 'POST /api/auth/logout')?.auth).toBe('Bearer tok')

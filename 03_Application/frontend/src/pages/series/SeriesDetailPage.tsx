@@ -27,7 +27,7 @@ export function SeriesDetailPage() {
   return (
     <section>
       <p>
-        <Link to="/seriler">← Seriler</Link>
+        <Link to="/otomatik-planlar">← Seriler</Link>
       </p>
       <SeriesSummary series={series.data} action={action} />
       {series.data.status === 'ACTIVE' && <RunNextPanel seriesId={id} />}
@@ -96,7 +96,7 @@ function SeriesSummary({
               <button type="button" disabled={action.isPending} onClick={() => run('activate')}>
                 Aktifleştir
               </button>
-              <Link className="button-link secondary" to={`/seriler/${series.id}/duzenle`}>
+              <Link className="button-link secondary" to={`/otomatik-planlar/${series.id}/duzenle`}>
                 Ayarları düzenle
               </Link>
             </>

@@ -84,11 +84,11 @@ describe('Onay bekleyenler listesi (FR-19a)', () => {
         body: { items: [POST], page: 1, page_size: 20, total: 1 },
       },
     })
-    renderAt('/onay-bekleyenler')
+    renderAt('/paylasimlar/kontrol')
     const row = await screen.findByTestId('approval-11')
     expect(within(row).getByText('2 sa 15 dk')).toBeTruthy()
     expect(within(row).getByRole('link', { name: 'İncele' }).getAttribute('href')).toBe(
-      '/onay-bekleyenler/11',
+      '/paylasimlar/kontrol/11',
     )
     expect(calls.some((c) => c.key === 'GET /api/posts?status=PENDING_APPROVAL')).toBe(true)
   })
@@ -101,7 +101,7 @@ describe('Onay bekleyenler listesi (FR-19a)', () => {
         body: { items: [], page: 1, page_size: 20, total: 0 },
       },
     })
-    renderAt('/onay-bekleyenler')
+    renderAt('/paylasimlar/kontrol')
     expect(await screen.findByText('Onay bekleyen video yok.')).toBeTruthy()
   })
 })
@@ -112,7 +112,7 @@ describe('Video onayı (FR-19a, b)', () => {
       ...DETAIL,
       'POST /api/posts/11/approve': { status: 200, body: { ...POST, status: 'SCHEDULED' } },
     })
-    renderAt('/onay-bekleyenler/11')
+    renderAt('/paylasimlar/kontrol/11')
     expect(await screen.findByLabelText('Video önizleme')).toBeTruthy()
     expect(screen.getByText('Filtre kahve rehberi')).toBeTruthy()
     expect(screen.getByText(RENDERED_PROJECT.scenes[0].narration)).toBeTruthy()
@@ -127,7 +127,7 @@ describe('Video onayı (FR-19a, b)', () => {
       ...DETAIL,
       'POST /api/posts/11/reject': { status: 200, body: { ...POST, status: 'REJECTED' } },
     })
-    renderAt('/onay-bekleyenler/11')
+    renderAt('/paylasimlar/kontrol/11')
     await userEvent.click(await screen.findByRole('button', { name: 'Reddet' }))
     const dialog = screen.getByRole('dialog')
     expect(within(dialog).getByText(/kuyruğundan kaldırılır/)).toBeTruthy()
@@ -145,7 +145,7 @@ describe('Video onayı (FR-19a, b)', () => {
       ...DETAIL,
       'POST /api/posts/11/approve': apiError(409, 'APPROVAL_WINDOW_CLOSED'),
     })
-    renderAt('/onay-bekleyenler/11')
+    renderAt('/paylasimlar/kontrol/11')
     await userEvent.click(await screen.findByRole('button', { name: 'Onayla' }))
     expect(await screen.findByText('Bu videonun onay süresi doldu.')).toBeTruthy()
   })
@@ -158,7 +158,7 @@ describe('Video onayı (FR-19a, b)', () => {
         body: { ...POST, status: 'EXPIRED', approval_deadline: null, attempts: [] },
       },
     })
-    renderAt('/onay-bekleyenler/11')
+    renderAt('/paylasimlar/kontrol/11')
     expect(await screen.findByText(/artık onay beklemiyor/)).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Onayla' })).toBeNull()
     expect(screen.queryByTestId('remaining')).toBeNull()

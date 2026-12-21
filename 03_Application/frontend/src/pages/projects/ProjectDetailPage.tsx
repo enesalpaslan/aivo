@@ -40,7 +40,7 @@ function ProjectDetail({ project }: { project: Project }) {
   return (
     <section>
       <p>
-        <Link to="/projeler">← Projeler</Link>
+        <Link to="/videolar">← Projeler</Link>
       </p>
       <div className="page-head">
         <h1>{project.script_title ?? project.topic}</h1>

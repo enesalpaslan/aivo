@@ -18,7 +18,7 @@ export function ProjectListPage() {
     <section>
       <div className="page-head">
         <h1>Projeler</h1>
-        <Link className="button-link" to="/projeler/yeni">
+        <Link className="button-link" to="/videolar/yeni">
           Yeni proje
         </Link>
       </div>
@@ -88,7 +88,7 @@ export function ProjectListPage() {
               {page.items.map((p) => (
                 <tr key={p.id}>
                   <td>
-                    <Link to={`/projeler/${p.id}`}>{p.script_title ?? p.topic}</Link>
+                    <Link to={`/videolar/${p.id}`}>{p.script_title ?? p.topic}</Link>
                   </td>
                   <td>{p.target_platforms.map(platformLabel).join(', ')}</td>
                   <td>

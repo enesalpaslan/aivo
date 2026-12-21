@@ -17,10 +17,10 @@ const RECENT = 3
 export function HomePage() {
   const profile = useBrandProfile()
   if (profile.isPending) return <LoadingState />
-  if (profile.data === null) return <Navigate to="/marka-profili" replace />
+  if (profile.data === null) return <Navigate to="/markam" replace />
   return (
     <section>
-      <h1>Pano</h1>
+      <h1>Ana sayfa</h1>
       <div className="dashboard">
         <QuotaCard />
         <ApprovalsCard />
@@ -47,7 +47,7 @@ function Card({ title, to, children }: { title: string; to: string; children: Re
 function QuotaCard() {
   const quota = useQuota()
   return (
-    <Card title="Video kotası" to="/projeler">
+    <Card title="Video kotası" to="/videolar">
       {quota.isError && <ErrorState error={quota.error} />}
       {quota.data && (
         <p data-testid="dash-quota">
@@ -62,14 +62,14 @@ function ApprovalsCard() {
   const posts = usePendingApprovals()
   const items = posts.data?.items ?? []
   return (
-    <Card title="Onay bekleyen videolar" to="/onay-bekleyenler">
+    <Card title="Onay bekleyen videolar" to="/paylasimlar/kontrol">
       {posts.isError && <ErrorState error={posts.error} />}
       {posts.data && items.length === 0 && <p>Onay bekleyen video yok.</p>}
       <ul data-testid="dash-approvals">
         {items.map((p) => (
           <li key={p.id}>
-            <Link to={`/onay-bekleyenler/${p.id}`}>{formatDateTime(p.scheduled_at)}</Link> — kalan{' '}
-            {remainingLabel(p.approval_seconds_left ?? 0)}
+            <Link to={`/paylasimlar/kontrol/${p.id}`}>{formatDateTime(p.scheduled_at)}</Link> —
+            kalan {remainingLabel(p.approval_seconds_left ?? 0)}
           </li>
         ))}
       </ul>
@@ -84,13 +84,13 @@ function UpcomingCard() {
     .sort((a, b) => a.scheduled_at.localeCompare(b.scheduled_at))
     .slice(0, UPCOMING)
   return (
-    <Card title="Yaklaşan yayınlar" to="/yayinlar">
+    <Card title="Yaklaşan yayınlar" to="/paylasimlar">
       {posts.isError && <ErrorState error={posts.error} />}
       {posts.data && items.length === 0 && <p>Planlanmış yayın yok.</p>}
       <ul data-testid="dash-upcoming">
         {items.map((p) => (
           <li key={p.id}>
-            <Link to={`/yayinlar/${p.id}`}>{formatDateTime(p.scheduled_at)}</Link> —{' '}
+            <Link to={`/paylasimlar/${p.id}`}>{formatDateTime(p.scheduled_at)}</Link> —{' '}
             {label(PLATFORMS, p.platform)} {p.account_handle}
           </li>
         ))}
@@ -103,17 +103,17 @@ function ProjectsCard() {
   const projects = useProjects({})
   const items = (projects.data?.items ?? []).slice(0, RECENT)
   return (
-    <Card title="Projeler" to="/projeler">
+    <Card title="Projeler" to="/videolar">
       {projects.isError && <ErrorState error={projects.error} />}
       {projects.data && (
         <p>
-          Toplam {projects.data.total} proje. <Link to="/projeler/yeni">Yeni proje</Link>
+          Toplam {projects.data.total} proje. <Link to="/videolar/yeni">Yeni proje</Link>
         </p>
       )}
       <ul data-testid="dash-projects">
         {items.map((p) => (
           <li key={p.id}>
-            <Link to={`/projeler/${p.id}`}>{p.script_title ?? p.topic}</Link> —{' '}
+            <Link to={`/videolar/${p.id}`}>{p.script_title ?? p.topic}</Link> —{' '}
             {STATUS_LABELS[p.status]}
           </li>
         ))}
@@ -125,17 +125,18 @@ function ProjectsCard() {
 function SeriesCard() {
   const series = useSeriesList()
   return (
-    <Card title="Seriler" to="/seriler">
+    <Card title="Seriler" to="/otomatik-planlar">
       {series.isError && <ErrorState error={series.error} />}
       {series.data?.length === 0 && (
         <p>
-          Henüz seri yok. <Link to="/seriler/yeni">Seri oluştur</Link>
+          Henüz seri yok. <Link to="/otomatik-planlar/yeni">Seri oluştur</Link>
         </p>
       )}
       <ul data-testid="dash-series">
         {series.data?.map((s) => (
           <li key={s.id}>
-            <Link to={`/seriler/${s.id}`}>{s.name}</Link> — {SERIES_STATUS_LABELS[s.status]}
+            <Link to={`/otomatik-planlar/${s.id}`}>{s.name}</Link> —{' '}
+            {SERIES_STATUS_LABELS[s.status]}
           </li>
         ))}
       </ul>

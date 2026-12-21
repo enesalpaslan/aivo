@@ -50,7 +50,7 @@ const toDraft = (s: Series): SeriesDraft => ({
   approval_mode: s.approval_mode,
 })
 
-/** FR-16a/c: yeni seri (`/seriler/yeni`) veya ayarları düzenleme (`/seriler/:id/duzenle`). */
+/** FR-16a/c: yeni seri (`/otomatik-planlar/yeni`) veya ayarları düzenleme (`/otomatik-planlar/:id/duzenle`). */
 export function SeriesFormPage() {
   const { id } = useParams()
   const profile = useBrandProfile()
@@ -58,13 +58,13 @@ export function SeriesFormPage() {
   if (profile.isPending || accounts.isPending) return <LoadingState />
   if (profile.isError) return <ErrorState error={profile.error} />
   if (accounts.isError) return <ErrorState error={accounts.error} />
-  if (profile.data === null) return <Navigate to="/marka-profili" replace />
+  if (profile.data === null) return <Navigate to="/markam" replace />
   if (!accounts.data.length) {
     return (
       <section className="form-page">
         <h1>Yeni seri</h1>
         <EmptyState message="Seri için önce bir sosyal hesap bağlayın." />
-        <Link to="/sosyal-hesaplar">Sosyal hesaplar</Link>
+        <Link to="/hesaplar">Sosyal hesaplar</Link>
       </section>
     )
   }
@@ -87,7 +87,7 @@ function EditSeries({ id }: { id: number }) {
               : 'Durdurulmuş serinin ayarları değiştirilemez.'
           }
         />
-        <Link to={`/seriler/${id}`}>Seriye dön</Link>
+        <Link to={`/otomatik-planlar/${id}`}>Seriye dön</Link>
       </section>
     )
   }
@@ -133,7 +133,7 @@ function SeriesForm({ initial, seriesId }: { initial: SeriesDraft; seriesId?: nu
       target_duration: Number(draft.target_duration),
       approval_mode: draft.approval_mode as SeriesInput['approval_mode'],
     }
-    save.mutate(input, { onSuccess: (s) => void navigate(`/seriler/${s.id}`) })
+    save.mutate(input, { onSuccess: (s) => void navigate(`/otomatik-planlar/${s.id}`) })
   }
 
   const fieldError = (name: string) => errors[name] ?? serverError?.fieldMessage(name)
@@ -319,7 +319,10 @@ function SeriesForm({ initial, seriesId }: { initial: SeriesDraft; seriesId?: nu
           <button type="submit" disabled={save.isPending}>
             {save.isPending ? 'Kaydediliyor…' : seriesId ? 'Kaydet' : 'Seriyi oluştur'}
           </button>
-          <Link className="secondary" to={seriesId ? `/seriler/${seriesId}` : '/seriler'}>
+          <Link
+            className="secondary"
+            to={seriesId ? `/otomatik-planlar/${seriesId}` : '/otomatik-planlar'}
+          >
             Vazgeç
           </Link>
         </div>

@@ -31,7 +31,7 @@ export function SchedulePostPanel({ project }: { project: Project }) {
       {done && (
         <p className="state state-success" role="status">
           Yayın planlandı: {label(PLATFORMS, done.platform)} {done.account_handle},{' '}
-          {formatDateTime(done.scheduled_at)}. <Link to="/yayinlar">Yayınları gör</Link>
+          {formatDateTime(done.scheduled_at)}. <Link to="/paylasimlar">Yayınları gör</Link>
         </p>
       )}
       {!open && (
@@ -124,7 +124,7 @@ function ScheduleForm({
     return (
       <p className="state state-empty">
         Projenin hedef platformlarında bağlı hesabınız yok.{' '}
-        <Link to="/sosyal-hesaplar">Sosyal hesap bağlayın</Link>.
+        <Link to="/hesaplar">Sosyal hesap bağlayın</Link>.
       </p>
     )
   }

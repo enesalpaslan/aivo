@@ -200,7 +200,7 @@ export function ScriptEditor({ project, editable, onSaved }: ScriptEditorProps) 
         // AC-05.4 (D-004): kullanıcıya önce yayını iptal etmesi gerektiği söylenir.
         <div className="state state-error" role="alert">
           {serverError.message} Düzenlemek için önce bu projenin yayınlarını iptal edin:{' '}
-          <Link to="/yayinlar">Yayınlar</Link>
+          <Link to="/paylasimlar">Yayınlar</Link>
         </div>
       ) : (
         serverError && !Object.keys(serverError.fields).length && <ErrorState error={serverError} />

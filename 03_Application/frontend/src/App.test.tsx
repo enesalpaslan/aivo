@@ -32,16 +32,20 @@ describe('uygulama iskeleti', () => {
     expect(await screen.findByRole('banner')).toHaveTextContent('AIVO')
     const nav = screen.getByRole('navigation', { name: 'Ana menü' })
     for (const item of [
-      'Pano',
-      'Projeler',
-      'Seriler',
-      'Onay bekleyenler',
-      'Sosyal hesaplar',
-      'Bildirimler',
-      'Marka profili',
+      'Ana sayfa',
+      'Videolarım',
+      'Paylaşımlar',
+      'Otomatik planlar',
+      'Bağlı hesaplar',
+      'Markam',
     ]) {
       expect(nav).toHaveTextContent(item)
     }
+    // Bildirimler menüde değil, üst çubukta zil simgesi (UI_GLOSSARY §4.1).
+    expect(screen.getByRole('link', { name: 'Bildirimler' })).toHaveAttribute(
+      'href',
+      '/bildirimler',
+    )
     expect(await screen.findByText('Sunucu çalışıyor')).toHaveAttribute('data-testid', 'api-status')
   })
 
@@ -69,11 +73,41 @@ describe('uygulama iskeleti', () => {
   it('oturum düşünce (401) girişe yönlendirir', async () => {
     loggedIn(true)
     const router = renderAt('/')
-    await screen.findByRole('heading', { name: 'Pano' })
+    await screen.findByRole('heading', { name: 'Ana sayfa' })
     mockApi({ 'GET /api/korumali': apiError(401, 'UNAUTHENTICATED') })
     await act(async () => {
       await apiFetch('/api/korumali').catch(() => undefined)
     })
     expect(router.state.location.pathname).toBe('/giris')
+  })
+})
+
+describe('yerleşim (T21.2)', () => {
+  it('"Daha fazla" ikincil maddeleri açar/kapatır, sayfa değişince kapanır', async () => {
+    loggedIn(true)
+    const { default: userEvent } = await import('@testing-library/user-event')
+    const user = userEvent.setup()
+    renderAt('/')
+    const nav = await screen.findByRole('navigation', { name: 'Ana menü' })
+    const more = screen.getByRole('button', { name: 'Daha fazla' })
+    expect(more).toHaveAttribute('aria-expanded', 'false')
+    await user.click(more)
+    expect(nav).toHaveClass('more-open')
+    expect(screen.getByRole('button', { name: 'Kapat' })).toHaveAttribute('aria-expanded', 'true')
+    await user.click(screen.getByRole('button', { name: 'Menüyü kapat' }))
+    expect(nav).not.toHaveClass('more-open')
+    await user.click(screen.getByRole('button', { name: 'Daha fazla' }))
+    await user.click(screen.getByRole('link', { name: /Markam/ }))
+    expect(await screen.findByRole('button', { name: 'Daha fazla' })).toHaveAttribute(
+      'aria-expanded',
+      'false',
+    )
+    expect(nav).not.toHaveClass('more-open')
+  })
+
+  it('çıkış düğmesi erişilebilir adla üst çubukta', async () => {
+    loggedIn(true)
+    renderAt('/')
+    expect(await screen.findByRole('button', { name: 'Çıkış yap' })).toBeInTheDocument()
   })
 })

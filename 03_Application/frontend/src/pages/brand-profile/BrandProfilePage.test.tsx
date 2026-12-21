@@ -38,7 +38,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
     mockApi({ ...ME, 'GET /api/brand-profile': { status: 200, body: null } })
     const router = renderAt('/')
     expect(await screen.findByRole('heading', { name: 'Marka profili' })).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/marka-profili')
+    expect(router.state.location.pathname).toBe('/markam')
     expect(screen.getByRole('note')).toHaveTextContent('işletmenizi tanıtın')
   })
 
@@ -49,12 +49,12 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
       'GET /api/health': { status: 200, body: { status: 'ok' } },
     })
     renderAt('/')
-    expect(await screen.findByRole('heading', { name: 'Pano' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { name: 'Ana sayfa' })).toBeInTheDocument()
   })
 
   it('kısa ad ve boş hedef kitle iki alanda hata verir, istek gitmez (MT-03/2)', async () => {
     const calls = mockApi({ ...ME, 'GET /api/brand-profile': { status: 200, body: null } })
-    renderAt('/marka-profili')
+    renderAt('/markam')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('İşletme adı'), 'M')
     await user.click(screen.getByRole('button', { name: 'Kaydet' }))
@@ -74,7 +74,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
       'GET /api/brand-profile': { status: 200, body: null },
       'PUT /api/brand-profile': { status: 200, body: MODA_PROFILE },
     })
-    renderAt('/marka-profili')
+    renderAt('/markam')
     const user = userEvent.setup()
     await fillValid(user)
     await user.click(screen.getByRole('button', { name: 'Kaydet' }))
@@ -91,7 +91,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
 
   it('kayıtlı profil formda gösterilir (MT-03/4)', async () => {
     mockApi({ ...ME, 'GET /api/brand-profile': { status: 200, body: MODA_PROFILE } })
-    renderAt('/marka-profili')
+    renderAt('/markam')
     expect(await screen.findByLabelText('İşletme adı')).toHaveValue('Moda Kahve')
     expect(screen.getByLabelText('Sektör')).toHaveValue('FOOD_BEVERAGE')
     expect(screen.getByLabelText('Ton')).toHaveValue('FRIENDLY')
@@ -103,7 +103,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
 
   it('boşluklu yasaklı kelime eklenmez ve hata verir (MT-03/5)', async () => {
     mockApi({ ...ME, 'GET /api/brand-profile': { status: 200, body: MODA_PROFILE } })
-    renderAt('/marka-profili')
+    renderAt('/markam')
     const user = userEvent.setup()
     const input = await screen.findByLabelText('Yasaklı kelime ekle (isteğe bağlı)')
     await user.type(input, 'çok ucuz')
@@ -116,7 +116,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
 
   it('tek harfli kelime eklenmez; kelime kaldırılabilir', async () => {
     mockApi({ ...ME, 'GET /api/brand-profile': { status: 200, body: MODA_PROFILE } })
-    renderAt('/marka-profili')
+    renderAt('/markam')
     const user = userEvent.setup()
     const input = await screen.findByLabelText('Yasaklı kelime ekle (isteğe bağlı)')
     await user.type(input, 'u{Enter}')
@@ -131,7 +131,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
       'GET /api/brand-profile': { status: 200, body: MODA_PROFILE },
       'PUT /api/brand-profile': apiError(400, 'VALIDATION_ERROR', { audience: 'VALIDATION_ERROR' }),
     })
-    renderAt('/marka-profili')
+    renderAt('/markam')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Kaydet' }))
     await waitFor(() =>
@@ -145,7 +145,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
       'GET /api/brand-profile': { status: 200, body: MODA_PROFILE },
       'PUT /api/brand-profile': apiError(500, 'INTERNAL_ERROR'),
     })
-    renderAt('/marka-profili')
+    renderAt('/markam')
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Kaydet' }))
     expect(await screen.findByRole('alert')).toBeInTheDocument()
   })

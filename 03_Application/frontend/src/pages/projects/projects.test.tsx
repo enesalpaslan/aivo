@@ -34,7 +34,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
   it('dil EN iken yalnızca İngilizce sesler listelenir ve TR sesi temizlenir', async () => {
     mockApi(BASE)
-    renderAt('/projeler/yeni')
+    renderAt('/videolar/yeni')
     const user = userEvent.setup()
     const voice = await screen.findByLabelText('Ses')
     await user.selectOptions(voice, 'Türkçe — kadın')
@@ -48,7 +48,7 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
 
   it('hatalı alanlar istek gönderilmeden işaretlenir; süre sınırı platformdan gelir', async () => {
     const calls = mockApi(BASE)
-    renderAt('/projeler/yeni')
+    renderAt('/videolar/yeni')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Konu'), 'Yeni menü')
     await user.click(screen.getByLabelText(/YouTube Shorts/))
@@ -66,7 +66,7 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
 
   it('platform seçilmezse hata gösterilir', async () => {
     mockApi(BASE)
-    renderAt('/projeler/yeni')
+    renderAt('/videolar/yeni')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Projeyi oluştur' }))
     expect(screen.getByRole('alert')).toHaveTextContent('1–3 platform seçin.')
@@ -78,7 +78,7 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
       'POST /api/projects': { status: 201, body: DRAFT_PROJECT },
       'GET /api/projects/7': { status: 200, body: DRAFT_PROJECT },
     })
-    const router = renderAt('/projeler/yeni')
+    const router = renderAt('/videolar/yeni')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Konu'), '  Filtre kahve nasıl demlenir? ')
     await user.click(screen.getByLabelText(/Instagram Reels/))
@@ -90,7 +90,7 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
     await user.type(duration, '45')
     await user.click(screen.getByRole('button', { name: 'Projeyi oluştur' }))
     expect(await screen.findByTestId('status')).toHaveTextContent('Taslak')
-    expect(router.state.location.pathname).toBe('/projeler/7')
+    expect(router.state.location.pathname).toBe('/videolar/7')
     expect(calls.find((c) => c.key === 'POST /api/projects')?.body).toEqual({
       topic: 'Filtre kahve nasıl demlenir?',
       target_platforms: ['INSTAGRAM_REELS', 'TIKTOK'],
@@ -104,7 +104,7 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
   it('sunucu alan hatası alanın yanında, genel hata kutuda gösterilir', async () => {
     let reply = apiError(400, 'VALIDATION_ERROR', { target_duration: 'VALIDATION_ERROR' })
     mockApi({ ...BASE, 'POST /api/projects': () => reply })
-    renderAt('/projeler/yeni')
+    renderAt('/videolar/yeni')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Konu'), 'Filtre kahve nasıl demlenir?')
     await user.click(screen.getByLabelText(/TikTok/))
@@ -121,9 +121,9 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
 
   it('marka profili yoksa profil ekranına yönlenir', async () => {
     mockApi({ ...BASE, 'GET /api/brand-profile': { status: 200, body: null } })
-    const router = renderAt('/projeler/yeni')
+    const router = renderAt('/videolar/yeni')
     await screen.findByRole('heading', { name: 'Marka profili' })
-    expect(router.state.location.pathname).toBe('/marka-profili')
+    expect(router.state.location.pathname).toBe('/markam')
   })
 })
 
@@ -142,7 +142,7 @@ describe('proje listesi (FR-13a, MT-04/7)', () => {
         page([]),
       'GET /api/projects?page=2': page([{ ...DRAFT_PROJECT, id: 30 }], 45, 2),
     })
-    renderAt('/projeler')
+    renderAt('/videolar')
     const user = userEvent.setup()
     expect(await screen.findByText('Filtre kahve nasıl demlenir?')).toBeInTheDocument()
     expect(screen.getByText('Sayfa 1 / 3 (45 proje)')).toBeInTheDocument()
@@ -154,7 +154,7 @@ describe('proje listesi (FR-13a, MT-04/7)', () => {
     await waitFor(() => expect(screen.queryByText('Filtre kahve nasıl demlenir?')).toBeNull())
     expect(screen.getByRole('link', { name: 'Filtre kahve rehberi' })).toHaveAttribute(
       'href',
-      '/projeler/8',
+      '/videolar/8',
     )
     await user.selectOptions(screen.getByLabelText('Platform'), 'TikTok')
     mockApi({
@@ -172,7 +172,7 @@ describe('proje listesi (FR-13a, MT-04/7)', () => {
 
   it('liste hatası gösterilir', async () => {
     mockApi({ ...BASE, 'GET /api/projects': apiError(500, 'INTERNAL_ERROR') })
-    renderAt('/projeler')
+    renderAt('/videolar')
     expect(await screen.findByRole('alert')).toHaveTextContent('Beklenmeyen bir hata')
   })
 })
@@ -184,7 +184,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
       'GET /api/projects/7': { status: 200, body: DRAFT_PROJECT },
       'POST /api/projects/7/script': { status: 200, body: READY_PROJECT },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     expect(await screen.findByText(/henüz senaryosu yok/)).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'AI ile senaryo üret' }))
@@ -199,7 +199,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
       'GET /api/projects/7': { status: 200, body: DRAFT_PROJECT },
       'POST /api/projects/7/script': apiError(503, 'AI_SERVICE_UNAVAILABLE'),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'AI ile senaryo üret' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Yapay zekâ servisine şu an')
@@ -213,7 +213,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
       'GET /api/projects/7': { status: 200, body: DRAFT_PROJECT },
       'POST /api/projects/7/script/manual': () => reply as { status: number },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Kendi senaryomu gir' }))
     await user.type(screen.getByLabelText('Senaryo başlığı'), 'Kış menüsü')
@@ -248,7 +248,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
       'GET /api/projects/7': { status: 200, body: DRAFT_PROJECT },
       'POST /api/projects/7/script/manual': apiError(409, 'PROJECT_STATE_INVALID'),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Kendi senaryomu gir' }))
     await user.type(screen.getByLabelText('Senaryo başlığı'), 'Başlık')
@@ -266,7 +266,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
       'GET /api/projects/7': { status: 200, body: READY_PROJECT },
       'PUT /api/projects/7/script': { status: 200, body: { ...READY_PROJECT, updated_at: 'x' } },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Sahne 2 aşağı taşı' }))
     await user.click(screen.getByRole('button', { name: 'Sahne 1 sil' }))
@@ -301,7 +301,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
         scenes: 'VALIDATION_ERROR',
       }),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     expect(await screen.findByRole('button', { name: 'Sahne 1 sil' })).toBeDisabled()
     for (let i = 0; i < 5; i++) await user.click(screen.getByRole('button', { name: 'Sahne ekle' }))
@@ -320,7 +320,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
         'scenes.2.narration': 'BRAND_WORD_VIOLATION',
       }),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.type(await screen.findByLabelText('Sahne 2 anlatım'), ' en ucuz kahve')
     await user.click(screen.getByRole('button', { name: 'Senaryoyu kaydet' }))
@@ -336,7 +336,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
       'GET /api/projects/7': { status: 200, body: READY_PROJECT },
       'PUT /api/projects/7/script': apiError(409, 'PROJECT_HAS_ACTIVE_POSTS'),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Senaryoyu kaydet' }))
     const alert = await screen.findByRole('alert')
@@ -344,7 +344,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     expect(alert).toHaveTextContent('Düzenlemek için önce bu projenin yayınlarını iptal edin')
     expect(within(alert).getByRole('link', { name: 'Yayınlar' })).toHaveAttribute(
       'href',
-      '/yayinlar',
+      '/paylasimlar',
     )
   })
 
@@ -357,7 +357,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
         body: { ...READY_PROJECT, id: 8, status: 'RENDERING' },
       },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     expect(await screen.findByRole('note')).toHaveTextContent('mevcut video geçersiz')
     expect(screen.queryByRole('button', { name: 'AI ile yeniden üret' })).toBeNull()
     vi.unstubAllGlobals()
@@ -371,7 +371,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
         body: { ...READY_PROJECT, id: 8, status: 'RENDERING' },
       },
     })
-    renderAt('/projeler/8')
+    renderAt('/videolar/8')
     expect(await screen.findByLabelText('Başlık')).toHaveAttribute('readonly')
     expect(screen.queryByRole('button', { name: 'Senaryoyu kaydet' })).toBeNull()
     expect(screen.getByTestId('status')).toHaveTextContent('Video hazırlanıyor')
@@ -379,7 +379,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
 
   it('olmayan proje bulunamadı mesajı gösterir', async () => {
     mockApi({ ...BASE, 'GET /api/projects/99': apiError(404, 'NOT_FOUND') })
-    renderAt('/projeler/99')
+    renderAt('/videolar/99')
     expect(await screen.findByRole('alert')).toHaveTextContent('Aradığınız kayıt bulunamadı')
   })
 })

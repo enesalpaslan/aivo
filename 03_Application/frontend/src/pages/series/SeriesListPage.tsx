@@ -15,7 +15,7 @@ export function SeriesListPage() {
     <section>
       <div className="page-head">
         <h1>Seriler</h1>
-        <Link className="button-link" to="/seriler/yeni">
+        <Link className="button-link" to="/otomatik-planlar/yeni">
           Yeni seri
         </Link>
       </div>
@@ -38,7 +38,7 @@ export function SeriesListPage() {
             {series.data.map((s) => (
               <tr key={s.id}>
                 <td>
-                  <Link to={`/seriler/${s.id}`}>{s.name}</Link>
+                  <Link to={`/otomatik-planlar/${s.id}`}>{s.name}</Link>
                   <div className="field-hint">{s.pillar}</div>
                 </td>
                 <td>

@@ -1,6 +1,8 @@
 import type { RouteObject } from 'react-router'
 import { RedirectIfLoggedIn, RequireRole } from './auth/RequireRole'
 import { Layout } from './components/Layout'
+import { LegacyRedirect } from './components/LegacyRedirect'
+import { LEGACY_REDIRECTS } from './components/legacyRoutes'
 import { ADMIN_MENU, BUSINESS_MENU } from './components/menus'
 import { AdminHomePage } from './pages/admin/AdminHomePage'
 import { ApprovalDetailPage } from './pages/approvals/ApprovalDetailPage'
@@ -56,21 +58,27 @@ export const routes: RouteObject[] = [
         element: <Layout menu={BUSINESS_MENU} />,
         children: [
           { index: true, element: <HomePage /> },
-          { path: 'marka-profili', element: <BrandProfilePage /> },
-          { path: 'projeler', element: <ProjectListPage /> },
-          { path: 'projeler/yeni', element: <NewProjectPage /> },
-          { path: 'projeler/:id', element: <ProjectDetailPage /> },
-          { path: 'yayinlar', element: <PostsPage /> },
-          { path: 'yayinlar/:id', element: <PostDetailPage /> },
-          { path: 'onay-bekleyenler', element: <ApprovalsPage /> },
+          { path: 'markam', element: <BrandProfilePage /> },
+          { path: 'videolar', element: <ProjectListPage /> },
+          { path: 'videolar/yeni', element: <NewProjectPage /> },
+          { path: 'videolar/:id', element: <ProjectDetailPage /> },
+          { path: 'paylasimlar', element: <PostsPage /> },
+          { path: 'paylasimlar/kontrol', element: <ApprovalsPage /> },
+          { path: 'paylasimlar/kontrol/:id', element: <ApprovalDetailPage /> },
+          { path: 'paylasimlar/:id', element: <PostDetailPage /> },
           { path: 'bildirimler', element: <NotificationsPage /> },
-          { path: 'onay-bekleyenler/:id', element: <ApprovalDetailPage /> },
-          { path: 'seriler', element: <SeriesListPage /> },
-          { path: 'seriler/yeni', element: <SeriesFormPage /> },
-          { path: 'seriler/:id', element: <SeriesDetailPage /> },
-          { path: 'seriler/:id/duzenle', element: <SeriesFormPage /> },
-          { path: 'sosyal-hesaplar', element: <SocialAccountsPage /> },
+          { path: 'otomatik-planlar', element: <SeriesListPage /> },
+          { path: 'otomatik-planlar/yeni', element: <SeriesFormPage /> },
+          { path: 'otomatik-planlar/:id', element: <SeriesDetailPage /> },
+          { path: 'otomatik-planlar/:id/duzenle', element: <SeriesFormPage /> },
+          { path: 'hesaplar', element: <SocialAccountsPage /> },
+          // Platform kayıtlarındaki OAuth dönüş adresi değişmez (K-87).
           { path: 'sosyal-hesaplar/geri-donus', element: <ConnectCallbackPage /> },
+          // v1 adresleri → v2 adresleri (yer imleri, eski bildirim bağlantıları; K-87)
+          ...LEGACY_REDIRECTS.map(([from, to]) => ({
+            path: from,
+            element: <LegacyRedirect to={to} />,
+          })),
           { path: '*', element: <NotFoundPage /> },
         ],
       },

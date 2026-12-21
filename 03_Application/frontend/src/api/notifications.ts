@@ -44,10 +44,10 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
 
 /** İlgili kaydın sayfası (onay bekleyen video onay ekranına gider). */
 export function notificationLink(n: AppNotification): string {
-  if (n.related_kind === 'project') return `/projeler/${n.related_id}`
-  if (n.related_kind === 'series') return `/seriler/${n.related_id}`
-  if (n.type === 'APPROVAL_REQUIRED') return `/onay-bekleyenler/${n.related_id}`
-  return `/yayinlar/${n.related_id}`
+  if (n.related_kind === 'project') return `/videolar/${n.related_id}`
+  if (n.related_kind === 'series') return `/otomatik-planlar/${n.related_id}`
+  if (n.type === 'APPROVAL_REQUIRED') return `/paylasimlar/kontrol/${n.related_id}`
+  return `/paylasimlar/${n.related_id}`
 }
 
 export const NOTIFICATIONS_KEY = ['notifications'] as const

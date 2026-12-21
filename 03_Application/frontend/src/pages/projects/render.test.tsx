@@ -45,7 +45,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       'GET /api/projects/7': { status: 200, body: DRAFT_PROJECT },
       'GET /api/me/quota': quota(0),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     expect(await screen.findByText(/henüz senaryosu yok/)).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Videoyu oluştur' })).not.toBeInTheDocument()
   })
@@ -64,7 +64,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       },
       'GET /api/projects/7/video': { status: 200, body: 'mp4' },
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     expect(await screen.findByTestId('quota')).toHaveTextContent('Bu ayki video kotası: 3/10')
     await user.click(screen.getByRole('button', { name: 'Videoyu oluştur' }))
@@ -93,7 +93,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       'GET /api/projects/7': { status: 200, body: READY_PROJECT },
       'GET /api/me/quota': quota(10),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     expect(await screen.findByText('Bu ayki video üretim kotanız doldu.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Videoyu oluştur' })).toBeDisabled()
   })
@@ -105,7 +105,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       'GET /api/me/quota': quota(9),
       'POST /api/projects/7/render': apiError(409, 'QUOTA_EXCEEDED'),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Videoyu oluştur' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
@@ -128,7 +128,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       },
       'GET /api/me/quota': quota(2),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     expect(await screen.findByRole('alert')).toHaveTextContent(`Video üretilemedi: ${text}`)
     expect(screen.getByRole('button', { name: 'Videoyu yeniden oluştur' })).toBeEnabled()
   })
@@ -140,7 +140,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
       'GET /api/me/quota': quota(1),
       'GET /api/projects/7/video': apiError(404, 'NOT_FOUND'),
     })
-    renderAt('/projeler/7')
+    renderAt('/videolar/7')
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.queryByLabelText('Video önizleme')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: /Videoyu/ })).not.toBeInTheDocument()

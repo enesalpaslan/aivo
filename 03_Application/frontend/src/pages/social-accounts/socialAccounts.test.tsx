@@ -40,7 +40,7 @@ afterEach(() => {
 describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
   it('bağlı hesapları durumuyla listeler; belirteç gösterilmez (AC-03.1)', async () => {
     mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [IG, TT] } })
-    renderAt('/sosyal-hesaplar')
+    renderAt('/hesaplar')
     const ig = await screen.findByTestId('account-3')
     expect(ig).toHaveTextContent('Instagram Reels')
     expect(ig).toHaveTextContent('@modakahve')
@@ -52,7 +52,7 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
 
   it('hesap yoksa boş durum gösterir', async () => {
     mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [] } })
-    renderAt('/sosyal-hesaplar')
+    renderAt('/hesaplar')
     expect(await screen.findByText('Henüz bağlı hesabınız yok.')).toBeInTheDocument()
   })
 
@@ -64,7 +64,7 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
       'GET /api/social-accounts': { status: 200, body: [] },
       'POST /api/social-accounts/connect': { status: 200, body: { authorization_url: url } },
     })
-    renderAt('/sosyal-hesaplar')
+    renderAt('/hesaplar')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'TikTok bağla' }))
     await vi.waitFor(() => expect(go).toHaveBeenCalledWith(url))
@@ -73,7 +73,7 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
 
   it('kaldırma uygulama içi onay ister; vazgeçince istek gitmez', async () => {
     const calls = mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [IG] } })
-    renderAt('/sosyal-hesaplar')
+    renderAt('/hesaplar')
     const user = userEvent.setup()
     await user.click(
       await screen.findByRole('button', { name: 'Instagram Reels @modakahve bağlantısını kaldır' }),
@@ -88,7 +88,7 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
 
   it('Escape onay penceresini kapatır', async () => {
     mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [IG] } })
-    renderAt('/sosyal-hesaplar')
+    renderAt('/hesaplar')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: /bağlantısını kaldır/ }))
     await user.keyboard('{Escape}')
@@ -101,7 +101,7 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
       'GET /api/social-accounts': { status: 200, body: [IG, TT] },
       'DELETE /api/social-accounts/3': { status: 204 },
     })
-    renderAt('/sosyal-hesaplar')
+    renderAt('/hesaplar')
     const user = userEvent.setup()
     await user.click(
       await screen.findByRole('button', { name: 'Instagram Reels @modakahve bağlantısını kaldır' }),
@@ -121,7 +121,7 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
       'GET /api/social-accounts': { status: 200, body: [IG] },
       'DELETE /api/social-accounts/3': apiError(404, 'NOT_FOUND'),
     })
-    renderAt('/sosyal-hesaplar')
+    renderAt('/hesaplar')
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: /bağlantısını kaldır/ }))
     await user.click(screen.getByRole('button', { name: 'Bağlantıyı kaldır' }))
@@ -140,7 +140,7 @@ describe('platform geri dönüşü (UC-01)', () => {
     })
     const router = renderAt('/sosyal-hesaplar/geri-donus?code=sbx.kod&state=st')
     expect(await screen.findByText('Hesap bağlandı: @modakahve')).toBeInTheDocument()
-    expect(router.state.location.pathname).toBe('/sosyal-hesaplar')
+    expect(router.state.location.pathname).toBe('/hesaplar')
     expect(calls.filter((c) => c.key === `GET ${CB}`)).toHaveLength(1)
     expect(calls.find((c) => c.key === `GET ${CB}`)?.auth).toBe('Bearer tok')
   })

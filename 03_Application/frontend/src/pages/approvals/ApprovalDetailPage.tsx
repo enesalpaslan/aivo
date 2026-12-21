@@ -31,7 +31,7 @@ function Review({ post }: { post: PostDetail }) {
   return (
     <section>
       <p>
-        <Link to="/onay-bekleyenler">← Onay bekleyenler</Link>
+        <Link to="/paylasimlar/kontrol">← Onay bekleyenler</Link>
       </p>
       <div className="page-head">
         <h1>Video onayı</h1>
@@ -74,7 +74,8 @@ function Review({ post }: { post: PostDetail }) {
         </div>
       ) : (
         <p className="state" role="status">
-          Bu video artık onay beklemiyor. <Link to={`/yayinlar/${post.id}`}>Yayın ayrıntısı</Link>
+          Bu video artık onay beklemiyor.{' '}
+          <Link to={`/paylasimlar/${post.id}`}>Yayın ayrıntısı</Link>
         </p>
       )}
       {decide.error && <ErrorState error={decide.error} />}
@@ -119,7 +120,7 @@ function ProjectPreview({ projectId }: { projectId: number }) {
       <h2>Senaryo</h2>
       <p>
         <strong>{p.script_title ?? p.topic}</strong>{' '}
-        <Link to={`/projeler/${p.id}`}>(projeye git)</Link>
+        <Link to={`/videolar/${p.id}`}>(projeye git)</Link>
       </p>
       <ol className="scene-list">
         {p.scenes.map((scene, i) => (

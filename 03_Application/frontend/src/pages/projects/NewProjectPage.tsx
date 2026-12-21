@@ -27,7 +27,7 @@ export function NewProjectPage() {
   const profile = useBrandProfile()
   if (profile.isPending) return <LoadingState />
   if (profile.isError) return <ErrorState error={profile.error} />
-  if (profile.data === null) return <Navigate to="/marka-profili" replace />
+  if (profile.data === null) return <Navigate to="/markam" replace />
   return <NewProjectForm />
 }
 
@@ -72,7 +72,7 @@ function NewProjectForm() {
         visual_style: draft.visual_style as NewProject['visual_style'],
         target_duration: Number(draft.target_duration),
       },
-      { onSuccess: (project) => void navigate(`/projeler/${project.id}`) },
+      { onSuccess: (project) => void navigate(`/videolar/${project.id}`) },
     )
   }
 
