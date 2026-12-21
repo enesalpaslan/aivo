@@ -134,6 +134,7 @@ class ComposeRequest:
     scenes: tuple[ComposeScene, ...]
     output_path: Path
     cta: str | None = None  # son sahnede gösterilir (FR-08)
+    opening_clip: Path | None = None  # ilk sahnenin görseli yerine (FR-20(b)); sesi kullanılmaz
 
 
 # --- Arayüzler -------------------------------------------------------------------

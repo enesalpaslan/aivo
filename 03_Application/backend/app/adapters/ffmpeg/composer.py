@@ -1,10 +1,14 @@
-"""Video birleştirici — gerçek FFmpeg (FR-08b–d, SRS 6.3; T4.5).
+"""Video birleştirici — gerçek FFmpeg (FR-08b–d, FR-20(b)(c), SRS 6.3; T4.5, T22.4).
 
-Akış: her sahne görseline altyazı (sahne anlatımı) ve son sahnede kapanış çağrısı
-Pillow ile çizilir (bu FFmpeg derlemesinde `subtitles`/`drawtext` filtresi yok, K-23);
-sonra tek FFmpeg çağrısı sahneleri sırayla birleştirir: her sahne, sesinin süresi
-kadar gösterilir (FR-08b). Çıktı MP4, H.264 + AAC, 1080×1920, 30 fps (FR-08d).
-Gerçek süre ffprobe ile 0,1 sn hassasiyetle ölçülür (FR-08e).
+Akış: her sahne görseline yavaş yakınlaşma/uzaklaşma (Ken Burns) uygulanır; altyazı
+(sahne anlatımı) ve son sahnede kapanış çağrısı Pillow ile saydam bir katmana çizilir ve
+hareketli görüntünün üstüne sabit bindirilir (FFmpeg derlemesinde `drawtext` yok, K-23).
+İsteğe bağlı açılış klibi (FR-20(b)) ilk sahnenin görselinin yerine geçer; klibin kendi
+sesi kullanılmaz (K-98), sahne süresine kısaltılır ya da son karesi dondurularak uzatılır.
+Sahneler 0,4 sn'lik geçişle (xfade, FR-20(c) ≤ 0,5 sn) bağlanır: ses kaymasın diye her
+sahnenin görüntüsü geçiş süresi kadar uzun tutulur, toplam süre seslerin toplamıdır
+(FR-08b). Çıktı MP4, H.264 + AAC, 1080×1920, 30 fps (FR-08d). Gerçek süre ffprobe ile
+0,1 sn hassasiyetle ölçülür (FR-08e).
 """
 
 import subprocess  # nosec B404 — sabit argüman listesi, kabuk yok
@@ -30,8 +34,43 @@ SUBTITLE_BOTTOM = 260
 CTA_SIZE, CTA_LINES, CTA_TOP = 56, 3, 220
 PADDING = 28
 SIDE = 70
+TRANSITION_S = 0.4  # FR-20(c): en fazla 0,5 sn
+ZOOM_MAX = 1.08  # Ken Burns: sahne boyunca en fazla %8 yakınlaşma
 
 Runner = Callable[..., subprocess.CompletedProcess[str]]
+
+
+def motion_filter(index: int, length_s: float) -> str:
+    """Çift sahneler yakınlaşır, tek sahneler uzaklaşır (göz yorulmasın diye dönüşümlü).
+
+    Görsel büyütülmeden zoompan uygulanır: 2 kat büyütme titremeyi azaltıyor ama render
+    süresini ikiye katlıyordu (NFR-02: 60 sn video ≤ 120 sn).
+    """
+    frames = max(1, round(length_s * FPS))
+    step = (ZOOM_MAX - 1) / frames
+    zoom = f"1+{step:.6f}*on" if index % 2 == 0 else f"{ZOOM_MAX}-{step:.6f}*on"
+    return (
+        f"scale={WIDTH}:{HEIGHT},setsar=1,"
+        f"zoompan=z='{zoom}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'"
+        f":d=1:s={WIDTH}x{HEIGHT}:fps={FPS}"
+    )
+
+
+def clip_filter(length_s: float) -> str:
+    """Açılış klibi: 9:16'ya kırp, 30 fps, kısa kalırsa son kareyi dondur, sahne süresine kes."""
+    return (
+        f"scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=increase,crop={WIDTH}:{HEIGHT},"
+        f"setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration={length_s:.3f}"
+    )
+
+
+def xfade_offsets(durations: list[float]) -> list[float]:
+    """k. geçişin başladığı an: ilk k+1 sahnenin ses süreleri toplamı."""
+    offsets, total = [], 0.0
+    for duration in durations[:-1]:
+        total += duration
+        offsets.append(round(total, 3))
+    return offsets
 
 
 class FfmpegVideoComposer:
@@ -55,26 +94,31 @@ class FfmpegVideoComposer:
         if not request.scenes:
             raise ComposeError("sahne yok")
         request.output_path.parent.mkdir(parents=True, exist_ok=True)
+        durations = [self.probe_duration(scene.audio_path) for scene in request.scenes]
         with tempfile.TemporaryDirectory(dir=request.output_path.parent) as tmp:
-            inputs: list[str] = []
-            audio_inputs: list[str] = []
-            last = len(request.scenes) - 1
-            for i, scene in enumerate(request.scenes):
-                frame = Path(tmp) / f"sahne_{i + 1}.png"
-                self.render_frame(
-                    scene.image_path, scene.subtitle, request.cta if i == last else None
-                ).save(frame, "PNG")
-                duration = self.probe_duration(scene.audio_path)
-                inputs += ["-loop", "1", "-framerate", str(FPS), "-t", f"{duration:.3f}"]
-                inputs += ["-i", str(frame)]
-                audio_inputs += ["-i", str(scene.audio_path)]
-            self._ffmpeg_run([*inputs, *audio_inputs], len(request.scenes), request.output_path)
+            visuals, overlays = self._prepare(request, Path(tmp))
+            self._ffmpeg_run(request, visuals, overlays, durations)
         return ComposedVideo(request.output_path, self.probe_duration(request.output_path))
+
+    def _prepare(self, request: ComposeRequest, tmp: Path) -> tuple[list[Path], list[Path]]:
+        """Sahne görsellerini doğrular, altyazı/CTA katmanlarını yazar."""
+        last = len(request.scenes) - 1
+        visuals, overlays = [], []
+        for i, scene in enumerate(request.scenes):
+            if i == 0 and request.opening_clip is not None:
+                visuals.append(request.opening_clip)
+            else:
+                self._load(scene.image_path).close()
+                visuals.append(scene.image_path)
+            overlay = tmp / f"katman_{i + 1}.png"
+            self.render_overlay(scene.subtitle, request.cta if i == last else None).save(overlay)
+            overlays.append(overlay)
+        return visuals, overlays
 
     # --- kareler ---
 
-    def render_frame(self, image_path: Path, subtitle: str, cta: str | None) -> Image.Image:
-        """Sahne görseli + altta altyazı kutusu + (son sahnede) üstte kapanış çağrısı."""
+    @staticmethod
+    def _load(image_path: Path) -> Image.Image:
         try:
             with Image.open(image_path) as source:
                 image = source.convert("RGBA")
@@ -82,7 +126,11 @@ class FfmpegVideoComposer:
             raise ComposeError(f"görsel okunamadı: {image_path.name}") from None
         if image.size != (WIDTH, HEIGHT):
             raise ComposeError(f"görsel {WIDTH}×{HEIGHT} değil: {image.size}")
-        overlay = Image.new("RGBA", image.size, (0, 0, 0, 0))
+        return image
+
+    def render_overlay(self, subtitle: str, cta: str | None) -> Image.Image:
+        """Saydam katman: altta altyazı kutusu + (son sahnede) üstte kapanış çağrısı."""
+        overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
         text_width = WIDTH - 2 * (SIDE + PADDING)
         lines = wrap(subtitle, self._subtitle_font, text_width, SUBTITLE_LINES)
@@ -92,7 +140,12 @@ class FfmpegVideoComposer:
         if cta and cta.strip():
             cta_lines = wrap(cta, self._cta_font, text_width, CTA_LINES)
             self._text_box(draw, cta_lines, self._cta_font, CTA_TOP, (214, 79, 33, 235))
-        return Image.alpha_composite(image, overlay).convert("RGB")
+        return overlay
+
+    def render_frame(self, image_path: Path, subtitle: str, cta: str | None) -> Image.Image:
+        """Sahne görseli + katman (hareketsiz önizleme; kare testleri ve ilk kare için)."""
+        image = self._load(image_path)
+        return Image.alpha_composite(image, self.render_overlay(subtitle, cta)).convert("RGB")
 
     @staticmethod
     def _text_box(
@@ -116,20 +169,72 @@ class FfmpegVideoComposer:
 
     # --- FFmpeg ---
 
-    def _ffmpeg_run(self, inputs: list[str], count: int, output: Path) -> None:
-        chains = [
-            f"[{i}:v]scale={WIDTH}:{HEIGHT},setsar=1,fps={FPS},format=yuv420p[v{i}];"
-            f"[{count + i}:a]aresample=44100,aformat=channel_layouts=stereo[a{i}]"
-            for i in range(count)
-        ]
-        pairs = "".join(f"[v{i}][a{i}]" for i in range(count))
-        graph = ";".join(chains) + f";{pairs}concat=n={count}:v=1:a=1[v][a]"
+    def _inputs(
+        self,
+        request: ComposeRequest,
+        visuals: list[Path],
+        overlays: list[Path],
+        lengths: list[float],
+    ) -> list[str]:
+        """Sıra: görseller/klip (0..n-1), katmanlar (n..2n-1), sesler (2n..3n-1)."""
+        args: list[str] = []
+        for i, visual in enumerate(visuals):
+            if i == 0 and request.opening_clip is not None:
+                args += ["-i", str(visual)]
+            else:
+                args += ["-loop", "1", "-framerate", str(FPS), "-t", f"{lengths[i]:.3f}"]
+                args += ["-i", str(visual)]
+        for i, overlay in enumerate(overlays):
+            args += ["-loop", "1", "-framerate", str(FPS), "-t", f"{lengths[i]:.3f}"]
+            args += ["-i", str(overlay)]
+        for scene in request.scenes:
+            args += ["-i", str(scene.audio_path)]
+        return args
+
+    @staticmethod
+    def _graph(has_clip: bool, lengths: list[float], durations: list[float]) -> str:
+        n = len(lengths)
+        chains = []
+        for i, length in enumerate(lengths):
+            move = clip_filter(length) if has_clip and i == 0 else motion_filter(i, length)
+            chains.append(
+                f"[{i}:v]{move},trim=duration={length:.3f},setpts=PTS-STARTPTS[b{i}];"
+                f"[{n + i}:v]format=rgba[o{i}];"
+                f"[b{i}][o{i}]overlay=format=auto,format=yuv420p[v{i}];"
+                f"[{2 * n + i}:a]aresample=44100,aformat=channel_layouts=stereo[a{i}]"
+            )
+        video = "[v0]"
+        for k, offset in enumerate(xfade_offsets(durations)):
+            out = "[v]" if k == n - 2 else f"[x{k}]"
+            chains.append(
+                f"{video}[v{k + 1}]xfade=transition=fade:duration={TRANSITION_S}"
+                f":offset={offset:.3f}{out}"
+            )
+            video = out
+        if n == 1:
+            chains.append("[v0]null[v]")
+        audio = "".join(f"[a{i}]" for i in range(n))
+        chains.append(f"{audio}concat=n={n}:v=0:a=1[a]")
+        return ";".join(chains)
+
+    def _ffmpeg_run(
+        self,
+        request: ComposeRequest,
+        visuals: list[Path],
+        overlays: list[Path],
+        durations: list[float],
+    ) -> None:
+        last = len(durations) - 1
+        # Son sahne dışındakiler geçiş süresi kadar uzun: geçiş sırasında ses kaymaz.
+        lengths = [d + (TRANSITION_S if i < last else 0.0) for i, d in enumerate(durations)]
+        graph = self._graph(request.opening_clip is not None, lengths, durations)
         args = [
-            self._ffmpeg, "-y", "-hide_banner", "-loglevel", "error", *inputs,
+            self._ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
+            *self._inputs(request, visuals, overlays, lengths),
             "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-r", str(FPS),
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",
-            "-movflags", "+faststart", str(output),
+            "-movflags", "+faststart", str(request.output_path),
         ]  # fmt: skip
         self._call(args, "ffmpeg")
 

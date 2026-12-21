@@ -16,7 +16,15 @@ from app.adapters.base import (
 )
 from app.adapters.factory import AdapterFactory
 from app.adapters.faults import FaultInjector
-from app.adapters.ffmpeg.composer import WIDTH, FfmpegVideoComposer
+from app.adapters.ffmpeg.composer import (
+    TRANSITION_S,
+    WIDTH,
+    ZOOM_MAX,
+    FfmpegVideoComposer,
+    clip_filter,
+    motion_filter,
+    xfade_offsets,
+)
 from app.adapters.mock.speech import MockSpeechSynthesizer
 from app.adapters.mock.visual import MockVisualProvider, find_font
 from app.config import Settings
@@ -221,12 +229,103 @@ def test_ffmpeg_command_shape(tmp_path: Path) -> None:
     assert cmd[0] == "ff"
     assert cmd[cmd.index("-c:v") + 1] == "libx264"
     assert cmd[cmd.index("-c:a") + 1] == "aac"
-    assert cmd.count("-loop") == 2
-    assert [cmd[i + 1] for i, a in enumerate(cmd) if a == "-t"] == ["1.200", "2.000"]
-    assert "concat=n=2:v=1:a=1" in cmd[cmd.index("-filter_complex") + 1]
+    assert cmd.count("-loop") == 4  # 2 görsel + 2 altyazı katmanı
+    # ilk sahne geçiş süresi (0,4 sn) kadar uzun: geçişte ses kaymaz (T22.4)
+    assert [cmd[i + 1] for i, a in enumerate(cmd) if a == "-t"] == ["1.600", "2.000"] * 2
+    graph = cmd[cmd.index("-filter_complex") + 1]
+    assert "concat=n=2:v=0:a=1" in graph
+    assert "xfade=transition=fade:duration=0.4:offset=1.200" in graph
+    assert graph.count("zoompan") == 2
 
 
 @pytest.mark.req("C-01")
 def test_factory_returns_ffmpeg_composer(settings: Settings) -> None:
     factory = AdapterFactory.from_settings(settings)
     assert isinstance(factory.video_composer(), FfmpegVideoComposer)
+
+
+# --- T22.4: hareket, geçiş, açılış klibi (FR-20(b)(c)) ---
+
+
+@pytest.mark.req("FR-20")
+def test_xfade_offsets_are_cumulative_scene_durations() -> None:
+    assert xfade_offsets([1.2, 2.0, 3.0]) == [1.2, 3.2]
+    assert xfade_offsets([4.0]) == []
+
+
+@pytest.mark.req("FR-20")
+def test_transition_is_at_most_half_a_second() -> None:
+    assert 0 < TRANSITION_S <= 0.5
+
+
+@pytest.mark.req("FR-20")
+def test_motion_alternates_zoom_in_and_out() -> None:
+    zoom_in, zoom_out = motion_filter(0, 3.0), motion_filter(1, 3.0)
+    assert "zoompan" in zoom_in and "zoompan" in zoom_out
+    assert "z='1+" in zoom_in
+    assert f"z='{ZOOM_MAX}-" in zoom_out
+    assert "s=1080x1920" in zoom_in
+
+
+@pytest.mark.req("FR-20")
+def test_clip_filter_fills_vertical_frame_and_freezes_last_frame() -> None:
+    graph = clip_filter(4.5)
+    assert "crop=1080:1920" in graph
+    assert "tpad=stop_mode=clone:stop_duration=4.500" in graph
+
+
+@pytest.mark.req("FR-20", "FR-08")
+def test_opening_clip_replaces_first_image_and_its_audio_is_dropped(tmp_path: Path) -> None:
+    run = FakeRun(_ok("1.2"), _ok("2.0"), _ok(), _ok("3.2"))
+    composer = FfmpegVideoComposer(FONT, ffmpeg="ff", ffprobe="fp", run=run)
+    clip = tmp_path / "klip.mp4"
+    clip.write_bytes(b"x")
+    request = ComposeRequest(
+        scenes=_scenes(tmp_path, 2), output_path=tmp_path / "v.mp4", opening_clip=clip
+    )
+    composer.compose(request)
+    cmd = run.calls[2]
+    inputs = [cmd[i + 1] for i, a in enumerate(cmd) if a == "-i"]
+    assert inputs[0] == str(clip)
+    graph = cmd[cmd.index("-filter_complex") + 1]
+    assert "tpad=stop_mode=clone" in graph
+    assert "[0:a]" not in graph  # klibin sesi kullanılmaz (K-98)
+    assert cmd.count("-loop") == 3  # 1 görsel + 2 katman (klip döngüye alınmaz)
+
+
+@pytest.mark.ffmpeg
+@pytest.mark.req("FR-20", "FR-08")
+def test_compose_with_opening_clip_keeps_audio_length(tmp_path: Path) -> None:
+    clip = tmp_path / "klip.mp4"
+    subprocess.run(  # noqa: S603
+        [  # noqa: S607
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "lavfi",
+            "-i",
+            "testsrc2=size=720x1280:rate=24:duration=1",
+            "-f",
+            "lavfi",
+            "-i",
+            "sine=f=440:d=1",
+            "-shortest",
+            "-c:v",
+            "libx264",
+            "-pix_fmt",
+            "yuv420p",
+            str(clip),
+        ],
+        check=True,
+    )
+    scenes = _scenes(tmp_path)
+    expected = sum(len(n.split()) for n in NARRATIONS) * 0.4
+    out = tmp_path / "cikti" / "klipli.mp4"
+    video = FfmpegVideoComposer(FONT).compose(
+        ComposeRequest(scenes=scenes, output_path=out, cta=CTA, opening_clip=clip)
+    )
+    assert video.duration_s == pytest.approx(expected, abs=0.1)
+    v = next(s for s in _probe(out)["streams"] if s["codec_type"] == "video")
+    assert (v["width"], v["height"], v["r_frame_rate"]) == (1080, 1920, "30/1")
