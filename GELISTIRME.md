@@ -8,15 +8,16 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 17 — QA dokümanları ve v1.0 sürümü |
-| Şu anki görev | BEKLİYOR: T17.5 [KULLANICI] kullanılabilirlik testi; T17.7 için kullanıcı onayı |
-| Son biten görev | 🧪 MT-18 gerçek demo modu (Faz 19 tamam) |
-| Sıradaki görev | T17.7 v1.0 sürümü (etiket + GitHub Release; kullanıcı onayı gerekir) · T17.5 [KULLANICI] bekliyor |
+| Aktif faz | Faz 17 — v1.0 sürümü; ardından v2.0 (CR-03, Faz 20–26) |
+| Şu anki görev | — (v2.0 planı yazıldı; "devam et" ile MT-16'dan başlanır) |
+| Son biten görev | T20.1 CR-03 v2.0 planı (Faz 20–26) |
+| Sıradaki görev | 🧪 MT-16 → T17.7 v1.0 (onay alındı) → T17.8 → T20.2 SRS v2.0 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
 
+- **v2.0 planı (21.12.2026, CR-03, K-79…K-84):** Kullanıcı arayüzün baştan yenilenmesini, tüm üretimin gerçek API'lerle (tek sağlayıcı Google, video başına < 1 $), YouTube + Instagram + TikTok'a gerçek yayın ve YouTube tabanlı trend ajanı istedi. Görevler Faz 20–26. **Anahtar girişi sona bırakıldı:** Faz 20–24 anahtarsız yapılır (sahte HTTP testleri + deneme modu MT'leri); anahtar/hesap isteyen her şey Faz 25'te ([KULLANICI], döngü orada durur). T17.5 ve Faz 18 `[~]` ertelendi (döngü atlar). T17.7 için kullanıcı onayı alındı.
 - **Gerçek demo modu (15.12.2026, K-75, CR-02):** `ADAPTER_MODE=real` + `GEMINI_API_KEY` + `PIXABAY_API_KEY` (kök `.env`) → senaryo/açıklama/konu ve ses Gemini'den, görseller Pixabay'den. Kod `app/adapters/real/` (HTTP: stdlib, yalnızca https). Anahtar eksikse uygulama açılmaz. Testler sahte HTTP istemcisiyle (`FakeHttp`, `tests/unit/test_real_adapters.py`); ağa çıkmaz. Model adları `.env`'den (`GEMINI_TEXT_MODEL`, `GEMINI_TTS_MODEL`); Google adları değiştirirse oradan güncelle. Sunum için videoyu önceden üretip sakla (önizleme TTS Türkçede kararsız olabilir). `gemini-flash-latest` 15.12.2026'da 60 sn+ yanıt süresiyle kullanılamaz durumdaydı; Pixabay `Python-urllib` kimliğini engelliyor (K-77). Gemini zaman zaman 503 (aşırı yoğun) döndürüyor: 429/5xx'te 1,5 sn sonra aynı model, sonra yedek model denenir (K-78).
 - **Windows (13.12.2026):** Windows kullanıcıları artık sanal makine/WSL kurmaz: `powershell -ExecutionPolicy Bypass -File tools\dev.ps1` (`.env`, bağımlılık, DB, demo verisini ilk seferde kendisi kurar). `.gitattributes` ile satır sonları LF (D-007 → Düzeltildi). `dev.ps1` gerçek bir Windows'ta henüz denenmedi; ekip arkadaşı denemeli. `dev.sh` değişirse `dev.ps1` de güncellenmeli.
 - **Tarayıcı testleri (10.12.2026):** 🧪 MT'leri artık Claude kendisi yürütür (CLAUDE.md §5, DECISIONS K-11). Belirsizlikte durulmaz, `VARSAYIM` kaydıyla devam edilir (K-12). Döngüde yalnızca `[KULLANICI]` görevlerinde, 3 turda düzelmeyen hatada veya tarayıcı aracı tamamen çalışmazsa durulur.
@@ -89,6 +90,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 **İşaretler**
 - `- [ ]` bekliyor · `- [x]` bitti · `👤 Ad` görevi o kişi sahiplendi (başkası alma)
+- `- [~]` **ertelendi**: görev iptal değil ama şimdilik yapılmaz; "devam et" / döngü bu maddeleri **atlar** (gerekçe maddenin sonunda)
 - `[KULLANICI]` kullanıcının kendisinin yapması gereken iş: Claude adım adım anlatır ve bekler
 - `🧪 MT-xx` **tarayıcı kabul testi**: Claude uygulamayı başlatır ve testi Claude in Chrome (yoksa yerleşik tarayıcı) ile **kendisi** yürütür, sonucu kaydeder; geçmezse hata kaydı açıp düzeltir ve tekrarlar (adımlar `06_Validation/MANUAL_TESTS.md`, kurallar `CLAUDE.md` §5). Kullanıcıyı beklemez.
 - Parantez içindeki ID'ler SRS v1.1 maddeleridir: FR (fonksiyonel), NFR (fonksiyonel olmayan), BR (iş kuralı), C (kısıt)
@@ -266,21 +268,23 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T17.2 İzlenebilirlik matrisi.** 👤 Malik Enes Alpaslan — `tools/traceability.py`: `@pytest.mark.req` etiketlerinden FR/NFR/BR → test listesi + sonuç tablosu üretir (`02_Test_Planning/Traceability.md`). Testi olmayan gereksinim kalmamalı (I/A doğrulamalılar gerekçeyle).
 - [x] **T17.3 Test raporu.** 👤 Malik Enes Alpaslan — `05_Dynamic_Testing/Test_Report_v1.0.md`: test sayıları, geçen/kalan, coverage, performans sonuçları, manuel test sonuçları (`MANUAL_TESTS.md`'den), bilinen hatalar.
 - [x] **T17.4 Kullanılabilirlik testi hazırlığı (NFR-07).** 👤 Malik Enes Alpaslan — Gözlem formu ve görev kartları (G1–G3), süre ölçüm tablosu: `06_Validation/Usability_Test.md`.
-- [ ] **T17.5 [KULLANICI] Kullanılabilirlik testi.** Geliştirici ekip dışından en az 3 kişiyle; sonuçlar forma işlenir, Claude rapora ekler.
+- [~] **T17.5 [KULLANICI] Kullanılabilirlik testi.** Geliştirici ekip dışından en az 3 kişiyle; sonuçlar forma işlenir, Claude rapora ekler. *Ertelendi (21.12.2026, CR-03): arayüz v2.0'da baştan yenileneceği için test yeni arayüzle T26.3'te yapılır.*
 - [x] **T17.6 UAT paketi.** 👤 Malik Enes Alpaslan — `06_Validation/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
-- [ ] **T17.7 v1.0 sürümü.** Tüm Must gereksinimleri karşılandı kontrolü, `08_Final_Assessment/Release_Notes.md`, `git tag v1.0.0`, GitHub Release notları.
-- [ ] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma**
+- [ ] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma** (etiketten önce yürütülür)
+- [ ] **T17.7 v1.0 sürümü.** Tüm Must gereksinimleri karşılandı kontrolü, `08_Final_Assessment/Release_Notes.md`, `git tag v1.0.0`, GitHub Release notları. **Kullanıcı onayı alındı (21.12.2026: "Önce v1.0 etiketle")** — etiket ve Release için ayrıca sorulmaz. T17.5 ertelendiği için Release notlarına "kullanılabilirlik testi v2.0'da" diye yazılır.
 - [ ] **T17.8 Final değerlendirme raporu.** `08_Final_Assessment/Final_Report.md`: gereksinim karşılama durumu (Must/Should), başarı ölçütleri SC-01…SC-09 sonuçları, test/UAT özeti, `07_Defect_Management/Defect_Log.md`'den açık hatalar, öğrenilenler. v1.1 sonrası güncellenir.
 
 ### Faz 18 — v1.1: Kullanıcının kendi LLM anahtarı (değişiklik talebi)
 
-- [ ] **T18.1 Değişiklik talebi belgesi.** `07_Defect_Management/CR-01_Kullanici_LLM_Anahtari.md`: gerekçe, etkilenen gereksinimler (yeni FR önerisi, NFR-03 kapsamı, C-02 ile ilişki), etki analizi, kabul kriterleri, regresyon kapsamı. **Kullanıcı onayı alınmadan T18.2'ye geçilmez.**
-- [ ] **T18.2 Anahtar saklama.** `UserAIKey` modeli (AES-GCM şifreli), `GET/PUT/DELETE /api/me/ai-key`: kaydetmeden önce sağlayıcıya küçük bir doğrulama isteği, yanıtlarda yalnızca maskeli hâli (`sk-…a3F9`), loglarda asla.
-- [ ] **T18.3 Gerçek LLM adaptörleri.** Script/Caption/Topic arayüzlerinin gerçek uygulaması (sağlayıcı ve model seçimi bu görevde DECISIONS'a yazılır; Claude API kullanılacaksa `claude-api` becerisi okunur). Fabrika: anahtar varsa gerçek, yoksa mock. **LLM hatasında sessizce mock'a düşülmez** → `AI_SERVICE_UNAVAILABLE`. Testler HTTP katmanı taklit edilerek (ağa çıkmadan).
-- [ ] **T18.4 Frontend: Ayarlar → Yapay zekâ.** Sağlayıcı seçimi, anahtar girişi, doğrulama sonucu, maskeli gösterim, silme; hangi modda çalışıldığını gösteren rozet ("Demo içerik" / "Yapay zekâ").
-- [ ] **T18.5 Regresyon ve UAT düzeltmeleri.** v1.0 UAT'den gelen onaylı hatalar (`07_Defect_Management/Defect_Log.md`) burada alt görev olarak eklenir; tam `tools/check.sh` + ilgili manuel testlerin tekrarı.
-- [ ] **🧪 MT-17 [KULLANICI] — Kendi API anahtarıyla gerçek yapay zekâ senaryosu** (gerçek anahtarı yalnızca kullanıcı girer; Claude uygulamayı hazırlar ve bekler)
-- [ ] **T18.6 v1.1 sürümü.** Test raporu güncellemesi (`05_Dynamic_Testing/Test_Report_v1.1.md`, regresyon sonuçları), `08_Final_Assessment/Release_Notes.md` ve `Final_Report.md` güncellemesi, `git tag v1.1.0`, Release.
+> **Ertelendi (21.12.2026, CR-03, K-84):** v2.0 tüm yapay zekâ çağrılarını sunucu `.env`'indeki Google anahtarıyla yapar; kullanıcı başına anahtar ekranı v2.0 sonrasına bırakıldı ("API key koyma işini biraz geçe bırak"). Döngü bu fazı atlar.
+
+- [~] **T18.1 Değişiklik talebi belgesi.** `07_Defect_Management/CR-01_Kullanici_LLM_Anahtari.md`: gerekçe, etkilenen gereksinimler (yeni FR önerisi, NFR-03 kapsamı, C-02 ile ilişki), etki analizi, kabul kriterleri, regresyon kapsamı. **Kullanıcı onayı alınmadan T18.2'ye geçilmez.**
+- [~] **T18.2 Anahtar saklama.** `UserAIKey` modeli (AES-GCM şifreli), `GET/PUT/DELETE /api/me/ai-key`: kaydetmeden önce sağlayıcıya küçük bir doğrulama isteği, yanıtlarda yalnızca maskeli hâli (`sk-…a3F9`), loglarda asla.
+- [~] **T18.3 Gerçek LLM adaptörleri.** Script/Caption/Topic arayüzlerinin gerçek uygulaması (sağlayıcı ve model seçimi bu görevde DECISIONS'a yazılır; Claude API kullanılacaksa `claude-api` becerisi okunur). Fabrika: anahtar varsa gerçek, yoksa mock. **LLM hatasında sessizce mock'a düşülmez** → `AI_SERVICE_UNAVAILABLE`. Testler HTTP katmanı taklit edilerek (ağa çıkmadan).
+- [~] **T18.4 Frontend: Ayarlar → Yapay zekâ.** Sağlayıcı seçimi, anahtar girişi, doğrulama sonucu, maskeli gösterim, silme; hangi modda çalışıldığını gösteren rozet ("Demo içerik" / "Yapay zekâ").
+- [~] **T18.5 Regresyon ve UAT düzeltmeleri.** v1.0 UAT'den gelen onaylı hatalar (`07_Defect_Management/Defect_Log.md`) burada alt görev olarak eklenir; tam `tools/check.sh` + ilgili manuel testlerin tekrarı.
+- [~] **🧪 MT-17 [KULLANICI] — Kendi API anahtarıyla gerçek yapay zekâ senaryosu** (gerçek anahtarı yalnızca kullanıcı girer; Claude uygulamayı hazırlar ve bekler)
+- [~] **T18.6 v1.1 sürümü.** Test raporu güncellemesi (`05_Dynamic_Testing/Test_Report_v1.1.md`, regresyon sonuçları), `08_Final_Assessment/Release_Notes.md` ve `Final_Report.md` güncellemesi, `git tag v1.1.0`, Release.
 
 ### Faz 19 — İsteğe bağlı gerçek demo modu: Gemini + Pixabay (CR-02)
 
@@ -292,7 +296,92 @@ Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pixa
 - [x] **T19.4 `ADAPTER_MODE=real` bağlantısı** (`config.py` anahtar/model ayarları, eksik anahtarda açılışta `ConfigError`, `.env.example`). 👤 Malik Enes Alpaslan
 - [x] **🧪 MT-18 [KULLANICI anahtarları] — Gerçek modda demo video** (kullanıcı `GEMINI_API_KEY`, `PIXABAY_API_KEY` değerlerini `.env`'e kendisi yazar; Claude uygulamayı gerçek modda başlatıp bir video üretir ve izler)
 
+### v2.0 (CR-03) — Genel kurallar
+
+> Ayrıntı ve gerekçe: `07_Defect_Management/CR-03_v2_Gercek_Servisler_ve_Yeni_Arayuz.md`, kararlar K-79…K-84. v2.0 işleri **T17.7 (v1.0 etiketi) bittikten sonra** başlar.
+>
+> - **Anahtarsız geliştirme:** Faz 20–24'teki hiçbir görev gerçek API anahtarı istemez. Gerçek adaptörler sahte HTTP istemcisiyle (`FakeHttp`) test edilir; testler ağa çıkmaz. Anahtar ve platform hesabı gerektiren her şey **Faz 25**'te toplanır (döngü orada durur).
+> - **Tek sağlayıcı Google** (K-80): Gemini (metin + ses + video analizi), Google görsel modeli, Veo (klip), YouTube Data API — tek Google Cloud projesi, tek faturalama.
+> - **Video başına < 1 $** (K-81): her render'dan önce maliyet tahmini; sınırı aşacak plan küçültülür (klip kısaltılır/kaldırılır), yine aşıyorsa render başlamaz.
+> - **Mock'un yeni yeri** (K-82): mock/sandbox adaptörleri yalnızca otomatik testler, UAT test modu ve anahtarsız "deneme modu" içindir. Arayüz deneme modunda bunu açıkça gösterir.
+> - Yeni gereksinimler SRS v2.0'dan (T20.2) okunur; testler `@pytest.mark.req("FR-2x")` ile etiketlenir.
+> - Arayüz metinleri T21.1'deki **terimler sözlüğüne** uyar.
+
+### Faz 20 — v2.0 hazırlık: gereksinimler ve kararlar (CR-03)
+
+- [x] **T20.1 Değişiklik talebi ve kararlar.** `07_Defect_Management/CR-03_v2_Gercek_Servisler_ve_Yeni_Arayuz.md`, `DECISIONS.md` K-79…K-84, bu faz listesi. 👤 Malik Enes Alpaslan
+- [ ] **T20.2 SRS v2.0.** `01_Requirements/src/SRS_v2.0.md` (v1.1 kopyası + değişiklikler; v1.1 dosyası olduğu gibi kalır, CR-03 onayıyla). Yeni maddeler (öneri, numaralar SRS'te kesinleşir): FR-20 gerçek video hattı (sahne görseli, açılış klibi, ses, hareket), FR-21 maliyet tahmini ve video başı sınır, FR-22 gerçek platform bağlantısı (OAuth + belirteç yenileme), FR-23 trend raporu (arama → analiz → fikir), FR-24 fikirden video/seri konusu; BR-19 maliyet sınırı, BR-20 trend fikri yasaklı kelime ve marka uyumu; C-01/2.6/6.3 güncellemesi (gerçek servis varsayılan, mock test için); NFR-01 render süresinin gerçek servislerle yeniden tanımı; 6.5'e yeni hata kodları (`COST_LIMIT_EXCEEDED`, `PLATFORM_AUTH_EXPIRED`, `TREND_SOURCE_UNAVAILABLE` vb.). Değişiklik tablosu dosyanın başında.
+- [ ] **T20.3 İzlenebilirlik ve test planı güncellemesi.** `02_Test_Planning/Test_Plan.md` v2.0 eki (gerçek servis riskleri, sahte HTTP ile test yaklaşımı, Faz 25 uçtan uca testleri); `tools/traceability/traceability.py` SRS v2.0'ı okuyabilsin (yeni maddeler "testsiz" olarak listelenir, fazlar ilerledikçe kapanır).
+
+### Faz 21 — Arayüz yenileme: herkesin anlayacağı AIVO
+
+Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videosunu üretebilmeli ve paylaşımını planlayabilmeli. İş kuralları ve API **değişmez**; yalnızca frontend.
+
+- [ ] **T21.1 Terimler sözlüğü ve bilgi mimarisi.** `03_Application/UI_GLOSSARY.md`: her teknik terimin sade karşılığı (öneri: Proje → **Video**, Seri → **Otomatik video planı**, Render → **Videoyu oluştur**, Senaryo → **Video metni**, Açıklama/hashtag → **Paylaşım yazısı**, Planlı yayın → **Zamanlanmış paylaşım**, Onay → **Paylaşmadan önce kontrol et**, Konu kuyruğu → **Sıradaki konular**, Kota → **Bu ay kalan video hakkı**, Sosyal hesaplar → **Bağlı hesaplar**), durum adlarının kullanıcı metinleri (DRAFT → "Taslak", RENDERING → "Hazırlanıyor"…), yeni menü yapısı (Ana sayfa · Videolarım · Fikirler (trend) · Otomatik planlar · Takvim · Hesaplar · Marka). Karar K-xx olarak yazılır.
+- [ ] **T21.2 Tasarım sistemi.** `src/styles/` tasarım belirteçleri (renk, tipografi, boşluk, köşe, gölge; açık tema; erişilebilir kontrast ≥ 4.5:1), temel bileşenler (`Button`, `Card`, `Badge`, `Stepper`, `EmptyState`, `HelpTip`, `PageHeader`, `StatusPill`), yeni yerleşim (yan menü + üst çubuk, mobilde alt menü). Bileşen testleri (Vitest).
+- [ ] **T21.3 Giriş, kayıt ve ilk kurulum rehberi.** Yeni giriş/kayıt ekranları; ilk girişte 3 adımlı rehber (1 Markanı tanıt → 2 Hesaplarını bağla → 3 İlk videonu oluştur) ve ana sayfada ilerleme kartı.
+- [ ] **T21.4 Marka ekranı.** Alanlar gruplu ve açıklamalı (örnek değerlerle: "Ton: Samimi — 'Bugün kahveler bizden!'"), yasaklı kelimeler için etiket girişi, kaydetmeden önce özet önizleme.
+- [ ] **T21.5 "Yeni video" sihirbazı ve video ayrıntısı.** Adımlar: Konu → Video metni (AI ile/kendim yazarım) → Oluştur (ilerleme çubuğu, tahmini süre) → İzle → Paylaşım yazısı → Paylaş/zamanla. Proje ayrıntısındaki paneller bu adımlara göre yeniden düzenlenir; her durum için "şimdi ne yapmalıyım?" yönlendirmesi.
+- [ ] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille.
+- [ ] **T21.7 Otomatik video planları (seriler) ve sıradaki konular.** Seri formu sade dille ("Her Pazartesi ve Perşembe 18:00'de, şu konulardan video üret"), konu kuyruğu sürükle-bırak yerine yukarı/aşağı düğmeleri, çalıştırma geçmişi zaman çizelgesi.
+- [ ] **T21.8 Bildirimler, hesaplar, yönetici ve hata metinleri.** Hata sözlüğündeki mesajların sadeleştirilmesi (kod aynı kalır), boş ekranlar, deneme modu şeridi ("Deneme modundasın: videolar örnek görsellerle üretilir").
+- [ ] **🧪 MT-19 — Yeni arayüz: ilk kez gelen kullanıcı** (deneme modunda; kayıt → rehber → marka → ilk video → zamanlanmış paylaşım; her ekranda terimler sözlüğüne uyum ve konsol hatası yok; adımlar T21.1'de `MANUAL_TESTS.md`'ye yazılır)
+
+### Faz 22 — Gerçek yapay zekâ video hattı (Google, video başına < 1 $)
+
+- [ ] **T22.1 Model ve fiyat doğrulaması.** Google'ın resmi fiyat/model sayfalarından (ai.google.dev) güncel adlar ve fiyatlar: metin (Gemini Flash), TTS, görsel (Imagen 4 Fast veya Gemini Flash Image), Veo (Lite/Fast, 720p, sesli/sessiz). `.env.example`'a model adları, `app/pricing.py`'ye birim fiyat tablosu (ayar ile değiştirilebilir). 30 sn'lik örnek video maliyet hesabı DECISIONS'a.
+- [ ] **T22.2 Görsel adaptörü (Google).** `adapters/real/google_image.py`: sahne görsel tarifinden marka tonuna uygun istem, 9:16 üretim, 1080×1920'ye ölçekleme; güvenlik filtresi reddinde bir kez yumuşatılmış istemle tekrar; Pixabay yedek olarak kalır (K-80). Sahte HTTP testleri.
+- [ ] **T22.3 Açılış klibi adaptörü (Veo).** Yeni Protocol `VideoClipProvider` (`base.py`); uzun süren işlem (operation) sorgulama, zaman aşımı, indirme; 9:16, 720p, 4–8 sn. Sahte HTTP testleri (bekleyen → biten → hata).
+- [ ] **T22.4 Hareket ve kurgu.** `FfmpegVideoComposer`: görsellere Ken Burns (yavaş yakınlaşma/kayma), sahne geçişleri (xfade), klibin videonun başına eklenmesi, altyazı stili yenileme (okunaklı kutu, kelime vurgusu yok). Render ölçümü (`tools/perf/run_render_benchmark.sh`) yeniden.
+- [ ] **T22.5 Maliyet tahmini ve sınırı.** `services/cost.py`: plan (sahne sayısı, klip süresi, TTS karakteri) → tahmini $; `VIDEO_COST_LIMIT_USD` (varsayılan 1.00); aşımda önce klip kısaltılır/kaldırılır, yine aşıyorsa `COST_LIMIT_EXCEEDED`. Gerçekleşen maliyet `RenderJob`'a yazılır (göç). Sınır değer ve karar tablosu testleri.
+- [ ] **T22.6 Hattın bağlanması.** Fabrika: `ADAPTER_MODE=real` → Google adaptörleri; render servisi: senaryo → görseller (paralel, en fazla 3) → klip → ses → kurgu; ilerleme yüzdesi proje yanıtında (`render_progress`), frontend ilerleme çubuğu. Hata eşleme SRS 6.5'e.
+- [ ] **T22.7 Daha iyi senaryo.** Gemini istemlerinin yenilenmesi: ilk 2 sn kanca cümlesi, sahne başına görsel tarifi (kamera açısı, ışık, marka renkleri), CTA; JSON şeması genişletmesi. Yasaklı kelime ve FR-06b kontrolleri aynen.
+- [ ] **🧪 MT-20 — Video hattı deneme modunda** (anahtarsız: ilerleme çubuğu, maliyet tahmini gösterimi, sınır aşımı mesajı, hareketli/geçişli video oynatma)
+
+### Faz 23 — Gerçek sosyal medya yayını (YouTube + Instagram + TikTok)
+
+- [ ] **T23.1 Platform araştırması ve kararlar.** Resmi dokümanlardan: OAuth kapsamları, dönüş adresi kuralları (localhost/https; gerekirse yerel tünel), belirteç süreleri ve yenileme, yükleme yöntemi (YouTube resumable; Instagram Reels: yerel dosya yükleme mi herkese açık URL mi; TikTok `FILE_UPLOAD`), denetlenmemiş uygulama kısıtları, kota. Karar K-xx; Faz 25 için kullanıcı kurulum adımları taslağı `06_Validation/Platform_Setup.md`.
+- [ ] **T23.2 Ortak OAuth altyapısı.** `SocialAccount`'a yenileme belirteci, süre, kapsam alanları (şifreli; göç); `services/social_accounts` gerçek yetkilendirme adresi ve kod → belirteç değişimi; süresi dolmadan yenileme (tick görevi); yenileme başarısızsa hesap "Yeniden bağlan" durumuna ve bildirim. Sandbox akışı test modunda aynen kalır.
+- [ ] **T23.3 YouTube yayıncısı.** `adapters/real/youtube.py`: `videos.insert` resumable yükleme, başlık/açıklama/etiket, `#Shorts`, görünürlük; kota ve hata eşleme (BR-09 geçici/kalıcı). Sahte HTTP testleri.
+- [ ] **T23.4 Instagram Reels yayıncısı.** `adapters/real/instagram.py`: konteyner oluştur → işlenmesini bekle → yayınla; T23.1 kararına göre yükleme; hata eşleme. Sahte HTTP testleri.
+- [ ] **T23.5 TikTok yayıncısı.** `adapters/real/tiktok.py`: creator info → init → dosya yükleme → durum sorgulama; denetlenmemiş uygulamada görünürlük `SELF_ONLY` (arayüzde açıkça belirtilir). Sahte HTTP testleri.
+- [ ] **T23.6 Hesaplar ekranı.** Platform kartları ("YouTube hesabını bağla"), bağlı hesabın adı/resmi, durum (Bağlı / Yeniden bağlanmalı / Yalnızca gizli paylaşabilir), kaldırma; yayın ayrıntısında platformdaki videoya bağlantı.
+- [ ] **🧪 MT-21 — Hesap bağlama ve yayın akışı (test modu, sandbox)** (anahtarsız: yeni ekranlarla bağlama, yeniden bağlanma uyarısı, zamanlanmış yayının sandbox'a gitmesi)
+
+### Faz 24 — Trend ajanı: YouTube'da markana uygun popüler videolar
+
+Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmacı** (marka profilinden arama ifadeleri) → **Toplayıcı** (YouTube Data API: kısa videolar, son 30 gün, Türkiye/Türkçe, izlenme/gün sıralaması) → **Analist** (Gemini videoyu YouTube bağlantısından izler: konu, ilk 3 sn kancası, format, neden tuttu) → **Uyarlayıcı** (markaya özgü video fikirleri: başlık, kanca, sahne taslağı) → **Denetçi** (yasaklı kelime, marka tonu, kopya değil "benzer" olma kuralı).
+
+- [ ] **T24.1 Veri modeli ve kurallar.** `TrendReport` (marka, durum, tarih), `TrendVideo` (YouTube kimliği, başlık, kanal, izlenme, yayın tarihi, analiz JSON), `TrendIdea` (başlık, kanca, sahne taslağı, kaynak videolar, durum); göç; günlük rapor sınırı ve önbellek (aynı gün tekrar istenirse API'ye çıkılmaz). Kurallar `rules/trends.py`.
+- [ ] **T24.2 YouTube arama adaptörü.** `adapters/real/youtube_search.py` (`search.list` + `videos.list`, API anahtarıyla; kota hesabı: rapor başına ≤ 600 birim); mock karşılığı (sabit örnek videolar). Sahte HTTP testleri.
+- [ ] **T24.3 Video analiz adaptörü.** Gemini'ye YouTube URL'si (`file_data`) + JSON şemalı analiz istemi; erişilemeyen/çok uzun videoda atla. Mock karşılığı.
+- [ ] **T24.4 Ajan hattı servisi.** `services/trends.py`: beş adım, her adımın çıktısı DB'de; adım hatasında rapor `FAILED` + anlaşılır neden; arka plan işi + ilerleme. Denetçi kuralları için karar tablosu testleri.
+- [ ] **T24.5 Fikirden üretime.** "Bu fikirle video oluştur" → yeni video (senaryo istemine fikir + kaynak analiz eklenir); "Otomatik plana ekle" → seri konu kuyruğuna (BR-15 kuralları). İsteğe bağlı: seri ayarı "konuları trend fikirlerinden doldur".
+- [ ] **T24.6 Fikirler ekranı.** "Fikirler" sayfası: "Trendleri tara" düğmesi, ilerleme, kaynak video kartları (küçük resim, izlenme, neden tuttu), fikir kartları ve eylem düğmeleri; YouTube videosu yeni sekmede açılır.
+- [ ] **🧪 MT-22 — Trend fikirleri (deneme modu)** (anahtarsız, mock kaynakla: tara → fikirler → fikirden video → otomatik plana ekle)
+
+### Faz 25 — Anahtarlar, hesaplar ve gerçek uçtan uca testler [KULLANICI]
+
+> Döngü bu fazda durur: her madde kullanıcının bir işlem yapmasını gerektirir. Claude adımları `06_Validation/Platform_Setup.md`'ye göre tek tek anlatır, kullanıcı tamamlayınca testi kendisi yürütür. Anahtarları yalnızca kullanıcı `.env`'e yazar.
+
+- [ ] **T25.1 [KULLANICI] Google Cloud kurulumu.** Proje, faturalama (bütçe uyarısı önerilir: aylık 10 $), Gemini API anahtarı (`GEMINI_API_KEY`), YouTube Data API v3 etkinleştirme + API anahtarı (`YOUTUBE_API_KEY`), OAuth istemcisi (`YOUTUBE_CLIENT_ID/SECRET`), test kullanıcısı olarak kendi Google hesabı.
+- [ ] **🧪 MT-23 [KULLANICI anahtarları] — Gerçek yapay zekâ videosu** (gerçek modda 30 sn'lik video; görsel kalitesi, klip, ses, altyazı; gerçekleşen maliyet < 1 $)
+- [ ] **🧪 MT-24 [KULLANICI anahtarları] — Gerçek trend raporu** (markaya uygun gerçek YouTube Shorts listesi, analizler, fikirler, fikirden gerçek video)
+- [ ] **T25.2 [KULLANICI] Platform uygulamaları.** YouTube kanalı; Instagram İşletme/İçerik Üreticisi hesabı + Facebook sayfası + Meta geliştirici uygulaması; TikTok geliştirici uygulaması (Content Posting API). İstemci kimlikleri `.env`'e. İnceleme/denetim başvuruları (sonuçları beklenmez).
+- [ ] **🧪 MT-25 [KULLANICI hesapları] — Üç platformda gerçek yayın** (YouTube: gizli/herkese açık, Instagram Reels, TikTok yalnızca ben; zamanlanmış yayın, belirteç yenileme, hesap kaldırma)
+
+### Faz 26 — v2.0 kalite güvencesi ve sürüm
+
+- [ ] **T26.1 Regresyon ve statik analiz.** Tam `tools/check.sh`, v1.0 MT'lerinden yeni arayüzle değişenlerin güncellenip yeniden yürütülmesi (MT-04…MT-15 seçili), `04_Static_Verification/` raporu güncellemesi.
+- [ ] **T26.2 Performans.** Gerçek servislerle render süresi ve maliyet ölçümü (5 video), trend raporu süresi; `05_Dynamic_Testing/reports/`.
+- [ ] **T26.3 [KULLANICI] Kullanılabilirlik testi (yeni arayüz).** T17.5'in yerine: ekip dışından en az 3 kişi, `06_Validation/Usability_Test.md` görev kartları yeni terimlerle güncellenir.
+- [ ] **T26.4 v2.0 sürümü.** `05_Dynamic_Testing/Test_Report_v2.0.md`, izlenebilirlik matrisi, `Release_Notes.md`, `Final_Report.md` güncellemesi, `git tag v2.0.0`, GitHub Release (kullanıcı onayıyla).
+
 ## 4. Oturum günlüğü
+
+### 21.12.2026 — Malik Enes Alpaslan (Claude)
+- v2.0 planlandı: CR-03 (yeni arayüz, Google ile gerçek video hattı < 1 $/video, üç platforma gerçek yayın, YouTube trend ajanı), K-79…K-84, Faz 20–26 görevleri.
+- Yeni işaret `- [~]` (ertelendi, döngü atlar): T17.5 ve Faz 18. MT-16, T17.7'nin önüne alındı.
 
 ### 15.12.2026 — Malik Enes Alpaslan (Claude)
 - Faz 19 (CR-02, K-75): isteğe bağlı gerçek demo modu — Gemini metin + TTS, Pixabay görsel adaptörleri (Pexels anahtar vermiyor → K-76); varsayılan mock, testler ağa çıkmaz.

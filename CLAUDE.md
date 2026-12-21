@@ -8,6 +8,7 @@ Bu dosya her Claude Code oturumunda otomatik okunur. Projenin ne olduğunu, nas�
 
 - **Teknoloji:** Backend Python 3.12 + FastAPI + SQLAlchemy 2 + Alembic + SQLite; frontend React + Vite + TypeScript; testler pytest / Vitest; video FFmpeg.
 - **Dış servisler:** v1.0'da **hepsi mock/sandbox** (ücretsiz, deterministik). Gerçek LLM v1.1'de, kullanıcının kendi API anahtarıyla (bkz. `03_Application/DECISIONS.md` K-03).
+- **v2.0 (CR-03, Faz 20–26):** yeni arayüz, Google ile gerçek video hattı (video başına < 1 $), YouTube + Instagram + TikTok'a gerçek yayın, YouTube trend ajanı. Mock'lar yalnızca test ve deneme modu için (K-79…K-84).
 
 ## 2. Klasör yapısı ve doküman haritası
 
@@ -35,7 +36,7 @@ Kullanıcı "devam et", "kaldığımız yerden devam et" veya benzerini söyledi
 3. `GELISTIRME.md` §1 ve §2'yi oku.
    - **"Bekleyen manuel test" doluysa** o 🧪 testi Bölüm 5'e göre **kendin** yürüt (veya kaldığı yerden tamamla). Test geçmeden kapıdan sonraki görevlere geçme.
    - "Açık sorunlar" varsa önce onları değerlendir.
-4. `GELISTIRME.md` §3'te **işaretlenmemiş (`- [ ]`) ve başkası tarafından sahiplenilmemiş ilk görevi** bul. Kullanıcıya tek cümleyle "Sıradaki görev: T5.3 — AI ile senaryo üretimi" de ve başla.
+4. `GELISTIRME.md` §3'te **işaretlenmemiş (`- [ ]`) ve başkası tarafından sahiplenilmemiş ilk görevi** bul. `- [~]` (ertelendi) maddeleri atla. Kullanıcıya tek cümleyle "Sıradaki görev: T5.3 — AI ile senaryo üretimi" de ve başla.
 5. Görevi Bölüm 4'teki döngüyle yap. Bir görev bitince **durmadan** sıradakine geç. 🧪 kapılar dâhil her şeyi kendin yaparsın; **yalnızca** şu durumlarda dur:
    - görev `[KULLANICI]` etiketli (yalnızca bir insanın yapabileceği iş: şifre/sudo, gerçek API anahtarı girme, gerçek kişilerle kullanılabilirlik testi),
    - otomatik kontroller veya bir 🧪 tarayıcı testi 3 düzeltme denemesinde geçmiyor,
