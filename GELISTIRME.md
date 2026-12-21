@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 17 — v1.0 sürümü; ardından v2.0 (CR-03, Faz 20–26) |
-| Şu anki görev | — (v2.0 planı yazıldı; "devam et" ile MT-16'dan başlanır) |
+| Şu anki görev | 🧪 MT-16 v1.0 son kontrol (/loop) |
 | Son biten görev | T20.1 CR-03 v2.0 planı (Faz 20–26) |
 | Sıradaki görev | 🧪 MT-16 → T17.7 v1.0 (onay alındı) → T17.8 → T20.2 SRS v2.0 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
-| Bekleyen manuel test | — |
+| Bekleyen manuel test | MT-16 |
 | Sürüm | Henüz yok (hedef v1.0.0) |
 
 ## 2. Açık sorunlar ve notlar
@@ -270,7 +270,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T17.4 Kullanılabilirlik testi hazırlığı (NFR-07).** 👤 Malik Enes Alpaslan — Gözlem formu ve görev kartları (G1–G3), süre ölçüm tablosu: `06_Validation/Usability_Test.md`.
 - [~] **T17.5 [KULLANICI] Kullanılabilirlik testi.** Geliştirici ekip dışından en az 3 kişiyle; sonuçlar forma işlenir, Claude rapora ekler. *Ertelendi (21.12.2026, CR-03): arayüz v2.0'da baştan yenileneceği için test yeni arayüzle T26.3'te yapılır.*
 - [x] **T17.6 UAT paketi.** 👤 Malik Enes Alpaslan — `06_Validation/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
-- [ ] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma** (etiketten önce yürütülür)
+- [ ] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma** (etiketten önce yürütülür; adım 4 T17.7'den sonra) 👤 Malik Enes Alpaslan
 - [ ] **T17.7 v1.0 sürümü.** Tüm Must gereksinimleri karşılandı kontrolü, `08_Final_Assessment/Release_Notes.md`, `git tag v1.0.0`, GitHub Release notları. **Kullanıcı onayı alındı (21.12.2026: "Önce v1.0 etiketle")** — etiket ve Release için ayrıca sorulmaz. T17.5 ertelendiği için Release notlarına "kullanılabilirlik testi v2.0'da" diye yazılır.
 - [ ] **T17.8 Final değerlendirme raporu.** `08_Final_Assessment/Final_Report.md`: gereksinim karşılama durumu (Must/Should), başarı ölçütleri SC-01…SC-09 sonuçları, test/UAT özeti, `07_Defect_Management/Defect_Log.md`'den açık hatalar, öğrenilenler. v1.1 sonrası güncellenir.
 
