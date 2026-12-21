@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | T23.1 platform araştırması (/loop) |
-| Son biten görev | 🔍 T22.8 video kalitesi öz denetimi: parçalı altyazı, deneme etiketi, istem iyileştirmesi, D-011 (K-105) |
-| Sıradaki görev | T23.1 → Faz 23 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Şu anki görev | T23.2 ortak OAuth altyapısı (/loop) |
+| Son biten görev | T23.1 platform araştırması: OAuth, yükleme yöntemleri, kısıtlar (K-106), kurulum taslağı `06_Validation/Platform_Setup.md` |
+| Sıradaki görev | T23.2 → Faz 23 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
@@ -355,7 +355,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 
 ### Faz 23 — Gerçek sosyal medya yayını (YouTube + Instagram + TikTok)
 
-- [ ] **T23.1 Platform araştırması ve kararlar.** Resmi dokümanlardan: OAuth kapsamları, dönüş adresi kuralları (localhost/https; gerekirse yerel tünel), belirteç süreleri ve yenileme, yükleme yöntemi (YouTube resumable; Instagram Reels: yerel dosya yükleme mi herkese açık URL mi; TikTok `FILE_UPLOAD`), denetlenmemiş uygulama kısıtları, kota. Karar K-xx; Faz 25 için kullanıcı kurulum adımları taslağı `06_Validation/Platform_Setup.md`. 👤 Malik Enes Alpaslan
+- [x] **T23.1 Platform araştırması ve kararlar.** Resmi dokümanlardan: OAuth kapsamları, dönüş adresi kuralları (localhost/https; gerekirse yerel tünel), belirteç süreleri ve yenileme, yükleme yöntemi (YouTube resumable; Instagram Reels: yerel dosya yükleme mi herkese açık URL mi; TikTok `FILE_UPLOAD`), denetlenmemiş uygulama kısıtları, kota. Karar K-xx; Faz 25 için kullanıcı kurulum adımları taslağı `06_Validation/Platform_Setup.md`. 👤 Malik Enes Alpaslan
 - [ ] **T23.2 Ortak OAuth altyapısı.** `SocialAccount`'a yenileme belirteci, süre, kapsam alanları (şifreli; göç); `services/social_accounts` gerçek yetkilendirme adresi ve kod → belirteç değişimi; süresi dolmadan yenileme (tick görevi); yenileme başarısızsa hesap "Yeniden bağlan" durumuna ve bildirim. Sandbox akışı test modunda aynen kalır.
 - [ ] **T23.3 YouTube yayıncısı.** `adapters/real/youtube.py`: `videos.insert` resumable yükleme, başlık/açıklama/etiket, `#Shorts`, görünürlük; kota ve hata eşleme (BR-09 geçici/kalıcı). Sahte HTTP testleri.
 - [ ] **T23.4 Instagram Reels yayıncısı.** `adapters/real/instagram.py`: konteyner oluştur → işlenmesini bekle → yayınla; T23.1 kararına göre yükleme; hata eşleme. Sahte HTTP testleri.
