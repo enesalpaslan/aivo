@@ -24,6 +24,20 @@ def test_consent_page_shows_platform_and_buttons(client: TestClient) -> None:
     assert 'value="abc123"' in resp.text
 
 
+@pytest.mark.req("FR-04")
+def test_consent_page_suggests_distinct_handle_per_request(client: TestClient) -> None:
+    """D-008: herkese aynı örnek ad önerilince ikinci AIVO hesabı bağlanamıyordu."""
+
+    def suggested(state: str) -> str:
+        page = client.get(AUTH, params={**BASE, "state": state}).text
+        return page.split('id="handle" name="handle" value="', 1)[1].split('"', 1)[0]
+
+    first, second = suggested("state-a"), suggested("state-b")
+    assert first != second
+    assert first == suggested("state-a")  # aynı istek → aynı öneri (deterministik)
+    assert all(h.startswith("deneme_") and len(h) == 11 for h in (first, second))
+
+
 @pytest.mark.req("FR-04", "NFR-04")
 def test_consent_page_escapes_input(client: TestClient) -> None:
     resp = client.get(AUTH, params={**BASE, "state": '"><script>alert(1)</script>'})

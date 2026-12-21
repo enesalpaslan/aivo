@@ -131,6 +131,58 @@ _WORDS = {  # en fazla 4 harfli kelimeler (300 karakter sınırı)
 }
 _SCENE_LABEL = {Language.TR: "sahne", Language.EN: "scene"}
 
+# Deneme modunda okunabilir anlatım (K-95): sektörden bağımsız, sıcak ve kısa cümleler.
+# Uzun cümleler sahnenin kelime sayısını doldurur; 1–3 kelimelik kapanışlar artanı tamamlar.
+_SENTENCES = {
+    Language.TR: (
+        "Bugün sana çok özel bir haberimiz var.",
+        "Her detayı senin için özenle hazırladık.",
+        "Gel, farkı kendin gör.",
+        "Ekibimiz seni güler yüzle bekliyor.",
+        "Sevdiklerinle paylaşmayı unutma.",
+        "Kısa bir mola için en doğru yer burası.",
+        "Müşterilerimiz bu deneyime bayılıyor.",
+        "Hafta sonu planına bizi de ekle.",
+        "Her gün yeni bir sürpriz seni bekliyor.",
+        "Ne istediğini söyle, gerisini bize bırak.",
+        "Kendine iyi bakmanın tam zamanı.",
+        "Seni tekrar görmek için sabırsızlanıyoruz.",
+        "Kaliteyi ilk anda hissedeceksin.",
+        "Bu fırsatı sakın kaçırma.",
+        "Yeni bir şey denemek için harika bir gün.",
+        "Bizi takip et, hiçbir yeniliği kaçırma.",
+    ),
+    Language.EN: (
+        "We have something special for you today.",
+        "We made every detail just for you.",
+        "Come and see the difference.",
+        "Our team is waiting with a smile.",
+        "Share it with the people you love.",
+        "Treat yourself, you deserve it.",
+        "Something new is waiting every day.",
+        "Tell us what you need, we do the rest.",
+        "We cannot wait to see you again.",
+        "You will feel the quality right away.",
+        "Do not miss this chance.",
+        "Follow us so you never miss a thing.",
+        "It is a great day to try something new.",
+        "Add us to your weekend plans.",
+    ),
+}
+_FILLERS = {
+    Language.TR: {
+        1: ("Kaçırma.", "Bekliyoruz."),
+        2: ("Hemen gel.", "Seni bekliyoruz."),
+        3: ("Seni çok bekliyoruz.", "Görüşmek üzere, sevgiyle."),
+    },
+    Language.EN: {
+        1: ("Welcome.", "Enjoy."),
+        2: ("See you.", "Come today."),
+        3: ("See you soon.", "We miss you."),
+    },
+}
+NARRATION_MAX = 300
+
 _PLATFORM_TAG = {
     Platform.YOUTUBE_SHORTS: "#shorts",
     Platform.TIKTOK: "#tiktok",
@@ -138,12 +190,12 @@ _PLATFORM_TAG = {
 }
 
 _SECTOR_TAG = {
-    Sector.FOOD_BEVERAGE: "yiyecekicecek",
-    Sector.RETAIL: "alisveris",
-    Sector.BEAUTY_CARE: "guzellik",
+    Sector.FOOD_BEVERAGE: "lezzet",
+    Sector.RETAIL: "alışveriş",
+    Sector.BEAUTY_CARE: "güzellik",
     Sector.HEALTH_SPORT: "spor",
     Sector.REAL_ESTATE: "emlak",
-    Sector.EDUCATION: "egitim",
+    Sector.EDUCATION: "eğitim",
     Sector.SERVICE: "hizmet",
     Sector.OTHER: "kobi",
 }
@@ -188,6 +240,120 @@ def scene_plan(target_duration_s: int) -> list[int]:
     return [base + (1 if i < extra else 0) for i in range(scenes)]
 
 
+_TR_UPPER = {"i": "İ", "ı": "I"}
+
+
+def _as_sentence(text: str) -> str:
+    """Konu / kapanış çağrısını cümleye çevirir: baş harf büyük, sonda nokta."""
+    text = " ".join(text.split())
+    if not text:
+        return ""
+    first = _TR_UPPER.get(text[0], text[0].upper())
+    text = first + text[1:]
+    return text if text[-1] in ".!?" else text + "."
+
+
+def _excerpt(text: str, limit: int = 60) -> str:
+    """Görsel tanımı için kısa alıntı: kelimenin ortasından kesmez, kısaltınca "…" ekler."""
+    if len(text) <= limit:
+        return text
+    cut = text[: limit + 1].rsplit(" ", 1)[0].rstrip(" ,.")
+    return (cut or text[:limit]) + "…"
+
+
+def _unused(options: list[str], taken: list[str] | set[str]) -> list[str]:
+    return [s for s in options if s not in taken]
+
+
+def _word_count(sentence: str) -> int:
+    return len(sentence.split())
+
+
+class _SentenceWriter:
+    """Deneme modu anlatımı (K-95): sahnenin kelime sayısını (K-21) okunur cümlelerle tam doldurur.
+
+    Cümle dizisi kurulamazsa veya 300 karakteri aşarsa `None` döner; çağıran kelime
+    yöntemine düşer. Yasaklı kelime içeren cümleler hiç kullanılmaz (BR-13).
+    """
+
+    def __init__(self, language: Language, brand: BrandContext, rng: random.Random) -> None:
+        self._banned = list(brand.banned_words)
+        self._pool = [s for s in _SENTENCES[language] if self._allowed(s)]
+        self._fillers = {
+            n: [s for s in options if self._allowed(s)] for n, options in _FILLERS[language].items()
+        }
+        self._rng = rng
+        self._used: set[str] = set()
+
+    def _allowed(self, sentence: str) -> bool:
+        return bool(sentence) and not find_violations(sentence, self._banned)
+
+    def write(self, count: int, lead: str, tail: str) -> str | None:
+        """Konu (lead) başta, kapanış çağrısı (tail) sonda; sığmayan önce tail, sonra lead düşer."""
+        head, end = self._fit(count, lead, tail)
+        body = self._body(count - _word_count(head) - _word_count(end))
+        if body is None:
+            return None
+        text = " ".join(s for s in (head, *body, end) if s)
+        return text if len(text) <= NARRATION_MAX else None
+
+    def _fit(self, count: int, lead: str, tail: str) -> tuple[str, str]:
+        head = lead if self._allowed(lead) and _word_count(lead) <= count else ""
+        end = tail if self._allowed(tail) else ""
+        if _word_count(head) + _word_count(end) > count:
+            end = ""
+        return head, end
+
+    def _body(self, remaining: int) -> list[str] | None:
+        body: list[str] = []
+        while remaining > 0:
+            sentence = self._pick(remaining, body)
+            if sentence is None:
+                return None
+            body.append(sentence)
+            remaining -= _word_count(sentence)
+        return body
+
+    def _pick(self, remaining: int, body: list[str]) -> str | None:
+        options = self._options(remaining, body)
+        if not options:
+            return None
+        choice = self._rng.choice(options)
+        self._used.add(choice)
+        return choice
+
+    def _options(self, remaining: int, body: list[str]) -> list[str]:
+        """1–3 kelime kaldıysa kısa kapanış; yoksa önce kullanılmamış, sonra herhangi bir cümle."""
+        if remaining <= 3:
+            return _unused(self._fillers[remaining], body)
+        fitting = _unused([s for s in self._pool if _word_count(s) <= remaining], body)
+        return _unused(fitting, self._used) or fitting or _unused(self._fillers[3], body)
+
+
+def _scenes(
+    topic: str,
+    language: Language,
+    target_duration_s: int,
+    brand: BrandContext,
+    rng: random.Random,
+    words: list[str],
+) -> list[ScriptScene]:
+    """Sahneler: okunur cümleler (K-95), kurulamazsa kısa kelime dizisi (K-21 süresi korunur)."""
+    label = _SCENE_LABEL[language]
+    writer = _SentenceWriter(language, brand, rng)
+    plan = scene_plan(target_duration_s)
+    scenes = []
+    for index, count in enumerate(plan, start=1):
+        lead = _as_sentence(topic) if index == 1 else ""
+        tail = _as_sentence(brand.cta or "") if index == len(plan) else ""
+        narration = writer.write(count, lead, tail) or (
+            " ".join(rng.choice(words) for _ in range(count)) + "."
+        )
+        visual = f"{brand.business_name} — {label} {index}: {_excerpt(narration)}"[:VISUAL_MAX]
+        scenes.append(ScriptScene(narration, visual))
+    return scenes
+
+
 class MockScriptGenerator:
     def __init__(self, faults: FaultInjector) -> None:
         self._faults = faults
@@ -204,12 +370,7 @@ class MockScriptGenerator:
         if not words:
             raise AdapterInvalidOutput("yasaklı kelimeler dışında kelime kalmadı")
         rng = random.Random(_seed(topic, language, target_duration_s, *_brand_key(brand)))  # noqa: S311 — kriptografik değil
-        label = _SCENE_LABEL[language]
-        scenes = []
-        for index, count in enumerate(scene_plan(target_duration_s), start=1):
-            narration = " ".join(rng.choice(words) for _ in range(count)) + "."
-            visual = f"{brand.business_name} — {label} {index}: {narration[:60]}"[:VISUAL_MAX]
-            scenes.append(ScriptScene(narration, visual))
+        scenes = _scenes(topic, language, target_duration_s, brand, rng, words)
 
         title = topic.strip()[:TITLE_MAX].strip() or brand.business_name
         if fault is TextFault.BANNED_WORD and _first_banned(brand):

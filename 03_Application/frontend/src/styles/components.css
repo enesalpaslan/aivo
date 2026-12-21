@@ -103,13 +103,13 @@
   margin-bottom: var(--space-4);
 }
 
-/* Başlık metni en az 220 px'lik yer bulamazsa eylemler alt satıra iner. */
+/* Başlık metni en az 160 px'lik yer bulamazsa eylemler alt satıra iner (ana sayfa kartlarında bağlantı başlığın yanında kalsın). */
 .card-head {
   flex-wrap: wrap;
 }
 
 .card-head > div:first-child {
-  flex: 1 1 220px;
+  flex: 1 1 160px;
 }
 
 .card-title {
@@ -673,4 +673,11 @@
 
 .setup-guide .meter {
   background: rgb(79 70 229 / 16%);
+}
+
+/* Ayrıntı sayfası yüklenemedi: hata kutusunun altında listeye dönüş düğmesi. */
+.page-load-error {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
 }

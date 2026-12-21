@@ -9,7 +9,7 @@ import {
 } from '../../api/posts'
 import { PLATFORMS, label, useProject, useVideoUrl } from '../../api/projects'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { ErrorState, LoadingState } from '../../components/StateViews'
+import { ErrorState, LoadingState, PageLoadError } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
 import { POST_TONE } from '../../lib/statusTone'
 import { Button, Card, PageHeader, StatusPill } from '../../ui'
@@ -19,7 +19,14 @@ export function ApprovalDetailPage() {
   const id = Number(useParams().id)
   const post = usePost(id)
   if (post.isPending) return <LoadingState />
-  if (post.isError) return <ErrorState error={post.error} />
+  if (post.isError)
+    return (
+      <PageLoadError
+        error={post.error}
+        backTo="/paylasimlar/kontrol"
+        backLabel="Kontrol bekleyenlere dön"
+      />
+    )
   return <Review post={post.data} />
 }
 

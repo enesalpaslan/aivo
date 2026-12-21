@@ -15,7 +15,7 @@ import {
   type SeriesAction,
 } from '../../api/series'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { ErrorState, LoadingState } from '../../components/StateViews'
+import { ErrorState, LoadingState, PageLoadError } from '../../components/StateViews'
 import {
   dayMonth,
   formatTime,
@@ -35,7 +35,14 @@ export function SeriesDetailPage() {
   const series = useSeries(id)
   const action = useSeriesAction(id)
   if (series.isPending) return <LoadingState />
-  if (series.isError) return <ErrorState error={series.error} />
+  if (series.isError)
+    return (
+      <PageLoadError
+        error={series.error}
+        backTo="/otomatik-planlar"
+        backLabel="Otomatik planlara dön"
+      />
+    )
   const s = series.data
   return (
     <section>

@@ -98,10 +98,13 @@ function ScheduleForm({
   const schedule = useSchedulePost()
   // UC-04 adım 2: yalnızca projenin hedef platformlarındaki hesaplar (MT-08 adım 4).
   const usable = (accounts.data ?? []).filter((a) => project.target_platforms.includes(a.platform))
-  const [accountId, setAccountId] = useState<number>()
+  // Tek uygun hesap varsa seçili ve yazısı dolu gelir (K-95; Buffer/Canva'daki alışılmış davranış).
+  const single = usable.length === 1 ? usable[0] : undefined
+  const singleCaption = project.captions.find((c) => c.platform === single?.platform)
+  const [accountId, setAccountId] = useState<number | undefined>(single?.id)
   const [when, setWhen] = useState('')
-  const [text, setText] = useState('')
-  const [tagInput, setTagInput] = useState('')
+  const [text, setText] = useState(singleCaption?.text ?? '')
+  const [tagInput, setTagInput] = useState(singleCaption?.hashtags.join(' ') ?? '')
   const [missing, setMissing] = useState<{ account?: string; when?: string }>({})
 
   const err = schedule.error instanceof ApiError ? schedule.error : null

@@ -37,7 +37,7 @@ function confirmText({ account, change }: Pending): { title: string; body: strin
   return {
     title: `${account.email} planı ${PLAN_TEXT[change.plan]} olsun mu?`,
     body: down
-      ? 'Yeni video hakkı bir sonraki video oluşturmadan geçerlidir. Çalışan otomatik plan sayısı Free sınırını (1) aşıyorsa hesabın çalışan tüm planları bekletilir.'
+      ? 'Yeni video hakkı bir sonraki video oluşturmadan geçerlidir. Çalışan otomatik plan sayısı Ücretsiz paket sınırını (1) aşıyorsa hesabın çalışan tüm planları bekletilir.'
       : 'Yeni video hakkı (ayda 100 video, aynı anda 5 otomatik plan) bir sonraki video oluşturmadan geçerlidir.',
     label: 'Planı değiştir',
   }
@@ -144,7 +144,7 @@ export function AccountsPanel() {
                       })
                     }
                   >
-                    {a.plan === 'FREE' ? "Pro'ya geçir" : "Free'ye düşür"}
+                    {a.plan === 'FREE' ? "Pro'ya geçir" : 'Ücretsiz pakete geçir'}
                   </Button>
                 )}
               </div>

@@ -19,10 +19,20 @@ function istanbulParts(iso: string): Record<string, string> | null {
   return Object.fromEntries(parts.formatToParts(date).map((p) => [p.type, p.value]))
 }
 
-/** "01.06.2026 12:05" (İstanbul). Geçersiz değerde "—". */
+const human = new Intl.DateTimeFormat('tr-TR', {
+  timeZone: TIME_ZONE,
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  weekday: 'long',
+})
+
+/** "1 Haziran 2026 Pazartesi, 12:05" (İstanbul; UI_GLOSSARY §1/8, K-95). Geçersiz değerde "—". */
 export function formatDateTime(iso: string): string {
   const p = istanbulParts(iso)
-  return p ? `${p.day}.${p.month}.${p.year} ${p.hour}:${p.minute}` : '—'
+  if (!p) return '—'
+  const h = Object.fromEntries(human.formatToParts(new Date(iso)).map((x) => [x.type, x.value]))
+  return `${h.day} ${h.month} ${h.year} ${h.weekday}, ${p.hour}:${p.minute}`
 }
 
 /** `<input type="datetime-local">` değeri (İstanbul) → UTC ISO. */

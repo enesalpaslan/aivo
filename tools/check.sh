@@ -9,6 +9,8 @@
 
 set -u
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+# Windows (Git Bash): winget ile kurulan uv/ffmpeg kısayolları
+if [ -n "${LOCALAPPDATA:-}" ] && command -v cygpath >/dev/null 2>&1; then PATH="$(cygpath -u "$LOCALAPPDATA")/Microsoft/WinGet/Links:$PATH"; fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 SCOPE="${1:-all}"

@@ -45,9 +45,9 @@ describe('test modu saati (C-07b)', () => {
       },
     })
     renderAdmin()
-    expect(await screen.findByTestId('test-clock')).toHaveTextContent('10.01.2027 12:00')
+    expect(await screen.findByTestId('test-clock')).toHaveTextContent('10 Ocak 2027 Pazar, 12:00')
     await userEvent.click(screen.getByRole('button', { name: '+15 dk' }))
-    expect(await screen.findByText('10.01.2027 12:15')).toBeInTheDocument()
+    expect(await screen.findByText('10 Ocak 2027 Pazar, 12:15')).toBeInTheDocument()
     const input = screen.getByLabelText('Dakika')
     await userEvent.clear(input)
     await userEvent.type(input, '90')

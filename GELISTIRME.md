@@ -9,13 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T21.9 arayüz öz denetimi (tigergetir, Windows) |
-| Son biten görev | T21.8 bildirimler, hesaplar, yönetici, hata metinleri, deneme modu şeridi (K-94) |
+| Şu anki görev | T22.1 model ve fiyat doğrulaması (tigergetir) |
+| Son biten görev | 🧪 MT-19 geçti (2. tur; 1. turda D-008 → T21.F1) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
+
+- **Windows geliştirme ortamı (21.12.2026, tigergetir):** uv ve FFmpeg winget ile kuruldu (`%LOCALAPPDATA%\Microsoft\WinGet\Links`; `check.sh`/`dev.sh` bu klasörü PATH'e kendisi ekler), `.env` kökte (`FONT_PATH=C:/Windows/Fonts/arial.ttf`). `dev.sh` Git Bash'te çalışıyor (`lsof` yoksa `/dev/tcp` ile port denetimi), **ama** (1) uvicorn `--reload` Windows'ta backend değişikliğini almıyor → backend kodu değişince sunucuyu yeniden başlat; (2) arka plandaki `dev.sh` durdurulunca python/node alt süreçleri açık kalabiliyor → `Get-NetTCPConnection -LocalPort 8000,5173` ile sahibini bulup `taskkill /PID <üst süreç> /T /F`. Tam `check.sh` bu makinede ≈ 8 dk. Konsolda Türkçe karakter için `PYTHONIOENCODING=utf-8`.
 
 - **Devir (21.12.2026 22:05):** Malik'in oturumu T21.9'u başlattı ama kod değişikliği yapmadan durdu; görev sahipsiz. Zengin veri için demo işletme hesabı (`DEMO_BUSINESS_*`, 7 video, bağlı YouTube sandbox hesabı) kullanılabilir; deneme modu şeridini görmek için uygulama `ADAPTER_MODE=mock` ile başlatılır. Bu gece çalışma en geç 01:20'de (Türkiye saati) durur.
 
@@ -331,8 +333,9 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [x] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille. 👤 Malik Enes Alpaslan
 - [x] **T21.7 Otomatik video planları (seriler) ve sıradaki konular.** Seri formu sade dille ("Her Pazartesi ve Perşembe 18:00'de, şu konulardan video üret"), konu kuyruğu sürükle-bırak yerine yukarı/aşağı düğmeleri, çalıştırma geçmişi zaman çizelgesi. 👤 Malik Enes Alpaslan
 - [x] **T21.8 Bildirimler, hesaplar, yönetici ve hata metinleri.** Hata sözlüğündeki mesajların sadeleştirilmesi (kod aynı kalır), boş ekranlar, deneme modu şeridi ("Deneme modundasın: videolar örnek görsellerle üretilir"). 👤 Malik Enes Alpaslan
-- [ ] **🔍 T21.9 Öz denetim — arayüz.** Tüm ekranlar 375 px ve 1440 px'te ekran görüntüsüyle CLAUDE.md §4.1 listesine göre gözden geçirilir; kusurlar düzeltilir; kanıt `06_Validation/evidence/v2_ui/`. 👤 tigergetir
-- [ ] **🧪 MT-19 — Yeni arayüz: ilk kez gelen kullanıcı** (deneme modunda; kayıt → rehber → marka → ilk video → zamanlanmış paylaşım; her ekranda terimler sözlüğüne uyum ve konsol hatası yok; adımlar T21.1'de `MANUAL_TESTS.md`'ye yazılır)
+- [x] **🔍 T21.9 Öz denetim — arayüz.** Tüm ekranlar 375 px ve 1440 px'te ekran görüntüsüyle CLAUDE.md §4.1 listesine göre gözden geçirilir; kusurlar düzeltilir; kanıt `06_Validation/evidence/v2_ui/`. 👤 tigergetir — 11 kusur düzeltildi (K-95); kanıt ve tablo `06_Validation/evidence/v2_ui/README.md`.
+- [x] **T21.F1 — Düzelt D-008: deneme izin sayfası herkese aynı örnek hesap adını öneriyor** (MT-19 1. tur; ikinci kullanıcı hesap bağlayamıyordu). 👤 tigergetir
+- [x] **🧪 MT-19 — Yeni arayüz: ilk kez gelen kullanıcı** (deneme modunda; kayıt → rehber → marka → ilk video → zamanlanmış paylaşım; her ekranda terimler sözlüğüne uyum ve konsol hatası yok; adımlar T21.1'de `MANUAL_TESTS.md`'ye yazılır)
 
 ### Faz 22 — Gerçek yapay zekâ video hattı (Google, video başına < 1 $)
 

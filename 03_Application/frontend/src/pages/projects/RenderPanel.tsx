@@ -13,8 +13,9 @@ import { Button, Card } from '../../ui'
 
 const CAN_RENDER = ['SCRIPT_READY', 'RENDER_FAILED']
 
+// UI_GLOSSARY §1/8: süreler "30 saniye"; tam olmayan süre tek ondalıkla ("23,6 saniye").
 const seconds = (value: number) =>
-  `${value.toLocaleString('tr-TR', { minimumFractionDigits: 1 })} sn`
+  `${value.toLocaleString('tr-TR', { maximumFractionDigits: 1 })} saniye`
 
 /** FR-08: videoyu oluşturma, kota (BR-03), durum takibi, oynatıcı ve hata nedeni. */
 export function RenderPanel({ project }: { project: Project }) {

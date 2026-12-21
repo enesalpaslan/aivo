@@ -9,6 +9,8 @@
 
 set -euo pipefail
 export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
+# Windows (Git Bash): winget ile kurulan uv/ffmpeg kısayolları
+if [ -n "${LOCALAPPDATA:-}" ] && command -v cygpath >/dev/null 2>&1; then PATH="$(cygpath -u "$LOCALAPPDATA")/Microsoft/WinGet/Links:$PATH"; fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
@@ -17,9 +19,17 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 source "$ROOT/tools/lib/load_env.sh"
 load_env "$ROOT/.env"
 
+port_in_use() { # lsof yoksa (Windows Git Bash) bash'in /dev/tcp'siyle bağlanmayı dene
+  if command -v lsof >/dev/null 2>&1; then
+    lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1
+  else
+    (exec 3<>"/dev/tcp/127.0.0.1/$1") 2>/dev/null
+  fi
+}
+
 for port in 8000 5173; do
-  if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
-    echo "Port $port kullanımda. Önceki sunucuyu kapatın (lsof -nP -iTCP:$port -sTCP:LISTEN)."
+  if port_in_use "$port"; then
+    echo "Port $port kullanımda. Önceki sunucuyu kapatın (macOS: lsof -nP -iTCP:$port -sTCP:LISTEN, Windows: netstat -ano | findstr :$port)."
     exit 1
   fi
 done

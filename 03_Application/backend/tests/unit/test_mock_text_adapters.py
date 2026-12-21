@@ -125,6 +125,43 @@ def test_english_scene_label(faults: FaultInjector) -> None:
     assert visual.startswith("Elif'in Kahvecisi — scene 1:")
 
 
+@pytest.mark.req("FR-06", "FR-25")
+@pytest.mark.parametrize("language", list(Language))
+def test_script_reads_as_sentences(faults: FaultInjector, language: Language) -> None:
+    """Deneme modu (K-95): anlatım rastgele kelime yığını değil, büyük harfle başlayan
+    noktalı cümlelerden oluşur; ilk sahne konuyla açılır, son sahne kapanış çağrısıyla biter."""
+    script = _script(faults, language=language, target_duration_s=30)
+    for scene in script.scenes:
+        sentences = [s for s in re.split(r"(?<=[.!?])\s+", scene.narration) if s]
+        assert all(s[0].isupper() and s[-1] in ".!?" for s in sentences), scene.narration
+    assert script.scenes[0].narration.startswith(TOPIC + ".")
+    assert script.scenes[-1].narration.endswith(BRAND.cta + ".")
+    # rastgele kelime yığını yok: aynı cümle bir sahnede iki kez geçmez
+    for scene in script.scenes:
+        sentences = re.split(r"(?<=[.!?])\s+", scene.narration)
+        assert len(sentences) == len(set(sentences))
+
+
+@pytest.mark.req("FR-06")
+def test_visual_description_not_cut_mid_word(faults: FaultInjector) -> None:
+    for scene in _script(faults, target_duration_s=30).scenes:
+        excerpt = scene.visual_description.split(": ", 1)[1]
+        narration_words = scene.narration.split()
+        if excerpt.endswith("…"):
+            last = excerpt[:-1].split()[-1]
+            assert any(w.rstrip(",.") == last for w in narration_words), excerpt
+        else:
+            assert excerpt == scene.narration
+
+
+@pytest.mark.req("FR-06")
+def test_script_cta_skipped_when_it_does_not_fit(faults: FaultInjector) -> None:
+    brand = replace(BRAND, cta=" ".join(["uzun"] * 40))  # son sahneye sığmaz
+    script = _script(faults, brand=brand, target_duration_s=30)
+    assert_valid_script(script, brand)
+    assert "uzun uzun" not in script.scenes[-1].narration
+
+
 @pytest.mark.req("BR-13", "FR-15")
 def test_script_avoids_brand_banned_words(faults: FaultInjector) -> None:
     brand = replace(BRAND, banned_words=("bu", "bir", "çok", "en", "her", "ılık"))
@@ -172,7 +209,7 @@ def test_long_title_trimmed_to_youtube_limit(faults: FaultInjector) -> None:
     assert yt.hashtags == ()
     assert yt.text == "Ç" * 100
     tiktok = gen.generate_caption(script=script, platform=Platform.TIKTOK, brand=BRAND)
-    assert tiktok.hashtags == ("#ElifinKahvecisi", "#yiyecekicecek", "#tiktok")
+    assert tiktok.hashtags == ("#ElifinKahvecisi", "#lezzet", "#tiktok")
 
 
 @pytest.mark.req("BR-07")
@@ -200,7 +237,7 @@ def test_max_hashtags_and_dedupe(faults: FaultInjector) -> None:
 
 @pytest.mark.req("BR-07", "BR-13")
 def test_hashtags_skip_banned_and_empty(faults: FaultInjector) -> None:
-    brand = replace(BRAND, business_name="'' !!", banned_words=("yiyecek",))
+    brand = replace(BRAND, business_name="'' !!", banned_words=("lezzet",))
     caption = _caption_gen(faults).generate_caption(
         script=_script(faults), platform=Platform.INSTAGRAM_REELS, brand=brand
     )

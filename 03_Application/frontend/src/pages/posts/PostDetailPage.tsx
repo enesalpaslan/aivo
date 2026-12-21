@@ -10,7 +10,7 @@ import {
 } from '../../api/posts'
 import { PLATFORMS, label } from '../../api/projects'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
-import { ErrorState, LoadingState } from '../../components/StateViews'
+import { ErrorState, LoadingState, PageLoadError } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
 import { POST_TONE } from '../../lib/statusTone'
 import { Button, ButtonLink, Card, PageHeader, StatusPill } from '../../ui'
@@ -24,7 +24,8 @@ export function PostDetailPage() {
   const id = Number(useParams().id)
   const post = usePost(id)
   if (post.isPending) return <LoadingState />
-  if (post.isError) return <ErrorState error={post.error} />
+  if (post.isError)
+    return <PageLoadError error={post.error} backTo="/paylasimlar" backLabel="Paylaşımlara dön" />
   return <Detail post={post.data} />
 }
 
@@ -82,7 +83,9 @@ function Detail({ post }: { post: PostDetail }) {
           </dd>
           <dt>Denemeler</dt>
           <dd>
-            {post.attempt_count} / {MAX_ATTEMPTS}
+            {post.attempt_count === 0
+              ? `Henüz denenmedi (gerekirse en fazla ${MAX_ATTEMPTS} kez denenir)`
+              : `${post.attempt_count} kez denendi (en fazla ${MAX_ATTEMPTS})`}
           </dd>
           {post.status === 'RETRY_WAIT' && post.next_attempt_at && (
             <>

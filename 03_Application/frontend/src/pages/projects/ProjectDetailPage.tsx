@@ -11,7 +11,7 @@ import {
   useProject,
   type Project,
 } from '../../api/projects'
-import { ErrorState, LoadingState } from '../../components/StateViews'
+import { ErrorState, LoadingState, PageLoadError } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
 import { PROJECT_TONE } from '../../lib/statusTone'
 import { Button, Card, Icon, PageHeader, StatusPill, Stepper } from '../../ui'
@@ -34,7 +34,8 @@ export function ProjectDetailPage() {
   const id = Number(useParams().id)
   const project = useProject(id)
   if (project.isPending) return <LoadingState />
-  if (project.isError) return <ErrorState error={project.error} />
+  if (project.isError)
+    return <PageLoadError error={project.error} backTo="/videolar" backLabel="Videolarıma dön" />
   return <ProjectDetail project={project.data} />
 }
 

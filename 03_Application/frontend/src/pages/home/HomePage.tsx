@@ -13,7 +13,7 @@ import { PROJECT_TONE, SERIES_TONE } from '../../lib/statusTone'
 import { Badge, ButtonLink, Card, Icon, PageHeader, StatusPill } from '../../ui'
 import { SetupGuide, type GuideStep } from './SetupGuide'
 
-const UPCOMING = 5
+const UPCOMING = 3 // ana sayfada kartlar dengeli kalsın; tamamı Paylaşımlar takviminde
 const RECENT = 4
 
 /**

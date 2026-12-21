@@ -99,6 +99,14 @@ describe('yayın planlama (FR-10, UC-04)', () => {
     ])
   })
 
+  it('tek uygun hesap varsa seçili ve kayıtlı yazısı dolu gelir (K-95)', async () => {
+    mockApi({ ...DETAIL, 'GET /api/social-accounts': { status: 200, body: [ACCOUNT] } })
+    const form = await openForm()
+    expect(within(form).getByLabelText('Hesap')).toHaveValue('3')
+    expect(within(form).getByLabelText('Paylaşım yazısı')).toHaveValue('Kış menümüz')
+    expect(within(form).getByLabelText('Etiketler')).toHaveValue('#kahve #kadıköy')
+  })
+
   it('hesap seçilince kayıtlı açıklama forma dolar; planla İstanbul saatini UTC gönderir', async () => {
     const calls = mockApi({ ...DETAIL, 'POST /api/posts': { status: 201, body: POST } })
     const form = await openForm()
@@ -108,7 +116,7 @@ describe('yayın planlama (FR-10, UC-04)', () => {
     await userEvent.type(within(form).getByLabelText('Paylaşım zamanı'), '2027-01-11T12:00')
     await userEvent.click(within(form).getByRole('button', { name: 'Zamanla' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Paylaşım zamanlandı: Instagram Reels @modakahve, 11.01.2027 12:00',
+      'Paylaşım zamanlandı: Instagram Reels @modakahve, 11 Ocak 2027 Pazartesi, 12:00',
     )
     expect(calls.find((c) => c.key === 'POST /api/posts')?.body).toEqual({
       project_id: 7,
@@ -219,7 +227,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
     })
     renderAt('/paylasimlar?gorunum=liste')
     const row = await screen.findByTestId('post-11')
-    expect(row).toHaveTextContent('11.01.2027 12:00')
+    expect(row).toHaveTextContent('11 Ocak 2027 Pazartesi, 12:00')
     expect(row).toHaveTextContent('Instagram Reels @modakahve')
     expect(row).toHaveTextContent('Zamanlandı')
     expect(within(screen.getByTestId('post-12')).queryByRole('button')).toBeNull()
@@ -290,7 +298,7 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
     await userEvent.type(input, '2027-01-11T18:00')
     await userEvent.click(within(form).getByRole('button', { name: 'Kaydet' }))
     expect(await screen.findByRole('status')).toHaveTextContent(
-      'Paylaşım yeni zamana taşındı: 11.01.2027 18:00',
+      'Paylaşım yeni zamana taşındı: 11 Ocak 2027 Pazartesi, 18:00',
     )
     expect(calls.find((c) => c.key === 'PATCH /api/posts/11')?.body).toEqual({
       scheduled_at: '2027-01-11T15:00:00.000Z',
@@ -344,9 +352,11 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
       'GET /api/posts/11': { status: 200, body: PUBLISHED },
     })
     renderAt('/paylasimlar?gorunum=liste')
-    await userEvent.click(await screen.findByRole('link', { name: '11.01.2027 12:00' }))
+    await userEvent.click(
+      await screen.findByRole('link', { name: '11 Ocak 2027 Pazartesi, 12:00' }),
+    )
     expect(await screen.findByTestId('status')).toHaveTextContent('Paylaşıldı')
-    expect(screen.getByText('3 / 4')).toBeInTheDocument()
+    expect(screen.getByText('3 kez denendi (en fazla 4)')).toBeInTheDocument()
     expect(screen.getByTestId('attempt-1')).toHaveTextContent(
       'Geçici sorunPlatformda geçici bir sorun vardı.',
     )
@@ -374,7 +384,9 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
       },
     })
     renderAt('/paylasimlar/11')
-    expect(await screen.findByTestId('next-attempt')).toHaveTextContent('11.01.2027 12:02')
+    expect(await screen.findByTestId('next-attempt')).toHaveTextContent(
+      '11 Ocak 2027 Pazartesi, 12:02',
+    )
     expect(screen.getByTestId('attempt-1')).toHaveTextContent('Sürüyor')
     expect(screen.queryByText('Platformdaki gönderi')).not.toBeInTheDocument()
   })

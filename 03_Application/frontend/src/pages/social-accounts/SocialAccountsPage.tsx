@@ -50,8 +50,7 @@ export function SocialAccountsPage() {
       >
         {PLATFORMS_ARE_SANDBOX && (
           <p className="inline-note">
-            Şimdilik bağlantılar deneme (sandbox) hesabıyla yapılır; gerçek hesabında paylaşım
-            yapılmaz.
+            Şimdilik bağlantılar deneme hesabıyla yapılır; videoların gerçek hesabında paylaşılmaz.
           </p>
         )}
         <div className="connect-grid">
@@ -65,7 +64,7 @@ export function SocialAccountsPage() {
                 disabled={connect.isPending}
                 onClick={() => connect.mutate(p.value)}
               >
-                {p.label} bağla
+                {p.label.split(' ')[0]} hesabını bağla
               </Button>
             </div>
           ))}

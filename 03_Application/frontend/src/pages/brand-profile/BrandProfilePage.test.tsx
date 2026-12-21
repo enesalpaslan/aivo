@@ -189,7 +189,7 @@ describe('marka profili ekranı (FR-15a, BR-12)', () => {
     mockApi({ ...ME, 'GET /api/brand-profile': { status: 200, body: null } })
     renderAt('/markam')
     expect(
-      await screen.findByText('Soldaki alanları doldurdukça özet burada görünecek.'),
+      await screen.findByText('Alanları doldurdukça özetin burada görünecek.'),
     ).toBeInTheDocument()
     expect(screen.queryByTestId('brand-preview')).toBeNull()
   })

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { ApiError } from '../api/client'
 import { errorMessage } from '../lib/errorMessages'
+import { ButtonLink } from '../ui/Button'
 import { Icon, type IconName } from '../ui/Icon'
 
 export function LoadingState({ label = 'Yükleniyor…' }: { label?: string }) {
@@ -47,5 +48,25 @@ export function ErrorState({ error }: { error: unknown }) {
     <div className="state state-error" role="alert">
       {message}
     </div>
+  )
+}
+
+/** Ayrıntı sayfası yüklenemediğinde (ör. silinmiş kayıt) hata + listeye dönüş yolu. */
+export function PageLoadError({
+  error,
+  backTo,
+  backLabel,
+}: {
+  error: unknown
+  backTo: string
+  backLabel: string
+}) {
+  return (
+    <section className="page-load-error">
+      <ErrorState error={error} />
+      <ButtonLink to={backTo} variant="secondary" icon="arrowLeft">
+        {backLabel}
+      </ButtonLink>
+    </section>
   )
 }

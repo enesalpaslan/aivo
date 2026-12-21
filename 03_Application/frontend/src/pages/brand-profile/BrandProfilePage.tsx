@@ -274,7 +274,7 @@ function BrandPreview({ draft, words }: { draft: BrandProfileDraft; words: strin
   return (
     <Card title="Özet" description="Videoların bu bilgilere göre hazırlanır." as="div">
       {empty ? (
-        <p className="card-empty">Soldaki alanları doldurdukça özet burada görünecek.</p>
+        <p className="card-empty">Alanları doldurdukça özetin burada görünecek.</p>
       ) : (
         <dl className="brand-summary" data-testid="brand-preview">
           <dt>İşletme</dt>

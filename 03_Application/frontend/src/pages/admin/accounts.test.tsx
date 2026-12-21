@@ -70,7 +70,7 @@ describe('Yönetim — hesaplar (FR-14)', () => {
     for (const text of ['isletme1@test.test', 'İşletme 1', 'Pro', 'Aktif', '42 / 100', '1']) {
       expect(within(row).getByText(text)).toBeTruthy()
     }
-    expect(within(row).getByRole('button', { name: "Free'ye düşür" })).toBeTruthy()
+    expect(within(row).getByRole('button', { name: 'Ücretsiz pakete geçir' })).toBeTruthy()
     const own = screen.getByTestId('account-9')
     expect(within(own).getByText(/yönetici/)).toBeTruthy()
     expect(within(own).queryByRole('button')).toBeNull()
@@ -138,7 +138,7 @@ describe('Yönetim — hesaplar (FR-14)', () => {
     })
     renderAdmin()
     const pro = await screen.findByTestId('account-1')
-    await userEvent.click(within(pro).getByRole('button', { name: "Free'ye düşür" }))
+    await userEvent.click(within(pro).getByRole('button', { name: 'Ücretsiz pakete geçir' }))
     expect(
       within(screen.getByRole('dialog')).getByText(/çalışan tüm planları bekletilir/),
     ).toBeTruthy()
