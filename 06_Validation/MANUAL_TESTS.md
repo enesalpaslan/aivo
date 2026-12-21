@@ -223,3 +223,16 @@ Anahtarları **kullanıcı** kök `.env` dosyasına kendisi yazar (`GEMINI_API_K
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
 | 15.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 6/6 adım; yol üstünde 3 sorun bulunup düzeltildi (model zaman aşımı, Pixabay 403, Türkçe karakter — K-77). Kanıt: `evidence/MT-18_gercek-demo.md`, `evidence/MT-18_gercek-demo-kareler.png` |
+
+## MT-19 — Yeni arayüz: ilk kez gelen kullanıcı (v2.0, DENEME modu)
+Gereksinimler: FR-25, NFR-11 (ve NFR-07 G1–G2'nin arayüz önkoşulu). Terimler: `03_Application/UI_GLOSSARY.md`.
+1. Yeni e-postayla kayıt ol → Ana sayfa açılır; üstte "Deneme modu" şeridi; 3 adımlı rehber (Markanı tanıt · Hesabını bağla · İlk videonu oluştur), hiçbiri tamamlanmamış.
+2. Rehberden "Markanı tanıt" → Markam ekranı: her alanın altında açıklama ve örnek; "Nasıl konuşalım?" seçeneklerinin altında örnek cümle. Boş kaydetmede hatalar alanların yanında, sade Türkçe. Geçerli bilgilerle kaydet → Ana sayfada 1. adım tamamlandı.
+3. "Hesabını bağla" → Bağlı hesaplar: üç platform kartı; YouTube'u bağla (sandbox) → kart "Bağlı"; rehberde 2. adım tamamlandı.
+4. "İlk videonu oluştur" → Yeni video sihirbazı: adım göstergesi; alan etiketleri sözlükteki gibi (Video ne hakkında?, Nerede paylaşılacak?, Seslendiren, Görüntü tarzı, Video uzunluğu). Video metni "Yapay zekâ yazsın" → "Videoyu oluştur" → ilerleme göstergesi → "Video hazır", oynatıcıda izlenir.
+5. Paylaşım yazısı öner → düzenle → "Paylaşımı zamanla" (yarın 18:00) → Paylaşımlar sayfasında takvimde görünür, durum "Zamanlandı". Ana sayfada rehber gizlendi.
+6. Tüm ekranlarda (Ana sayfa, Videolarım, video ayrıntısı, Otomatik planlar, Paylaşımlar, Bağlı hesaplar, Markam, Bildirimler): ham durum/hata kodu (DRAFT, SCHEDULED, VALIDATION_ERROR…) ve "render, slot, CTA, hashtag" gibi teknik kelimeler görünmez; boş listelerde bir sonraki adımı söyleyen boş durum var; konsolda hata yok.
+7. Pencere 375 px genişlikte: hiçbir ekranda yatay kaydırma yok, menü alt çubukta; 1440 px'te yan menü. Eski adres (`/projeler`) yeni adrese (`/videolar`) yönlenir.
+
+| Tarih | Test eden | Sonuç | Not |
+|---|---|---|---|

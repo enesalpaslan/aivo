@@ -9,8 +9,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T21.1 terimler sözlüğü (/loop) |
-| Son biten görev | T20.3 izlenebilirlik + test planı (Faz 20 tamam) |
+| Şu anki görev | T21.2 tasarım sistemi (/loop) |
+| Son biten görev | T21.1 terimler sözlüğü (UI_GLOSSARY.md, K-87) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
@@ -319,7 +319,7 @@ Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pixa
 
 Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videosunu üretebilmeli ve paylaşımını planlayabilmeli. İş kuralları ve API **değişmez**; yalnızca frontend.
 
-- [ ] **T21.1 Terimler sözlüğü ve bilgi mimarisi.** `03_Application/UI_GLOSSARY.md`: her teknik terimin sade karşılığı (öneri: Proje → **Video**, Seri → **Otomatik video planı**, Render → **Videoyu oluştur**, Senaryo → **Video metni**, Açıklama/hashtag → **Paylaşım yazısı**, Planlı yayın → **Zamanlanmış paylaşım**, Onay → **Paylaşmadan önce kontrol et**, Konu kuyruğu → **Sıradaki konular**, Kota → **Bu ay kalan video hakkı**, Sosyal hesaplar → **Bağlı hesaplar**), durum adlarının kullanıcı metinleri (DRAFT → "Taslak", RENDERING → "Hazırlanıyor"…), yeni menü yapısı (Ana sayfa · Videolarım · Fikirler (trend) · Otomatik planlar · Takvim · Hesaplar · Marka). Karar K-xx olarak yazılır. 👤 Malik Enes Alpaslan
+- [x] **T21.1 Terimler sözlüğü ve bilgi mimarisi.** 👤 Malik Enes Alpaslan — `03_Application/UI_GLOSSARY.md` (yazım ilkeleri, 60+ terim, durum metinleri ve renkleri, menü/adresler, ana akışlar), K-87, MT-19 adımları `MANUAL_TESTS.md`'de.
 - [ ] **T21.2 Tasarım sistemi.** `src/styles/` tasarım belirteçleri (renk, tipografi, boşluk, köşe, gölge; açık tema; erişilebilir kontrast ≥ 4.5:1), temel bileşenler (`Button`, `Card`, `Badge`, `Stepper`, `EmptyState`, `HelpTip`, `PageHeader`, `StatusPill`), yeni yerleşim (yan menü + üst çubuk, mobilde alt menü). Bileşen testleri (Vitest).
 - [ ] **T21.3 Giriş, kayıt ve ilk kurulum rehberi.** Yeni giriş/kayıt ekranları; ilk girişte 3 adımlı rehber (1 Markanı tanıt → 2 Hesaplarını bağla → 3 İlk videonu oluştur) ve ana sayfada ilerleme kartı.
 - [ ] **T21.4 Marka ekranı.** Alanlar gruplu ve açıklamalı (örnek değerlerle: "Ton: Samimi — 'Bugün kahveler bizden!'"), yasaklı kelimeler için etiket girişi, kaydetmeden önce özet önizleme.
