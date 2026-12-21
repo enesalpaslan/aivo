@@ -4,7 +4,7 @@
 #   frontend: http://localhost:5173  (Vite; /api istekleri backend'e gider)
 # Ctrl+C ikisini birden kapatır.
 #
-# Kök dizindeki .env dosyası varsa ortam değişkeni olarak yüklenir.
+# Kök dizindeki .env dosyası varsa ortam değişkeni olarak yüklenir (komut satırındaki değerler önceliklidir).
 # Test modu için: TEST_MODE=true tools/dev.sh
 
 set -euo pipefail
@@ -12,12 +12,10 @@ export PATH="/opt/homebrew/bin:$HOME/.local/bin:$PATH"
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
-if [ -f "$ROOT/.env" ]; then
-  set -a
-  # shellcheck disable=SC1091
-  source "$ROOT/.env"
-  set +a
-fi
+# Komut satırında verilen değişkenler (ör. TEST_MODE=true) .env'deki değerden önceliklidir (D-010).
+# shellcheck disable=SC1091
+source "$ROOT/tools/lib/load_env.sh"
+load_env "$ROOT/.env"
 
 for port in 8000 5173; do
   if lsof -nP -iTCP:"$port" -sTCP:LISTEN >/dev/null 2>&1; then
