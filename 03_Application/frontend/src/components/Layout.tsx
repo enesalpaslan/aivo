@@ -2,6 +2,7 @@ import { useState, type CSSProperties } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { useCurrentUser, useLogout } from '../auth/session'
 import { Icon } from '../ui/Icon'
+import { DemoModeBanner } from './DemoModeBanner'
 import type { MenuItem } from './menus'
 import { NotificationBadge } from './NotificationBadge'
 
@@ -110,7 +111,9 @@ export function Layout({ menu }: { menu: MenuItem[] }) {
         </div>
       </header>
 
-      <div className="notice-area" />
+      <div className="notice-area">
+        <DemoModeBanner />
+      </div>
 
       <main className="content">
         <Outlet />

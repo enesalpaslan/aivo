@@ -121,11 +121,11 @@ describe('proje oluşturma (FR-05, MT-04/1–2)', () => {
     await user.click(screen.getByLabelText(/Gerçekçi fotoğraf/))
     await user.click(screen.getByRole('button', { name: 'Devam et: video metni' }))
     expect(await screen.findByLabelText('Video uzunluğu (saniye)')).toHaveAccessibleDescription(
-      /işaretli alanları düzeltin/,
+      /işaretli alanları düzelt/,
     )
     reply = apiError(500, 'INTERNAL_ERROR')
     await user.click(screen.getByRole('button', { name: 'Devam et: video metni' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Beklenmeyen bir hata')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Beklenmeyen bir sorun')
   })
 
   it('marka profili yoksa profil ekranına yönlenir', async () => {
@@ -198,7 +198,7 @@ describe('proje listesi (FR-13a, MT-04/7)', () => {
   it('liste hatası gösterilir', async () => {
     mockApi({ ...BASE, 'GET /api/projects': apiError(500, 'INTERNAL_ERROR') })
     renderAt('/videolar')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Beklenmeyen bir hata')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Beklenmeyen bir sorun')
   })
 })
 
@@ -256,7 +256,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     expect(text).toHaveAccessibleDescription(/4 paragraf/)
     await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
     expect(await screen.findByText('Markanda kullanılmayan kelime: “ucuza”')).toBeInTheDocument()
-    expect(text).toHaveAccessibleDescription(/yasaklanan bir kelime/)
+    expect(text).toHaveAccessibleDescription(/Asla kullanılmasın/)
     reply = { status: 200, body: READY_PROJECT }
     await user.clear(text)
     await user.click(text)
@@ -280,7 +280,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     await user.click(screen.getByLabelText('Video metni'))
     await user.paste(['a'.repeat(20), 'b'.repeat(20), 'c'.repeat(20)].join('\n\n'))
     await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Proje şu anki durumunda')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Video şu anki durumunda')
     await user.click(screen.getByRole('button', { name: 'Vazgeç' }))
     expect(screen.queryByLabelText('Video metni')).toBeNull()
   })
@@ -334,7 +334,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     for (let i = 8; i > 3; i--)
       await user.click(screen.getByRole('button', { name: `Sahne ${i} sil` }))
     await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
-    expect(await screen.findByText(/işaretli alanları düzeltin/)).toBeInTheDocument()
+    expect(await screen.findByText(/işaretli alanları düzelt/)).toBeInTheDocument()
   })
 
   it('düzenlemede yasaklı kelime anlatımın yanında işaretlenir (MT-04/4)', async () => {
@@ -354,7 +354,7 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     await user.click(screen.getByRole('button', { name: 'Metni kaydet' }))
     expect(await screen.findByText('Markanda kullanılmayan kelime: “ucuz”')).toBeInTheDocument()
     expect(screen.getByLabelText('Sahne 2: seslendirilecek cümle')).toHaveAccessibleDescription(
-      /yasaklanan bir kelime/,
+      /Asla kullanılmasın/,
     )
   })
 
@@ -368,7 +368,9 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Metni kaydet' }))
     const alert = await screen.findByRole('alert')
-    expect(alert).toHaveTextContent('Projenin planlı veya süren yayınları var.')
+    expect(alert).toHaveTextContent(
+      'Bu videonun zamanlanmış veya süren paylaşımları var; önce onları iptal et.',
+    )
     expect(alert).toHaveTextContent('Düzenlemek için önce bu videonun paylaşımlarını iptal et')
     expect(within(alert).getByRole('link', { name: 'Paylaşımlar' })).toHaveAttribute(
       'href',
@@ -437,6 +439,6 @@ describe('proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6)', () => {
   it('olmayan proje bulunamadı mesajı gösterir', async () => {
     mockApi({ ...BASE, 'GET /api/projects/99': apiError(404, 'NOT_FOUND') })
     renderAt('/videolar/99')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Aradığınız kayıt bulunamadı')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Aradığın kayıt bulunamadı')
   })
 })

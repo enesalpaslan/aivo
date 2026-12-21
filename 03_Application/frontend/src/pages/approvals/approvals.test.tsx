@@ -147,7 +147,9 @@ describe('Video onayı (FR-19a, b)', () => {
     })
     renderAt('/paylasimlar/kontrol/11')
     await userEvent.click(await screen.findByRole('button', { name: 'Onayla' }))
-    expect(await screen.findByText('Bu videonun onay süresi doldu.')).toBeTruthy()
+    expect(
+      await screen.findByText('Bu videonun kontrol süresi doldu; video paylaşılmayacak.'),
+    ).toBeTruthy()
   })
 
   it('onay beklemeyen videoda düğme yok', async () => {

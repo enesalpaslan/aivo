@@ -37,6 +37,7 @@ from tests.factories import add_user, auth_header
 
 PUBLIC = {
     ("GET", "/api/health"),
+    ("GET", "/api/system/info"),  # FR-25(a): çalışma modu, giriş gerekmez
     ("POST", "/api/auth/register"),
     ("POST", "/api/auth/login"),
     # Sandbox platformunun sahte onay sayfası: platformun sayfasıdır, AIVO oturumu istemez (T4.6)

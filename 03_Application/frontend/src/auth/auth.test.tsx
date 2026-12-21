@@ -60,7 +60,9 @@ describe('korumalı rotalar (FR-03)', () => {
     setToken('tok')
     mockApi({ 'GET /api/auth/me': apiError(403, 'ACCOUNT_SUSPENDED') })
     renderAt('/')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Hesabınız askıya alındı.')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Hesabın askıya alındı; ayrıntı için destek ekibiyle iletişime geç.',
+    )
     expect(getToken()).toBeNull()
   })
 
@@ -86,7 +88,10 @@ describe('giriş (FR-02, BR-10)', () => {
     await submit('elif@kahveci.test', 'GucluParola1')
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
     expect(getToken()).toBe('tok-1')
-    expect(calls[0].body).toEqual({ email: 'elif@kahveci.test', password: 'GucluParola1' })
+    expect(calls.find((c) => c.key === 'POST /api/auth/login')?.body).toEqual({
+      email: 'elif@kahveci.test',
+      password: 'GucluParola1',
+    })
     expect(await screen.findByTestId('current-user')).toHaveTextContent('elif@kahveci.test')
   })
 
@@ -140,7 +145,7 @@ describe('kayıt (FR-01, BR-11)', () => {
     const field = screen.getByLabelText('Parola')
     expect(field).toHaveAttribute('aria-invalid', 'true')
     expect(field).toHaveAccessibleDescription(/Parola kurala uymuyor/)
-    expect(calls).toHaveLength(0)
+    expect(calls.filter((c) => c.key !== 'GET /api/system/info')).toHaveLength(0)
   })
 
   it('geçersiz e-posta alanın yanında hata verir', async () => {
@@ -161,10 +166,12 @@ describe('kayıt (FR-01, BR-11)', () => {
     const router = renderAt('/kayit')
     await fill('elif@kahveci.test', 'Kahve2026')
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
-    expect(calls.map((c) => c.key).slice(0, 2)).toEqual([
-      'POST /api/auth/register',
-      'POST /api/auth/login',
-    ])
+    expect(
+      calls
+        .map((c) => c.key)
+        .filter((k) => k !== 'GET /api/system/info')
+        .slice(0, 2),
+    ).toEqual(['POST /api/auth/register', 'POST /api/auth/login'])
     expect(getToken()).toBe('tok-1')
   })
 
@@ -177,7 +184,7 @@ describe('kayıt (FR-01, BR-11)', () => {
     renderAt('/kayit')
     await fill('ELIF@KAHVECI.TEST', 'Kahve2026')
     expect(await screen.findByLabelText('E-posta')).toHaveAccessibleDescription(
-      'Bu e-posta adresiyle kayıtlı bir hesap zaten var.',
+      'Bu e-postayla zaten bir hesap var; giriş yapmayı dene.',
     )
   })
 

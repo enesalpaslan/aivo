@@ -111,7 +111,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
     const user = userEvent.setup()
     await user.click(await screen.findByRole('button', { name: 'Videoyu oluştur' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(
-      'Bu ayki video üretim kotanız doldu.',
+      'Bu ayki video hakkın doldu; hakların ayın başında yenilenir.',
     )
     expect(screen.getByTestId('status')).toHaveTextContent('Metin hazır')
   })

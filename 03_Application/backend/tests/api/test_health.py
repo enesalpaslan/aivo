@@ -1,5 +1,11 @@
+from pathlib import Path
+
 import pytest
 from fastapi.testclient import TestClient
+
+from app import APP_VERSION
+from app.main import create_app
+from tests.conftest import make_settings
 
 
 @pytest.mark.req("NFR-05")
@@ -8,3 +14,20 @@ def test_health_returns_ok_without_authentication(client: TestClient) -> None:
 
     assert response.status_code == 200
     assert response.json() == {"status": "ok"}
+
+
+@pytest.mark.req("FR-25")
+def test_system_info_reports_demo_mode_without_authentication(client: TestClient) -> None:
+    response = client.get("/api/system/info")
+
+    assert response.status_code == 200
+    assert response.json() == {"mode": "DENEME", "version": APP_VERSION}
+
+
+@pytest.mark.req("FR-25")
+def test_system_info_reports_real_mode(tmp_path: Path) -> None:
+    settings = make_settings(
+        tmp_path, adapter_mode="real", gemini_api_key="sahte", pixabay_api_key="sahte"
+    )
+    with TestClient(create_app(settings)) as real_client:
+        assert real_client.get("/api/system/info").json()["mode"] == "GERCEK"

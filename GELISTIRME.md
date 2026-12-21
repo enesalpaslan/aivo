@@ -9,8 +9,8 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 21 — Arayüz yenileme |
-| Şu anki görev | T21.8 bildirimler, hesaplar, yönetici ve hata metinleri (/loop) |
-| Son biten görev | T21.7 otomatik planlar ekranı (K-93) |
+| Şu anki görev | T21.9 öz denetim — arayüz (/loop) |
+| Son biten görev | T21.8 bildirimler, hesaplar, yönetici, hata metinleri, deneme modu şeridi (K-94) |
 | Sıradaki görev | Faz 21 arayüz (T21.1…) → Faz 22–24 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
@@ -328,7 +328,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [x] **T21.5 "Yeni video" sihirbazı ve video ayrıntısı.** Adımlar: Konu → Video metni (AI ile/kendim yazarım) → Oluştur (ilerleme çubuğu, tahmini süre) → İzle → Paylaşım yazısı → Paylaş/zamanla. Proje ayrıntısındaki paneller bu adımlara göre yeniden düzenlenir; her durum için "şimdi ne yapmalıyım?" yönlendirmesi. 👤 Malik Enes Alpaslan
 - [x] **T21.6 Paylaşımlar, takvim ve kontrol ekranları.** Yayın listesi yerine haftalık takvim + liste görünümü; "Paylaşmadan önce kontrol et" (onay) kuyruğu kartlarla; deneme geçmişi sade dille. 👤 Malik Enes Alpaslan
 - [x] **T21.7 Otomatik video planları (seriler) ve sıradaki konular.** Seri formu sade dille ("Her Pazartesi ve Perşembe 18:00'de, şu konulardan video üret"), konu kuyruğu sürükle-bırak yerine yukarı/aşağı düğmeleri, çalıştırma geçmişi zaman çizelgesi. 👤 Malik Enes Alpaslan
-- [ ] **T21.8 Bildirimler, hesaplar, yönetici ve hata metinleri.** Hata sözlüğündeki mesajların sadeleştirilmesi (kod aynı kalır), boş ekranlar, deneme modu şeridi ("Deneme modundasın: videolar örnek görsellerle üretilir"). 👤 Malik Enes Alpaslan
+- [x] **T21.8 Bildirimler, hesaplar, yönetici ve hata metinleri.** Hata sözlüğündeki mesajların sadeleştirilmesi (kod aynı kalır), boş ekranlar, deneme modu şeridi ("Deneme modundasın: videolar örnek görsellerle üretilir"). 👤 Malik Enes Alpaslan
 - [ ] **🔍 T21.9 Öz denetim — arayüz.** Tüm ekranlar 375 px ve 1440 px'te ekran görüntüsüyle CLAUDE.md §4.1 listesine göre gözden geçirilir; kusurlar düzeltilir; kanıt `06_Validation/evidence/v2_ui/`.
 - [ ] **🧪 MT-19 — Yeni arayüz: ilk kez gelen kullanıcı** (deneme modunda; kayıt → rehber → marka → ilk video → zamanlanmış paylaşım; her ekranda terimler sözlüğüne uyum ve konsol hatası yok; adımlar T21.1'de `MANUAL_TESTS.md`'ye yazılır)
 

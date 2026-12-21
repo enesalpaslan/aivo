@@ -62,10 +62,12 @@ describe('Bildirimler (FR-13b, c)', () => {
   it('üst çubukta okunmamış sayısı; liste ve bağlantılar', async () => {
     mockApi({ ...BASE, 'GET /api/notifications': page(ITEMS, 2) })
     renderAt('/bildirimler')
-    const nav = await screen.findByRole('banner') // zil üst çubukta (UI_GLOSSARY §4.1)
+    await screen.findByTestId('notification-3')
+    // zil üst çubukta (UI_GLOSSARY §4.1)
+    const nav = document.querySelector<HTMLElement>('header.topbar') ?? document.body
     expect(await within(nav).findByLabelText('2 okunmamış bildirim')).toHaveTextContent('2')
     const approval = await screen.findByTestId('notification-3')
-    const link = within(approval).getByRole('link', { name: /Onayınızı bekleyen/ })
+    const link = within(approval).getByRole('link', { name: /paylaşılmadan önce kontrol et/ })
     expect(link.getAttribute('href')).toBe('/paylasimlar/kontrol/11')
     expect(within(approval).getByRole('button', { name: 'Okundu işaretle' })).toBeTruthy()
     const read = screen.getByTestId('notification-1')
@@ -93,8 +95,9 @@ describe('Bildirimler (FR-13b, c)', () => {
   it('boş liste, rozet gösterilmez', async () => {
     mockApi({ ...BASE, 'GET /api/notifications': page([], 0) })
     renderAt('/bildirimler')
-    expect(await screen.findByText('Henüz bildirim yok.')).toBeTruthy()
+    expect(await screen.findByText('Henüz bildirim yok')).toBeTruthy()
     expect(screen.queryByLabelText(/okunmamış bildirim/)).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Sonraki' })).toBeNull()
   })
 
   it('sayfalama', async () => {

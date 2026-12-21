@@ -132,10 +132,22 @@ describe('yayın planlama (FR-10, UC-04)', () => {
   })
 
   it.each([
-    ['SCHEDULE_OUT_OF_WINDOW', 'Paylaşım zamanı', 'Yayın zamanı izin verilen aralığın dışında.'],
-    ['SCHEDULE_CONFLICT', 'Paylaşım zamanı', 'Bu hesapta 60 dakika içinde başka bir yayın var.'],
-    ['ACCOUNT_NOT_AVAILABLE', 'Hesap', 'Seçilen sosyal medya hesabı kullanılamıyor.'],
-    ['DURATION_OUT_OF_RANGE', 'Hesap', 'Video süresi bu platformun sınırları dışında.'],
+    [
+      'SCHEDULE_OUT_OF_WINDOW',
+      'Paylaşım zamanı',
+      'Paylaşım zamanı en erken 15 dakika, en geç 30 gün sonrası olabilir.',
+    ],
+    [
+      'SCHEDULE_CONFLICT',
+      'Paylaşım zamanı',
+      'Bu hesapta 60 dakika içinde başka bir paylaşım var; başka bir saat seç.',
+    ],
+    [
+      'ACCOUNT_NOT_AVAILABLE',
+      'Hesap',
+      'Seçtiğin hesaba şu an ulaşılamıyor; Bağlı hesaplar sayfasından yeniden bağla.',
+    ],
+    ['DURATION_OUT_OF_RANGE', 'Hesap', 'Videonun uzunluğu bu platformun sınırlarına uymuyor.'],
   ])('%s hatası ilgili alanın yanında gösterilir', async (code, field, message) => {
     mockApi({ ...DETAIL, 'POST /api/posts': apiError(400, code) })
     const form = await openForm()
@@ -255,7 +267,9 @@ describe('yayın listesi (FR-13a, FR-11)', () => {
     await userEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Paylaşımı iptal et' }),
     )
-    expect(await screen.findByRole('alert')).toHaveTextContent('artık iptal edilemez')
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'artık değiştirilemez veya iptal edilemez',
+    )
   })
 
   it('yeniden zamanlama mevcut saati ön doldurur ve yeni zamanı gönderir (AC-09.3)', async () => {

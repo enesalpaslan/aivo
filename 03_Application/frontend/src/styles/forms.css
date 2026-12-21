@@ -560,25 +560,81 @@ video.preview {
 
 .notification-list {
   list-style: none;
+  margin: 0;
   padding: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
 }
 
-.notification-list li {
+.notification-item {
   display: flex;
+  align-items: center;
   gap: var(--space-3);
-  align-items: baseline;
-  padding: var(--space-3) 0;
-  border-bottom: 1px solid var(--border);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border);
 }
 
-.notification-list li.unread a {
+.notification-item:first-child {
+  border-top: none;
+}
+
+.notification-item.is-unread {
+  background: var(--primary-soft);
+}
+
+.notification-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+}
+
+.notification-icon.tone-success {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+
+.notification-icon.tone-danger {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.notification-icon.tone-warning {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+
+.notification-body {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+}
+
+.notification-body a {
+  color: var(--text-strong);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.notification-body a:hover {
+  color: var(--primary-text);
+  text-decoration: underline;
+}
+
+.notification-item.is-unread .notification-body a {
   font-weight: 650;
 }
 
-.notification-list .when {
+.notification-when {
   color: var(--muted);
   font-size: var(--text-sm);
-  min-width: 8.5rem;
 }
 
 /* Dar ekranda geniş tablolar yatay kaydırılır, sayfa kaymaz. */
@@ -1970,4 +2026,176 @@ h2.next-action-title {
   gap: var(--space-4);
   font-size: var(--text-sm);
   font-weight: 600;
+}
+
+/* --- Bağlı hesaplar (T21.8) --- */
+.inline-note {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: var(--surface-muted);
+  color: var(--text);
+  font-size: var(--text-sm);
+}
+
+.connect-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: var(--space-3);
+}
+
+.connect-option {
+  display: grid;
+  gap: var(--space-1);
+  justify-items: start;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.connect-name {
+  font-weight: 650;
+  color: var(--text-strong);
+}
+
+.connect-hint {
+  margin-bottom: var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.accounts-card {
+  margin-top: var(--space-4);
+}
+
+.account-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.account-item {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+
+.account-item:first-child {
+  border-top: none;
+  padding-top: 0;
+}
+
+.account-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.account-name {
+  color: var(--text-strong);
+  overflow-wrap: anywhere;
+}
+
+.account-meta {
+  margin: 0;
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* --- Yönetim (T21.8) --- */
+.admin-filter {
+  max-width: 14rem;
+}
+
+.admin-card {
+  margin-top: var(--space-4);
+}
+
+.admin-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.admin-item {
+  display: grid;
+  grid-template-columns: minmax(12rem, 1fr) auto minmax(16rem, auto) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) 0;
+  border-top: 1px solid var(--border);
+}
+
+.admin-item:first-child {
+  border-top: none;
+}
+
+.admin-account {
+  min-width: 0;
+}
+
+.admin-email,
+.admin-business {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.admin-email {
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.admin-business {
+  color: var(--muted);
+  font-size: var(--text-sm);
+}
+
+.admin-stats {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+}
+
+.admin-stats dt {
+  color: var(--muted);
+  font-size: var(--text-xs);
+}
+
+.admin-stats dd {
+  margin: 0;
+  color: var(--text-strong);
+  font-weight: 600;
+}
+
+.admin-actions {
+  display: flex;
+  gap: var(--space-1);
+  justify-content: flex-end;
+  min-width: 13rem;
+}
+
+@media (max-width: 1100px) {
+  .admin-item {
+    grid-template-columns: 1fr auto;
+  }
+
+  .admin-stats {
+    grid-column: 1 / -1;
+  }
+
+  .admin-actions {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
 }

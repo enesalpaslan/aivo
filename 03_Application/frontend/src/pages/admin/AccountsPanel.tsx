@@ -11,6 +11,7 @@ import {
 import { useCurrentUser } from '../../auth/session'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews'
+import { Button, Card, StatusPill } from '../../ui'
 
 interface Pending {
   account: Account
@@ -21,14 +22,14 @@ function confirmText({ account, change }: Pending): { title: string; body: strin
   if ('status' in change && change.status === 'SUSPENDED') {
     return {
       title: `${account.email} askıya alınsın mı?`,
-      body: 'Kullanıcı giriş yapamaz; onay bekleyen, planlı ve yeniden denenecek yayınları iptal edilir, aktif serileri duraklatılır. Yeniden aktifleştirmek bunları geri getirmez.',
+      body: 'Kullanıcı giriş yapamaz; kontrol bekleyen, zamanlanmış ve yeniden denenecek paylaşımları iptal edilir, çalışan otomatik planları bekletilir. Yeniden aktifleştirmek bunları geri getirmez.',
       label: 'Askıya al',
     }
   }
   if ('status' in change) {
     return {
       title: `${account.email} yeniden aktifleştirilsin mi?`,
-      body: 'Kullanıcı yeniden giriş yapabilir. İptal edilen yayınlar ve duraklatılan seriler geri gelmez.',
+      body: 'Kullanıcı yeniden giriş yapabilir. İptal edilen paylaşımlar ve bekletilen otomatik planlar geri gelmez.',
       label: 'Aktifleştir',
     }
   }
@@ -36,8 +37,8 @@ function confirmText({ account, change }: Pending): { title: string; body: strin
   return {
     title: `${account.email} planı ${PLAN_TEXT[change.plan]} olsun mu?`,
     body: down
-      ? 'Yeni kota bir sonraki video üretiminden geçerlidir. Aktif seri sayısı Free sınırını (1) aşıyorsa hesabın tüm aktif serileri duraklatılır.'
-      : 'Yeni kota (ayda 100 video, 5 aktif seri) bir sonraki video üretiminden geçerlidir.',
+      ? 'Yeni video hakkı bir sonraki video oluşturmadan geçerlidir. Çalışan otomatik plan sayısı Free sınırını (1) aşıyorsa hesabın çalışan tüm planları bekletilir.'
+      : 'Yeni video hakkı (ayda 100 video, aynı anda 5 otomatik plan) bir sonraki video oluşturmadan geçerlidir.',
     label: 'Planı değiştir',
   }
 }
@@ -63,9 +64,8 @@ export function AccountsPanel() {
   }
 
   return (
-    <section aria-label="Hesaplar">
-      <h2>Hesaplar</h2>
-      <div className="field">
+    <Card title="Kullanıcı hesapları" aria-label="Hesaplar">
+      <div className="field admin-filter">
         <label htmlFor="account-status">Durum</label>
         <select
           id="account-status"
@@ -85,95 +85,94 @@ export function AccountsPanel() {
       {change.isError && <ErrorState error={change.error} />}
       {data?.items.length === 0 && <EmptyState message="Bu filtreyle hesap yok." />}
       {data && data.items.length > 0 && (
-        <table className="list" aria-label="Hesap listesi">
-          <thead>
-            <tr>
-              <th>E-posta</th>
-              <th>İşletme</th>
-              <th>Plan</th>
-              <th>Durum</th>
-              <th>Bu ayki kota</th>
-              <th>Aktif seri</th>
-              <th>İşlemler</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.items.map((a) => (
-              <tr key={a.id} data-testid={`account-${a.id}`}>
-                <td>
+        <ul className="admin-list" aria-label="Hesap listesi">
+          {data.items.map((a) => (
+            <li key={a.id} className="admin-item" data-testid={`account-${a.id}`}>
+              <div className="admin-account">
+                <span className="admin-email">
                   {a.email}
                   {a.role === 'ADMIN' && ' (yönetici)'}
-                </td>
-                <td>{a.business_name ?? '—'}</td>
-                <td>{PLAN_TEXT[a.plan]}</td>
-                <td>
-                  <span className={`badge badge-account-${a.status.toLowerCase()}`}>
-                    {ACCOUNT_STATUS_TEXT[a.status]}
-                  </span>
-                </td>
-                <td>
-                  {a.quota_used} / {a.quota_limit}
-                </td>
-                <td>{a.active_series}</td>
-                <td className="row-actions">
-                  {a.id !== me.data?.id &&
-                    (a.status === 'ACTIVE' ? (
-                      <button
-                        type="button"
-                        className="danger"
-                        onClick={() => setPending({ account: a, change: { status: 'SUSPENDED' } })}
-                      >
-                        Askıya al
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={() => setPending({ account: a, change: { status: 'ACTIVE' } })}
-                      >
-                        Aktifleştir
-                      </button>
-                    ))}
-                  {a.role === 'BUSINESS' && (
-                    <button
-                      type="button"
-                      className="secondary"
-                      onClick={() =>
-                        setPending({
-                          account: a,
-                          change: { plan: a.plan === 'FREE' ? 'PRO' : 'FREE' },
-                        })
-                      }
+                </span>
+                <span className="admin-business">{a.business_name ?? 'Markası henüz yok'}</span>
+              </div>
+              <StatusPill tone={a.status === 'ACTIVE' ? 'success' : 'danger'}>
+                {ACCOUNT_STATUS_TEXT[a.status]}
+              </StatusPill>
+              <dl className="admin-stats">
+                <div>
+                  <dt>Paket</dt>
+                  <dd>{PLAN_TEXT[a.plan]}</dd>
+                </div>
+                <div>
+                  <dt>Bu ayki video</dt>
+                  <dd>
+                    {a.quota_used} / {a.quota_limit}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Çalışan plan</dt>
+                  <dd>{a.active_series}</dd>
+                </div>
+              </dl>
+              <div className="admin-actions">
+                {a.id !== me.data?.id &&
+                  (a.status === 'ACTIVE' ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="btn-danger-text"
+                      onClick={() => setPending({ account: a, change: { status: 'SUSPENDED' } })}
                     >
-                      {a.plan === 'FREE' ? "Pro'ya geçir" : "Free'ye düşür"}
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+                      Askıya al
+                    </Button>
+                  ) : (
+                    <Button
+                      size="sm"
+                      onClick={() => setPending({ account: a, change: { status: 'ACTIVE' } })}
+                    >
+                      Aktifleştir
+                    </Button>
+                  ))}
+                {a.role === 'BUSINESS' && (
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() =>
+                      setPending({
+                        account: a,
+                        change: { plan: a.plan === 'FREE' ? 'PRO' : 'FREE' },
+                      })
+                    }
+                  >
+                    {a.plan === 'FREE' ? "Pro'ya geçir" : "Free'ye düşür"}
+                  </Button>
+                )}
+              </div>
+            </li>
+          ))}
+        </ul>
       )}
       {data && pages > 1 && (
         <div className="pager">
-          <button
-            type="button"
-            className="secondary"
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={page <= 1}
             onClick={() => setPage(page - 1)}
           >
             Önceki
-          </button>
+          </Button>
           <span>
             Sayfa {page} / {pages}
           </span>
-          <button
-            type="button"
-            className="secondary"
+          <Button
+            variant="secondary"
+            size="sm"
             disabled={page >= pages}
             onClick={() => setPage(page + 1)}
           >
             Sonraki
-          </button>
+          </Button>
         </div>
       )}
       {pending && text && (
@@ -187,6 +186,6 @@ export function AccountsPanel() {
           {text.body}
         </ConfirmDialog>
       )}
-    </section>
+    </Card>
   )
 }

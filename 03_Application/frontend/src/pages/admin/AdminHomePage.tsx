@@ -1,3 +1,4 @@
+import { PageHeader } from '../../ui'
 import { AccountsPanel } from './AccountsPanel'
 import { TestClockPanel } from './TestClockPanel'
 
@@ -5,7 +6,10 @@ import { TestClockPanel } from './TestClockPanel'
 export function AdminHomePage() {
   return (
     <section>
-      <h1>Yönetim</h1>
+      <PageHeader
+        title="Yönetim"
+        description="İşletme hesaplarını yönet: askıya al, yeniden aç veya paketini değiştir."
+      />
       <AccountsPanel />
       <TestClockPanel />
     </section>

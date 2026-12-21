@@ -50,10 +50,33 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
     expect(document.body.textContent).not.toMatch(/sbx-tok|token/)
   })
 
+  it('süresi dolan hesapta "Yeniden bağla" bağlamayı yeniden başlatır', async () => {
+    const calls = mockApi({
+      ...BASE,
+      'GET /api/social-accounts': { status: 200, body: [IG, TT] },
+      'POST /api/social-accounts/connect': {
+        status: 200,
+        body: { authorization_url: '/sosyal-hesaplar/geri-donus?code=c&state=s' },
+      },
+    })
+    const go = vi.spyOn(browser, 'go').mockImplementation(() => undefined)
+    renderAt('/hesaplar')
+    const expired = await screen.findByTestId('account-2')
+    expect(expired).toHaveTextContent('Bağlantının süresi doldu')
+    expect(
+      within(screen.getByTestId('account-3')).queryByRole('button', { name: 'Yeniden bağla' }),
+    ).toBeNull()
+    await userEvent.click(within(expired).getByRole('button', { name: 'Yeniden bağla' }))
+    expect(calls.find((c) => c.key === 'POST /api/social-accounts/connect')?.body).toEqual({
+      platform: 'TIKTOK',
+    })
+    expect(go).toHaveBeenCalled()
+  })
+
   it('hesap yoksa boş durum gösterir', async () => {
     mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [] } })
     renderAt('/hesaplar')
-    expect(await screen.findByText('Henüz bağlı hesabınız yok.')).toBeInTheDocument()
+    expect(await screen.findByText(/Henüz bağlı hesabın yok/)).toBeInTheDocument()
   })
 
   it('"Bağla" bağlamayı başlatır ve izin sayfasına gider', async () => {
@@ -79,8 +102,8 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
       await screen.findByRole('button', { name: 'Instagram Reels @modakahve bağlantısını kaldır' }),
     )
     const dialog = screen.getByRole('dialog', { name: 'Hesap bağlantısı kaldırılsın mı?' })
-    expect(dialog).toHaveTextContent('yayınlar iptal edilir')
-    expect(dialog).toHaveTextContent('seriler duraklatılır')
+    expect(dialog).toHaveTextContent('paylaşımlar iptal edilir')
+    expect(dialog).toHaveTextContent('otomatik planlar bekletilir')
     await user.click(within(dialog).getByRole('button', { name: 'Vazgeç' }))
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(calls.some((c) => c.key.startsWith('DELETE'))).toBe(false)
@@ -148,13 +171,17 @@ describe('platform geri dönüşü (UC-01)', () => {
   it('reddedilen izin: "Bağlantı iptal edildi", istek gitmez (E1)', async () => {
     const calls = mockApi(BASE)
     renderAt('/sosyal-hesaplar/geri-donus?error=access_denied&state=st')
-    expect(await screen.findByText('Bağlantı iptal edildi.')).toBeInTheDocument()
+    expect(await screen.findByText(/Bağlantı iptal edildi/)).toBeInTheDocument()
     expect(calls.some((c) => c.key.includes('callback'))).toBe(false)
-    expect(screen.getByRole('link', { name: 'Sosyal hesaplara dön' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Bağlı hesaplara dön' })).toBeInTheDocument()
   })
 
   it.each([
-    ['ACCOUNT_ALREADY_CONNECTED', 409, 'Bu sosyal medya hesabı zaten bağlı.'],
+    [
+      'ACCOUNT_ALREADY_CONNECTED',
+      409,
+      'Bu platform hesabı zaten bir AIVO hesabına bağlı; aynı hesap iki kez bağlanamaz.',
+    ],
     ['VALIDATION_ERROR', 400, 'Bağlantı doğrulanamadı'],
     ['INTERNAL_ERROR', 500, 'Platforma şu an ulaşılamıyor'],
   ])('%s hatası anlaşılır mesajla gösterilir', async (code, status, text) => {

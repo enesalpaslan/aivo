@@ -161,7 +161,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
     expect(await screen.findByText('Markanda kullanılmayan kelime: “ucuz”')).toBeInTheDocument()
     expect(
-      screen.getByText('Metin, marka profilinde yasaklanan bir kelime içeriyor.'),
+      screen.getByText('Metinde Markam’da “Asla kullanılmasın” dediğin bir kelime var.'),
     ).toBeInTheDocument()
   })
 
@@ -178,7 +178,7 @@ describe('açıklama düzenleyici (FR-09, MT-06)', () => {
     await user.type(await screen.findByLabelText('Paylaşım yazısı'), 'Kahve')
     await user.type(screen.getByLabelText('Etiketler'), '#kahve #ucuzluk')
     await user.click(screen.getByRole('button', { name: 'Yazıyı kaydet' }))
-    expect(await screen.findByText(/“#ucuzluk”: Metin, marka profilinde/)).toBeInTheDocument()
+    expect(await screen.findByText(/“#ucuzluk”: Metinde Markam’da/)).toBeInTheDocument()
   })
 
   it('geçerli metin kaydedilir; istek kırpılmış metin ve hashtag listesi gönderir (MT-06/5)', async () => {

@@ -11,6 +11,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app import APP_VERSION
 from app.adapters.factory import AdapterFactory
 from app.clock import Clock, FakeClock, SystemClock
 from app.config import Settings, get_settings, load_platform_profiles
@@ -59,7 +60,7 @@ async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or get_settings()
     configure_logging(settings.log_dir)
-    app = FastAPI(title="AIVO API", version="0.1.0", lifespan=_lifespan)
+    app = FastAPI(title="AIVO API", version=APP_VERSION, lifespan=_lifespan)
     app.state.settings = settings
     app.state.platform_profiles = load_platform_profiles(settings.platform_profiles_path)
     # Test modunda saat ileri alınabilir (C-07); aksi hâlde sistem saati.

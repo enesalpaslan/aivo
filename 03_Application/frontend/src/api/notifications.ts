@@ -29,17 +29,30 @@ export interface NotificationPage {
   total: number
 }
 
-/** FR-13b'deki dokuz olay → kullanıcı metni. */
+/** FR-13b'deki dokuz olay → kullanıcı metni (UI_GLOSSARY). */
 export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
-  RENDER_SUCCEEDED: 'Videonuz hazır.',
-  RENDER_FAILED: 'Video üretilemedi.',
-  POST_PUBLISHED: 'Videonuz yayınlandı.',
-  POST_FAILED: 'Yayın başarısız oldu.',
-  POST_CANCELLED_BY_SYSTEM: 'Yayın sistem tarafından iptal edildi.',
-  APPROVAL_REQUIRED: 'Onayınızı bekleyen yeni bir seri videosu var.',
-  POST_EXPIRED: 'Onay süresi doldu; video paylaşılmayacak.',
-  SERIES_RUN_SKIPPED: 'Bir seri paylaşımı atlandı.',
-  SERIES_PAUSED_BY_SYSTEM: 'Seri sistem tarafından duraklatıldı.',
+  RENDER_SUCCEEDED: 'Videon hazır; izleyip paylaşabilirsin.',
+  RENDER_FAILED: 'Video oluşturulamadı; tekrar deneyebilirsin.',
+  POST_PUBLISHED: 'Videon paylaşıldı.',
+  POST_FAILED: 'Bir paylaşım yapılamadı.',
+  POST_CANCELLED_BY_SYSTEM: 'Bir paylaşım otomatik olarak iptal edildi.',
+  APPROVAL_REQUIRED: 'Otomatik planın yeni bir video hazırladı; paylaşılmadan önce kontrol et.',
+  POST_EXPIRED: 'Kontrol süresi geçti; video paylaşılmadı.',
+  SERIES_RUN_SKIPPED: 'Otomatik planın bir videoyu hazırlayamadı.',
+  SERIES_PAUSED_BY_SYSTEM: 'Otomatik planın durdu; nedenini görmek için aç.',
+}
+
+/** Bildirim türü → renk tonu ve simge. */
+export const NOTIFICATION_TONE: Record<NotificationType, 'success' | 'danger' | 'warning'> = {
+  RENDER_SUCCEEDED: 'success',
+  RENDER_FAILED: 'danger',
+  POST_PUBLISHED: 'success',
+  POST_FAILED: 'danger',
+  POST_CANCELLED_BY_SYSTEM: 'warning',
+  APPROVAL_REQUIRED: 'warning',
+  POST_EXPIRED: 'warning',
+  SERIES_RUN_SKIPPED: 'warning',
+  SERIES_PAUSED_BY_SYSTEM: 'warning',
 }
 
 /** İlgili kaydın sayfası (onay bekleyen video onay ekranına gider). */

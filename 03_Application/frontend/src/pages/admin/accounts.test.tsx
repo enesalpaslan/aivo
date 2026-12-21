@@ -124,7 +124,7 @@ describe('Yönetim — hesaplar (FR-14)', () => {
     expect(within(dialog).getByText(/ayda 100 video/)).toBeTruthy()
     await userEvent.click(within(dialog).getByRole('button', { name: 'Planı değiştir' }))
     expect(calls.find((c) => c.key === 'PATCH /api/admin/users/1')?.body).toEqual({ plan: 'PRO' })
-    expect(await screen.findByText('Kendi hesabınızı askıya alamazsınız.')).toBeTruthy()
+    expect(await screen.findByText('Kendi hesabını askıya alamazsın.')).toBeTruthy()
   })
 
   it('düşürme ve aktifleştirme metinleri; boş liste; sayfalama', async () => {
@@ -139,7 +139,9 @@ describe('Yönetim — hesaplar (FR-14)', () => {
     renderAdmin()
     const pro = await screen.findByTestId('account-1')
     await userEvent.click(within(pro).getByRole('button', { name: "Free'ye düşür" }))
-    expect(within(screen.getByRole('dialog')).getByText(/tüm aktif serileri/)).toBeTruthy()
+    expect(
+      within(screen.getByRole('dialog')).getByText(/çalışan tüm planları bekletilir/),
+    ).toBeTruthy()
     await userEvent.click(
       within(screen.getByRole('dialog')).getByRole('button', { name: 'Vazgeç' }),
     )

@@ -1,12 +1,19 @@
-import { Link } from 'react-router'
+import { EmptyState } from '../../components/StateViews'
+import { ButtonLink } from '../../ui'
 
 export function NotFoundPage() {
   return (
     <section>
-      <h1>Sayfa bulunamadı</h1>
-      <p>
-        Aradığınız sayfa yok. <Link to="/">Panoya dön</Link>
-      </p>
+      <EmptyState
+        icon="info"
+        title="Sayfa bulunamadı"
+        message="Aradığın sayfa yok ya da taşınmış olabilir."
+        action={
+          <ButtonLink to="/" icon="home">
+            Ana sayfaya dön
+          </ButtonLink>
+        }
+      />
     </section>
   )
 }

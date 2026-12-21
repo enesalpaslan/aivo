@@ -8,6 +8,7 @@ export function Card({
   children,
   className,
   as: Tag = 'section',
+  'aria-label': ariaLabel,
 }: {
   title?: ReactNode
   description?: ReactNode
@@ -15,9 +16,10 @@ export function Card({
   children?: ReactNode
   className?: string
   as?: 'section' | 'div' | 'article'
+  'aria-label'?: string
 }) {
   return (
-    <Tag className={['card', className].filter(Boolean).join(' ')}>
+    <Tag className={['card', className].filter(Boolean).join(' ')} aria-label={ariaLabel}>
       {(title || actions) && (
         <header className="card-head">
           <div>

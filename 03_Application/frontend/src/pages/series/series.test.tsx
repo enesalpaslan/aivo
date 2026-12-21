@@ -281,12 +281,14 @@ describe('Seri durumu (FR-16b, d)', () => {
     const user = userEvent.setup()
     expect(await screen.findByText('Plan beklemede')).toBeInTheDocument()
     await user.click(await screen.findByRole('button', { name: 'Başlat' }))
-    expect(await screen.findByText('Serinin konu kuyruğu boş.')).toBeInTheDocument()
+    expect(
+      await screen.findByText('Sırada konu yok; önce en az bir konu ekle.'),
+    ).toBeInTheDocument()
     expect(calls.some((c) => c.key === 'POST /api/series/5/activate')).toBe(true)
     await user.type(screen.getByLabelText('Yeni konu'), 'Latte art için ipuçları')
     await user.click(screen.getByRole('button', { name: 'Konu ekle' }))
     await screen.findByText('Latte art')
-    expect(screen.queryByText('Serinin konu kuyruğu boş.')).toBeNull()
+    expect(screen.queryByText('Sırada konu yok; önce en az bir konu ekle.')).toBeNull()
   })
 
   it('aktif seride duraklat; düzenleme yok', async () => {
@@ -386,7 +388,7 @@ describe('Konu kuyruğu (FR-17a, BR-15)', () => {
     await user.clear(box)
     await user.type(box, '  v60 ile filtre kahve ')
     await user.click(screen.getByRole('button', { name: 'Konu ekle' }))
-    expect(await screen.findByText('Bu konu seride zaten var.')).toBeInTheDocument()
+    expect(await screen.findByText('Bu konu bu planda zaten var.')).toBeInTheDocument()
     expect(calls.find((c) => c.key === 'POST /api/series/5/topics')?.body).toEqual({
       text: 'v60 ile filtre kahve',
     })
@@ -489,10 +491,12 @@ describe('Test modu: sıradaki videoyu şimdi üret (C-07a)', () => {
     renderAt('/otomatik-planlar/5')
     const button = await screen.findByRole('button', { name: 'Sıradaki videoyu şimdi üret' })
     await userEvent.click(button)
-    expect(await screen.findByText(/atlandı — Serinin konu kuyruğu boş/)).toBeTruthy()
+    expect(await screen.findByText(/atlandı — Sırada konu yok/)).toBeTruthy()
     reply = apiError(409, 'SERIES_STATE_INVALID')
     await userEvent.click(button)
-    expect(await screen.findByText('Seri şu anki durumunda bu işleme uygun değil.')).toBeTruthy()
+    expect(
+      await screen.findByText('Otomatik plan şu anki durumunda bu işlem yapılamıyor.'),
+    ).toBeTruthy()
   })
 
   it('aktif olmayan seride panel yok', async () => {
@@ -556,7 +560,9 @@ describe('Çalıştırma geçmişi (FR-18e)', () => {
     expect(post.getAttribute('href')).toBe('/paylasimlar/11')
     expect(within(screen.getByTestId('run-3')).getByText(/yeniden başlatıldığı/)).toBeTruthy()
     expect(within(screen.getByTestId('run-2')).getByText(/10 dakika/)).toBeTruthy()
-    expect(within(screen.getByTestId('run-4')).getByText('Serinin konu kuyruğu boş.')).toBeTruthy()
+    expect(
+      within(screen.getByTestId('run-4')).getByText('Sırada konu yok; önce en az bir konu ekle.'),
+    ).toBeTruthy()
     expect(within(screen.getByTestId('run-5')).getByText('XYZ')).toBeTruthy()
   })
 

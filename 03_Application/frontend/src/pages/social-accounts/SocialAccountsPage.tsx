@@ -8,9 +8,12 @@ import {
   useSocialAccounts,
   type SocialAccount,
 } from '../../api/socialAccounts'
+import { PLATFORMS_ARE_SANDBOX } from '../../api/system'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
+import { ACCOUNT_TONE } from '../../lib/statusTone'
+import { Button, Card, PageHeader, StatusPill } from '../../ui'
 
 const platformLabel = (value: Platform) => PLATFORMS.find((p) => p.value === value)?.label ?? value
 
@@ -22,10 +25,14 @@ export function SocialAccountsPage() {
   const [removing, setRemoving] = useState<SocialAccount | null>(null)
   const [removed, setRemoved] = useState<string | null>(null)
   const connected = (useLocation().state as { connected?: string } | null)?.connected
+  const list = accounts.data ?? []
 
   return (
     <section>
-      <h1>Sosyal hesaplar</h1>
+      <PageHeader
+        title="Bağlı hesaplar"
+        description="Videolarının paylaşılacağı YouTube, TikTok ve Instagram hesapları."
+      />
       {connected && !removed && (
         <p className="state state-success" role="status">
           Hesap bağlandı: {connected}
@@ -37,58 +44,73 @@ export function SocialAccountsPage() {
         </p>
       )}
 
-      <div className="panel">
-        <h2>Hesap bağla</h2>
-        <p className="field-hint">
-          Platformun izin sayfasına yönlendirilirsiniz (v1.0'da sandbox — gerçek hesap kullanılmaz).
-        </p>
-        <div className="actions">
+      <Card
+        title="Hesap bağla"
+        description="Platformun izin sayfasına gidersin; izin verince buraya geri dönersin. AIVO şifreni görmez."
+      >
+        {PLATFORMS_ARE_SANDBOX && (
+          <p className="inline-note">
+            Şimdilik bağlantılar deneme (sandbox) hesabıyla yapılır; gerçek hesabında paylaşım
+            yapılmaz.
+          </p>
+        )}
+        <div className="connect-grid">
           {PLATFORMS.map((p) => (
-            <button
-              key={p.value}
-              type="button"
-              disabled={connect.isPending}
-              onClick={() => connect.mutate(p.value)}
-            >
-              {p.label} bağla
-            </button>
+            <div key={p.value} className="connect-option">
+              <span className="connect-name">{p.label}</span>
+              <span className="connect-hint">En fazla {p.maxDuration} saniyelik video</span>
+              <Button
+                size="sm"
+                icon="link"
+                disabled={connect.isPending}
+                onClick={() => connect.mutate(p.value)}
+              >
+                {p.label} bağla
+              </Button>
+            </div>
           ))}
         </div>
         {connect.isError && <ErrorState error={connect.error} />}
-      </div>
+      </Card>
 
-      <h2>Bağlı hesaplar</h2>
-      {accounts.isPending && <LoadingState />}
-      {accounts.isError && <ErrorState error={accounts.error} />}
-      {accounts.data?.length === 0 && <EmptyState message="Henüz bağlı hesabınız yok." />}
-      {accounts.data && accounts.data.length > 0 && (
-        <table className="list">
-          <thead>
-            <tr>
-              <th>Platform</th>
-              <th>Hesap</th>
-              <th>Durum</th>
-              <th>Yetki bitişi</th>
-              <th>
-                <span className="visually-hidden">İşlem</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {accounts.data.map((a) => (
-              <tr key={a.id} data-testid={`account-${a.id}`}>
-                <td>{platformLabel(a.platform)}</td>
-                <td>{a.handle}</td>
-                <td>
-                  <span className={`badge badge-account-${a.status.toLowerCase()}`}>
-                    {ACCOUNT_STATUS_LABELS[a.status]}
+      <Card title="Hesapların" className="accounts-card">
+        {accounts.isPending && <LoadingState />}
+        {accounts.isError && <ErrorState error={accounts.error} />}
+        {accounts.data?.length === 0 && (
+          <EmptyState message="Henüz bağlı hesabın yok. Yukarıdan bir platform seçip bağla." />
+        )}
+        {list.length > 0 && (
+          <ul className="account-list">
+            {list.map((a) => (
+              <li key={a.id} className="account-item" data-testid={`account-${a.id}`}>
+                <div className="account-main">
+                  <span className="account-name">
+                    {platformLabel(a.platform)} <strong>{a.handle}</strong>
                   </span>
-                </td>
-                <td>{formatDateTime(a.token_expires_at)}</td>
-                <td>
-                  <button
-                    type="button"
-                    className="secondary"
+                  <StatusPill tone={ACCOUNT_TONE[a.status]}>
+                    {ACCOUNT_STATUS_LABELS[a.status]}
+                  </StatusPill>
+                </div>
+                <p className="account-meta">
+                  {a.status === 'EXPIRED'
+                    ? 'Bağlantının süresi doldu; paylaşım yapabilmek için yeniden bağla.'
+                    : `Bağlantı ${formatDateTime(a.token_expires_at)} tarihine kadar geçerli.`}
+                </p>
+                <div className="account-actions">
+                  {a.status === 'EXPIRED' && (
+                    <Button
+                      size="sm"
+                      icon="link"
+                      disabled={connect.isPending}
+                      onClick={() => connect.mutate(a.platform)}
+                    >
+                      Yeniden bağla
+                    </Button>
+                  )}
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    className="btn-danger-text"
                     aria-label={`${platformLabel(a.platform)} ${a.handle} bağlantısını kaldır`}
                     onClick={() => {
                       remove.reset()
@@ -96,13 +118,13 @@ export function SocialAccountsPage() {
                     }}
                   >
                     Kaldır
-                  </button>
-                </td>
-              </tr>
+                  </Button>
+                </div>
+              </li>
             ))}
-          </tbody>
-        </table>
-      )}
+          </ul>
+        )}
+      </Card>
 
       {removing && (
         <ConfirmDialog
@@ -126,8 +148,8 @@ export function SocialAccountsPage() {
             bağlantısı kaldırılacak.
           </p>
           <p>
-            Bu hesaba ait planlı ve onay bekleyen yayınlar iptal edilir (o anda yayınlanmakta olan
-            hariç); bu hesabı kullanan seriler duraklatılır.
+            Bu hesaptaki zamanlanmış ve kontrolünü bekleyen paylaşımlar iptal edilir (o anda
+            paylaşılmakta olan hariç); bu hesabı kullanan otomatik planlar bekletilir.
           </p>
           {remove.isError && <ErrorState error={remove.error} />}
         </ConfirmDialog>

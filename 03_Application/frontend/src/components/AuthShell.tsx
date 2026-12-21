@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Icon } from '../ui/Icon'
+import { DemoModeBanner } from './DemoModeBanner'
 
 const BENEFITS = [
   'Markanı bir kez tanıt, her video ona göre hazırlansın.',
@@ -40,6 +41,7 @@ export function AuthShell({
       </aside>
       <main className="auth-main">
         <section className="auth-page">
+          <DemoModeBanner />
           <div className="brand auth-brand-small">
             <span className="brand-mark" aria-hidden="true">
               <Icon name="video" size={18} />
