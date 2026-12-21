@@ -171,3 +171,12 @@ def test_only_model_output_images_are_used(tmp_path: Path) -> None:
         description=DESCRIPTION, style=VisualStyle.REALISTIC, output_path=tmp_path / "s.png"
     )
     assert out.is_file()
+
+
+@pytest.mark.req("FR-20")
+def test_prompt_follows_shot_details_and_simplify_keeps_subject() -> None:
+    """T22.8: T22.7 biçimindeki tarif (konu — kamera; ışık; renkler) istemde uygulanır."""
+    shot = "barista latte dökerken — yakın çekim, üstten; sabah ışığı; renkler: krem, kehribar"
+    prompt = build_prompt(shot, VisualStyle.REALISTIC)
+    assert "camera angle, lighting and colours" in prompt
+    assert simplify(shot) == "barista latte dökerken"

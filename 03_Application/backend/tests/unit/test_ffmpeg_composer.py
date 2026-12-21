@@ -17,12 +17,15 @@ from app.adapters.base import (
 from app.adapters.factory import AdapterFactory
 from app.adapters.faults import FaultInjector
 from app.adapters.ffmpeg.composer import (
+    SUBTITLE_CHUNK_LINES,
     TRANSITION_S,
     WIDTH,
     ZOOM_MAX,
     FfmpegVideoComposer,
+    chunk_lengths,
     clip_filter,
     motion_filter,
+    subtitle_chunks,
     xfade_offsets,
 )
 from app.adapters.mock.speech import MockSpeechSynthesizer
@@ -329,3 +332,47 @@ def test_compose_with_opening_clip_keeps_audio_length(tmp_path: Path) -> None:
     assert video.duration_s == pytest.approx(expected, abs=0.1)
     v = next(s for s in _probe(out)["streams"] if s["codec_type"] == "video")
     assert (v["width"], v["height"], v["r_frame_rate"]) == (1080, 1920, "30/1")
+
+
+# --- T22.8: konuşmayla ilerleyen kısa altyazı parçaları ---
+
+LONG = (
+    "Kış menümüz geldi: tarçınlı sıcak çikolata ve fırından yeni çıkmış çıtır börek. "
+    "Her yudumda ve her lokmada içini ısıtacak bir lezzet seni bekliyor, hem de tam köşede."
+)
+
+
+@pytest.mark.req("FR-08", "FR-20")
+def test_long_subtitle_is_split_into_short_chunks_in_order() -> None:
+    composer = FfmpegVideoComposer(FONT)
+    chunks = subtitle_chunks(LONG, composer.subtitle_font)
+    assert len(chunks) >= 3
+    assert " ".join(chunks).split() == LONG.split()  # kelime kaybı/sıra değişimi yok
+    for chunk in chunks:
+        assert len(composer.subtitle_lines(chunk)) <= SUBTITLE_CHUNK_LINES
+    assert subtitle_chunks("Kısa cümle.", composer.subtitle_font) == ["Kısa cümle."]
+    assert subtitle_chunks("  ", composer.subtitle_font) == [""]
+
+
+@pytest.mark.req("FR-20")
+def test_chunk_lengths_follow_text_length_and_sum_to_scene() -> None:
+    lengths = chunk_lengths(["kısa", "çok daha uzun bir parça"], 3.0)
+    assert sum(lengths) == pytest.approx(3.0, abs=0.001)
+    assert lengths[0] < lengths[1]
+    assert chunk_lengths(["tek"], 2.4) == [2.4]
+
+
+@pytest.mark.req("FR-20")
+def test_long_scene_gets_one_overlay_per_chunk(tmp_path: Path) -> None:
+    run = FakeRun(_ok("6.0"), _ok("2.0"), _ok(), _ok("8.0"))
+    composer = FfmpegVideoComposer(FONT, ffmpeg="ff", ffprobe="fp", run=run)
+    first, second = _scenes(tmp_path, 2)
+    scenes = (ComposeScene(first.image_path, first.audio_path, LONG), second)
+    composer.compose(ComposeRequest(scenes=scenes, output_path=tmp_path / "v.mp4"))
+    cmd = run.calls[2]
+    parts = len(subtitle_chunks(LONG, composer.subtitle_font))
+    assert cmd.count("-loop") == 2 + parts + 1
+    graph = cmd[cmd.index("-filter_complex") + 1]
+    assert f"concat=n={parts}:v=1:a=0" in graph
+    audio_first = 2 + parts + 1  # görseller, katmanlar, sonra sesler
+    assert f"[{audio_first}:a]" in graph and f"[{audio_first + 1}:a]" in graph

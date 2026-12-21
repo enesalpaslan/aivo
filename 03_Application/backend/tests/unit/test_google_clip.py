@@ -189,3 +189,8 @@ def test_downloaded_bytes_must_look_like_mp4(tmp_path: Path) -> None:
     http = FakeHttp(_created(URI_ITEM), _ok({"state": "ACTIVE"}), HttpResponse(200, b"<html>"))
     with pytest.raises(AdapterInvalidOutput):
         _clip(_provider(http), tmp_path)
+
+
+@pytest.mark.req("FR-20")
+def test_clip_prompt_follows_shot_details() -> None:
+    assert "camera angle, lighting and colours" in build_clip_prompt("x — y", VisualStyle.MINIMAL)

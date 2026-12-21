@@ -9,11 +9,13 @@ from app.adapters.base import AdapterKind, AdapterTimeout, AdapterUnavailable
 from app.adapters.factory import AdapterFactory
 from app.adapters.faults import FaultInjector
 from app.adapters.mock.visual import (
+    BADGE_BOTTOM,
     FONT_SIZE,
     PALETTES,
     FontNotFound,
     MockVisualProvider,
     find_font,
+    visual_subject,
 )
 from app.adapters.text_layout import MAX_LINES, wrap
 from app.config import Settings, TextFault
@@ -90,12 +92,41 @@ def test_wrap_limits_line_count() -> None:
 
 
 @pytest.mark.req("C-01")
-def test_empty_description_draws_background(faults: FaultInjector, tmp_path: Path) -> None:
+def test_empty_description_draws_only_background_and_badge(
+    faults: FaultInjector, tmp_path: Path
+) -> None:
     path = MockVisualProvider(faults, FONT).get_visual(
         description="  ", style=VisualStyle.MINIMAL, output_path=tmp_path / "x" / "bos.png"
     )
     with Image.open(path) as image:
-        assert image.getcolors() == [(1080 * 1920, (245, 245, 245))]
+        body = image.crop((0, BADGE_BOTTOM, 1080, 1920))
+        assert body.getcolors() == [(1080 * (1920 - BADGE_BOTTOM), (245, 245, 245))]
+
+
+@pytest.mark.req("C-01")
+def test_trial_visual_is_labeled(faults: FaultInjector, tmp_path: Path) -> None:
+    """§4.1: deneme modundaki örnek görsel "Deneme modu" diye etiketlenir (T22.8)."""
+    path = _visual(faults, tmp_path, VisualStyle.REALISTIC)
+    with Image.open(path) as image:
+        badge = image.crop((0, 0, 1080, BADGE_BOTTOM))
+        assert len(badge.getcolors(maxcolors=100_000) or []) > 1
+
+
+@pytest.mark.req("C-01")
+@pytest.mark.parametrize(
+    ("description", "subject"),
+    [
+        (DESC, "Elif'in Kahvecisi"),
+        (
+            "barista latte dökerken — yakın çekim; sabah ışığı; renkler: krem",
+            "barista latte dökerken",
+        ),
+        ("sade tanım", "sade tanım"),
+    ],
+)
+def test_visual_shows_only_subject(description: str, subject: str) -> None:
+    """Kamera/ışık ayrıntısı ve anlatım kopyası görsele yazılmaz (altyazıyla çift metin olmasın)."""
+    assert visual_subject(description) == subject
 
 
 @pytest.mark.req("C-01", "NFR-05")

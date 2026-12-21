@@ -51,6 +51,7 @@ def build_clip_prompt(description: str, style: VisualStyle) -> str:
         "A short vertical opening shot for a small local business's social media video.\n"
         f"Scene: {description}\n"
         f"Look: {STYLE_HINTS[style]}. Single continuous shot.\n"
+        "Follow the camera angle, lighting and colours given in the scene, if any.\n"
         "Rules: no text, letters, logos or watermarks; audio: soft ambient sound only, "
         "no music, no speech, no voice-over."
     )

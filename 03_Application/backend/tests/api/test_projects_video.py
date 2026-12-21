@@ -30,6 +30,8 @@ def test_full_video(client: TestClient, elif_: dict[str, str], rendered: dict[st
     assert resp.headers["accept-ranges"] == "bytes"
     assert resp.content[4:8] == b"ftyp"  # MP4 imzası
     assert f"aivo_proje_{rendered['id']}.mp4" in resp.headers["content-disposition"]
+    # D-011: yeniden oluşturulan video aynı adreste; tarayıcı eskisini önbellekten vermesin
+    assert resp.headers["cache-control"] == "private, no-cache"
 
 
 @pytest.mark.req("FR-08")

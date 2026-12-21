@@ -1,8 +1,10 @@
 """Video birleştirici — gerçek FFmpeg (FR-08b–d, FR-20(b)(c), SRS 6.3; T4.5, T22.4).
 
 Akış: her sahne görseline yavaş yakınlaşma/uzaklaşma (Ken Burns) uygulanır; altyazı
-(sahne anlatımı) ve son sahnede kapanış çağrısı Pillow ile saydam bir katmana çizilir ve
-hareketli görüntünün üstüne sabit bindirilir (FFmpeg derlemesinde `drawtext` yok, K-23).
+(sahne anlatımı) ve son sahnede kapanış çağrısı Pillow ile saydam katmanlara çizilir ve
+hareketli görüntünün üstüne bindirilir (FFmpeg derlemesinde `drawtext` yok, K-23). Uzun
+anlatım en fazla 2 satırlık parçalara bölünür; her parça, metin uzunluğuyla orantılı süre
+ekranda kalır (konuşmayla birlikte ilerler, T22.8).
 İsteğe bağlı açılış klibi (FR-20(b)) ilk sahnenin görselinin yerine geçer; klibin kendi
 sesi kullanılmaz (K-98), sahne süresine kısaltılır ya da son karesi dondurularak uzatılır.
 Sahneler 0,4 sn'lik geçişle (xfade, FR-20(c) ≤ 0,5 sn) bağlanır: ses kaymasın diye her
@@ -28,7 +30,9 @@ from app.adapters.base import (
 from app.adapters.text_layout import wrap
 
 WIDTH, HEIGHT, FPS = 1080, 1920, 30
-SUBTITLE_SIZE, SUBTITLE_LINES = 48, 10
+SUBTITLE_SIZE, SUBTITLE_LINES = 56, 10
+SUBTITLE_CHUNK_LINES = 2  # ekranda aynı anda en fazla 2 satır altyazı
+TEXT_WIDTH = 1080 - 2 * (70 + 28)
 # Alt boşluk: platform arayüzü (beğen, açıklama) altyazının üstüne binmesin.
 SUBTITLE_BOTTOM = 260
 CTA_SIZE, CTA_LINES, CTA_TOP = 56, 3, 220
@@ -64,6 +68,23 @@ def clip_filter(length_s: float) -> str:
     )
 
 
+def subtitle_chunks(text: str, font: ImageFont.FreeTypeFont) -> list[str]:
+    """Anlatımı en fazla 2 satırlık parçalara böler (kelime sırası korunur)."""
+    lines = wrap(text, font, TEXT_WIDTH, max_lines=10_000)
+    if not lines:
+        return [""]
+    step = SUBTITLE_CHUNK_LINES
+    return [" ".join(lines[i : i + step]) for i in range(0, len(lines), step)]
+
+
+def chunk_lengths(chunks: list[str], total_s: float) -> list[float]:
+    """Parça süreleri metin uzunluğuyla orantılı; toplamı sahne süresine eşit."""
+    weights = [max(1, len(chunk)) for chunk in chunks]
+    whole = sum(weights)
+    lengths = [round(total_s * w / whole, 3) for w in weights[:-1]]
+    return [*lengths, round(total_s - sum(lengths), 3)]
+
+
 def xfade_offsets(durations: list[float]) -> list[float]:
     """k. geçişin başladığı an: ilk k+1 sahnenin ses süreleri toplamı."""
     offsets, total = [], 0.0
@@ -90,30 +111,46 @@ class FfmpegVideoComposer:
         self._timeout_s = timeout_s
         self._run = run
 
+    @property
+    def subtitle_font(self) -> ImageFont.FreeTypeFont:
+        return self._subtitle_font
+
+    def subtitle_lines(self, text: str) -> list[str]:
+        return wrap(text, self._subtitle_font, TEXT_WIDTH, SUBTITLE_LINES)
+
     def compose(self, request: ComposeRequest) -> ComposedVideo:
         if not request.scenes:
             raise ComposeError("sahne yok")
         request.output_path.parent.mkdir(parents=True, exist_ok=True)
         durations = [self.probe_duration(scene.audio_path) for scene in request.scenes]
         with tempfile.TemporaryDirectory(dir=request.output_path.parent) as tmp:
-            visuals, overlays = self._prepare(request, Path(tmp))
-            self._ffmpeg_run(request, visuals, overlays, durations)
+            visuals, overlays, texts = self._prepare(request, Path(tmp))
+            self._ffmpeg_run(request, visuals, overlays, texts, durations)
         return ComposedVideo(request.output_path, self.probe_duration(request.output_path))
 
-    def _prepare(self, request: ComposeRequest, tmp: Path) -> tuple[list[Path], list[Path]]:
-        """Sahne görsellerini doğrular, altyazı/CTA katmanlarını yazar."""
+    def _prepare(
+        self, request: ComposeRequest, tmp: Path
+    ) -> tuple[list[Path], list[list[Path]], list[list[str]]]:
+        """Sahne görsellerini doğrular; sahne başına altyazı parçası katmanlarını yazar."""
         last = len(request.scenes) - 1
-        visuals, overlays = [], []
+        visuals: list[Path] = []
+        overlays: list[list[Path]] = []
+        texts: list[list[str]] = []
         for i, scene in enumerate(request.scenes):
             if i == 0 and request.opening_clip is not None:
                 visuals.append(request.opening_clip)
             else:
                 self._load(scene.image_path).close()
                 visuals.append(scene.image_path)
-            overlay = tmp / f"katman_{i + 1}.png"
-            self.render_overlay(scene.subtitle, request.cta if i == last else None).save(overlay)
-            overlays.append(overlay)
-        return visuals, overlays
+            chunks = subtitle_chunks(scene.subtitle, self._subtitle_font)
+            paths = []
+            for j, chunk in enumerate(chunks):
+                path = tmp / f"katman_{i + 1}_{j + 1}.png"
+                self.render_overlay(chunk, request.cta if i == last else None).save(path)
+                paths.append(path)
+            overlays.append(paths)
+            texts.append(chunks)
+        return visuals, overlays, texts
 
     # --- kareler ---
 
@@ -132,8 +169,8 @@ class FfmpegVideoComposer:
         """Saydam katman: altta altyazı kutusu + (son sahnede) üstte kapanış çağrısı."""
         overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
         draw = ImageDraw.Draw(overlay)
-        text_width = WIDTH - 2 * (SIDE + PADDING)
-        lines = wrap(subtitle, self._subtitle_font, text_width, SUBTITLE_LINES)
+        text_width = TEXT_WIDTH
+        lines = self.subtitle_lines(subtitle)
         if lines:
             bottom = HEIGHT - SUBTITLE_BOTTOM
             self._text_box(draw, lines, self._subtitle_font, bottom, (0, 0, 0, 170), from_top=False)
@@ -173,10 +210,12 @@ class FfmpegVideoComposer:
         self,
         request: ComposeRequest,
         visuals: list[Path],
-        overlays: list[Path],
+        overlays: list[list[Path]],
         lengths: list[float],
+        parts: list[list[float]],
     ) -> list[str]:
-        """Sıra: görseller/klip (0..n-1), katmanlar (n..2n-1), sesler (2n..3n-1)."""
+        """Sıra: görseller/klip (0..n-1), altyazı parçası katmanları (sahne sırasıyla, m
+        tane), sesler (n+m..)."""
         args: list[str] = []
         for i, visual in enumerate(visuals):
             if i == 0 and request.opening_clip is not None:
@@ -184,24 +223,31 @@ class FfmpegVideoComposer:
             else:
                 args += ["-loop", "1", "-framerate", str(FPS), "-t", f"{lengths[i]:.3f}"]
                 args += ["-i", str(visual)]
-        for i, overlay in enumerate(overlays):
-            args += ["-loop", "1", "-framerate", str(FPS), "-t", f"{lengths[i]:.3f}"]
-            args += ["-i", str(overlay)]
+        for paths, seconds in zip(overlays, parts, strict=True):
+            for overlay, length in zip(paths, seconds, strict=True):
+                args += ["-loop", "1", "-framerate", str(FPS), "-t", f"{length:.3f}"]
+                args += ["-i", str(overlay)]
         for scene in request.scenes:
             args += ["-i", str(scene.audio_path)]
         return args
 
     @staticmethod
-    def _graph(has_clip: bool, lengths: list[float], durations: list[float]) -> str:
+    def _graph(
+        has_clip: bool, lengths: list[float], durations: list[float], parts: list[int]
+    ) -> str:
         n = len(lengths)
+        audio_start = n + sum(parts)
         chains = []
         for i, length in enumerate(lengths):
             move = clip_filter(length) if has_clip and i == 0 else motion_filter(i, length)
+            first = n + sum(parts[:i])
+            pads = "".join(f"[{first + j}:v]" for j in range(parts[i]))
+            joined = f"concat=n={parts[i]}:v=1:a=0," if parts[i] > 1 else ""
             chains.append(
                 f"[{i}:v]{move},trim=duration={length:.3f},setpts=PTS-STARTPTS[b{i}];"
-                f"[{n + i}:v]format=rgba[o{i}];"
+                f"{pads}{joined}format=rgba[o{i}];"
                 f"[b{i}][o{i}]overlay=format=auto,format=yuv420p[v{i}];"
-                f"[{2 * n + i}:a]aresample=44100,aformat=channel_layouts=stereo[a{i}]"
+                f"[{audio_start + i}:a]aresample=44100,aformat=channel_layouts=stereo[a{i}]"
             )
         video = "[v0]"
         for k, offset in enumerate(xfade_offsets(durations)):
@@ -221,16 +267,22 @@ class FfmpegVideoComposer:
         self,
         request: ComposeRequest,
         visuals: list[Path],
-        overlays: list[Path],
+        overlays: list[list[Path]],
+        texts: list[list[str]],
         durations: list[float],
     ) -> None:
         last = len(durations) - 1
         # Son sahne dışındakiler geçiş süresi kadar uzun: geçiş sırasında ses kaymaz.
         lengths = [d + (TRANSITION_S if i < last else 0.0) for i, d in enumerate(durations)]
-        graph = self._graph(request.opening_clip is not None, lengths, durations)
+        parts = [
+            chunk_lengths(chunks, length) for chunks, length in zip(texts, lengths, strict=True)
+        ]
+        graph = self._graph(
+            request.opening_clip is not None, lengths, durations, [len(p) for p in parts]
+        )
         args = [
             self._ffmpeg, "-y", "-hide_banner", "-loglevel", "error",
-            *self._inputs(request, visuals, overlays, lengths),
+            *self._inputs(request, visuals, overlays, lengths, parts),
             "-filter_complex", graph, "-map", "[v]", "-map", "[a]",
             "-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-r", str(FPS),
             "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "128k",

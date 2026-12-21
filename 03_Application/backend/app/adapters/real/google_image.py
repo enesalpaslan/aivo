@@ -44,14 +44,16 @@ def build_prompt(description: str, style: VisualStyle) -> str:
         "for a small local business.\n"
         f"Scene: {description}\n"
         f"Style: {STYLE_HINTS[style]}.\n"
+        "Follow the camera angle, lighting and colours given in the scene, if any.\n"
         "Rules: no text, letters, logos or watermarks anywhere in the image; "
         "keep the main subject in the upper two thirds and the bottom third calm and simple."
     )
 
 
 def simplify(description: str) -> str:
-    """Reddedilen sahne için sade tanım: ilk cümlenin ilk 8 kelimesi."""
-    first = re.split(r"(?<=[.!?])\s", " ".join(description.split()), maxsplit=1)[0]
+    """Reddedilen sahne için sade tanım: konunun ilk cümlesinin ilk 8 kelimesi."""
+    subject = description.split(" — ", 1)[0]  # T22.7 biçimi: konu — kamera; ışık; renkler
+    first = re.split(r"(?<=[.!?])\s", " ".join(subject.split()), maxsplit=1)[0]
     return " ".join(first.rstrip(".!?").split()[:SIMPLE_WORDS])
 
 

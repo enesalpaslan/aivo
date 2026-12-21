@@ -179,7 +179,13 @@ def get_video(
     """FR-08: videoyu önizleme/indirme için verir (Range destekli, video/mp4)."""
     project = service.get_project(db, user, project_id)
     path = render.video_file(project, request.app.state.settings.media_dir)
-    return FileResponse(path, media_type="video/mp4", filename=f"aivo_proje_{project.id}.mp4")
+    # D-011: video yeniden oluşturulunca adres aynı kalır; her seferinde ETag ile doğrulansın
+    return FileResponse(
+        path,
+        media_type="video/mp4",
+        filename=f"aivo_proje_{project.id}.mp4",
+        headers={"Cache-Control": "private, no-cache"},
+    )
 
 
 @router.post("/{project_id}/captions/generate")

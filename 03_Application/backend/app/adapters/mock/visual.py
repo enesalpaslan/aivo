@@ -1,6 +1,8 @@
 """Mock görsel sağlayıcı (SRS 6.3, T4.4).
 
-1080×1920 PNG: zemin rengi görsel stile göre, ortada görsel tanımı metni.
+1080×1920 PNG: zemin rengi görsel stile göre, üstte "Deneme modu" etiketi (CLAUDE.md §4.1),
+ortada yalnızca sahnenin konusu (görsel tanımının " — " öncesi; kamera/ışık ayrıntısı ve
+anlatım kopyası yazılmaz, altyazıyla çift metin olmasın, T22.8).
 Türkçe karakter için sistemde TrueType font gerekir (Pillow'un gömülü fontunda
 ğ/ş/İ yok): `FONT_PATH` ya da bilinen sistem yolları (macOS Arial, Linux DejaVu).
 Hata enjeksiyonu: zaman aşımı/5xx fırlatılır; INVALID_OUTPUT yanlış boyutlu
@@ -23,6 +25,9 @@ MARGIN = 90
 FONT_SIZE = 64
 LINE_SPACING = 1.3
 INVALID_SIZE = (100, 100)
+BADGE_TEXT = "DENEME MODU · örnek görsel"
+BADGE_SIZE, BADGE_TOP, BADGE_PAD = 36, 120, 22
+BADGE_BOTTOM = BADGE_TOP + int(BADGE_SIZE * 1.3) + 2 * BADGE_PAD
 
 FONT_CANDIDATES = (
     Path("/System/Library/Fonts/Supplemental/Arial Bold.ttf"),
@@ -52,6 +57,11 @@ def find_font(configured: Path | None, candidates: tuple[Path, ...] = FONT_CANDI
     )
 
 
+def visual_subject(description: str) -> str:
+    """Görsel tanımındaki konu: " — " ayıracından önceki kısım (T22.7 biçimi)."""
+    return description.split(" — ", 1)[0].strip()
+
+
 @dataclass(frozen=True)
 class Palette:
     background: str
@@ -69,6 +79,7 @@ class MockVisualProvider:
     def __init__(self, faults: FaultInjector, font_path: Path) -> None:
         self._faults = faults
         self._font = ImageFont.truetype(str(font_path), FONT_SIZE)
+        self._badge_font = ImageFont.truetype(str(font_path), BADGE_SIZE)
 
     def get_visual(self, *, description: str, style: VisualStyle, output_path: Path) -> Path:
         fault = self._faults.text_fault(AdapterKind.VISUAL)
@@ -80,7 +91,8 @@ class MockVisualProvider:
 
         image = Image.new("RGB", (WIDTH, HEIGHT), palette.background)
         draw = ImageDraw.Draw(image)
-        lines = wrap(description, self._font, WIDTH - 2 * MARGIN)
+        self._badge(draw, palette)
+        lines = wrap(visual_subject(description), self._font, WIDTH - 2 * MARGIN)
         line_height = int(FONT_SIZE * LINE_SPACING)
         y = (HEIGHT - line_height * len(lines)) // 2
         for line in lines:
@@ -89,3 +101,17 @@ class MockVisualProvider:
             y += line_height
         image.save(output_path, "PNG")
         return output_path
+
+    def _badge(self, draw: ImageDraw.ImageDraw, palette: Palette) -> None:
+        """Üstte ortalı hap: zemin metin rengi, yazı zemin rengi (her stilde okunur)."""
+        width = self._badge_font.getlength(BADGE_TEXT) + 2 * BADGE_PAD
+        left = (WIDTH - width) / 2
+        draw.rounded_rectangle(
+            (left, BADGE_TOP, left + width, BADGE_BOTTOM - 1), radius=40, fill=palette.text
+        )
+        draw.text(
+            (left + BADGE_PAD, BADGE_TOP + BADGE_PAD),
+            BADGE_TEXT,
+            font=self._badge_font,
+            fill=palette.background,
+        )
