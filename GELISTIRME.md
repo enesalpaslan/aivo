@@ -313,7 +313,7 @@ Sunum demosu için `ADAPTER_MODE=real`: metin ve ses Gemini'den, görseller Pixa
 
 - [x] **T20.1 Değişiklik talebi ve kararlar.** `07_Defect_Management/CR-03_v2_Gercek_Servisler_ve_Yeni_Arayuz.md`, `DECISIONS.md` K-79…K-84, bu faz listesi. 👤 Malik Enes Alpaslan
 - [x] **T20.2 SRS v2.0.** 👤 Malik Enes Alpaslan — `01_Requirements/src/SRS_v2.0.md` (v1.1 dosyası değişmedi). Yeni: FR-20…FR-25, NFR-10, NFR-11, BR-19…BR-23, C-08, C-09; değişen: C-01, NFR-02 (DENEME modu), NFR-07 (G4), 6.1–6.5, 5.5 notu; Ek A.4. Sayısal varsayımlar K-86.
-- [ ] **T20.3 İzlenebilirlik ve test planı güncellemesi.** `02_Test_Planning/Test_Plan.md` v2.0 eki (gerçek servis riskleri, sahte HTTP ile test yaklaşımı, Faz 25 uçtan uca testleri); `tools/traceability/traceability.py` SRS v2.0'ı okuyabilsin (yeni maddeler "testsiz" olarak listelenir, fazlar ilerledikçe kapanır).
+- [ ] **T20.3 İzlenebilirlik ve test planı güncellemesi.** `02_Test_Planning/Test_Plan.md` v2.0 eki (gerçek servis riskleri, sahte HTTP ile test yaklaşımı, Faz 25 uçtan uca testleri); `tools/traceability/traceability.py` SRS v2.0'ı okuyabilsin (yeni maddeler "testsiz" olarak listelenir, fazlar ilerledikçe kapanır). 👤 Malik Enes Alpaslan
 
 ### Faz 21 — Arayüz yenileme: herkesin anlayacağı AIVO
 
