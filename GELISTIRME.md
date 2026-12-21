@@ -8,12 +8,12 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 17 — v1.0 sürümü; ardından v2.0 (CR-03, Faz 20–26) |
-| Şu anki görev | 🧪 MT-16 v1.0 son kontrol (/loop) |
-| Son biten görev | T20.1 CR-03 v2.0 planı (Faz 20–26) |
-| Sıradaki görev | 🧪 MT-16 → T17.7 v1.0 (onay alındı) → T17.8 → T20.2 SRS v2.0 … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
-| Bekleyen manuel test | MT-16 |
-| Sürüm | Henüz yok (hedef v1.0.0) |
+| Aktif faz | Faz 20 — v2.0 hazırlık (CR-03) |
+| Şu anki görev | T20.2 SRS v2.0 (/loop) |
+| Son biten görev | 🧪 MT-16 (geçti, D-010 düzeltildi) · T17.7 `v1.2.0` Release · T17.8 |
+| Sıradaki görev | T20.2 SRS v2.0 → T20.3 → Faz 21 arayüz … Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Bekleyen manuel test | — |
+| Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
 
@@ -270,7 +270,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 - [x] **T17.4 Kullanılabilirlik testi hazırlığı (NFR-07).** 👤 Malik Enes Alpaslan — Gözlem formu ve görev kartları (G1–G3), süre ölçüm tablosu: `06_Validation/Usability_Test.md`.
 - [~] **T17.5 [KULLANICI] Kullanılabilirlik testi.** Geliştirici ekip dışından en az 3 kişiyle; sonuçlar forma işlenir, Claude rapora ekler. *Ertelendi (21.12.2026, CR-03): arayüz v2.0'da baştan yenileneceği için test yeni arayüzle T26.3'te yapılır.*
 - [x] **T17.6 UAT paketi.** 👤 Malik Enes Alpaslan — `06_Validation/UAT_Guide.md`: bağımsız kabul ekibi için kurulum, test modu kullanımı, demo hesaplar, User_Stories §5'teki UAT senaryoları.
-- [ ] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma** (etiketten önce yürütülür; adım 4 T17.7'den sonra) 👤 Malik Enes Alpaslan
+- [x] **🧪 MT-16 — v1.0 son kontrol: temiz kurulumdan çalıştırma** 👤 Malik Enes Alpaslan — 1. turda D-010 bulundu ve düzeltildi, 2. tur geçti; Release `v1.2.0`.
 - [x] **T17.7 Sürüm etiketi.** 👤 Malik Enes Alpaslan — `v1.0`/`v1.1` 11–12.12.2026'da zaten atılmıştı; v2.0 öncesi güncel hâl **`v1.2.0`** (K-85). `08_Final_Assessment/Release_Notes.md` (v1.0, v1.1, v1.2.0), Release'i etiketten otomatik oluşturan `.github/workflows/release.yml`. Must gereksinimlerin tamamı karşılandı (Traceability); NFR-07 T26.3'e ertelendi.
 - [x] **T17.8 Final değerlendirme raporu.** 👤 Malik Enes Alpaslan — Ders teslimindeki `VV_Summary_Report.md` + `Quality_Metrics_Report.md` ile karşılandı (K-85); v2.0 sonunda T26.4'te güncellenir.
 
@@ -388,6 +388,7 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 ### 21.12.2026 — Malik Enes Alpaslan (Claude)
 - v2.0 planlandı: CR-03 (yeni arayüz, Google ile gerçek video hattı < 1 $/video, üç platforma gerçek yayın, YouTube trend ajanı), K-79…K-84, Faz 20–26 görevleri.
 - Yeni işaret `- [~]` (ertelendi, döngü atlar): T17.5 ve Faz 18. MT-16, T17.7'nin önüne alındı.
+- /loop: MT-16 temiz kurulumda D-010 bulundu (`dev.sh` .env ile TEST_MODE'u eziyordu) → düzeltildi, MT-16 geçti. `v1.0`/`v1.1` zaten varmış → `v1.2.0` + otomatik Release iş akışı (K-85).
 
 ### 15.12.2026 — Malik Enes Alpaslan (Claude)
 - Faz 19 (CR-02, K-75): isteğe bağlı gerçek demo modu — Gemini metin + TTS, Pixabay görsel adaptörleri (Pexels anahtar vermiyor → K-76); varsayılan mock, testler ağa çıkmaz.

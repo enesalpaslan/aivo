@@ -192,10 +192,12 @@ Hazırlık: Claude uygulamayı `TEST_MODE=true` ile başlatır.
 1. Repoyu **geçici yeni bir klasöre** `git clone` et (Claude: scratchpad klasörüne; test sonunda siler).
 2. README'deki kurulum adımlarını harfiyen uygula.
 3. Uygulama açılıyor, demo veriyle MT-05 ve MT-11'in kısa hâli çalışıyor.
-4. GitHub Actions yeşil, `v1.0.0` sürümü Releases sayfasında.
+4. GitHub Actions yeşil, güncel sürüm (`v1.2.0`, K-85) Releases sayfasında.
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 21.12.2026 | Claude (yerleşik tarayıcı) | Kaldı | 1–2: klon + README kurulumu ✓ · 3: MT-05 kısa ✓; MT-11 kısa ✗ — `TEST_MODE=true tools/dev.sh` test modunu açmadı (D-010) · 4: — |
+| 21.12.2026 | Claude (yerleşik tarayıcı) | Geçti | D-010 düzeltmesinden (`93656a2`) sonra yeni klon: 1–2: kurulum ✓ · 3: MT-05 kısa (1080×1920, 30 sn, kota 1/10) ✓, MT-11 kısa (çalıştırma Tamamlandı, yayın Onay bekliyor) ✓ · 4: CI yeşil, `v1.2.0` Release ✓. Kanıt: `evidence/MT-16_temiz-kurulum.md` |
 
 ## MT-17 — [KULLANICI] Kendi API anahtarıyla gerçek yapay zekâ (v1.1)
 Bu testi **kullanıcı** yapar: Claude gerçek bir API anahtarını hiçbir alana giremez. Claude uygulamayı hazırlar, adımları verir ve sonucu kaydeder.
