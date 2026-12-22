@@ -39,6 +39,8 @@ export interface Post {
   next_attempt_at: string | null
   platform_post_id: string | null
   platform_url: string | null
+  /** Platformun yüklemeden sonra bildirdiği görünürlük (K-108, K-110). */
+  platform_visibility?: string | null
   created_at: string
   /** FR-19: yalnızca PENDING_APPROVAL'da; kalan süre sunucu saatiyle hesaplanır. */
   approval_deadline?: string | null
@@ -226,4 +228,19 @@ export function remainingLabel(seconds: number): string {
   return [days && `${days} gün`, hours && `${hours} sa`, rest && `${rest} dk`]
     .filter(Boolean)
     .join(' ')
+}
+
+/** Platform görünürlük değeri → kullanıcı metni (YouTube privacyStatus, TikTok privacy_level). */
+export function platformVisibilityLabel(value: string | null | undefined): string | null {
+  if (!value) return null
+  const labels: Record<string, string> = {
+    public: 'Herkese açık',
+    PUBLIC_TO_EVERYONE: 'Herkese açık',
+    unlisted: 'Liste dışı: yalnızca bağlantıyı bilenler görebilir',
+    private: 'Gizli: yalnızca sen görebilirsin',
+    SELF_ONLY: 'Gizli: yalnızca sen görebilirsin',
+    MUTUAL_FOLLOW_FRIENDS: 'Yalnızca karşılıklı takipleştiğin kişiler',
+    FOLLOWER_OF_CREATOR: 'Yalnızca takipçilerin',
+  }
+  return labels[value] ?? value
 }

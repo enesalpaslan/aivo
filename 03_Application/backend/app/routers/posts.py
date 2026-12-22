@@ -59,6 +59,7 @@ class PostOut(BaseModel):
     next_attempt_at: datetime | None
     platform_post_id: str | None
     platform_url: str | None
+    platform_visibility: str | None = None  # K-108/K-110: platformun uyguladığı görünürlük
     created_at: datetime
     # FR-19 (T13.3): yalnızca PENDING_APPROVAL'da dolu; kalan süre sunucu saatiyle (test modu)
     approval_deadline: datetime | None = None

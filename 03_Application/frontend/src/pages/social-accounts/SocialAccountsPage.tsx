@@ -1,14 +1,16 @@
 import { useState } from 'react'
-import { useLocation } from 'react-router'
+import { useLocation, useSearchParams } from 'react-router'
 import { PLATFORMS, type Platform } from '../../api/projects'
 import {
   ACCOUNT_STATUS_LABELS,
   useConnectAccount,
   useRemoveAccount,
   useSocialAccounts,
+  visibilityLimitLabel,
   type SocialAccount,
 } from '../../api/socialAccounts'
-import { PLATFORMS_ARE_SANDBOX } from '../../api/system'
+import { useSystemInfo } from '../../api/system'
+import { ERROR_MESSAGES } from '../../lib/errorMessages'
 import { ConfirmDialog } from '../../components/ConfirmDialog'
 import { EmptyState, ErrorState, LoadingState } from '../../components/StateViews'
 import { formatDateTime } from '../../lib/datetime'
@@ -17,6 +19,15 @@ import { Button, Card, PageHeader, StatusPill } from '../../ui'
 
 const platformLabel = (value: Platform) => PLATFORMS.find((p) => p.value === value)?.label ?? value
 
+/** Platformdan dönüş hatası (K-107: `/hesaplar?hata=<KOD>`) → çözüm yolu gösteren metin. */
+function returnError(code: string): string {
+  if (code === 'ACCESS_DENIED')
+    return 'Bağlantı iptal edildi; izin verilmediği için hesap bağlanmadı.'
+  if (code === 'INTERNAL_ERROR') return 'Platforma şu an ulaşılamıyor; biraz sonra tekrar dene.'
+  if (code === 'ACCOUNT_ALREADY_CONNECTED') return ERROR_MESSAGES.ACCOUNT_ALREADY_CONNECTED
+  return 'Bağlantı doğrulanamadı; bağlamayı baştan başlat.'
+}
+
 /** FR-04: platform başına bağlama, bağlı hesap listesi, kaldırma onayı (SRS 6.1). */
 export function SocialAccountsPage() {
   const accounts = useSocialAccounts()
@@ -24,8 +35,18 @@ export function SocialAccountsPage() {
   const remove = useRemoveAccount()
   const [removing, setRemoving] = useState<SocialAccount | null>(null)
   const [removed, setRemoved] = useState<string | null>(null)
-  const connected = (useLocation().state as { connected?: string } | null)?.connected
+  const info = useSystemInfo()
+  const [params] = useSearchParams()
+  const returned = params.get('baglandi') as Platform | null
+  const returnFailure = params.get('hata')
+  const stateConnected = (useLocation().state as { connected?: string } | null)?.connected
+  const connected =
+    stateConnected ?? (returned ? `${platformLabel(returned)} hesabın bağlandı.` : null)
   const list = accounts.data ?? []
+  // Bilgi alınamazsa (eski sunucu, ağ) tüm platformlar gösterilir; sunucu yine doğrular.
+  const available = info.isError
+    ? PLATFORMS
+    : PLATFORMS.filter((p) => info.data?.platforms.includes(p.value))
 
   return (
     <section>
@@ -35,7 +56,12 @@ export function SocialAccountsPage() {
       />
       {connected && !removed && (
         <p className="state state-success" role="status">
-          Hesap bağlandı: {connected}
+          {stateConnected ? `Hesap bağlandı: ${connected}` : connected}
+        </p>
+      )}
+      {returnFailure && !removed && (
+        <p className="state state-error" role="alert">
+          {returnError(returnFailure)}
         </p>
       )}
       {removed && (
@@ -48,13 +74,21 @@ export function SocialAccountsPage() {
         title="Hesap bağla"
         description="Platformun izin sayfasına gidersin; izin verince buraya geri dönersin. AIVO şifreni görmez."
       >
-        {PLATFORMS_ARE_SANDBOX && (
+        {info.data?.mode === 'DENEME' && (
           <p className="inline-note">
-            Şimdilik bağlantılar deneme hesabıyla yapılır; videoların gerçek hesabında paylaşılmaz.
+            Deneme modu: bağlantılar deneme hesabıyla yapılır; videoların gerçek hesabında
+            paylaşılmaz.
+          </p>
+        )}
+        {info.isPending && <LoadingState />}
+        {info.isSuccess && available.length === 0 && (
+          <p className="inline-note">
+            Bu kurulumda henüz bağlanabilecek platform yok. Platform ayarlarının yapılması için
+            uygulamayı kuran kişiye haber ver.
           </p>
         )}
         <div className="connect-grid">
-          {PLATFORMS.map((p) => (
+          {available.map((p) => (
             <div key={p.value} className="connect-option">
               <span className="connect-name">{p.label}</span>
               <span className="connect-hint">En fazla {p.maxDuration} saniyelik video</span>
@@ -89,6 +123,11 @@ export function SocialAccountsPage() {
                   <StatusPill tone={ACCOUNT_TONE[a.status]}>
                     {ACCOUNT_STATUS_LABELS[a.status]}
                   </StatusPill>
+                  {visibilityLimitLabel(a.visibility_limit) && (
+                    <StatusPill tone="warning">
+                      {visibilityLimitLabel(a.visibility_limit)}
+                    </StatusPill>
+                  )}
                 </div>
                 <p className="account-meta">
                   {a.status === 'EXPIRED'

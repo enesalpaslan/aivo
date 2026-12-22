@@ -12,6 +12,14 @@ export interface SocialAccount {
   status: AccountStatus
   token_expires_at: string
   created_at: string
+  /** FR-22e: platformun uygulamaya tanıdığı görünürlük kısıtı (ör. TikTok SELF_ONLY). */
+  visibility_limit?: string | null
+}
+
+/** Kısıt → kullanıcı metni; bilinmeyen kısıt genel metinle gösterilir. */
+export function visibilityLimitLabel(limit: string | null | undefined): string | null {
+  if (!limit) return null
+  return limit === 'SELF_ONLY' ? 'Yalnızca gizli paylaşabilir' : 'Görünürlüğü kısıtlı'
 }
 
 export const ACCOUNT_STATUS_LABELS: Record<AccountStatus, string> = {

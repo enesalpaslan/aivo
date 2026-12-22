@@ -2040,7 +2040,7 @@ h2.next-action-title {
 
 .connect-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
   gap: var(--space-3);
 }
 
@@ -2062,6 +2062,15 @@ h2.next-action-title {
   margin-bottom: var(--space-2);
   color: var(--muted);
   font-size: var(--text-sm);
+}
+
+/* Uzun düğme metni ("Instagram hesabını bağla") kartın dışına taşmasın */
+.connect-option > button {
+  justify-self: stretch;
+  justify-content: center;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }
 
 .accounts-card {

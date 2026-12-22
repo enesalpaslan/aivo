@@ -196,3 +196,70 @@ describe('platform geri dönüşü (UC-01)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Platforma şu an ulaşılamıyor')
   })
 })
+
+describe('gerçek platform bağlantısı (T23.6, FR-22, K-107)', () => {
+  const info = (mode: string, platforms: string[]) => ({
+    status: 200,
+    body: { mode, version: '2.0.0', platforms },
+  })
+
+  it('yalnızca ayarlanmış platformlar bağlanabilir; deneme notu yok', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/system/info': info('GERCEK', ['YOUTUBE_SHORTS']),
+      'GET /api/social-accounts': { status: 200, body: [] },
+    })
+    renderAt('/hesaplar')
+    expect(await screen.findByRole('button', { name: 'YouTube hesabını bağla' })).toBeVisible()
+    expect(screen.queryByRole('button', { name: 'TikTok hesabını bağla' })).toBeNull()
+    expect(document.body.textContent).not.toMatch(/deneme hesabıyla/)
+  })
+
+  it('hiç platform ayarlanmamışsa ne yapılacağını söyler', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/system/info': info('GERCEK', []),
+      'GET /api/social-accounts': { status: 200, body: [] },
+    })
+    renderAt('/hesaplar')
+    expect(await screen.findByText(/henüz bağlanabilecek platform yok/i)).toBeVisible()
+    expect(screen.queryByRole('button', { name: /hesabını bağla/ })).toBeNull()
+  })
+
+  it('deneme modunda deneme notu görünür', async () => {
+    mockApi({
+      ...BASE,
+      'GET /api/system/info': info('DENEME', ['YOUTUBE_SHORTS', 'TIKTOK', 'INSTAGRAM_REELS']),
+      'GET /api/social-accounts': { status: 200, body: [] },
+    })
+    renderAt('/hesaplar')
+    expect(await screen.findByText(/deneme hesabıyla/)).toBeVisible()
+  })
+
+  it('platformdan dönüşte bağlandı mesajı', async () => {
+    mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [IG] } })
+    renderAt('/hesaplar?baglandi=INSTAGRAM_REELS')
+    expect(await screen.findByText('Instagram Reels hesabın bağlandı.')).toHaveAttribute(
+      'role',
+      'status',
+    )
+  })
+
+  it.each([
+    ['ACCESS_DENIED', 'izin verilmediği için hesap bağlanmadı'],
+    ['VALIDATION_ERROR', 'bağlamayı baştan başlat'],
+    ['INTERNAL_ERROR', 'Platforma şu an ulaşılamıyor'],
+    ['ACCOUNT_ALREADY_CONNECTED', 'aynı hesap iki kez bağlanamaz'],
+  ])('platformdan hata dönüşü %s anlaşılır mesaj verir', async (code, text) => {
+    mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [] } })
+    renderAt(`/hesaplar?hata=${code}`)
+    expect(await screen.findByRole('alert')).toHaveTextContent(text)
+  })
+
+  it('görünürlük kısıtı hesapta gösterilir (FR-22e)', async () => {
+    const limited = { ...TT, status: 'ACTIVE', visibility_limit: 'SELF_ONLY' }
+    mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [limited] } })
+    renderAt('/hesaplar')
+    expect(await screen.findByTestId('account-2')).toHaveTextContent('Yalnızca gizli paylaşabilir')
+  })
+})

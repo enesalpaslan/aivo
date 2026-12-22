@@ -51,6 +51,7 @@ class SocialAccountOut(BaseModel):
     status: AccountStatus
     token_expires_at: datetime
     created_at: datetime
+    visibility_limit: str | None = None  # FR-22e: ör. TikTok SELF_ONLY
 
 
 def _out(account: SocialAccount, now: datetime) -> SocialAccountOut:
@@ -61,6 +62,7 @@ def _out(account: SocialAccount, now: datetime) -> SocialAccountOut:
         status=account_status(account, now),
         token_expires_at=account.token_expires_at,
         created_at=account.created_at,
+        visibility_limit=account.visibility_limit,
     )
 
 

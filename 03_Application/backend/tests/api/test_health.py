@@ -21,7 +21,11 @@ def test_system_info_reports_demo_mode_without_authentication(client: TestClient
     response = client.get("/api/system/info")
 
     assert response.status_code == 200
-    assert response.json() == {"mode": "DENEME", "version": APP_VERSION}
+    assert response.json() == {
+        "mode": "DENEME",
+        "version": APP_VERSION,
+        "platforms": ["YOUTUBE_SHORTS", "TIKTOK", "INSTAGRAM_REELS"],  # sandbox: hepsi
+    }
 
 
 @pytest.mark.req("FR-25")
@@ -31,3 +35,14 @@ def test_system_info_reports_real_mode(tmp_path: Path) -> None:
     )
     with TestClient(create_app(settings)) as real_client:
         assert real_client.get("/api/system/info").json()["mode"] == "GERCEK"
+        # FR-22a (K-107): uygulama kimliği girilmemiş platform bağlanamaz, listelenmez
+        assert real_client.get("/api/system/info").json()["platforms"] == []
+    settings = make_settings(
+        tmp_path,
+        adapter_mode="real",
+        gemini_api_key="sahte",
+        youtube_client_id="yt",
+        youtube_client_secret="yt-gizli",
+    )
+    with TestClient(create_app(settings)) as real_client:
+        assert real_client.get("/api/system/info").json()["platforms"] == ["YOUTUBE_SHORTS"]

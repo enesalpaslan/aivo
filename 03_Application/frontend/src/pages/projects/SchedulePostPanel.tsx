@@ -3,7 +3,11 @@ import { Link } from 'react-router'
 import { ApiError } from '../../api/client'
 import { useSchedulePost, type Post } from '../../api/posts'
 import { PLATFORMS, label, type Project } from '../../api/projects'
-import { ACCOUNT_STATUS_LABELS, useSocialAccounts } from '../../api/socialAccounts'
+import {
+  ACCOUNT_STATUS_LABELS,
+  useSocialAccounts,
+  visibilityLimitLabel,
+} from '../../api/socialAccounts'
 import { Field } from '../../components/Field'
 import { ErrorState, LoadingState } from '../../components/StateViews'
 import { formatDateTime, istanbulInputToUtcIso } from '../../lib/datetime'
@@ -169,11 +173,19 @@ function ScheduleForm({
               <option key={a.id} value={a.id}>
                 {label(PLATFORMS, a.platform)} — {a.handle}
                 {a.status === 'EXPIRED' ? ` (${ACCOUNT_STATUS_LABELS.EXPIRED})` : ''}
+                {visibilityLimitLabel(a.visibility_limit)
+                  ? ` · ${visibilityLimitLabel(a.visibility_limit)}`
+                  : ''}
               </option>
             ))}
           </select>
         )}
       </Field>
+      {visibilityLimitLabel(usable.find((a) => a.id === accountId)?.visibility_limit) && (
+        <p className="inline-note" data-testid="visibility-limit">
+          Bu hesap şimdilik yalnızca gizli paylaşabilir: video platformda yalnızca sana görünür.
+        </p>
+      )}
       <Field
         label="Paylaşım zamanı"
         name="when"

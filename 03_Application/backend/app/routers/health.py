@@ -7,6 +7,7 @@ from pydantic import BaseModel
 
 from app import APP_VERSION
 from app.config import AdapterMode
+from app.enums import Platform
 
 router = APIRouter(tags=["health"])
 
@@ -20,10 +21,14 @@ class SystemInfo(BaseModel):
     # Çalışma modu (SRS 1.3): mock adaptörler DENEME, gerçek servisler GERÇEK (K-94).
     mode: Literal["DENEME", "GERCEK"]
     version: str
+    # FR-22a (K-107): bağlanabilen platformlar; GERÇEK modda yalnızca kimliği girilmiş olanlar
+    platforms: list[Platform]
 
 
 @router.get("/system/info", response_model=SystemInfo)
 def system_info(request: Request) -> SystemInfo:
     """FR-25(a): arayüz DENEME modunda kalıcı şerit gösterir."""
     real = request.app.state.settings.adapter_mode is AdapterMode.REAL
-    return SystemInfo(mode="GERCEK" if real else "DENEME", version=APP_VERSION)
+    configured = getattr(request.app.state.adapters.platform_publisher(), "configured", None)
+    platforms = [p for p in Platform if configured is None or p in configured]
+    return SystemInfo(mode="GERCEK" if real else "DENEME", version=APP_VERSION, platforms=platforms)

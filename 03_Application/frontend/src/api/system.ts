@@ -1,10 +1,13 @@
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from './client'
+import type { Platform } from './projects'
 
 /** SRS 1.3 çalışma modu: DENEME (mock/sandbox) veya GERÇEK. */
 export interface SystemInfo {
   mode: 'DENEME' | 'GERCEK'
   version: string
+  /** Bağlanabilen platformlar; GERÇEK modda yalnızca uygulama kimliği girilmiş olanlar (K-107). */
+  platforms: Platform[]
 }
 
 /** FR-25(a): çalışma modu uygulama açıkken değişmez; bir kez okunur. */
@@ -16,9 +19,3 @@ export function useSystemInfo() {
     retry: false,
   })
 }
-
-/**
- * Platform bağlantıları şimdilik sandbox'tadır (gerçek OAuth Faz 23'te, K-94). Gerçek
- * bağlantı gelince bu sabit kaldırılır ve hesap ekranındaki uyarı yalnızca DENEME modunda kalır.
- */
-export const PLATFORMS_ARE_SANDBOX = true

@@ -4,6 +4,7 @@ import {
   ATTEMPT_ERROR_LABELS,
   ATTEMPT_RESULT_LABELS,
   POST_STATUS_LABELS,
+  platformVisibilityLabel,
   useCancelPost,
   usePost,
   type PostDetail,
@@ -100,6 +101,14 @@ function Detail({ post }: { post: PostDetail }) {
                 <a href={post.platform_url} target="_blank" rel="noreferrer">
                   Gönderiyi platformda aç
                 </a>
+              </dd>
+            </>
+          )}
+          {post.status === 'PUBLISHED' && platformVisibilityLabel(post.platform_visibility) && (
+            <>
+              <dt>Platformdaki görünürlük</dt>
+              <dd data-testid="platform-visibility">
+                {platformVisibilityLabel(post.platform_visibility)}
               </dd>
             </>
           )}

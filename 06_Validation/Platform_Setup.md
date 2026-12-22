@@ -20,7 +20,7 @@ YouTube için tünel gerekmez: Google, `http://localhost` dönüş adresini kabu
 1. https://console.cloud.google.com adresinde yeni bir proje aç (ör. "AIVO").
 2. **APIs & Services → Library**'den **YouTube Data API v3**'ü etkinleştir.
 3. **OAuth consent screen**: kullanıcı türü **External**, uygulama adı "AIVO", destek e-postası. Kapsamlar: `youtube.upload` ve `youtube.readonly`. **Test users** bölümüne videoların yükleneceği Google hesabını ekle.
-4. **Credentials → Create credentials → OAuth client ID** ekranında tür olarak **Web application** seç. Yetkili dönüş adresi: `http://localhost:5173/api/social/callback/youtube`.
+4. **Credentials → Create credentials → OAuth client ID** ekranında tür olarak **Web application** seç. Yetkili dönüş adresi: `http://localhost:5173/api/social/callback/YOUTUBE_SHORTS`.
 5. `.env` dosyasına şunları yaz: `YOUTUBE_CLIENT_ID=…`, `YOUTUBE_CLIENT_SECRET=…`.
 
 Bilinmesi gerekenler:
@@ -34,7 +34,7 @@ Bilinmesi gerekenler:
 
 1. https://developers.facebook.com adresinde **Create app** de, kullanım alanı olarak **Instagram API ile Instagram girişi**'ni seç.
 2. Ürün ayarlarında izinler: `instagram_business_basic` ve `instagram_business_content_publish`.
-3. **Business login settings → OAuth redirect URIs** alanına şunu yaz: `https://<PUBLIC_BASE_URL alanı>/api/social/callback/instagram`.
+3. **Business login settings → OAuth redirect URIs** alanına şunu yaz: `https://<PUBLIC_BASE_URL alanı>/api/social/callback/INSTAGRAM_REELS`.
 4. **App roles → Roles** bölümünde Instagram hesabını **Instagram Tester** olarak ekle. Ardından Instagram uygulamasında Ayarlar → Uygulamalar ve web siteleri → Tester davetleri yolundan daveti kabul et.
 5. `.env` dosyasına şunları yaz: `INSTAGRAM_APP_ID=…`, `INSTAGRAM_APP_SECRET=…`.
 
@@ -45,7 +45,7 @@ Bilinmesi gerekenler: Uygulama "Development" modunda yalnızca rolü olan hesapl
 1. https://developers.tiktok.com adresinde **Manage apps → Connect an app** de.
 2. Ürün olarak **Login Kit** ve **Content Posting API**'yi ekle; Content Posting'de **Direct Post**'u aç.
 3. Kapsamlar: `user.info.basic` ve `video.publish`.
-4. Login Kit → Redirect URI (Web) alanına şunu yaz: `https://<PUBLIC_BASE_URL alanı>/api/social/callback/tiktok`.
+4. Login Kit → Redirect URI (Web) alanına şunu yaz: `https://<PUBLIC_BASE_URL alanı>/api/social/callback/TIKTOK`.
 5. **Sandbox** ortamında **Target users** bölümüne paylaşım yapılacak TikTok hesabını ekle.
 6. `.env` dosyasına şunları yaz: `TIKTOK_CLIENT_KEY=…`, `TIKTOK_CLIENT_SECRET=…`.
 

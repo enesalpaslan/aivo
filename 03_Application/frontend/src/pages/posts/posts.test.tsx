@@ -367,6 +367,15 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
     expect(link).toHaveAttribute('rel', 'noreferrer')
   })
 
+  it('platformun uyguladığı görünürlük gösterilir (FR-22e, K-108)', async () => {
+    const PRIVATE = { ...PUBLISHED, platform_visibility: 'private' }
+    mockApi({ ...BASE, 'GET /api/posts/11': { status: 200, body: PRIVATE } })
+    renderAt('/paylasimlar/11')
+    expect(await screen.findByTestId('platform-visibility')).toHaveTextContent(
+      'Gizli: yalnızca sen görebilirsin',
+    )
+  })
+
   it('yeniden denenecek yayında sonraki deneme zamanı ve süren deneme', async () => {
     mockApi({
       ...BASE,
