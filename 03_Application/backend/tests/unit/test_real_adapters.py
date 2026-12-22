@@ -244,7 +244,8 @@ def test_factory_selects_real_adapters_and_shares_composer(
         faults=FaultInjector(),
         http_client=FakeHttp(),
     ).platform_publisher()
-    assert configured.configured == {Platform.YOUTUBE_SHORTS, Platform.TIKTOK}  # type: ignore[attr-defined]
+    assert configured.configured == {Platform.YOUTUBE_SHORTS, Platform.TIKTOK}
+    assert set(configured._uploaders) == configured.configured  # type: ignore[attr-defined]
 
 
 @pytest.mark.req("C-01")

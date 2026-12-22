@@ -33,6 +33,7 @@ from app.adapters.real.oauth import (
     YouTubeOAuth,
 )
 from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builder
+from app.adapters.real.tiktok import TikTokUploader
 from app.adapters.real.youtube import YouTubeUploader
 from app.config import load_platform_profiles
 from app.enums import Platform
@@ -130,6 +131,7 @@ def _publisher(f: "AdapterFactory") -> Any:
     if s.tiktok_client_key and s.tiktok_client_secret:
         creds = OAuthCredentials(s.tiktok_client_key, _secret(s.tiktok_client_secret))
         providers[Platform.TIKTOK] = TikTokOAuth(http, creds, f.clock, audited=s.tiktok_audited)
+        uploaders[Platform.TIKTOK] = TikTokUploader(http, audited=s.tiktok_audited)
     return RealPlatformPublisher(providers, uploaders)
 
 
