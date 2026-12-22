@@ -30,6 +30,7 @@ class AdapterKind(StrEnum):
     PUBLISHER = "publisher"
     COMPOSER = "composer"
     CLIP = "clip"  # v2.0 açılış klibi (FR-20(b)); yalnızca gerçek modda
+    VIDEO_SEARCH = "video_search"  # v2.0 trend kaynakları (FR-23c)
 
 
 # --- Hatalar -------------------------------------------------------------------
@@ -207,6 +208,28 @@ class PlatformPublisher(Protocol):
         caption: str,
         title: str | None = None,
     ) -> UploadResult: ...
+
+
+@dataclass(frozen=True)
+class FoundVideo:
+    """Video arama sonucu (SRS 6.3 VideoSearch çıktısı; BR-22 için dil ve görünürlük)."""
+
+    platform_video_id: str
+    title: str
+    channel: str
+    duration_s: int
+    views: int
+    published_at: datetime
+    thumbnail_url: str
+    url: str
+    is_public: bool = True
+    language: str | None = None
+
+
+class VideoSearch(Protocol):
+    def search_short_videos(
+        self, *, query: str, region: str, language: str, published_after: datetime
+    ) -> list[FoundVideo]: ...
 
 
 class VideoComposer(Protocol):

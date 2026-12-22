@@ -35,6 +35,7 @@ from app.adapters.real.oauth import (
 from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builder
 from app.adapters.real.tiktok import TikTokUploader
 from app.adapters.real.youtube import YouTubeUploader
+from app.adapters.real.youtube_search import YouTubeVideoSearch
 from app.config import load_platform_profiles
 from app.enums import Platform
 from app.media_links import MediaLinkSigner
@@ -135,6 +136,15 @@ def _publisher(f: "AdapterFactory") -> Any:
     return RealPlatformPublisher(providers, uploaders)
 
 
+def _video_search(f: "AdapterFactory") -> Any:
+    # K-114: YouTube Data API anahtarı yoksa trend özelliği GERÇEK modda kapalıdır
+    if not _secret(f.settings.youtube_api_key).strip():
+        from app.adapters.factory import AdapterNotAvailable
+
+        raise AdapterNotAvailable("YOUTUBE_API_KEY tanımlı değil")
+    return YouTubeVideoSearch(http_client(f), _secret(f.settings.youtube_api_key))
+
+
 REAL_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.SCRIPT: _script,
     AdapterKind.CAPTION: _caption,
@@ -144,4 +154,5 @@ REAL_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.CLIP: _clip,
     AdapterKind.COMPOSER: MOCK_BUILDERS[AdapterKind.COMPOSER],
     AdapterKind.PUBLISHER: _publisher,
+    AdapterKind.VIDEO_SEARCH: _video_search,
 }

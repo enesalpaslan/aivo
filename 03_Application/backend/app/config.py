@@ -82,6 +82,8 @@ class Settings(BaseSettings):
     # Gerçek demo modu (ADAPTER_MODE=real, K-75): anahtarlar yalnızca .env'de
     gemini_api_key: SecretStr | None = None
     pixabay_api_key: SecretStr | None = None
+    # v2.0 trend kaynağı (K-114): YouTube Data API anahtarı; GERÇEK modda yoksa trend kapalı
+    youtube_api_key: SecretStr | None = None
     gemini_text_model: str = "gemini-3.5-flash-lite"  # hızlı; flash-latest 60 sn+ (K-76)
     gemini_tts_model: str = "gemini-3.1-flash-tts-preview"
     # Geçici hatada (429/5xx) iki denemeden sonra kullanılacak yedek modeller (K-78); boş = yok
@@ -117,6 +119,7 @@ class Settings(BaseSettings):
     fault_llm: TextFault = TextFault.NONE
     fault_tts: TextFault = TextFault.NONE
     fault_visual: TextFault = TextFault.NONE
+    fault_trend: TextFault = TextFault.NONE  # v2.0 trend adaptörleri (video arama, analiz, fikir)
     fault_publish: PublishFault = PublishFault.NONE
     fault_latency_ms: int = Field(default=0, ge=0, le=120_000)
 
@@ -141,6 +144,7 @@ class Settings(BaseSettings):
     @field_validator(
         "gemini_api_key",
         "pixabay_api_key",
+        "youtube_api_key",
         "youtube_client_id",
         "youtube_client_secret",
         "instagram_app_id",

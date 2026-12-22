@@ -22,6 +22,7 @@ _TEXT_KINDS = (
     AdapterKind.TOPIC,
     AdapterKind.SPEECH,
     AdapterKind.VISUAL,
+    AdapterKind.VIDEO_SEARCH,  # INVALID_OUTPUT: boş sonuç
 )
 
 # Sandbox yükleme hatası → (PublishAttempt.error_code, geçici mi) — BR-09
@@ -57,6 +58,7 @@ class FaultInjector:
             faults.set_text(kind, settings.fault_llm)
         faults.set_text(AdapterKind.SPEECH, settings.fault_tts)
         faults.set_text(AdapterKind.VISUAL, settings.fault_visual)
+        faults.set_text(AdapterKind.VIDEO_SEARCH, settings.fault_trend)
         faults.set_publish(settings.fault_publish)
         return faults
 

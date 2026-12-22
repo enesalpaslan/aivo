@@ -24,6 +24,7 @@ from app.adapters.base import (
     TopicSuggester,
     VideoClipProvider,
     VideoComposer,
+    VideoSearch,
     VisualProvider,
 )
 from app.adapters.faults import FaultInjector
@@ -103,6 +104,10 @@ class AdapterFactory:
     def video_clip_provider(self) -> VideoClipProvider:
         """Yalnızca gerçek modda kayıtlı; DENEME'de `AdapterNotAvailable` (K-100)."""
         return cast(VideoClipProvider, self._get(AdapterKind.CLIP))
+
+    def video_search(self) -> VideoSearch:
+        """GERÇEK modda `YOUTUBE_API_KEY` yoksa `AdapterNotAvailable` (trend kapalı, K-114)."""
+        return cast(VideoSearch, self._get(AdapterKind.VIDEO_SEARCH))
 
 
 def get_adapters(request: Request) -> AdapterFactory:
