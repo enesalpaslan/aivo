@@ -160,7 +160,13 @@ class ComposeRequest:
 
 class ScriptGenerator(Protocol):
     def generate_script(
-        self, *, topic: str, language: Language, target_duration_s: int, brand: BrandContext
+        self,
+        *,
+        topic: str,
+        language: Language,
+        target_duration_s: int,
+        brand: BrandContext,
+        inspiration: str | None = None,  # FR-24(a): trend fikri bağlamı
     ) -> Script: ...
 
 

@@ -130,7 +130,7 @@ def stop_series(
 # --- Konu kuyruğu (FR-17a, BR-15, SRS 5.6; T11.3) -----------------------------------
 
 
-def _topics_out(db: Session, series_id: int) -> list[TopicOut]:
+def topics_out(db: Session, series_id: int) -> list[TopicOut]:
     out: list[TopicOut] = []
     rank = 0
     for topic in topics.visible_topics(db, series_id):
@@ -169,7 +169,7 @@ def list_topics(
 ) -> list[TopicOut]:
     """Üretimdeki (IN_PROGRESS) konu ve kuyruk sırasıyla QUEUED konular."""
     series = service.get_series(db, user, series_id)
-    return _topics_out(db, series.id)
+    return topics_out(db, series.id)
 
 
 @router.post("/{series_id}/topics", status_code=201)
@@ -183,7 +183,7 @@ def add_topic(
     """BR-15: kuyruğun sonuna ekler; güncel kuyruğu döner."""
     series = service.get_series(db, user, series_id)
     topics.add_topic(db, clock, series, body.text)
-    return _topics_out(db, series.id)
+    return topics_out(db, series.id)
 
 
 @router.patch("/{series_id}/topics/{topic_id}")
@@ -197,7 +197,7 @@ def move_topic(
     """AC-14.5: QUEUED konunun sırasını değiştirir; güncel kuyruğu döner."""
     series = service.get_series(db, user, series_id)
     topics.move_topic(db, series, topic_id, body.position)
-    return _topics_out(db, series.id)
+    return topics_out(db, series.id)
 
 
 @router.delete("/{series_id}/topics/{topic_id}")
@@ -210,7 +210,7 @@ def remove_topic(
     """QUEUED konu REMOVED olur; güncel kuyruğu döner."""
     series = service.get_series(db, user, series_id)
     topics.remove_topic(db, series, topic_id)
-    return _topics_out(db, series.id)
+    return topics_out(db, series.id)
 
 
 @router.post("/{series_id}/topics/suggest")

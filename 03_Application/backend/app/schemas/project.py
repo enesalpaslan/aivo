@@ -17,6 +17,16 @@ class ProjectIn(BaseModel):
     target_duration: Any = None
 
 
+class IdeaProjectIn(BaseModel):
+    """FR-24(a): konu fikirden gelir; diğer alanlar FR-05 gibi kullanıcıdan."""
+
+    target_platforms: Any = None
+    language: Any = None
+    voice: Any = None
+    visual_style: Any = None
+    target_duration: Any = None
+
+
 class ManualScriptIn(BaseModel):
     title: Any = None
     text: Any = None
@@ -60,6 +70,7 @@ class ProjectOut(BaseModel):
     render_error: str | None
     render_progress: int | None = None  # FR-20(e), yalnızca RENDERING
     render_step: str | None = None
+    trend_idea_id: int | None = None  # FR-24(c)
     created_at: datetime
     updated_at: datetime
 

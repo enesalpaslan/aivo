@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | T24.5 Fikirden üretime (/loop) |
-| Son biten görev | T24.4 trend ajan hattı servisi + API (K-116) |
-| Sıradaki görev | T24.5 → Faz 24 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Şu anki görev | T24.6 Fikirler ekranı (/loop) |
+| Son biten görev | T24.5 fikirden proje / seri konusu (K-117) |
+| Sıradaki görev | T24.6 → Faz 24 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
@@ -372,8 +372,8 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [x] **T24.2 YouTube arama adaptörü.** `adapters/real/youtube_search.py` (`search.list` + `videos.list`, API anahtarıyla; kota hesabı: rapor başına ≤ 600 birim); mock karşılığı (sabit örnek videolar). Sahte HTTP testleri. 👤 Malik Enes Alpaslan
 - [x] **T24.3 Video analiz adaptörü.** Gemini'ye YouTube URL'si (`file_data`) + JSON şemalı analiz istemi; erişilemeyen/çok uzun videoda atla. Mock karşılığı. 👤 Malik Enes Alpaslan
 - [x] **T24.4 Ajan hattı servisi.** `services/trends.py`: beş adım, her adımın çıktısı DB'de; adım hatasında rapor `FAILED` + anlaşılır neden; arka plan işi + ilerleme. Denetçi kuralları için karar tablosu testleri. 👤 Malik Enes Alpaslan
-- [ ] **T24.5 Fikirden üretime.** "Bu fikirle video oluştur" → yeni video (senaryo istemine fikir + kaynak analiz eklenir); "Otomatik plana ekle" → seri konu kuyruğuna (BR-15 kuralları). İsteğe bağlı: seri ayarı "konuları trend fikirlerinden doldur". 👤 Malik Enes Alpaslan
-- [ ] **T24.6 Fikirler ekranı.** "Fikirler" sayfası: "Trendleri tara" düğmesi, ilerleme, kaynak video kartları (küçük resim, izlenme, neden tuttu), fikir kartları ve eylem düğmeleri; YouTube videosu yeni sekmede açılır.
+- [x] **T24.5 Fikirden üretime.** "Bu fikirle video oluştur" → yeni video (senaryo istemine fikir + kaynak analiz eklenir); "Otomatik plana ekle" → seri konu kuyruğuna (BR-15 kuralları). İsteğe bağlı: seri ayarı "konuları trend fikirlerinden doldur". 👤 Malik Enes Alpaslan
+- [ ] **T24.6 Fikirler ekranı.** "Fikirler" sayfası: "Trendleri tara" düğmesi, ilerleme, kaynak video kartları (küçük resim, izlenme, neden tuttu), fikir kartları ve eylem düğmeleri; YouTube videosu yeni sekmede açılır. 👤 Malik Enes Alpaslan
 - [ ] **🔍 T24.7 Öz denetim — trend fikirleri.** 3 farklı marka profiliyle (kafe, butik, kuaför) fikirler okunur: markaya uygun, uygulanabilir, kopya değil, Türkçesi doğal mı; istemler iyileştirilir.
 - [~] **🧪 MT-22 — Trend fikirleri (deneme modu)** (anahtarsız, mock kaynakla: tara → fikirler → fikirden video → otomatik plana ekle) — *Ertelendi (22.12.2026, K-102): kullanıcı isteğiyle kapsamlı testler azaltıldı; T24.7 öz denetiminde tarayıcıda kısa kontrol yeterli.*
 

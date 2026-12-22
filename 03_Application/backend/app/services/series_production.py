@@ -140,6 +140,7 @@ class SeriesProduction:
             "target_duration": series.target_duration,
         }
         project = create_project(session, self.clock, user, data, self.profiles)
+        project.trend_idea_id = topic.trend_idea_id  # FR-24(b): fikir bağlamı senaryoya
         run.project_id = project.id
         session.flush()
         generate_script(session, self.clock, project, profile, self.factory.script_generator(user))

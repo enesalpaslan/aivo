@@ -25,6 +25,10 @@ class VideoProject(Base):
     id: Mapped[int] = mapped_column(primary_key=True)
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     series_run_id: Mapped[int | None]
+    # FR-24(a): fikirden oluşturulduysa; senaryo istemine fikir bağlamı eklenir (K-117)
+    trend_idea_id: Mapped[int | None] = mapped_column(
+        ForeignKey("trend_ideas.id", ondelete="SET NULL"), index=True, default=None
+    )
     topic: Mapped[str] = mapped_column(String(500))
     target_platforms: Mapped[list[Platform]] = mapped_column(JSON)
     language: Mapped[Language] = mapped_column(Enum(Language, native_enum=False, length=8))

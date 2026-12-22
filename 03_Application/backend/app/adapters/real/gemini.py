@@ -325,12 +325,29 @@ def pcm_from_wav(data: bytes) -> tuple[bytes, int]:
 # --- Metin adaptörleri ------------------------------------------------------------
 
 
+def _inspiration_block(inspiration: str | None) -> str:
+    """FR-24(a): trend fikrinden gelen projede senaryo istemine eklenen bağlam."""
+    if not inspiration:
+        return ""
+    return (
+        "Bu video popüler kısa videolardan uyarlanmış bir fikre dayanıyor; aşağıdaki "
+        "kancayı, sahne taslağını ve ilham alınan videoların neden tuttuğunu kullan, "
+        f"ama hiçbir videoyu kopyalama:\n{inspiration}\n"
+    )
+
+
 class GeminiScriptGenerator:
     def __init__(self, client: GeminiClient) -> None:
         self._client = client
 
     def generate_script(
-        self, *, topic: str, language: Language, target_duration_s: int, brand: BrandContext
+        self,
+        *,
+        topic: str,
+        language: Language,
+        target_duration_s: int,
+        brand: BrandContext,
+        inspiration: str | None = None,
     ) -> Script:
         scenes = scene_count(target_duration_s)
         words = math.ceil(target_duration_s * WORDS_PER_SECOND)
@@ -338,7 +355,8 @@ class GeminiScriptGenerator:
             "Bir KOBİ için dikey kısa video (Shorts/Reels/TikTok) senaryosu yaz.\n"
             f"{_brand_lines(brand)}\n"
             f"Konu: {topic}\n"
-            f"Dil: {_LANGUAGE_NAME[language]} (başlık ve anlatım bu dilde)\n"
+            + _inspiration_block(inspiration)
+            + f"Dil: {_LANGUAGE_NAME[language]} (başlık ve anlatım bu dilde)\n"
             f"Toplam süre yaklaşık {target_duration_s} saniye: tam {scenes} sahne, "
             f"anlatımların toplamı yaklaşık {words} kelime.\n"
             "Kurallar:\n"

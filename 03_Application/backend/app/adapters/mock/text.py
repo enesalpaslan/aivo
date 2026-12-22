@@ -359,7 +359,13 @@ class MockScriptGenerator:
         self._faults = faults
 
     def generate_script(
-        self, *, topic: str, language: Language, target_duration_s: int, brand: BrandContext
+        self,
+        *,
+        topic: str,
+        language: Language,
+        target_duration_s: int,
+        brand: BrandContext,
+        inspiration: str | None = None,  # mock kullanmaz (konu zaten fikir başlığı + kanca)
     ) -> Script:
         fault = self._faults.text_fault(AdapterKind.SCRIPT)
         if fault is TextFault.INVALID_OUTPUT:

@@ -59,8 +59,13 @@ def save_script(session: Session, clock: Clock, project: VideoProject, script: S
 
 
 def _ai_script(
-    generator: ScriptGenerator, project: VideoProject, brand: BrandContext, timeout_s: float
+    generator: ScriptGenerator,
+    project: VideoProject,
+    brand: BrandContext,
+    timeout_s: float,
+    inspiration: str | None = None,
 ) -> ScriptText:
+    extra = {"inspiration": inspiration} if inspiration else {}
     for attempt in range(1, AI_ATTEMPTS + 1):
         raw = call_ai(
             generator.generate_script,
@@ -69,6 +74,7 @@ def _ai_script(
             language=project.language,
             target_duration_s=project.target_duration,
             brand=brand,
+            **extra,
         )
         script = normalize_script(
             raw.title, [(s.narration, s.visual_description) for s in raw.scenes]
@@ -95,7 +101,12 @@ def generate_script(
     timeout_s: float = LLM_TIMEOUT_S,
 ) -> VideoProject:
     new_status = next_status(project.status, ProjectEvent.SCRIPT_GENERATED)
-    script = _ai_script(generator, project, brand_context(profile), timeout_s)
+    inspiration = None
+    if project.trend_idea_id is not None:  # FR-24(a)
+        from app.services.trend_production import trend_inspiration
+
+        inspiration = trend_inspiration(session, project.trend_idea_id)
+    script = _ai_script(generator, project, brand_context(profile), timeout_s, inspiration)
     save_script(session, clock, project, script)
     project.status = new_status
     return project

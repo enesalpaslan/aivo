@@ -363,3 +363,24 @@ def test_unexpected_error_in_step2_skips_run(p: Prod, monkeypatch: pytest.Monkey
     p.rendered()
     p.skipped_with(run, "INTERNAL_ERROR")
     assert p.post() is None
+
+
+@pytest.mark.req("FR-24")
+def test_topic_from_trend_idea_carries_idea_to_project(p: Prod) -> None:
+    from app.enums import TrendStatus
+    from app.models.series import SeriesTopic
+    from app.models.trend import TrendIdea, TrendReport
+
+    report = TrendReport(
+        user_id=p.series.user_id, status=TrendStatus.COMPLETED, started_at=p.clock.now()
+    )
+    p.db.add(report)
+    p.db.flush()
+    idea = TrendIdea(report_id=report.id, title="F", hook="K", outline=["a"], source_video_ids=[])
+    p.db.add(idea)
+    p.db.flush()
+    head = p.db.scalars(select(SeriesTopic).order_by(SeriesTopic.position)).first()
+    assert head is not None
+    head.trend_idea_id = idea.id
+    p.start()
+    assert p.project().trend_idea_id == idea.id

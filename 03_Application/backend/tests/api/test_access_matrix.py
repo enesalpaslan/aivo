@@ -34,7 +34,7 @@ from app.models.post import ScheduledPost
 from app.models.project import VideoProject
 from app.models.series import Series, SeriesTopic
 from app.models.social_account import SocialAccount
-from app.models.trend import TrendReport
+from app.models.trend import TrendIdea, TrendReport
 from tests.factories import add_user, auth_header
 
 PUBLIC = {
@@ -63,6 +63,8 @@ ROLES: dict[tuple[str, str], frozenset[Role]] = {
     ("POST", "/api/trends"): frozenset({Role.BUSINESS}),
     ("GET", "/api/trends"): frozenset({Role.BUSINESS}),
     ("GET", "/api/trends/{report_id}"): frozenset({Role.BUSINESS}),
+    ("POST", "/api/trends/ideas/{idea_id}/project"): frozenset({Role.BUSINESS}),
+    ("POST", "/api/trends/ideas/{idea_id}/series-topic"): frozenset({Role.BUSINESS}),
     ("POST", "/api/social-accounts/connect"): frozenset({Role.BUSINESS}),
     ("GET", "/api/social-accounts/callback"): frozenset({Role.BUSINESS}),
     ("DELETE", "/api/social-accounts/{account_id}"): frozenset({Role.BUSINESS}),
@@ -187,6 +189,14 @@ BODIES: dict[tuple[str, str], Any] = {
     },
     ("PUT", "/api/projects/{project_id}/captions/{platform}"): {"text": "x", "hashtags": []},
     ("POST", "/api/series/{series_id}/topics"): {"text": "Yeni bir konu metni"},
+    ("POST", "/api/trends/ideas/{idea_id}/series-topic"): {"series_id": 1},
+    ("POST", "/api/trends/ideas/{idea_id}/project"): {
+        "target_platforms": ["YOUTUBE_SHORTS"],
+        "language": "TR",
+        "voice": "TR_FEMALE",
+        "visual_style": "MINIMAL",
+        "target_duration": 30,
+    },
     ("PATCH", "/api/series/{series_id}/topics/{topic_id}"): {"position": 1},
     ("PATCH", "/api/series/{series_id}"): {"name": "Yeni ad"},
 }
@@ -214,6 +224,16 @@ def _victim_world(client: TestClient) -> None:
     with client.app.state.session_factory() as s:  # type: ignore[attr-defined]
         s.add_all([_profile(victim, now), _profile(attacker, now)])
         s.add(TrendReport(user_id=victim, status=TrendStatus.COMPLETED, started_at=now))
+        s.flush()
+        s.add(
+            TrendIdea(
+                report_id=1,
+                title="Kurbanın fikri",
+                hook="Kanca cümlesi",
+                outline=["a", "b", "c"],
+                source_video_ids=[],
+            )
+        )
         project = VideoProject(
             user_id=victim,
             topic="Kahve",

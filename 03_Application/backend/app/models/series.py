@@ -70,6 +70,10 @@ class SeriesTopic(Base):
     )
     published_at: Mapped[datetime | None]
     created_at: Mapped[datetime]
+    # FR-24(b): fikirden eklendiyse; üretilen projeye taşınır (K-117)
+    trend_idea_id: Mapped[int | None] = mapped_column(
+        ForeignKey("trend_ideas.id", ondelete="SET NULL"), index=True, default=None
+    )
 
 
 class SeriesRun(Base):
