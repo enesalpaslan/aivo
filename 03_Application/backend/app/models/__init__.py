@@ -15,6 +15,7 @@ from app.models.project import Scene, VideoProject
 from app.models.render_job import RenderJob
 from app.models.series import Series, SeriesRun, SeriesTopic
 from app.models.social_account import OAuthState, SocialAccount
+from app.models.trend import TrendIdea, TrendReport, TrendVideo
 from app.models.user import User
 
 __all__ = [
@@ -33,6 +34,9 @@ __all__ = [
     "SeriesRun",
     "SeriesTopic",
     "SocialAccount",
+    "TrendIdea",
+    "TrendReport",
+    "TrendVideo",
     "User",
     "VideoProject",
 ]

@@ -200,3 +200,31 @@ class SeriesRunStatus(StrEnum):
     RUNNING = "RUNNING"
     COMPLETED = "COMPLETED"
     SKIPPED = "SKIPPED"
+
+
+class TrendStatus(StrEnum):
+    """Trend raporu durumu (FR-23a)."""
+
+    QUEUED = "QUEUED"
+    RUNNING = "RUNNING"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+
+
+class TrendStep(StrEnum):
+    """Çalışan raporun o anki adımı (FR-23b–e, f)."""
+
+    RESEARCH = "RESEARCH"  # arama ifadeleri
+    COLLECT = "COLLECT"  # video arama ve seçim
+    ANALYZE = "ANALYZE"  # video analizi
+    ADAPT = "ADAPT"  # fikir üretimi ve denetim
+
+
+class TrendFailReason(StrEnum):
+    """FAILED raporun nedeni (FR-23c, d, e, g)."""
+
+    NO_SOURCES = "NO_SOURCES"
+    ANALYSIS_FAILED = "ANALYSIS_FAILED"
+    NO_VALID_IDEAS = "NO_VALID_IDEAS"
+    SOURCE_UNAVAILABLE = "SOURCE_UNAVAILABLE"
+    AI_UNAVAILABLE = "AI_UNAVAILABLE"
