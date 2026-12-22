@@ -238,3 +238,27 @@ Gereksinimler: FR-25, NFR-11 (ve NFR-07 G1–G2'nin arayüz önkoşulu). Terimle
 |---|---|---|---|
 | 21.12.2026 | Claude (yerleşik tarayıcı, Windows) | Kaldı | 1–2 ✓ (boş kayıtta 4 alan hatası sade Türkçe, kayıttan sonra rehberde 1. adım tamam) · 3 ✗ — aynı veritabanındaki ikinci AIVO hesabı YouTube'u bağlayamadı: izin sayfası herkese aynı örnek adı (`aivo_demo`) öneriyor → "Bu platform hesabı zaten bir AIVO hesabına bağlı" (**D-008**, açık kayıttı) → T21.F1 ile düzeltildi. |
 | 21.12.2026 | Claude (yerleşik tarayıcı, Windows) | Geçti | D-008 düzeltmesinden sonra yeni hesap (`mt19b@aivo.test`), deneme modu, 1440 px: 1 ✓ şerit "Deneme modundasın…", rehber 0/3 · 2 ✓ alan altı açıklama ve örnek; ton seçeneklerinde örnek cümle; boş kayıtta 4 hata alan yanında; kayıt → 1/3 · 3 ✓ üç platform kartı, "YouTube hesabını bağla" → izin sayfası (farklı örnek ad) → "Bağlı", 2/3 · 4 ✓ adım göstergesi (Konu › Video metni › Videoyu oluştur › İzle › Paylaşım yazısı › Paylaş), etiketler sözlükteki gibi; "Yapay zekâ yazsın" okunur cümleler; "Videoyu oluştur" → "Video hazırlanıyor" → "Video hazır", oynatıcı (30 sn) · 5 ✓ "Yapay zekâ önersin" → yazı düzenlendi ve kaydedildi → tek hesap seçili geldi → 22 Aralık 18:00 zamanlandı → takvimde Salı 18:00 "Zamanlandı"; ana sayfada rehber gizlendi, yaklaşan paylaşım "22 Aralık 2026 Salı, 18:00" · 6 ✓ 9 ekran × 2 genişlik otomatik tarama: ham kod/teknik kelime yok, konsol hatası yok; boş durumlar (Otomatik planlar, Kontrol bekleyenler) sonraki adımı söylüyor · 7 ✓ 375 px'te yatay taşma yok, "Ana menü" alt çubukta (Ana sayfa · Videolar · Paylaşımlar · Planlar · Daha fazla); 1440 px'te yan menü; `/projeler` → `/videolar`. Kanıt: `evidence/v2_ui/31_MT-19_paylasimlar-takvim_1440.jpg`, T21.9 ekran görüntüleri. |
+
+## MT-23 — Gerçek yapay zekâ videosu (v2.0, GERÇEK mod)
+Gereksinimler: FR-20, FR-21, NFR-10 (tek ölçüm; 5 ölçümlük performans koşusu T26.2 ile ertelendi, K-102). Önkoşul: kök `.env`'de `ADAPTER_MODE=real`, `GEMINI_API_KEY` (görsel ve klip modelleri için **ücretli katman**), kullanıcı tarafından girilmiş. Claude yürütür.
+1. `tools/dev.sh` → uygulama açılır, üst şeritte "Deneme modu" **yok**; `/api/health` 200.
+2. İşletme hesabıyla yeni video (Türkçe, 30 sn, YouTube) → "Yapay zekâ yazsın" → 6 civarı sahne, konuya ve markaya özgü akıcı Türkçe.
+3. Video ayrıntısında maliyet kartı: tahmin 1,00 $'ın altında; kalemler (görsel sayısı, klip saniyesi, seslendirme karakteri) görünür.
+4. "Videoyu oluştur" → ilerleme çubuğu yüzdeyle ilerler → "Video hazır"; render süresi ≤ 6 dk.
+5. MP4 incelenir (ffprobe + kareler): 1080×1920, süre hedefe yakın; açılışta hareketli klip (sesi kapalı), sahnelerde konuya uygun üretilmiş görseller ve yavaş hareket, okunur altyazı, duyulur Türkçe seslendirme, sonda CTA.
+6. Gerçekleşen maliyet kartta görünür, ≤ 1,00 $ ve tahminden farkı ≤ %20.
+7. Konsolda hata yok; 375 px'te kart ve çubuk taşmıyor.
+
+| Tarih | Test eden | Sonuç | Not |
+|---|---|---|---|
+
+## MT-24 — Gerçek trend raporu (v2.0, GERÇEK mod)
+Gereksinimler: FR-23, FR-24, NFR-10 (rapor süresi). Önkoşul: MT-23 önkoşulları + `YOUTUBE_API_KEY`. Claude yürütür.
+1. Fikirler ekranı menüde görünür; "Trendleri tara" → ilerleme adımları (araştır, topla, analiz et, uyarla) → rapor ≤ 5 dk'da tamamlanır.
+2. Popüler videolar listesi gerçek YouTube Shorts'tur (bağlantılar açılır), markanın sektörüyle ilgilidir; her birinde analiz (konu, kanca, neden ilgi gördü) Türkçe.
+3. Fikir kartları markaya uyarlanmış, başka marka/kanal adı içermeyen, doğal Türkçe; BR-20'ye uygun (en az 3 fikir).
+4. Bir fikirden "Video yap" → yeni video formu konu dolu gelir → yapay zekâ senaryosu fikrin kancasını kullanır → video gerçek modda üretilir.
+5. Fikir kartında "1 kez kullanıldı" ve oluşturulan videoya bağlantı.
+
+| Tarih | Test eden | Sonuç | Not |
+|---|---|---|---|

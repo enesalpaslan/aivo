@@ -9,7 +9,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | 🧪 MT-23 Gerçek yapay zekâ videosu (gerçek mod) |
+| Şu anki görev | BEKLİYOR — MT-23 [KULLANICI faturalama]: Gemini görsel/klip modelleri ücretsiz katmanda kapalı (`limit: 0 requests per day on Free Tier`, 429). Kullanıcı AI Studio'da Gemini API anahtarının projesine faturalama bağlamalı (Tier 1); bütçe uyarısı 10 $. |
 | Son biten görev | T25.1 [KULLANICI] Google Cloud kurulumu (22.12.2026; YouTube API anahtarı gerçek çağrıyla doğrulandı) |
 | Sıradaki görev | MT-24, 🔍 T25.1b, T25.2 [KULLANICI], MT-25 |
 | Bekleyen manuel test | MT-23 |
@@ -17,6 +17,7 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 ## 2. Açık sorunlar ve notlar
 
+- **MT-23 engeli (22.12.2026):** YouTube anahtarları girildi ve doğrulandı (videos.list 200). Gemini metin modeli çalışıyor, ancak `gemini-3.1-flash-image` ücretsiz katmanda 0 istek/gün → faturalama açılmadan gerçek görsel/klip üretilemez. Kullanıcı faturalamayı açınca MT-23 baştan yürütülür.
 - **Devir (22.12.2026 ≈ 01:05) kapandı:** T22.6'nın kalanları Malik'in oturumunda bitti (K-103). Bu Mac'te (M1, 8 GB) tam pytest paralel hâlde ≈ 10,5 dk; geliştirirken yalnızca ilgili test dosyalarını `-n 4` ile koş.
 
 - **Windows geliştirme ortamı (21.12.2026, tigergetir):** uv ve FFmpeg winget ile kuruldu (`%LOCALAPPDATA%\Microsoft\WinGet\Links`; `check.sh`/`dev.sh` bu klasörü PATH'e kendisi ekler), `.env` kökte (`FONT_PATH=C:/Windows/Fonts/arial.ttf`). `dev.sh` Git Bash'te çalışıyor (`lsof` yoksa `/dev/tcp` ile port denetimi), **ama** (1) uvicorn `--reload` Windows'ta backend değişikliğini almıyor → backend kodu değişince sunucuyu yeniden başlat; (2) arka plandaki `dev.sh` durdurulunca python/node alt süreçleri açık kalabiliyor → `Get-NetTCPConnection -LocalPort 8000,5173` ile sahibini bulup `taskkill /PID <üst süreç> /T /F`. Tam `check.sh` bu makinede ≈ 8 dk. Konsolda Türkçe karakter için `PYTHONIOENCODING=utf-8`.
