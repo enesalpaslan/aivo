@@ -9,13 +9,15 @@ export interface MenuItem {
   icon: IconName
   /** Dar ekranda alt çubukta değil "Daha fazla" altında gösterilir. */
   secondary?: boolean
+  /** Yalnızca sunucu bu özelliği açık bildirirse görünür (`/api/system/info`). */
+  requires?: 'trends'
 }
 
-// "Fikirler" (trend ajanı) Faz 24'te bittiğinde eklenir (CLAUDE.md §4.1: bitmeyen özellik görünmez).
 export const BUSINESS_MENU: MenuItem[] = [
   { to: '/', label: 'Ana sayfa', icon: 'home' },
   { to: '/videolar', label: 'Videolarım', short: 'Videolar', icon: 'video' },
-  { to: '/paylasimlar', label: 'Paylaşımlar', icon: 'calendar' },
+  { to: '/fikirler', label: 'Fikirler', icon: 'sparkles', requires: 'trends' },
+  { to: '/paylasimlar', label: 'Paylaşımlar', short: 'Paylaşım', icon: 'calendar' },
   { to: '/otomatik-planlar', label: 'Otomatik planlar', short: 'Planlar', icon: 'repeat' },
   { to: '/hesaplar', label: 'Bağlı hesaplar', icon: 'link', secondary: true },
   { to: '/markam', label: 'Markam', icon: 'store', secondary: true },

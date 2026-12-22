@@ -1,5 +1,6 @@
 import { useState, type CSSProperties } from 'react'
 import { NavLink, Outlet, useLocation } from 'react-router'
+import { useSystemInfo } from '../api/system'
 import { useCurrentUser, useLogout } from '../auth/session'
 import { Icon } from '../ui/Icon'
 import { DemoModeBanner } from './DemoModeBanner'
@@ -21,7 +22,9 @@ function Brand({ to }: { to: string }) {
  * Uygulama kabuğu (T21.2): geniş ekranda yan menü + üst çubuk, dar ekranda üst çubuk +
  * alt menü. Menü tek bir `<nav>`; dar ekranda ikincil maddeler "Daha fazla" ile açılır.
  */
-export function Layout({ menu }: { menu: MenuItem[] }) {
+export function Layout({ menu: fullMenu }: { menu: MenuItem[] }) {
+  const info = useSystemInfo()
+  const menu = fullMenu.filter((item) => !item.requires || info.data?.[item.requires])
   const me = useCurrentUser()
   const logout = useLogout()
   const location = useLocation()

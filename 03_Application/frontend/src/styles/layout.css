@@ -225,7 +225,7 @@
     gap: 2px;
     height: 100%;
     min-height: 0;
-    padding: var(--space-1);
+    padding: var(--space-1) 0; /* altı madde 375 px'e sığsın (T24.6) */
     font-size: 11px;
     line-height: 1.2;
     border-radius: var(--radius);

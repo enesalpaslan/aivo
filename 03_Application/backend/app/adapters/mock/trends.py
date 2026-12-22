@@ -77,6 +77,13 @@ _VISUALS = (
     "Ürün odaklı makro çekimler, yumuşak ışık",
 )
 
+_WHYS = (
+    "Kısa, uygulanabilir bilgi veriyor ve izleyiciyi sonuna kadar tutuyor",
+    "İlk saniyede bir soru soruyor; cevabı merak edip videoyu sonuna kadar izliyorlar",
+    "Gerçek ve samimi görünüyor; izleyiciler kendilerini videoda buluyor",
+    "Görsel olarak tatmin edici bir dönüşüm gösteriyor, tekrar izlemeye davet ediyor",
+)
+
 
 def _title_from(url: str) -> str:
     query = parse_qs(urlsplit(url).query).get("search_query")
@@ -100,7 +107,7 @@ class MockVideoAnalyzer:
             else "İlk saniyede merak uyandıran bir soru",
             style=_STYLES[pick % len(_STYLES)],
             visual=_VISUALS[pick % len(_VISUALS)],
-            why="Kısa, uygulanabilir bilgi veriyor ve izleyiciyi sonuna kadar tutuyor",
+            why=_WHYS[pick % len(_WHYS)],
         )
 
 

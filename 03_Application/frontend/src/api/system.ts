@@ -8,6 +8,8 @@ export interface SystemInfo {
   version: string
   /** Bağlanabilen platformlar; GERÇEK modda yalnızca uygulama kimliği girilmiş olanlar (K-107). */
   platforms: Platform[]
+  /** FR-23 (K-114): trend taraması kullanılabilir mi (GERÇEK modda YouTube anahtarı gerekir). */
+  trends: boolean
 }
 
 /** FR-25(a): çalışma modu uygulama açıkken değişmez; bir kez okunur. */

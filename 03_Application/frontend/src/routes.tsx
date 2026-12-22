@@ -9,6 +9,7 @@ import { ApprovalDetailPage } from './pages/approvals/ApprovalDetailPage'
 import { ApprovalsPage } from './pages/approvals/ApprovalsPage'
 import { BrandProfilePage } from './pages/brand-profile/BrandProfilePage'
 import { HomePage } from './pages/home/HomePage'
+import { IdeasPage } from './pages/ideas/IdeasPage'
 import { LoginPage } from './pages/login/LoginPage'
 import { NotFoundPage } from './pages/not-found/NotFoundPage'
 import { NotificationsPage } from './pages/notifications/NotificationsPage'
@@ -62,6 +63,7 @@ export const routes: RouteObject[] = [
           { path: 'videolar', element: <ProjectListPage /> },
           { path: 'videolar/yeni', element: <NewProjectPage /> },
           { path: 'videolar/:id', element: <ProjectDetailPage /> },
+          { path: 'fikirler', element: <IdeasPage /> },
           { path: 'paylasimlar', element: <PostsPage /> },
           { path: 'paylasimlar/kontrol', element: <ApprovalsPage /> },
           { path: 'paylasimlar/kontrol/:id', element: <ApprovalDetailPage /> },

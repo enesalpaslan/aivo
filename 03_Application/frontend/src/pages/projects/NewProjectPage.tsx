@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router'
 import { TONES, useBrandProfile } from '../../api/brandProfile'
 import { ApiError } from '../../api/client'
 import {
@@ -11,6 +11,7 @@ import {
   useCreateProject,
   type NewProject,
 } from '../../api/projects'
+import { ideaTopic, useProjectFromIdea, useTrendReport, type TrendIdea } from '../../api/trends'
 import { Field } from '../../components/Field'
 import { ErrorState, LoadingState } from '../../components/StateViews'
 import {
@@ -27,18 +28,25 @@ const MAX_BY_PLATFORM = Object.fromEntries(PLATFORMS.map((p) => [p.value, p.maxD
 /** FR-05: "Yeni video" sihirbazının 1. adımı (BR-01, BR-02, BR-18). Ton marka profilinden gelir. */
 export function NewProjectPage() {
   const profile = useBrandProfile()
-  if (profile.isPending) return <LoadingState />
+  const [params] = useSearchParams()
+  const ideaId = Number(params.get('fikir')) || null
+  const report = useTrendReport(ideaId ? Number(params.get('rapor')) || null : null)
+  if (profile.isPending || (ideaId && report.isPending)) return <LoadingState />
   if (profile.isError) return <ErrorState error={profile.error} />
+  if (report.isError) return <ErrorState error={report.error} />
   if (profile.data === null) return <Navigate to="/markam" replace />
   const tone = TONES.find((t) => t.value === profile.data?.tone)
-  return <NewProjectForm toneLabel={tone?.label} />
+  const idea = ideaId ? report.data?.ideas.find((i) => i.id === ideaId) : undefined
+  return <NewProjectForm toneLabel={tone?.label} idea={idea} />
 }
 
-function NewProjectForm({ toneLabel }: { toneLabel?: string }) {
+function NewProjectForm({ toneLabel, idea }: { toneLabel?: string; idea?: TrendIdea }) {
   const navigate = useNavigate()
-  const create = useCreateProject()
+  const createPlain = useCreateProject()
+  const createFromIdea = useProjectFromIdea(idea?.id ?? 0)
+  const create = idea ? createFromIdea : createPlain
   const [draft, setDraft] = useState<ProjectDraft>({
-    topic: '',
+    topic: idea ? ideaTopic(idea) : '',
     target_platforms: [],
     language: 'TR',
     // Varsayılanlar: yeni başlayan kullanıcı karar vermeden ilerleyebilsin (K-91).
@@ -67,17 +75,16 @@ function NewProjectForm({ toneLabel }: { toneLabel?: string }) {
     event.preventDefault()
     setChecked(true)
     if (Object.keys(projectErrors(draft, MAX_BY_PLATFORM, MIN_DURATION)).length) return
-    create.mutate(
-      {
-        topic: draft.topic.trim(),
-        target_platforms: draft.target_platforms as NewProject['target_platforms'],
-        language: draft.language as NewProject['language'],
-        voice: draft.voice as NewProject['voice'],
-        visual_style: draft.visual_style as NewProject['visual_style'],
-        target_duration: Number(draft.target_duration),
-      },
-      { onSuccess: (project) => void navigate(`/videolar/${project.id}`) },
-    )
+    const body = {
+      target_platforms: draft.target_platforms as NewProject['target_platforms'],
+      language: draft.language as NewProject['language'],
+      voice: draft.voice as NewProject['voice'],
+      visual_style: draft.visual_style as NewProject['visual_style'],
+      target_duration: Number(draft.target_duration),
+    }
+    const onSuccess = (project: { id: number }) => void navigate(`/videolar/${project.id}`)
+    if (idea) createFromIdea.mutate(body, { onSuccess })
+    else createPlain.mutate({ ...body, topic: draft.topic.trim() }, { onSuccess })
   }
 
   const generalError = serverError && !Object.keys(serverError.fields).length ? serverError : null
@@ -87,28 +94,44 @@ function NewProjectForm({ toneLabel }: { toneLabel?: string }) {
     <section className="wizard">
       <PageHeader
         title="Yeni video"
-        back={{ to: '/videolar', label: 'Videolarım' }}
-        description="Videonun konusunu ve nerede paylaşılacağını seç. Sonraki adımda metnini yapay zekâ yazacak."
+        back={
+          idea ? { to: '/fikirler', label: 'Fikirler' } : { to: '/videolar', label: 'Videolarım' }
+        }
+        description={
+          idea
+            ? 'Fikir hazır; nerede paylaşılacağını seç. Sonraki adımda yapay zekâ metni bu fikre göre yazacak.'
+            : 'Videonun konusunu ve nerede paylaşılacağını seç. Sonraki adımda metnini yapay zekâ yazacak.'
+        }
       />
       <Stepper steps={VIDEO_STEPS.map((label) => ({ label }))} current={0} />
       <form onSubmit={onSubmit} noValidate className="wizard-form">
         <Card>
-          <Field
-            label="Video ne hakkında?"
-            name="topic"
-            message={errors.topic}
-            error={serverError}
-            hint={`Örnek: Kışın sıcak çikolata kampanyamız, iki fincan alana kurabiye hediye · ${[...draft.topic.trim()].length}/${PROJECT_LIMITS.topic[1]} (en az ${PROJECT_LIMITS.topic[0]} karakter)`}
-          >
-            {(p) => (
-              <textarea
-                {...p}
-                rows={3}
-                value={draft.topic}
-                onChange={(e) => update({ topic: e.target.value })}
-              />
-            )}
-          </Field>
+          {idea ? (
+            <div className="idea-source" data-testid="idea-source">
+              <span className="idea-label">Video fikri</span>
+              <p className="idea-title">{idea.title}</p>
+              <p className="idea-hook">
+                <span className="idea-label">Açılış cümlesi</span> “{idea.hook}”
+              </p>
+            </div>
+          ) : (
+            <Field
+              label="Video ne hakkında?"
+              name="topic"
+              message={errors.topic}
+              error={serverError}
+              hint={`Örnek: Kışın sıcak çikolata kampanyamız, iki fincan alana kurabiye hediye · ${[...draft.topic.trim()].length}/${PROJECT_LIMITS.topic[1]} (en az ${PROJECT_LIMITS.topic[0]} karakter)`}
+            >
+              {(p) => (
+                <textarea
+                  {...p}
+                  rows={3}
+                  value={draft.topic}
+                  onChange={(e) => update({ topic: e.target.value })}
+                />
+              )}
+            </Field>
+          )}
           <fieldset
             className="field choice-field"
             aria-invalid={platformMessage ? true : undefined}
@@ -234,7 +257,7 @@ function NewProjectForm({ toneLabel }: { toneLabel?: string }) {
 
         {generalError && <ErrorState error={generalError} />}
         <div className="wizard-actions">
-          <Link to="/videolar" className="btn btn-ghost">
+          <Link to={idea ? '/fikirler' : '/videolar'} className="btn btn-ghost">
             Vazgeç
           </Link>
           <Button type="submit" loading={create.isPending}>
