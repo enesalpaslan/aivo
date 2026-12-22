@@ -41,6 +41,8 @@ def test_notification_types_match_srs_fr_13b() -> None:
         "SERIES_RUN_SKIPPED",
         "SERIES_PAUSED_BY_SYSTEM",
         "ACCOUNT_RECONNECT_REQUIRED",  # v2.0 FR-22(b): "Hesabı yeniden bağlayın"
+        "TREND_COMPLETED",  # v2.0 FR-23(g): rapor hazır (K-116)
+        "TREND_FAILED",  # v2.0 FR-23(g)
     ]
 
 

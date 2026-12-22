@@ -130,6 +130,24 @@ def test_account_reconnect_required(db: Session) -> None:
     assert related == account.id and within(at, clock.now())
 
 
+@pytest.mark.req("FR-23")
+def test_trend_completed(db: Session) -> None:
+    from tests.unit.test_trend_service import FakeWriter, idea, run
+
+    report = run(db, FakeWriter([idea(1)]))
+    [(related, _)] = created(db, NotificationType.TREND_COMPLETED)
+    assert related == report.id
+
+
+@pytest.mark.req("FR-23")
+def test_trend_failed(db: Session) -> None:
+    from tests.unit.test_trend_service import FakeWriter, run
+
+    report = run(db, FakeWriter(queries=[]))
+    [(related, _)] = created(db, NotificationType.TREND_FAILED)
+    assert related == report.id
+
+
 def test_every_type_is_covered() -> None:
     tested = {
         name.removeprefix("test_").upper()

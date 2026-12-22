@@ -32,6 +32,7 @@ class AdapterKind(StrEnum):
     CLIP = "clip"  # v2.0 açılış klibi (FR-20(b)); yalnızca gerçek modda
     VIDEO_SEARCH = "video_search"  # v2.0 trend kaynakları (FR-23c)
     VIDEO_ANALYZER = "video_analyzer"  # v2.0 trend videosu analizi (FR-23d)
+    TREND_WRITER = "trend_writer"  # v2.0 arama ifadeleri ve fikir uyarlama (FR-23b, e)
 
 
 # --- Hatalar -------------------------------------------------------------------
@@ -255,6 +256,36 @@ class VideoAnalysis:
 
 class VideoAnalyzer(Protocol):
     def analyze_video(self, *, video_url: str, brand: BrandContext) -> VideoAnalysis: ...
+
+
+@dataclass(frozen=True)
+class SourceBrief:
+    """Fikir uyarlamaya giden kaynak video özeti (FR-23e)."""
+
+    video_id: str  # platform kimliği; fikir `source_ids` ile buna bağlanır
+    title: str
+    analysis: VideoAnalysis
+
+
+@dataclass(frozen=True)
+class IdeaProposal:
+    title: str
+    hook: str
+    outline: tuple[str, ...]
+    source_ids: tuple[str, ...]
+
+
+class TrendWriter(Protocol):
+    def research_queries(self, *, brand: BrandContext) -> list[str]: ...
+
+    def adapt_ideas(
+        self,
+        *,
+        brand: BrandContext,
+        sources: list[SourceBrief],
+        count: int,
+        rejected: tuple[str, ...] = (),
+    ) -> list[IdeaProposal]: ...
 
 
 class VideoComposer(Protocol):

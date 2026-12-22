@@ -10,7 +10,14 @@ import hashlib
 from datetime import datetime, timedelta
 from urllib.parse import parse_qs, urlencode, urlsplit
 
-from app.adapters.base import AdapterKind, BrandContext, FoundVideo, VideoAnalysis
+from app.adapters.base import (
+    AdapterKind,
+    BrandContext,
+    FoundVideo,
+    IdeaProposal,
+    SourceBrief,
+    VideoAnalysis,
+)
 from app.adapters.faults import FaultInjector
 from app.config import TextFault
 
@@ -95,3 +102,83 @@ class MockVideoAnalyzer:
             visual=_VISUALS[pick % len(_VISUALS)],
             why="Kısa, uygulanabilir bilgi veriyor ve izleyiciyi sonuna kadar tutuyor",
         )
+
+
+_QUERIES = ("kısa ipucu", "kamera arkası", "müşteri yorumu", "önce sonra", "günlük rutin")
+# (başlık, kanca, sahne taslağı)
+_IDEAS = (
+    (
+        "3 adımda en sevilen ürünümüz",
+        "Bunu evde de deneyebilirsin, ama bir farkla",
+        ("Ürünü yakın çekimde göster", "Üç adımı hızlıca anlat", "Sonucu ve davetini paylaş"),
+    ),
+    (
+        "Müşterilerimizin en çok sorduğu soru",
+        "Her gün bize soruluyor, cevabı burada",
+        ("Soruyu ekrana yaz", "Kısa ve net cevabı ver", "Bir örnekle göster"),
+    ),
+    (
+        "Kamera arkası: güne nasıl başlıyoruz",
+        "Kapılar açılmadan önce neler oluyor?",
+        ("Sabah hazırlığından kısa kesitler", "Ekibi tanıt", "İlk müşteriyi karşıla"),
+    ),
+    (
+        "Önce ve sonra: farkı sen söyle",
+        "İlk kareyle son kare arasındaki farka bak",
+        ("Önceki hâli göster", "Hızlandırılmış dönüşüm", "Sonucu yan yana koy"),
+    ),
+    (
+        "Bir uzmandan 30 saniyelik ipucu",
+        "Çoğu kişi bunu yanlış yapıyor",
+        ("Yaygın hatayı göster", "Doğrusunu uygula", "Kısa bir hatırlatmayla bitir"),
+    ),
+    (
+        "Yeni sezonun ilk ürünü",
+        "Bunu ilk sen gör",
+        ("Ürünü merak uyandırarak aç", "Öne çıkan özelliğini göster", "Nerede bulunacağını söyle"),
+    ),
+    (
+        "Bir günümüz 30 saniyede",
+        "Bütün günü yarım dakikaya sığdırdık",
+        ("Sabah, öğle, akşam kesitleri", "En yoğun anı göster", "Günü bir teşekkürle kapat"),
+    ),
+    (
+        "Ekibimizin favorisi",
+        "Ekibe sorduk: en çok hangisini seviyorsunuz?",
+        ("Ekipten kısa cevaplar", "Favori ürünü göster", "İzleyiciye kendi favorisini sor"),
+    ),
+)
+
+
+class MockTrendWriter:
+    """Deterministik ifade ve fikirler. INVALID_OUTPUT: ifade yok ve boş başlıklı fikir;
+    BANNED_WORD: kancaya markanın ilk yasaklı kelimesi eklenir (BR-20 denetimi denenir)."""
+
+    def __init__(self, faults: FaultInjector) -> None:
+        self._faults = faults
+
+    def research_queries(self, *, brand: BrandContext) -> list[str]:
+        if self._faults.text_fault(AdapterKind.TREND_WRITER) is TextFault.INVALID_OUTPUT:
+            return []
+        return list(_QUERIES)
+
+    def adapt_ideas(
+        self,
+        *,
+        brand: BrandContext,
+        sources: list[SourceBrief],
+        count: int,
+        rejected: tuple[str, ...] = (),
+    ) -> list[IdeaProposal]:
+        fault = self._faults.text_fault(AdapterKind.TREND_WRITER)
+        banned = brand.banned_words[0] if brand.banned_words else "yasaklı"
+        ideas = []
+        for i in range(count):
+            title, hook, outline = _IDEAS[(i + len(rejected)) % len(_IDEAS)]
+            if fault is TextFault.INVALID_OUTPUT:
+                title = ""
+            elif fault is TextFault.BANNED_WORD:
+                hook = f"{hook} ({banned})"
+            picked = (sources[i % len(sources)].video_id,) if sources else ()
+            ideas.append(IdeaProposal(title, hook, outline, picked))
+        return ideas

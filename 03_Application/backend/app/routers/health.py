@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from app import APP_VERSION
 from app.config import AdapterMode
 from app.enums import Platform
+from app.services.trends import trends_available
 
 router = APIRouter(tags=["health"])
 
@@ -23,6 +24,8 @@ class SystemInfo(BaseModel):
     version: str
     # FR-22a (K-107): bağlanabilen platformlar; GERÇEK modda yalnızca kimliği girilmiş olanlar
     platforms: list[Platform]
+    # FR-23 (K-114): trend fikirleri kullanılabilir mi (GERÇEK modda YouTube anahtarı gerekir)
+    trends: bool
 
 
 @router.get("/system/info", response_model=SystemInfo)
@@ -31,4 +34,9 @@ def system_info(request: Request) -> SystemInfo:
     real = request.app.state.settings.adapter_mode is AdapterMode.REAL
     configured = getattr(request.app.state.adapters.platform_publisher(), "configured", None)
     platforms = [p for p in Platform if configured is None or p in configured]
-    return SystemInfo(mode="GERCEK" if real else "DENEME", version=APP_VERSION, platforms=platforms)
+    return SystemInfo(
+        mode="GERCEK" if real else "DENEME",
+        version=APP_VERSION,
+        platforms=platforms,
+        trends=trends_available(request.app.state.adapters),
+    )

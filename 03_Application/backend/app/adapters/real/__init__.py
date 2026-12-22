@@ -18,6 +18,7 @@ from app.adapters.real.gemini import (
     GeminiScriptGenerator,
     GeminiSpeechSynthesizer,
     GeminiTopicSuggester,
+    GeminiTrendWriter,
     GeminiVideoAnalyzer,
 )
 from app.adapters.real.google_clip import GoogleClipProvider
@@ -157,4 +158,5 @@ REAL_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.PUBLISHER: _publisher,
     AdapterKind.VIDEO_SEARCH: _video_search,
     AdapterKind.VIDEO_ANALYZER: lambda f: GeminiVideoAnalyzer(gemini_client(f)),
+    AdapterKind.TREND_WRITER: lambda f: GeminiTrendWriter(gemini_client(f)),
 }

@@ -23,6 +23,7 @@ from app.enums import (
     Role,
     SeriesStatus,
     TopicStatus,
+    TrendStatus,
     VisualStyle,
     Voice,
 )
@@ -33,6 +34,7 @@ from app.models.post import ScheduledPost
 from app.models.project import VideoProject
 from app.models.series import Series, SeriesTopic
 from app.models.social_account import SocialAccount
+from app.models.trend import TrendReport
 from tests.factories import add_user, auth_header
 
 PUBLIC = {
@@ -58,6 +60,9 @@ ROLES: dict[tuple[str, str], frozenset[Role]] = {
     ("GET", "/api/projects"): frozenset({Role.BUSINESS}),
     ("GET", "/api/me/quota"): frozenset({Role.BUSINESS}),
     ("GET", "/api/social-accounts"): frozenset({Role.BUSINESS}),
+    ("POST", "/api/trends"): frozenset({Role.BUSINESS}),
+    ("GET", "/api/trends"): frozenset({Role.BUSINESS}),
+    ("GET", "/api/trends/{report_id}"): frozenset({Role.BUSINESS}),
     ("POST", "/api/social-accounts/connect"): frozenset({Role.BUSINESS}),
     ("GET", "/api/social-accounts/callback"): frozenset({Role.BUSINESS}),
     ("DELETE", "/api/social-accounts/{account_id}"): frozenset({Role.BUSINESS}),
@@ -208,6 +213,7 @@ def _victim_world(client: TestClient) -> None:
     now = datetime.now(UTC)
     with client.app.state.session_factory() as s:  # type: ignore[attr-defined]
         s.add_all([_profile(victim, now), _profile(attacker, now)])
+        s.add(TrendReport(user_id=victim, status=TrendStatus.COMPLETED, started_at=now))
         project = VideoProject(
             user_id=victim,
             topic="Kahve",

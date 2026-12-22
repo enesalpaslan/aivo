@@ -31,6 +31,8 @@ class NotificationType(StrEnum):
     SERIES_RUN_SKIPPED = "SERIES_RUN_SKIPPED"
     SERIES_PAUSED_BY_SYSTEM = "SERIES_PAUSED_BY_SYSTEM"
     ACCOUNT_RECONNECT_REQUIRED = "ACCOUNT_RECONNECT_REQUIRED"  # FR-22(b), related_id: hesap
+    TREND_COMPLETED = "TREND_COMPLETED"  # FR-23(g), related_id: trend raporu
+    TREND_FAILED = "TREND_FAILED"  # FR-23(g)
 
 
 class Role(StrEnum):

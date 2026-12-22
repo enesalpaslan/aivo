@@ -22,6 +22,7 @@ from app.adapters.base import (
     ScriptGenerator,
     SpeechSynthesizer,
     TopicSuggester,
+    TrendWriter,
     VideoAnalyzer,
     VideoClipProvider,
     VideoComposer,
@@ -112,6 +113,9 @@ class AdapterFactory:
 
     def video_analyzer(self) -> VideoAnalyzer:
         return cast(VideoAnalyzer, self._get(AdapterKind.VIDEO_ANALYZER))
+
+    def trend_writer(self) -> TrendWriter:
+        return cast(TrendWriter, self._get(AdapterKind.TREND_WRITER))
 
 
 def get_adapters(request: Request) -> AdapterFactory:

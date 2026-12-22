@@ -24,6 +24,7 @@ _TEXT_KINDS = (
     AdapterKind.VISUAL,
     AdapterKind.VIDEO_SEARCH,  # INVALID_OUTPUT: boş sonuç
     AdapterKind.VIDEO_ANALYZER,
+    AdapterKind.TREND_WRITER,
 )
 
 # Sandbox yükleme hatası → (PublishAttempt.error_code, geçici mi) — BR-09
@@ -61,6 +62,7 @@ class FaultInjector:
         faults.set_text(AdapterKind.VISUAL, settings.fault_visual)
         faults.set_text(AdapterKind.VIDEO_SEARCH, settings.fault_trend)
         faults.set_text(AdapterKind.VIDEO_ANALYZER, settings.fault_trend)
+        faults.set_text(AdapterKind.TREND_WRITER, settings.fault_trend)
         faults.set_publish(settings.fault_publish)
         return faults
 

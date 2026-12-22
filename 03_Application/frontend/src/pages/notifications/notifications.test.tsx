@@ -56,6 +56,7 @@ describe('notificationLink', () => {
     expect(link('POST_FAILED', 'post')).toBe('/paylasimlar/9')
     expect(link('SERIES_RUN_SKIPPED', 'series')).toBe('/otomatik-planlar/9')
     expect(link('ACCOUNT_RECONNECT_REQUIRED', 'account')).toBe('/hesaplar') // FR-22(b)
+    expect(link('TREND_COMPLETED', 'trend')).toBe('/fikirler?rapor=9') // FR-23(g)
   })
 })
 

@@ -27,8 +27,10 @@ from app.adapters.base import (
     AdapterInvalidOutput,
     BrandContext,
     Caption,
+    IdeaProposal,
     Script,
     ScriptScene,
+    SourceBrief,
     Speech,
     VideoAnalysis,
 )
@@ -536,3 +538,99 @@ class GeminiVideoAnalyzer:
         if any(not value.strip() for value in fields.values()):
             raise AdapterInvalidOutput("Gemini analizinde boş alan var")
         return VideoAnalysis(**fields)
+
+
+# --- Trend araştırması ve fikir uyarlama (FR-23b, e; K-116) ---------------------------
+
+_QUERIES_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {"queries": {"type": "ARRAY", "items": _STRING}},
+    "required": ["queries"],
+}
+_IDEAS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "ideas": {
+            "type": "ARRAY",
+            "items": {
+                "type": "OBJECT",
+                "properties": {
+                    "title": _STRING,
+                    "hook": _STRING,
+                    "outline": {"type": "ARRAY", "items": _STRING},
+                    "source_ids": {"type": "ARRAY", "items": _STRING},
+                },
+                "required": ["title", "hook", "outline", "source_ids"],
+            },
+        }
+    },
+    "required": ["ideas"],
+}
+IDEA_LIMITS = {"title": 100, "hook": 200, "outline_item": 200, "outline_max": 8}
+
+
+def _source_lines(sources: list[SourceBrief]) -> str:
+    return "\n".join(
+        f"[{s.video_id}] {s.title}\n  Konu: {s.analysis.topic}; Kanca: {s.analysis.hook}; "
+        f"Anlatım: {s.analysis.style}; Görsel: {s.analysis.visual}; Neden tuttu: {s.analysis.why}"
+        for s in sources
+    )
+
+
+def _proposal(item: Any) -> IdeaProposal:
+    data = _as_dict(item)
+    outline = [clip(o, IDEA_LIMITS["outline_item"]) for o in _str_list(data.get("outline", []))]
+    return IdeaProposal(
+        title=clip(str(data.get("title", "")), IDEA_LIMITS["title"]),
+        hook=clip(str(data.get("hook", "")), IDEA_LIMITS["hook"]),
+        outline=tuple(o for o in outline if o)[: IDEA_LIMITS["outline_max"]],
+        source_ids=tuple(_str_list(data.get("source_ids", []))),
+    )
+
+
+class GeminiTrendWriter:
+    def __init__(self, client: GeminiClient) -> None:
+        self._client = client
+
+    def research_queries(self, *, brand: BrandContext) -> list[str]:
+        prompt = (
+            "Bir işletme YouTube Shorts'ta kendi sektöründe ilgi gören kısa videoları bulmak "
+            "istiyor. YouTube'da aranacak 5 farklı Türkçe arama ifadesi üret.\n"
+            f"Sektör: {brand.sector}\nHedef kitle: {brand.audience}\n"
+            "Her ifade 2–4 kelime olsun ve bir içerik konusunu anlatsın (ör. tarif, ipucu, "
+            "kamera arkası, önce-sonra); izleyicilerin izlediği türden videoları bulsun. "
+            "Şehir, semt, marka veya işletme adı kullanma."
+        )
+        data = self._client.generate_json(prompt, _QUERIES_SCHEMA)
+        return [" ".join(q.split()) for q in _str_list(data.get("queries", [])) if q.strip()]
+
+    def adapt_ideas(
+        self,
+        *,
+        brand: BrandContext,
+        sources: list[SourceBrief],
+        count: int,
+        rejected: tuple[str, ...] = (),
+    ) -> list[IdeaProposal]:
+        avoid = "\n".join(f"- {r}" for r in rejected)
+        prompt = (
+            "Aşağıdaki popüler kısa videoların analizlerinden yararlanarak bu işletme için "
+            f"{count} özgün kısa video fikri üret. Fikirler videoları kopyalamasın; "
+            "neden tuttuklarını işletmenin kendi ürün ve hizmetine uyarlasın.\n\n"
+            f"{_brand_lines(brand)}\n\nKaynak videolar:\n{_source_lines(sources)}\n\n"
+            "Her fikir için: başlık (en çok 100 karakter, kaynak başlıklardan farklı), kanca "
+            "(ilk 3 saniyede söylenecek tek cümle, en çok 200 karakter), 3–6 maddelik sahne "
+            "taslağı (her madde en çok 200 karakter) ve yararlandığın kaynakların köşeli "
+            "parantezdeki kimlikleri (source_ids). Türkçe yaz; "
+            "başka marka, kanal veya kişi adı kullanma."
+            + (
+                f"\nŞu fikirler kurallara uymadığı için reddedildi, tekrarlama:\n{avoid}"
+                if avoid
+                else ""
+            )
+        )
+        data = self._client.generate_json(prompt, _IDEAS_SCHEMA)
+        items = data.get("ideas")
+        if not isinstance(items, list):
+            raise AdapterInvalidOutput("Gemini fikir listesi döndürmedi")
+        return [_proposal(item) for item in items]

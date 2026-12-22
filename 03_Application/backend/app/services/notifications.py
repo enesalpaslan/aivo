@@ -67,6 +67,8 @@ RELATED_KIND: dict[NotificationType, str] = {
     NotificationType.SERIES_RUN_SKIPPED: "series",
     NotificationType.SERIES_PAUSED_BY_SYSTEM: "series",
     NotificationType.ACCOUNT_RECONNECT_REQUIRED: "account",  # FR-22(b)
+    NotificationType.TREND_COMPLETED: "trend",  # FR-23(g)
+    NotificationType.TREND_FAILED: "trend",
 }
 
 

@@ -25,6 +25,7 @@ def test_system_info_reports_demo_mode_without_authentication(client: TestClient
         "mode": "DENEME",
         "version": APP_VERSION,
         "platforms": ["YOUTUBE_SHORTS", "TIKTOK", "INSTAGRAM_REELS"],  # sandbox: hepsi
+        "trends": True,  # mock video arama (K-114)
     }
 
 
@@ -37,6 +38,7 @@ def test_system_info_reports_real_mode(tmp_path: Path) -> None:
         assert real_client.get("/api/system/info").json()["mode"] == "GERCEK"
         # FR-22a (K-107): uygulama kimliği girilmemiş platform bağlanamaz, listelenmez
         assert real_client.get("/api/system/info").json()["platforms"] == []
+        assert real_client.get("/api/system/info").json()["trends"] is False  # YouTube anahtarı yok
     settings = make_settings(
         tmp_path,
         adapter_mode="real",

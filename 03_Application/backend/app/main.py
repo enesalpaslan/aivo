@@ -33,6 +33,7 @@ from app.routers import (
     series,
     social_accounts,
     testing,
+    trends,
 )
 from app.security import TokenCipher
 from app.services.approval_expiry import register_approval_expiry
@@ -41,6 +42,7 @@ from app.services.render import register_render
 from app.services.series_production import SeriesProduction
 from app.services.series_runs import register_series_runs
 from app.services.token_refresh import register_token_refresh
+from app.services.trends import register_trends
 
 
 @asynccontextmanager
@@ -83,6 +85,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     register_series_runs(app.state.jobs, clock)
     register_approval_expiry(app.state.jobs, clock)
     register_token_refresh(app.state.jobs, app.state.adapters, TokenCipher.from_settings(settings))
+    register_trends(app.state.jobs, app.state.adapters)
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
@@ -95,6 +98,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(posts.router, prefix="/api")
     app.include_router(series.router, prefix="/api")
     app.include_router(notifications.router, prefix="/api")
+    app.include_router(trends.router, prefix="/api")
     app.include_router(admin.router, prefix="/api")
     app.include_router(sandbox.router, prefix="/api")  # v1.0: platformlar yalnızca sandbox (X4)
     if settings.test_mode:  # C-07: kapalıyken /api/test/* hiç yok → 404
