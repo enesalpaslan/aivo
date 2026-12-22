@@ -9,10 +9,10 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | BEKLİYOR — T25.1 [KULLANICI] Google Cloud kurulumu: `.env`'e YOUTUBE_API_KEY, YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET (GEMINI_API_KEY zaten var). Adımlar: `06_Validation/Platform_Setup.md` §1 |
-| Son biten görev | 🔍 T24.7 Faz 24 öz denetimi (K-119) — Faz 24 tamam |
-| Sıradaki görev | T25.1 [KULLANICI] → MT-23, MT-24, 🔍 T25.1b, T25.2 [KULLANICI], MT-25 |
-| Bekleyen manuel test | — |
+| Şu anki görev | 🧪 MT-23 Gerçek yapay zekâ videosu (gerçek mod) |
+| Son biten görev | T25.1 [KULLANICI] Google Cloud kurulumu (22.12.2026; YouTube API anahtarı gerçek çağrıyla doğrulandı) |
+| Sıradaki görev | MT-24, 🔍 T25.1b, T25.2 [KULLANICI], MT-25 |
+| Bekleyen manuel test | MT-23 |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
@@ -381,8 +381,8 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 
 > Döngü bu fazda durur: her madde kullanıcının bir işlem yapmasını gerektirir. Claude adımları `06_Validation/Platform_Setup.md`'ye göre tek tek anlatır, kullanıcı tamamlayınca testi kendisi yürütür. Anahtarları yalnızca kullanıcı `.env`'e yazar.
 
-- [ ] **T25.1 [KULLANICI] Google Cloud kurulumu.** Proje, faturalama (bütçe uyarısı önerilir: aylık 10 $), Gemini API anahtarı (`GEMINI_API_KEY`), YouTube Data API v3 etkinleştirme + API anahtarı (`YOUTUBE_API_KEY`), OAuth istemcisi (`YOUTUBE_CLIENT_ID/SECRET`), test kullanıcısı olarak kendi Google hesabı.
-- [ ] **🧪 MT-23 [KULLANICI anahtarları] — Gerçek yapay zekâ videosu** (gerçek modda 30 sn'lik video; görsel kalitesi, klip, ses, altyazı; gerçekleşen maliyet < 1 $)
+- [x] **T25.1 [KULLANICI] Google Cloud kurulumu.** Proje, faturalama (bütçe uyarısı önerilir: aylık 10 $), Gemini API anahtarı (`GEMINI_API_KEY`), YouTube Data API v3 etkinleştirme + API anahtarı (`YOUTUBE_API_KEY`), OAuth istemcisi (`YOUTUBE_CLIENT_ID/SECRET`), test kullanıcısı olarak kendi Google hesabı.
+- [ ] **🧪 MT-23 [KULLANICI anahtarları] — Gerçek yapay zekâ videosu** 👤 Malik Enes Alpaslan (gerçek modda 30 sn'lik video; görsel kalitesi, klip, ses, altyazı; gerçekleşen maliyet < 1 $)
 - [ ] **🧪 MT-24 [KULLANICI anahtarları] — Gerçek trend raporu** (markaya uygun gerçek YouTube Shorts listesi, analizler, fikirler, fikirden gerçek video)
 - [ ] **🔍 T25.1b Öz denetim — gerçek çıktılar.** MT-23/24'te üretilen gerçek videolar ve fikirler §4.1/3'e göre incelenir; "paylaşılmaya utanılmayacak" düzeyde değilse istem/kurgu/model ayarı düzeltilip yeniden üretilir (maliyet sınırı içinde).
 - [ ] **T25.2 [KULLANICI] Platform uygulamaları.** YouTube kanalı; Instagram İşletme/İçerik Üreticisi hesabı + Facebook sayfası + Meta geliştirici uygulaması; TikTok geliştirici uygulaması (Content Posting API). İstemci kimlikleri `.env`'e. İnceleme/denetim başvuruları (sonuçları beklenmez).
@@ -400,7 +400,6 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 ### 22.12.2026 — Malik Enes Alpaslan (Claude, /loop, macOS)
 - T24.2–T24.7 bitti: YouTube arama ve video analiz adaptörleri, trend ajan hattı, fikirden video / otomatik plan, Fikirler ekranı, öz denetim (K-114…K-119).
 - Tam check.sh yeşil: 2446 test, ≈ 11 dk (paralel).
-- Döngü T25.1 [KULLANICI]'da bekliyor.
 
 ### 21–22.12.2026 — tigergetir (Claude, /loop, Windows 11)
 - İlk Windows kurulumu: uv/FFmpeg winget ile, `.env`; `check.sh`/`dev.sh`/render ölçüm betiği Windows'ta çalışır (macOS davranışı aynı). Tam `check.sh` burada paralel pytest ile ≈ 10 dk.
