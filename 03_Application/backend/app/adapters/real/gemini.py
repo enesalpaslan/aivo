@@ -25,6 +25,7 @@ from typing import Any
 
 from app.adapters.base import (
     AdapterInvalidOutput,
+    AdapterUnavailable,
     BrandContext,
     Caption,
     IdeaProposal,
@@ -268,13 +269,20 @@ class GeminiClient:
         for attempt, model in enumerate(models):
             if attempt:
                 self._sleep(RETRY_DELAY_S)
-            resp = self._http.request(
-                "POST",
-                f"{API_ROOT}/{model}:generateContent",
-                headers={"x-goog-api-key": self._key, "Content-Type": "application/json"},
-                body=body,
-                timeout_s=timeout_s,
-            )
+            try:
+                resp = self._http.request(
+                    "POST",
+                    f"{API_ROOT}/{model}:generateContent",
+                    headers={"x-goog-api-key": self._key, "Content-Type": "application/json"},
+                    body=body,
+                    timeout_s=timeout_s,
+                )
+            except AdapterUnavailable:
+                # Bağlantı yanıtsız kapandı (D-013): 503 gibi geçici sayılır; son denemede yükselir
+                log.warning("Gemini bağlantısı koptu", extra={"model": model})
+                if attempt == len(models) - 1:
+                    raise
+                continue
             if resp.ok:
                 return resp.json()
             log.warning("Gemini hata döndürdü", extra={"status": resp.status, "model": model})

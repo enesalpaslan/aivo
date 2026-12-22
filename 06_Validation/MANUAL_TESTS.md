@@ -251,6 +251,7 @@ Gereksinimler: FR-20, FR-21, NFR-10 (tek ölçüm; 5 ölçümlük performans ko�
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 22.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1 ✓ GERÇEK mod, "Deneme modu" şeridi yok, health 200 · 2 ✓ 4 sahne, konuya ve markaya özgü akıcı Türkçe ("Kışın En Tatlı İkilisi…") · 3 ✓ kart: Tahmini maliyet 0,64 $ — 3 sahne görseli · 6 sn açılış klibi · 398 karakter seslendirme · 4 ✓ ilerleme çubuğu %0→13→40→86 → "Video hazır"; render 98 sn · 5 ✓ 1080×1920, 31,5 sn, h264+aac; açılışta buharlı salep klibi, sahnelerde konuya uygun üretilmiş görseller, okunur altyazı, ses ortalama −19 dB (1 sn'den uzun sessizlik yok), sonda turuncu CTA · 6 ✗→✓ gerçekleşen maliyet ekranda yoktu (**D-012**) → düzeltildi: "Maliyet: 0,64 $" (tahminle aynı, sınırın altında) · 7 ✓ konsolda yeni hata yok; 375 px'te yatay taşma yok. Gözlem (T25.1b'ye): geçişte iki sahnenin altyazısı ≈0,5 sn üst üste biniyor; son sahnede CTA hem kutuda hem altyazıda. Kanıt: `evidence/MT-23_gercek-video-kareler.png` |
 
 ## MT-24 — Gerçek trend raporu (v2.0, GERÇEK mod)
 Gereksinimler: FR-23, FR-24, NFR-10 (rapor süresi). Önkoşul: MT-23 önkoşulları + `YOUTUBE_API_KEY`. Claude yürütür.
@@ -262,3 +263,4 @@ Gereksinimler: FR-23, FR-24, NFR-10 (rapor süresi). Önkoşul: MT-23 önkoşull
 
 | Tarih | Test eden | Sonuç | Not |
 |---|---|---|---|
+| 22.12.2026 | Claude (yerleşik tarayıcı) | Geçti | 1. tur ✗: rapor ADAPT adımında Tamamlanamadı — Gemini bağlantıyı yanıtsız kapattı, yeniden denenmedi (**D-013**) → düzeltildi. 2. tur: 1 ✓ ilerleme adımları (Aranacak konular · Popüler videolar · Neden tuttuğu · Sana özel fikirler), rapor 75 sn'de Hazır · 2 ✓ 10 gerçek Shorts (youtube.com/shorts bağlantıları, 26 B–518 B izlenme), hepsi fırın/ekmek; Türkçe analiz (konu, neden ilgi gördü) · 3 ✓ 8 fikir, markaya uyarlanmış ("Ada Fırın", Moda/Kadıköy), başka kanal adı yok, doğal Türkçe · 4 ✓ "Hafta Sonu Kahvaltılarının Vazgeçilmezi Taze Simit" → form fikirle dolu → senaryo fikrin kancasıyla açılıyor → video 156 sn'de, 34,3 sn, 0,64 $ (simit hamuru şekillendirme klibi, susamlama, fırından çıkan simitler, çay ile servis) · 5 ✓ kartta "1 kez kullanıldı". Gözlem (T25.1b'ye): 10 videonun tamamı ilk arama ifadesinden (ekmek) — diğer ifadeler listeye girmedi. Kanıt: `evidence/MT-24_trend-fikri-video-kareler.png` |

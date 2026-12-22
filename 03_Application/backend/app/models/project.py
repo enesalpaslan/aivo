@@ -6,6 +6,7 @@ eklendiğinde yabancı anahtar bağlanır.
 """
 
 from datetime import datetime
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from sqlalchemy import JSON, Enum, ForeignKey, String, UniqueConstraint
@@ -72,6 +73,13 @@ class VideoProject(Base):
         if self.status != ProjectStatus.RENDERING or not self.render_jobs:
             return None
         return self.render_jobs[-1].progress or 0
+
+    @property
+    def render_cost_usd(self) -> Decimal | None:
+        """FR-21(d): hazır videoda son (başarılı) render işinin gerçekleşen maliyeti."""
+        if self.status != ProjectStatus.RENDERED or not self.render_jobs:
+            return None
+        return self.render_jobs[-1].actual_cost_usd
 
     @property
     def render_step(self) -> str | None:

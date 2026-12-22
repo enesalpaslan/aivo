@@ -8,6 +8,7 @@ hiçbir zaman loglanmaz veya hata mesajına yazılmaz.
 Testlerde `HttpClient` Protocol'üne uyan sahte bir istemci verilir; testler ağa çıkmaz.
 """
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -84,6 +85,9 @@ class UrllibHttpClient:
             if isinstance(exc.reason, TimeoutError):
                 raise AdapterTimeout(f"{timeout_s} sn içinde yanıt yok") from None
             raise AdapterUnavailable("servise bağlanılamadı") from None
+        except (http.client.HTTPException, ConnectionError):
+            # Sunucu yanıt vermeden bağlantıyı kapattı vb. (D-013): geçici, yeniden denenebilir
+            raise AdapterUnavailable("bağlantı yanıtsız kapandı") from None
 
 
 def raise_for_status(resp: HttpResponse, service: str) -> None:

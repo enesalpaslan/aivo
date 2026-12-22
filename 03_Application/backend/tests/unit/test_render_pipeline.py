@@ -92,6 +92,7 @@ def test_clip_replaces_first_visual_and_actual_cost_counts_steps(
     # 2 görsel 0,08 + 6 sn klip 0,30 + 27 ses karakteri 0,027 + metin çağrısı 0,01 = 0,42
     assert job.actual_cost_usd == Decimal("0.42")
     assert (job.progress, job.step) == (100, "COMPOSE")
+    assert project.render_cost_usd == Decimal("0.42")  # type: ignore[attr-defined]
 
 
 @pytest.mark.req("FR-20", "FR-21")
@@ -106,6 +107,7 @@ def test_clip_failure_fails_render_and_counts_only_finished_steps(
     assert project.status is ProjectStatus.RENDER_FAILED  # type: ignore[attr-defined]
     assert job.error == "CLIP_FAILED"  # FR-20(f): klipsiz devam edilmez
     assert job.actual_cost_usd == Decimal("0.09")  # 2 görsel + metin çağrısı
+    assert project.render_cost_usd is None  # type: ignore[attr-defined]  # yalnızca hazır videoda
     assert job.step == "CLIP"
 
 

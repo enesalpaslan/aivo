@@ -9,15 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | BEKLİYOR — MT-23 [KULLANICI faturalama]: Gemini görsel/klip modelleri ücretsiz katmanda kapalı (`limit: 0 requests per day on Free Tier`, 429). Kullanıcı AI Studio'da Gemini API anahtarının projesine faturalama bağlamalı (Tier 1); bütçe uyarısı 10 $. |
-| Son biten görev | T25.1 [KULLANICI] Google Cloud kurulumu (22.12.2026; YouTube API anahtarı gerçek çağrıyla doğrulandı) |
-| Sıradaki görev | MT-24, 🔍 T25.1b, T25.2 [KULLANICI], MT-25 |
-| Bekleyen manuel test | MT-23 |
+| Şu anki görev | 🔍 T25.1b Öz denetim — gerçek çıktılar |
+| Son biten görev | 🧪 MT-23 ve MT-24 geçti (22.12.2026; D-012, D-013 düzeltildi; video 0,64 $, render 98–156 sn, trend raporu 75 sn) |
+| Sıradaki görev | T25.2 [KULLANICI], MT-25 |
+| Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
 
-- **MT-23 engeli (22.12.2026):** YouTube anahtarları girildi ve doğrulandı (videos.list 200). Gemini metin modeli çalışıyor, ancak `gemini-3.1-flash-image` ücretsiz katmanda 0 istek/gün → faturalama açılmadan gerçek görsel/klip üretilemez. Kullanıcı faturalamayı açınca MT-23 baştan yürütülür.
+- **Gerçek mod (22.12.2026):** Gemini API ön ödemeli kredi (Tier 1) ile çalışıyor; kredi biterse görsel/klip 402 döner (`prepayment credits are depleted`) → kullanıcı AI Studio'dan kredi yüklemeli. Video ≈ 0,64 $.
 - **Devir (22.12.2026 ≈ 01:05) kapandı:** T22.6'nın kalanları Malik'in oturumunda bitti (K-103). Bu Mac'te (M1, 8 GB) tam pytest paralel hâlde ≈ 10,5 dk; geliştirirken yalnızca ilgili test dosyalarını `-n 4` ile koş.
 
 - **Windows geliştirme ortamı (21.12.2026, tigergetir):** uv ve FFmpeg winget ile kuruldu (`%LOCALAPPDATA%\Microsoft\WinGet\Links`; `check.sh`/`dev.sh` bu klasörü PATH'e kendisi ekler), `.env` kökte (`FONT_PATH=C:/Windows/Fonts/arial.ttf`). `dev.sh` Git Bash'te çalışıyor (`lsof` yoksa `/dev/tcp` ile port denetimi), **ama** (1) uvicorn `--reload` Windows'ta backend değişikliğini almıyor → backend kodu değişince sunucuyu yeniden başlat; (2) arka plandaki `dev.sh` durdurulunca python/node alt süreçleri açık kalabiliyor → `Get-NetTCPConnection -LocalPort 8000,5173` ile sahibini bulup `taskkill /PID <üst süreç> /T /F`. Tam `check.sh` bu makinede ≈ 8 dk. Konsolda Türkçe karakter için `PYTHONIOENCODING=utf-8`.
@@ -383,9 +383,9 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 > Döngü bu fazda durur: her madde kullanıcının bir işlem yapmasını gerektirir. Claude adımları `06_Validation/Platform_Setup.md`'ye göre tek tek anlatır, kullanıcı tamamlayınca testi kendisi yürütür. Anahtarları yalnızca kullanıcı `.env`'e yazar.
 
 - [x] **T25.1 [KULLANICI] Google Cloud kurulumu.** Proje, faturalama (bütçe uyarısı önerilir: aylık 10 $), Gemini API anahtarı (`GEMINI_API_KEY`), YouTube Data API v3 etkinleştirme + API anahtarı (`YOUTUBE_API_KEY`), OAuth istemcisi (`YOUTUBE_CLIENT_ID/SECRET`), test kullanıcısı olarak kendi Google hesabı.
-- [ ] **🧪 MT-23 [KULLANICI anahtarları] — Gerçek yapay zekâ videosu** 👤 Malik Enes Alpaslan (gerçek modda 30 sn'lik video; görsel kalitesi, klip, ses, altyazı; gerçekleşen maliyet < 1 $)
-- [ ] **🧪 MT-24 [KULLANICI anahtarları] — Gerçek trend raporu** (markaya uygun gerçek YouTube Shorts listesi, analizler, fikirler, fikirden gerçek video)
-- [ ] **🔍 T25.1b Öz denetim — gerçek çıktılar.** MT-23/24'te üretilen gerçek videolar ve fikirler §4.1/3'e göre incelenir; "paylaşılmaya utanılmayacak" düzeyde değilse istem/kurgu/model ayarı düzeltilip yeniden üretilir (maliyet sınırı içinde).
+- [x] **🧪 MT-23 [KULLANICI anahtarları] — Gerçek yapay zekâ videosu** 👤 Malik Enes Alpaslan (gerçek modda 30 sn'lik video; görsel kalitesi, klip, ses, altyazı; gerçekleşen maliyet < 1 $)
+- [x] **🧪 MT-24 [KULLANICI anahtarları] — Gerçek trend raporu** 👤 Malik Enes Alpaslan (markaya uygun gerçek YouTube Shorts listesi, analizler, fikirler, fikirden gerçek video)
+- [ ] **🔍 T25.1b Öz denetim — gerçek çıktılar.** 👤 Malik Enes Alpaslan MT-23/24'te üretilen gerçek videolar ve fikirler §4.1/3'e göre incelenir; "paylaşılmaya utanılmayacak" düzeyde değilse istem/kurgu/model ayarı düzeltilip yeniden üretilir (maliyet sınırı içinde).
 - [ ] **T25.2 [KULLANICI] Platform uygulamaları.** YouTube kanalı; Instagram İşletme/İçerik Üreticisi hesabı + Facebook sayfası + Meta geliştirici uygulaması; TikTok geliştirici uygulaması (Content Posting API). İstemci kimlikleri `.env`'e. İnceleme/denetim başvuruları (sonuçları beklenmez).
 - [ ] **🧪 MT-25 [KULLANICI hesapları] — Üç platformda gerçek yayın** (YouTube: gizli/herkese açık, Instagram Reels, TikTok yalnızca ben; zamanlanmış yayın, belirteç yenileme, hesap kaldırma)
 

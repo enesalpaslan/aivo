@@ -100,6 +100,8 @@ export interface Project extends ProjectSummary {
   /** FR-20(e): yalnızca RENDERING iken; 0–100 ve o anki adım. */
   render_progress?: number | null
   render_step?: RenderStep | null
+  /** FR-21(d): yalnızca RENDERED iken; gerçekleşen maliyet, ABD doları ("0.64"). */
+  render_cost_usd?: string | null
 }
 
 export type RenderStep = 'VISUALS' | 'CLIP' | 'SPEECH' | 'COMPOSE'

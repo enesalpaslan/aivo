@@ -81,6 +81,7 @@ export const RENDERED_PROJECT = {
   ...READY_PROJECT,
   status: 'RENDERED',
   video_duration: 23.6,
+  render_cost_usd: '0.64',
   updated_at: '2026-12-11T07:10:00Z',
 }
 

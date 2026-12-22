@@ -81,6 +81,7 @@ describe('video oluşturma ve önizleme (FR-08, BR-03, MT-05)', () => {
     expect(player).toHaveAttribute('src', 'blob:video-7')
     expect(screen.getByTestId('status')).toHaveTextContent('Video hazır')
     expect(screen.getByText('Uzunluk: 23,6 saniye')).toBeInTheDocument()
+    expect(screen.getByText('Maliyet: 0,64 $')).toBeInTheDocument() // FR-21(d) gerçekleşen
     expect(screen.getByRole('link', { name: 'Videoyu indir' })).toHaveAttribute(
       'download',
       'aivo_video_7.mp4',

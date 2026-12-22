@@ -12,6 +12,7 @@ import {
   type CostEstimate,
   type Project,
 } from '../../api/projects'
+import { useSystemInfo } from '../../api/system'
 import { ErrorState, LoadingState } from '../../components/StateViews'
 import { Button, Card, StatusPill } from '../../ui'
 
@@ -24,6 +25,7 @@ const seconds = (value: number) =>
 /** FR-08: videoyu oluşturma, kota (BR-03), durum takibi, oynatıcı ve hata nedeni. */
 export function RenderPanel({ project }: { project: Project }) {
   const quota = useQuota()
+  const system = useSystemInfo()
   const start = useStartRender(project.id)
   const queryClient = useQueryClient()
   const rendered = project.status === 'RENDERED'
@@ -120,6 +122,12 @@ export function RenderPanel({ project }: { project: Project }) {
               <div className="player-meta">
                 {project.video_duration !== null && (
                   <span>Uzunluk: {seconds(project.video_duration)}</span>
+                )}
+                {project.render_cost_usd != null && (
+                  <span>
+                    Maliyet: {formatUsd(project.render_cost_usd)}
+                    {system.data?.mode === 'DENEME' && ' · Deneme modu'}
+                  </span>
                 )}
                 <a
                   className="btn btn-secondary btn-sm"

@@ -7,6 +7,7 @@ yanıt → AdapterInvalidOutput), mod seçimi ve eksik anahtar denetimi.
 """
 
 import base64
+import http.client
 import io
 import json
 import shutil
@@ -332,6 +333,9 @@ def test_https_client_success(monkeypatch: pytest.MonkeyPatch) -> None:
         (TimeoutError(), AdapterTimeout),
         (urllib.error.URLError(TimeoutError()), AdapterTimeout),
         (urllib.error.URLError("dns"), AdapterUnavailable),
+        # D-013: sunucu yanıt vermeden bağlantıyı kapattı (MT-24'te Gemini) → geçici hata
+        (http.client.RemoteDisconnected("closed"), AdapterUnavailable),
+        (ConnectionResetError(), AdapterUnavailable),
     ],
 )
 def test_https_client_maps_network_errors(
@@ -405,6 +409,19 @@ def test_gemini_transient_error_is_retried_after_short_wait() -> None:
     assert gem.generate_json("p", {}) == {"q": "ok"}
     assert [c["url"].rsplit("/", 1)[1] for c in http.calls] == ["text-m:generateContent"] * 2
     assert waits == [RETRY_DELAY_S]
+
+
+@pytest.mark.req("NFR-05")
+def test_gemini_retries_when_connection_drops() -> None:
+    """D-013: bağlantı yanıtsız kapanınca (AdapterUnavailable) 503 gibi yeniden denenir."""
+
+    def dropped(*_: Any) -> HttpResponse:
+        raise AdapterUnavailable("bağlantı yanıtsız kapandı")
+
+    http = FakeHttp(dropped, gemini_text({"q": "ok"}))
+    gem = client(http)
+    assert gem.generate_json("p", {}) == {"q": "ok"}
+    assert len(http.calls) == 2
 
 
 @pytest.mark.req("NFR-05")

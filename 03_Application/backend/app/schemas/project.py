@@ -70,6 +70,7 @@ class ProjectOut(BaseModel):
     render_error: str | None
     render_progress: int | None = None  # FR-20(e), yalnızca RENDERING
     render_step: str | None = None
+    render_cost_usd: Decimal | None = None  # FR-21(d), yalnızca RENDERED
     trend_idea_id: int | None = None  # FR-24(c)
     created_at: datetime
     updated_at: datetime
