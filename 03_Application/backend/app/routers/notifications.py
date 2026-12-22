@@ -23,7 +23,7 @@ class NotificationOut(BaseModel):
     id: int
     type: NotificationType
     related_id: int
-    related_kind: str  # project | post | series
+    related_kind: str  # project | post | series | account
     created_at: datetime
     read_at: datetime | None
 

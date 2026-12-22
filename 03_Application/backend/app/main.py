@@ -39,6 +39,7 @@ from app.services.publishing import register_publishing
 from app.services.render import register_render
 from app.services.series_production import SeriesProduction
 from app.services.series_runs import register_series_runs
+from app.services.token_refresh import register_token_refresh
 
 
 @asynccontextmanager
@@ -80,6 +81,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     )
     register_series_runs(app.state.jobs, clock)
     register_approval_expiry(app.state.jobs, clock)
+    register_token_refresh(app.state.jobs, app.state.adapters, TokenCipher.from_settings(settings))
     register_error_handlers(app)
     app.include_router(health.router, prefix="/api")
     app.include_router(auth.router, prefix="/api")
@@ -87,6 +89,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(projects.router, prefix="/api")
     app.include_router(me.router, prefix="/api")
     app.include_router(social_accounts.router, prefix="/api")
+    app.include_router(social_accounts.callback_router, prefix="/api")
     app.include_router(posts.router, prefix="/api")
     app.include_router(series.router, prefix="/api")
     app.include_router(notifications.router, prefix="/api")

@@ -2,7 +2,8 @@
 açılış klibi); `GEMINI_IMAGE_MODEL` boşsa görseller Pixabay'den.
 
 `REAL_BUILDERS`: AdapterKind → fabrikadan uygulama kurucu. Video birleştirme (FFmpeg)
-ve yayın (sandbox) mock moduyla ortaktır.
+mock moduyla ortaktır. Yayın (FR-22, K-107): uygulama kimliği .env'de olan platformlar gerçek
+OAuth ile bağlanır; kimliği olmayan platform GERÇEK modda bağlanamaz.
 """
 
 from typing import TYPE_CHECKING, Any
@@ -19,8 +20,17 @@ from app.adapters.real.gemini import (
 from app.adapters.real.google_clip import GoogleClipProvider
 from app.adapters.real.google_image import GoogleImageProvider
 from app.adapters.real.http import HttpClient, UrllibHttpClient
+from app.adapters.real.oauth import (
+    InstagramOAuth,
+    OAuthCredentials,
+    OAuthProvider,
+    RealPlatformPublisher,
+    TikTokOAuth,
+    YouTubeOAuth,
+)
 from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builder
 from app.config import load_platform_profiles
+from app.enums import Platform
 
 if TYPE_CHECKING:
     from app.adapters.factory import AdapterFactory, Builder
@@ -83,6 +93,21 @@ def _clip(f: "AdapterFactory") -> Any:
     )
 
 
+def _publisher(f: "AdapterFactory") -> Any:
+    s, http = f.settings, http_client(f)
+    providers: dict[Platform, OAuthProvider] = {}
+    if s.youtube_client_id and s.youtube_client_secret:
+        creds = OAuthCredentials(s.youtube_client_id, _secret(s.youtube_client_secret))
+        providers[Platform.YOUTUBE_SHORTS] = YouTubeOAuth(http, creds, f.clock)
+    if s.instagram_app_id and s.instagram_app_secret:
+        creds = OAuthCredentials(s.instagram_app_id, _secret(s.instagram_app_secret))
+        providers[Platform.INSTAGRAM_REELS] = InstagramOAuth(http, creds, f.clock)
+    if s.tiktok_client_key and s.tiktok_client_secret:
+        creds = OAuthCredentials(s.tiktok_client_key, _secret(s.tiktok_client_secret))
+        providers[Platform.TIKTOK] = TikTokOAuth(http, creds, f.clock, audited=s.tiktok_audited)
+    return RealPlatformPublisher(providers)
+
+
 REAL_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.SCRIPT: _script,
     AdapterKind.CAPTION: _caption,
@@ -91,5 +116,5 @@ REAL_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.VISUAL: _visual,
     AdapterKind.CLIP: _clip,
     AdapterKind.COMPOSER: MOCK_BUILDERS[AdapterKind.COMPOSER],
-    AdapterKind.PUBLISHER: MOCK_BUILDERS[AdapterKind.PUBLISHER],
+    AdapterKind.PUBLISHER: _publisher,
 }

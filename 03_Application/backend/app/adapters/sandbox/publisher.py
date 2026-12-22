@@ -20,7 +20,7 @@ from datetime import timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
-from app.adapters.base import AuthorizedAccount, PublishError, UploadResult
+from app.adapters.base import AuthorizedAccount, PublishError, TokenGrant, UploadResult
 from app.adapters.faults import FaultInjector
 from app.clock import Clock
 from app.enums import Platform
@@ -93,6 +93,10 @@ class SandboxPlatformPublisher:
             access_token=TOKEN_PREFIX + secrets.token_urlsafe(24),
             expires_at=self._clock.now() + TOKEN_LIFETIME,
         )
+
+    def refresh(self, *, platform: Platform, refresh_token: str) -> TokenGrant:
+        """Sandbox yenileme belirteci vermez (FR-22f); çağrılırsa kalıcı hata."""
+        raise PublishError("PLATFORM_4XX", transient=False)
 
     def upload(
         self, *, platform: Platform, access_token: str, video_path: Path, caption: str

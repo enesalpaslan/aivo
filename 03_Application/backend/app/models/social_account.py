@@ -26,6 +26,12 @@ class SocialAccount(Base):
     token_encrypted: Mapped[str] = mapped_column(String(2000))
     token_expires_at: Mapped[datetime]
     created_at: Mapped[datetime]
+    # v2.0 (FR-22a/e, BR-23): şifreli yenileme kimliği, kapsamlar, görünürlük kısıtı ve
+    # geçici yenileme hatasından sonraki deneme zamanı. Sandbox hesaplarında hepsi boş.
+    refresh_token_encrypted: Mapped[str | None] = mapped_column(String(2000), default=None)
+    scopes: Mapped[str | None] = mapped_column(String(500), default=None)
+    visibility_limit: Mapped[str | None] = mapped_column(String(24), default=None)
+    refresh_retry_at: Mapped[datetime | None] = mapped_column(default=None)
 
 
 class OAuthState(Base):

@@ -109,6 +109,19 @@ class AuthorizedAccount:
     handle: str
     access_token: str
     expires_at: datetime
+    # v2.0 (FR-22a/e): yenileme kimliği, verilen kapsamlar, platformun görünürlük kısıtı
+    refresh_token: str | None = None
+    scopes: str | None = None
+    visibility_limit: str | None = None
+
+
+@dataclass(frozen=True)
+class TokenGrant:
+    """Yenilemenin sonucu (BR-23). `refresh_token` None ise eskisi geçerli kalır."""
+
+    access_token: str
+    expires_at: datetime
+    refresh_token: str | None = None
 
 
 @dataclass(frozen=True)
@@ -181,6 +194,8 @@ class PlatformPublisher(Protocol):
     def exchange_code(
         self, *, platform: Platform, code: str, redirect_uri: str
     ) -> AuthorizedAccount: ...
+
+    def refresh(self, *, platform: Platform, refresh_token: str) -> TokenGrant: ...
 
     def upload(
         self, *, platform: Platform, access_token: str, video_path: Path, caption: str

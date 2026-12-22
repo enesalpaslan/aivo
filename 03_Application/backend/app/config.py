@@ -91,6 +91,19 @@ class Settings(BaseSettings):
     gemini_image_model: str = "gemini-3.1-flash-image"
     gemini_video_model: str = "gemini-omni-1.2-flash"
 
+    # Gerçek platform yayını (FR-22, K-106/K-107): uygulama kimlikleri yalnızca .env'de.
+    # Kimliği girilmeyen platform GERÇEK modda bağlanamaz (hesaplar ekranında gösterilmez).
+    youtube_client_id: str | None = None
+    youtube_client_secret: SecretStr | None = None
+    instagram_app_id: str | None = None
+    instagram_app_secret: SecretStr | None = None
+    tiktok_client_key: str | None = None
+    tiktok_client_secret: SecretStr | None = None
+    tiktok_audited: bool = False  # denetlenmemiş uygulama yalnızca SELF_ONLY paylaşır
+    # Kullanıcının uygulamayı açtığı adres (OAuth sonrası buraya dönülür) ve https tüneli
+    app_base_url: str = "http://localhost:5173"
+    public_base_url: str | None = None
+
     # Video başı maliyet sınırı ve birim fiyatlar, ABD doları (BR-19, K-81, K-96)
     video_cost_limit_usd: Decimal = Field(
         default=Decimal("1.00"), ge=Decimal("0.10"), le=Decimal("5.00")
@@ -128,6 +141,13 @@ class Settings(BaseSettings):
     @field_validator(
         "gemini_api_key",
         "pixabay_api_key",
+        "youtube_client_id",
+        "youtube_client_secret",
+        "instagram_app_id",
+        "instagram_app_secret",
+        "tiktok_client_key",
+        "tiktok_client_secret",
+        "public_base_url",
         "gemini_text_fallback_model",
         "gemini_tts_fallback_model",
         mode="before",
@@ -154,6 +174,9 @@ class Settings(BaseSettings):
             ]
             if missing:
                 raise ValueError(f"ADAPTER_MODE=real için {', '.join(missing)} tanımlı olmalı")
+            if (self.instagram_app_id or self.tiktok_client_key) and not self.public_base_url:
+                # Instagram ve TikTok yalnızca https dönüş adresi kabul eder (K-106)
+                raise ValueError("Instagram/TikTok için PUBLIC_BASE_URL (https) tanımlı olmalı")
         return self
 
     @field_validator("font_path", mode="before")

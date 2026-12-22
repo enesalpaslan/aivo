@@ -9,14 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | T23.2 ortak OAuth altyapısı (/loop) |
-| Son biten görev | T23.1 platform araştırması: OAuth, yükleme yöntemleri, kısıtlar (K-106), kurulum taslağı `06_Validation/Platform_Setup.md` |
-| Sıradaki görev | T23.2 → Faz 23 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Şu anki görev | T23.3 YouTube yayıncısı (/loop) |
+| Son biten görev | T23.2 ortak OAuth altyapısı: gerçek bağlama, oturumsuz geri dönüş, BR-23 yenileme, yeniden bağlan bildirimi (K-107) |
+| Sıradaki görev | T23.3 → Faz 23 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
 
+- **T23.6'ya not (K-107):** OAuth dönüşü `/hesaplar?baglandi=<PLATFORM>` veya `?hata=<KOD>` (ACCESS_DENIED, VALIDATION_ERROR, INTERNAL_ERROR) ile gelir; hesaplar sayfası bu mesajı göstermeli. `GET /api/system/info` veya hesaplar API'si GERÇEK modda yapılandırılmış platformları da dönmeli (kimliği olmayan platform kartı gösterilmez).
 - **Devir (22.12.2026 ≈ 01:05) kapandı:** T22.6'nın kalanları Malik'in oturumunda bitti (K-103). Bu Mac'te (M1, 8 GB) tam pytest paralel hâlde ≈ 10,5 dk; geliştirirken yalnızca ilgili test dosyalarını `-n 4` ile koş.
 
 - **Windows geliştirme ortamı (21.12.2026, tigergetir):** uv ve FFmpeg winget ile kuruldu (`%LOCALAPPDATA%\Microsoft\WinGet\Links`; `check.sh`/`dev.sh` bu klasörü PATH'e kendisi ekler), `.env` kökte (`FONT_PATH=C:/Windows/Fonts/arial.ttf`). `dev.sh` Git Bash'te çalışıyor (`lsof` yoksa `/dev/tcp` ile port denetimi), **ama** (1) uvicorn `--reload` Windows'ta backend değişikliğini almıyor → backend kodu değişince sunucuyu yeniden başlat; (2) arka plandaki `dev.sh` durdurulunca python/node alt süreçleri açık kalabiliyor → `Get-NetTCPConnection -LocalPort 8000,5173` ile sahibini bulup `taskkill /PID <üst süreç> /T /F`. Tam `check.sh` bu makinede ≈ 8 dk. Konsolda Türkçe karakter için `PYTHONIOENCODING=utf-8`.
@@ -356,7 +357,7 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 ### Faz 23 — Gerçek sosyal medya yayını (YouTube + Instagram + TikTok)
 
 - [x] **T23.1 Platform araştırması ve kararlar.** Resmi dokümanlardan: OAuth kapsamları, dönüş adresi kuralları (localhost/https; gerekirse yerel tünel), belirteç süreleri ve yenileme, yükleme yöntemi (YouTube resumable; Instagram Reels: yerel dosya yükleme mi herkese açık URL mi; TikTok `FILE_UPLOAD`), denetlenmemiş uygulama kısıtları, kota. Karar K-xx; Faz 25 için kullanıcı kurulum adımları taslağı `06_Validation/Platform_Setup.md`. 👤 Malik Enes Alpaslan
-- [ ] **T23.2 Ortak OAuth altyapısı.** `SocialAccount`'a yenileme belirteci, süre, kapsam alanları (şifreli; göç); `services/social_accounts` gerçek yetkilendirme adresi ve kod → belirteç değişimi; süresi dolmadan yenileme (tick görevi); yenileme başarısızsa hesap "Yeniden bağlan" durumuna ve bildirim. Sandbox akışı test modunda aynen kalır. 👤 Malik Enes Alpaslan
+- [x] **T23.2 Ortak OAuth altyapısı.** `SocialAccount`'a yenileme belirteci, süre, kapsam alanları (şifreli; göç); `services/social_accounts` gerçek yetkilendirme adresi ve kod → belirteç değişimi; süresi dolmadan yenileme (tick görevi); yenileme başarısızsa hesap "Yeniden bağlan" durumuna ve bildirim. Sandbox akışı test modunda aynen kalır. 👤 Malik Enes Alpaslan
 - [ ] **T23.3 YouTube yayıncısı.** `adapters/real/youtube.py`: `videos.insert` resumable yükleme, başlık/açıklama/etiket, `#Shorts`, görünürlük; kota ve hata eşleme (BR-09 geçici/kalıcı). Sahte HTTP testleri.
 - [ ] **T23.4 Instagram Reels yayıncısı.** `adapters/real/instagram.py`: konteyner oluştur → işlenmesini bekle → yayınla; T23.1 kararına göre yükleme; hata eşleme. Sahte HTTP testleri.
 - [ ] **T23.5 TikTok yayıncısı.** `adapters/real/tiktok.py`: creator info → init → dosya yükleme → durum sorgulama; denetlenmemiş uygulamada görünürlük `SELF_ONLY` (arayüzde açıkça belirtilir). Sahte HTTP testleri.

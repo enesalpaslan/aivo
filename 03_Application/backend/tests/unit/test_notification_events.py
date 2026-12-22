@@ -8,6 +8,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.adapters.base import PublishError
 from app.clock import FakeClock
 from app.config import PublishFault
 from app.enums import ApprovalMode, NotificationType, PostStatus, SeriesStatus
@@ -16,6 +17,7 @@ from app.models.user import User
 from app.services.approval_expiry import expire_pending_posts
 from app.services.render import run_render
 from app.services.social_accounts import remove_account
+from app.services.token_refresh import refresh_due_accounts
 from tests.unit import test_publishing as pub
 from tests.unit import test_render_service as rs
 from tests.unit.test_render_service import FAILURES, adapters, started
@@ -113,6 +115,19 @@ def test_series_paused_by_system(life: Life) -> None:
     assert life.series.status is SeriesStatus.PAUSED
     [(related, at)] = created(life.db, NotificationType.SERIES_PAUSED_BY_SYSTEM)
     assert related == life.series.id and within(at, life.clock.now())
+
+
+@pytest.mark.req("FR-22", "BR-23")
+def test_account_reconnect_required(db: Session) -> None:
+    """Yenileme kalıcı hatayla başarısız → bildirim, hemen (FR-13b'deki 1 dk sınırı içinde)."""
+    from tests.unit.test_token_refresh import CIPHER, T0, FakePublisher, _account
+
+    account = _account(db, expires_in=timedelta(minutes=5))
+    clock = FakeClock(T0)
+    publisher = FakePublisher(PublishError("PLATFORM_4XX", transient=False))
+    refresh_due_accounts(db, clock, CIPHER, publisher)
+    [(related, at)] = created(db, NotificationType.ACCOUNT_RECONNECT_REQUIRED)
+    assert related == account.id and within(at, clock.now())
 
 
 def test_every_type_is_covered() -> None:

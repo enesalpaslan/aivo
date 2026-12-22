@@ -11,12 +11,13 @@ export type NotificationType =
   | 'POST_EXPIRED'
   | 'SERIES_RUN_SKIPPED'
   | 'SERIES_PAUSED_BY_SYSTEM'
+  | 'ACCOUNT_RECONNECT_REQUIRED'
 
 export interface AppNotification {
   id: number
   type: NotificationType
   related_id: number
-  related_kind: 'project' | 'post' | 'series'
+  related_kind: 'project' | 'post' | 'series' | 'account'
   created_at: string
   read_at: string | null
 }
@@ -29,7 +30,7 @@ export interface NotificationPage {
   total: number
 }
 
-/** FR-13b'deki dokuz olay → kullanıcı metni (UI_GLOSSARY). */
+/** FR-13b'deki dokuz olay + FR-22(b) yeniden bağlama → kullanıcı metni (UI_GLOSSARY). */
 export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   RENDER_SUCCEEDED: 'Videon hazır; izleyip paylaşabilirsin.',
   RENDER_FAILED: 'Video oluşturulamadı; tekrar deneyebilirsin.',
@@ -40,6 +41,7 @@ export const NOTIFICATION_LABELS: Record<NotificationType, string> = {
   POST_EXPIRED: 'Kontrol süresi geçti; video paylaşılmadı.',
   SERIES_RUN_SKIPPED: 'Otomatik planın bir videoyu hazırlayamadı.',
   SERIES_PAUSED_BY_SYSTEM: 'Otomatik planın durdu; nedenini görmek için aç.',
+  ACCOUNT_RECONNECT_REQUIRED: 'Bir hesabının bağlantısı koptu; paylaşım için yeniden bağla.',
 }
 
 /** Bildirim türü → renk tonu ve simge. */
@@ -53,11 +55,13 @@ export const NOTIFICATION_TONE: Record<NotificationType, 'success' | 'danger' | 
   POST_EXPIRED: 'warning',
   SERIES_RUN_SKIPPED: 'warning',
   SERIES_PAUSED_BY_SYSTEM: 'warning',
+  ACCOUNT_RECONNECT_REQUIRED: 'warning',
 }
 
 /** İlgili kaydın sayfası (onay bekleyen video onay ekranına gider). */
 export function notificationLink(n: AppNotification): string {
   if (n.related_kind === 'project') return `/videolar/${n.related_id}`
+  if (n.related_kind === 'account') return '/hesaplar'
   if (n.related_kind === 'series') return `/otomatik-planlar/${n.related_id}`
   if (n.type === 'APPROVAL_REQUIRED') return `/paylasimlar/kontrol/${n.related_id}`
   return `/paylasimlar/${n.related_id}`

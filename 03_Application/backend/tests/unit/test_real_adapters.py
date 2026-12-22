@@ -212,7 +212,7 @@ def test_keys_are_secret_in_settings_repr() -> None:
 
 
 @pytest.mark.req("C-01")
-def test_factory_selects_real_adapters_and_shares_composer_and_publisher(
+def test_factory_selects_real_adapters_and_shares_composer(
     tmp_path: Path,
 ) -> None:
     settings = make_settings(
@@ -226,7 +226,25 @@ def test_factory_selects_real_adapters_and_shares_composer_and_publisher(
     assert isinstance(factory.visual_provider(), GoogleImageProvider)  # K-97
     assert isinstance(factory.video_clip_provider(), GoogleClipProvider)
     assert isinstance(factory.video_composer(), FfmpegVideoComposer)
-    assert type(factory.platform_publisher()).__name__ == "SandboxPlatformPublisher"
+    # FR-22a (K-107): GERÇEK modda yayın gerçek OAuth ile; kimliği girilmeyen platform bağlanamaz
+    publisher = factory.platform_publisher()
+    assert type(publisher).__name__ == "RealPlatformPublisher"
+    assert publisher.configured == set()  # type: ignore[attr-defined]
+    configured = AdapterFactory(
+        settings=make_settings(
+            tmp_path,
+            adapter_mode="real",
+            gemini_api_key=GEMINI_KEY,
+            youtube_client_id="yt-id",
+            youtube_client_secret="yt-secret",
+            tiktok_client_key="tt-key",
+            tiktok_client_secret="tt-secret",
+            public_base_url="https://ornek.ngrok-free.app",
+        ),
+        faults=FaultInjector(),
+        http_client=FakeHttp(),
+    ).platform_publisher()
+    assert configured.configured == {Platform.YOUTUBE_SHORTS, Platform.TIKTOK}  # type: ignore[attr-defined]
 
 
 @pytest.mark.req("C-01")

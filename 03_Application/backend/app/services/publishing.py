@@ -25,7 +25,7 @@ from app.adapters.base import PublishError
 from app.adapters.factory import AdapterFactory
 from app.adapters.guard import call_platform
 from app.clock import Clock
-from app.enums import AccountStatus, AttemptResult, NotificationType, PostStatus
+from app.enums import AttemptResult, NotificationType, PostStatus
 from app.jobs.queue import enqueue
 from app.jobs.worker import JobSystem
 from app.models.post import PublishAttempt, ScheduledPost
@@ -35,11 +35,10 @@ from app.rules.post_states import PostEvent, failure_outcome, next_status
 from app.security import TokenCipher
 from app.services.notifications import notify
 from app.services.post_events import apply_post_event
-from app.services.social_accounts import account_status
+from app.services.token_refresh import ACCOUNT_UNAVAILABLE, access_token_for
 
 PUBLISH_JOB_KIND = "publish_post"
 TICK_TASK_NAME = "publish_due_posts"
-ACCOUNT_UNAVAILABLE = "ACCOUNT_NOT_AVAILABLE"  # hesap kaldırılmış / belirteç süresi dolmuş
 VIDEO_MISSING = "VIDEO_MISSING"
 INTERRUPTED = "INTERRUPTED"
 
@@ -112,17 +111,19 @@ def _upload(
 ) -> tuple[str, str]:
     """Yüklemeyi yapar; `PublishError` dışında istisna fırlatmaz."""
     account = session.get(SocialAccount, post.social_account_id) if post.social_account_id else None
-    if account is None or account_status(account, now) is not AccountStatus.ACTIVE:
-        raise PublishError(ACCOUNT_UNAVAILABLE, transient=False)  # BR-09: belirteç → kalıcı
+    if account is None:
+        raise PublishError(ACCOUNT_UNAVAILABLE, transient=False)  # BR-09: kalıcı
+    publisher = factory.platform_publisher()
+    # BR-23: belirteç dolmuşsa önce yenileme; olmazsa kalıcı ACCOUNT_NOT_AVAILABLE
+    access_token = access_token_for(session, factory.clock, cipher, publisher, account)
     project = session.get_one(VideoProject, post.project_id)
     video = (media_dir / project.video_path) if project.video_path else None
     if video is None or not video.is_file():
         raise PublishError(VIDEO_MISSING, transient=False)
-    publisher = factory.platform_publisher()
     result = call_platform(
         publisher.upload,
         platform=post.platform,
-        access_token=cipher.decrypt(account.token_encrypted),
+        access_token=access_token,
         video_path=video,
         caption=post.caption_text,
     )

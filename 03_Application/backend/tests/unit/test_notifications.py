@@ -40,6 +40,7 @@ def test_notification_types_match_srs_fr_13b() -> None:
         "POST_EXPIRED",
         "SERIES_RUN_SKIPPED",
         "SERIES_PAUSED_BY_SYSTEM",
+        "ACCOUNT_RECONNECT_REQUIRED",  # v2.0 FR-22(b): "Hesabı yeniden bağlayın"
     ]
 
 
