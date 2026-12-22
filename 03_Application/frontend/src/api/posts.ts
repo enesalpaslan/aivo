@@ -71,7 +71,8 @@ export const ATTEMPT_ERROR_LABELS: Record<string, string> = {
   PLATFORM_5XX: 'Platformda geçici bir sorun vardı.',
   PLATFORM_429: 'Platform çok yoğundu, biraz beklemek gerekti.',
   PLATFORM_TIMEOUT: 'Platform 60 saniye içinde yanıt vermedi.',
-  PLATFORM_4XX: 'Platform videoyu kabul etmedi.',
+  PLATFORM_4XX:
+    'Platform videoyu kabul etmedi (ör. günlük yükleme sınırı doldu veya hesabın izni geri alındı). Hesabını kontrol edip daha sonra yeniden zamanla.',
   ACCOUNT_NOT_AVAILABLE: 'Bağlı hesaba ulaşılamadı; hesabı yeniden bağlaman gerekebilir.',
   VIDEO_MISSING: 'Video dosyası bulunamadı.',
   INTERRUPTED: 'Uygulama yeniden başlatıldığı için yarıda kaldı.',

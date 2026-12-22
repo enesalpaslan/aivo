@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useLocation, useSearchParams } from 'react-router'
 import { PLATFORMS, type Platform } from '../../api/projects'
 import {
@@ -36,9 +36,13 @@ export function SocialAccountsPage() {
   const [removing, setRemoving] = useState<SocialAccount | null>(null)
   const [removed, setRemoved] = useState<string | null>(null)
   const info = useSystemInfo()
-  const [params] = useSearchParams()
-  const returned = params.get('baglandi') as Platform | null
-  const returnFailure = params.get('hata')
+  const [params, setParams] = useSearchParams()
+  // Dönüş sonucu bir kez okunur; adres temizlenir ki yenilemede mesaj tekrar çıkmasın
+  const [returned] = useState(() => params.get('baglandi') as Platform | null)
+  const [returnFailure] = useState(() => params.get('hata'))
+  useEffect(() => {
+    if (params.has('baglandi') || params.has('hata')) setParams({}, { replace: true })
+  }, [params, setParams])
   const stateConnected = (useLocation().state as { connected?: string } | null)?.connected
   const connected =
     stateConnected ?? (returned ? `${platformLabel(returned)} hesabın bağlandı.` : null)

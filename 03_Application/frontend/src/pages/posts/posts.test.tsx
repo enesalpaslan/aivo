@@ -367,6 +367,34 @@ describe('yayın ayrıntısı (T10.4, FR-12b)', () => {
     expect(link).toHaveAttribute('rel', 'noreferrer')
   })
 
+  it.each([
+    ['ACCOUNT_NOT_AVAILABLE', true],
+    ['PLATFORM_4XX', true],
+    ['PLATFORM_5XX', false],
+  ])('başarısız paylaşım çözüm yolunu gösterir (%s, T23.7)', async (code, accountLink) => {
+    const FAILED = {
+      ...PUBLISHED,
+      status: 'FAILED',
+      platform_post_id: null,
+      platform_url: null,
+      attempts: [
+        {
+          attempt_no: 1,
+          started_at: '2027-01-11T09:00:00Z',
+          result: 'PERMANENT_ERROR',
+          error_code: code,
+        },
+      ],
+    }
+    mockApi({ ...BASE, 'GET /api/posts/11': { status: 200, body: FAILED } })
+    renderAt('/paylasimlar/11')
+    const retry = await screen.findByRole('link', { name: 'Videoyu aç ve yeniden zamanla' })
+    expect(retry).toHaveAttribute('href', `/videolar/${FAILED.project_id}`)
+    const accounts = screen.queryByRole('link', { name: 'Bağlı hesaplara git' })
+    if (accountLink) expect(accounts).toHaveAttribute('href', '/hesaplar')
+    else expect(accounts).toBeNull()
+  })
+
   it('platformun uyguladığı görünürlük gösterilir (FR-22e, K-108)', async () => {
     const PRIVATE = { ...PUBLISHED, platform_visibility: 'private' }
     mockApi({ ...BASE, 'GET /api/posts/11': { status: 200, body: PRIVATE } })

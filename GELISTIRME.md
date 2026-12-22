@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | 🔍 T23.7 Öz denetim — bağlantı ve yayın akışı (/loop) |
-| Son biten görev | T23.6 Hesaplar ekranı: ayarlı platformlar, dönüş mesajları, görünürlük kısıtı (K-111) |
-| Sıradaki görev | T23.7 → Faz 24 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Şu anki görev | T24.1 Trend veri modeli ve kurallar (/loop) |
+| Son biten görev | 🔍 T23.7 öz denetim: başarısız paylaşımda çözüm düğmeleri, açıklayıcı hata metni (K-112) |
+| Sıradaki görev | T24.1 → Faz 24 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
@@ -361,14 +361,14 @@ Hedef: hiç bilmeyen bir esnaf, yardım almadan marka bilgisini girip ilk videos
 - [x] **T23.4 Instagram Reels yayıncısı.** `adapters/real/instagram.py`: konteyner oluştur → işlenmesini bekle → yayınla; T23.1 kararına göre yükleme; hata eşleme. Sahte HTTP testleri. 👤 Malik Enes Alpaslan
 - [x] **T23.5 TikTok yayıncısı.** `adapters/real/tiktok.py`: creator info → init → dosya yükleme → durum sorgulama; denetlenmemiş uygulamada görünürlük `SELF_ONLY` (arayüzde açıkça belirtilir). Sahte HTTP testleri. 👤 Malik Enes Alpaslan
 - [x] **T23.6 Hesaplar ekranı.** Platform kartları ("YouTube hesabını bağla"), bağlı hesabın adı/resmi, durum (Bağlı / Yeniden bağlanmalı / Yalnızca gizli paylaşabilir), kaldırma; yayın ayrıntısında platformdaki videoya bağlantı. 👤 Malik Enes Alpaslan
-- [ ] **🔍 T23.7 Öz denetim — bağlantı ve yayın akışı.** Her platform için hata durumları (izin reddi, süresi dolmuş belirteç, kota, denetlenmemiş uygulama) arayüzde anlaşılır ve çözüm yolu gösteriyor mu; kusurlar düzeltilir. 👤 Malik Enes Alpaslan
+- [x] **🔍 T23.7 Öz denetim — bağlantı ve yayın akışı.** Her platform için hata durumları (izin reddi, süresi dolmuş belirteç, kota, denetlenmemiş uygulama) arayüzde anlaşılır ve çözüm yolu gösteriyor mu; kusurlar düzeltilir. 👤 Malik Enes Alpaslan
 - [~] **🧪 MT-21 — Hesap bağlama ve yayın akışı (test modu, sandbox)** (anahtarsız: yeni ekranlarla bağlama, yeniden bağlanma uyarısı, zamanlanmış yayının sandbox'a gitmesi) — *Ertelendi (22.12.2026, K-102): kullanıcı isteğiyle kapsamlı testler azaltıldı; T23.7 öz denetiminde tarayıcıda kısa kontrol yeterli.*
 
 ### Faz 24 — Trend ajanı: YouTube'da markana uygun popüler videolar
 
 Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmacı** (marka profilinden arama ifadeleri) → **Toplayıcı** (YouTube Data API: kısa videolar, son 30 gün, Türkiye/Türkçe, izlenme/gün sıralaması) → **Analist** (Gemini videoyu YouTube bağlantısından izler: konu, ilk 3 sn kancası, format, neden tuttu) → **Uyarlayıcı** (markaya özgü video fikirleri: başlık, kanca, sahne taslağı) → **Denetçi** (yasaklı kelime, marka tonu, kopya değil "benzer" olma kuralı).
 
-- [ ] **T24.1 Veri modeli ve kurallar.** `TrendReport` (marka, durum, tarih), `TrendVideo` (YouTube kimliği, başlık, kanal, izlenme, yayın tarihi, analiz JSON), `TrendIdea` (başlık, kanca, sahne taslağı, kaynak videolar, durum); göç; günlük rapor sınırı ve önbellek (aynı gün tekrar istenirse API'ye çıkılmaz). Kurallar `rules/trends.py`.
+- [ ] **T24.1 Veri modeli ve kurallar.** `TrendReport` (marka, durum, tarih), `TrendVideo` (YouTube kimliği, başlık, kanal, izlenme, yayın tarihi, analiz JSON), `TrendIdea` (başlık, kanca, sahne taslağı, kaynak videolar, durum); göç; günlük rapor sınırı ve önbellek (aynı gün tekrar istenirse API'ye çıkılmaz). Kurallar `rules/trends.py`. 👤 Malik Enes Alpaslan
 - [ ] **T24.2 YouTube arama adaptörü.** `adapters/real/youtube_search.py` (`search.list` + `videos.list`, API anahtarıyla; kota hesabı: rapor başına ≤ 600 birim); mock karşılığı (sabit örnek videolar). Sahte HTTP testleri.
 - [ ] **T24.3 Video analiz adaptörü.** Gemini'ye YouTube URL'si (`file_data`) + JSON şemalı analiz istemi; erişilemeyen/çok uzun videoda atla. Mock karşılığı.
 - [ ] **T24.4 Ajan hattı servisi.** `services/trends.py`: beş adım, her adımın çıktısı DB'de; adım hatasında rapor `FAILED` + anlaşılır neden; arka plan işi + ilerleme. Denetçi kuralları için karar tablosu testleri.

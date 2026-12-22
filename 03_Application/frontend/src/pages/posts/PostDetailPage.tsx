@@ -44,7 +44,7 @@ function statusText(post: PostDetail): string {
     case 'PUBLISHED':
       return 'Video paylaşıldı.'
     case 'FAILED':
-      return 'Video paylaşılamadı. Nedenini aşağıdaki denemelerde görebilirsin; videoyu açıp yeniden zamanlayabilirsin.'
+      return 'Video paylaşılamadı. Nedeni aşağıdaki denemelerde yazıyor; sorunu giderip videoyu yeniden zamanlayabilirsin.'
     case 'CANCELLED':
       return 'Bu paylaşım iptal edildi; video paylaşılmayacak.'
     case 'REJECTED':
@@ -52,6 +52,23 @@ function statusText(post: PostDetail): string {
     case 'EXPIRED':
       return 'Video zamanında kontrol edilmediği için paylaşılmadı.'
   }
+}
+
+/** Kalıcı hatası hesapla ilgili olabilecek kodlar: çözüm yolu olarak hesaplar sayfası (T23.7). */
+const ACCOUNT_RELATED = new Set(['ACCOUNT_NOT_AVAILABLE', 'PLATFORM_4XX'])
+
+function failedActions(post: PostDetail) {
+  const last = post.attempts.at(-1)?.error_code ?? ''
+  return (
+    <>
+      {ACCOUNT_RELATED.has(last) && (
+        <ButtonLink to="/hesaplar" variant="secondary" icon="link">
+          Bağlı hesaplara git
+        </ButtonLink>
+      )}
+      <ButtonLink to={`/videolar/${post.project_id}`}>Videoyu aç ve yeniden zamanla</ButtonLink>
+    </>
+  )
 }
 
 function Detail({ post }: { post: PostDetail }) {
@@ -69,6 +86,8 @@ function Detail({ post }: { post: PostDetail }) {
         actions={
           post.status === 'PENDING_APPROVAL' ? (
             <ButtonLink to={`/paylasimlar/kontrol/${post.id}`}>Videoyu kontrol et</ButtonLink>
+          ) : post.status === 'FAILED' ? (
+            failedActions(post)
           ) : undefined
         }
       />
