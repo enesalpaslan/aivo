@@ -3,7 +3,8 @@
 Resumable `videos.insert`: (1) üst veri ile oturum açılır, yanıtın `Location` başlığı yükleme
 adresidir; (2) video baytları o adrese tek parça gönderilir (Shorts dosyaları birkaç MB).
 Başlık senaryo başlığından (≤100 karakter, `<` `>` YouTube'da yasak); açıklama yayın metni +
-`#Shorts` (yoksa, BR-07 uzunluğu aşılmadan). Videolar herkese açık istenir; platformun
+`#Shorts` (yoksa ve BR-07 sınırına sığarsa; metin kesilmez, D-014). Videolar herkese açık
+istenir; platformun
 uyguladığı görünürlük yanıttaki `status.privacyStatus`'tan okunur (denetlenmemiş projelerde
 gizli kalabilir, SRS 2.5 v2.0 (a)). Yapay zekâyla üretildiği `containsSyntheticMedia` ile
 beyan edilir.
@@ -28,16 +29,17 @@ _HASHTAG = re.compile(r"#(\w+)")
 
 
 def shorts_caption(caption: str, limit: int) -> str:
-    """Yayın metnine `#Shorts` ekler (yoksa); sığmazsa metni kelime sınırında kısaltır."""
+    """Yayın metnine `#Shorts` ekler (yoksa ve BR-07 sınırına sığıyorsa).
+
+    Sığmazsa metin kesilmez (D-014: kullanıcının son etiketi düşüyordu); YouTube dikey ve kısa
+    videoyu etiket olmadan da Shorts sayar, etiket yalnızca ipucudur."""
     text = caption.strip()
     if SHORTS_TAG.lower() in text.lower():
         return text
-    room = limit - len(SHORTS_TAG) - 1
-    if len(text) > room:
-        cut = text[: room + 1]
-        text = cut[: cut.rfind(" ")] if " " in cut else text[:room]
-        text = text.rstrip()
-    return f"{text} {SHORTS_TAG}" if text else SHORTS_TAG
+    if not text:
+        return SHORTS_TAG
+    with_tag = f"{text} {SHORTS_TAG}"
+    return with_tag if len(with_tag) <= limit else text
 
 
 def _title(title: str | None, caption: str) -> str:

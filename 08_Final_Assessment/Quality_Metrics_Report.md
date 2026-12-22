@@ -1,4 +1,4 @@
-# AIVO — Quality Metrics Report (v1.0 ve v1.1)
+# AIVO — Quality Metrics Report (v1.0, v1.1 ve v2.0)
 
 | Alan | Değer |
 |---|---|
@@ -7,7 +7,29 @@
 | Ölçüm araçları | pytest 9.2.0 + coverage.py 7.18.0 (statement + branch, `branch = true`); Vitest 5.1.2 + @vitest/coverage-v8 5.1.2; radon 6.0.1 (LOC); `tools/traceability/traceability.py` (gereksinim kapsamı); `tools/reports/build_deliverables.py` (tablolar) |
 | Ham veri | `05_Dynamic_Testing/raw/`, `02_Test_Planning/Test_Cases.xlsx`, `02_Test_Planning/Traceability_Matrix.xlsx`, `07_Defect_Management/Bug_Report.xlsx` |
 
-## 1. Ham sayılar
+## 0. v2.0 metrikleri (23.12.2026)
+
+| Metrik | Hesaplama | v1.1 | v2.0 | Hedef |
+|---|---|---|---|---|
+| Otomatik test sayısı | backend + arayüz | 1.998 + 235 = 2.233 | 2.456 + 346 = **2.802** | — |
+| Test Pass Rate — otomatik (%) | Pass / (Pass + Fail) | %100 | **%100** (2.802 / 2.802) | ≥ %95 |
+| Test Pass Rate — v2.0 kabul testlerinin son sonucu (%) | MT-16, 18, 19, 23, 24, 25 | — | **%100** (6 / 6) | ≥ %95 |
+| Test Pass Rate — v2.0 kabul yürütmeleri (%) | ilk denemeler dâhil (MT-16, MT-19, MT-24 ikinci denemede) | — | 6 / 9 = **%66,7** | — |
+| Statement Coverage — backend | coverage.py | %100 | **%99,4** | ≥ %80 |
+| Branch Coverage — backend | coverage.py | %100 | **%97,0** | ≥ %70 |
+| Statement / Branch — arayüz | V8 | %96,8 / %92,9 | **%96,0 / %92,0** (1.757/1.830, 1.592/1.731) | ≥ %80 / %70 |
+| Requirements Coverage (SRS v2.0 eki) | `Traceability_v2.0.md` | — | 57 / 59 = **%96,6**; testi olmayan 0; bekleyen NFR-07 (K-124), NFR-10 (K-102) | %100 |
+| KLOC | backend SLOC + arayüz `src/` (test hariç) | 12,20 | 10,256 + 8,554 = **18,81** | — |
+| Defect Density | toplam hata / KLOC | 0,74 | 14 / 18,81 = **0,74** | — |
+| Defect Closure Rate (%) | düzeltilmiş / raporlanan | %66,7 | 14 / 14 = **%100** (7'si ayrıca yeniden testle doğrulandı) | — |
+| Ortalama CC / CC > 10 | radon | 2,24 / 0 | **2,42 / 0** | 0 |
+| Maliyet / video (CR-03) | gerçekleşen, 4 render | — | **0,64 $** | < 1 $ |
+
+**Yorum:** Kod tabanı %54 büyürken hata yoğunluğu aynı kaldı (0,74 hata/KLOC) ve tüm hatalar kapandı. Backend kapsamının %100'den %99,4'e inmesi, testlerin ağa çıkmaması kuralının (C-01) bilinçli bedelidir: gerçek adaptörlerde yalnızca gerçek ağda oluşan birkaç hata dalı sahte istemciyle üretilemedi; bu yollar gerçek mod MT'lerinde çalıştırıldı. v2.0 hatalarının çoğu otomatik testlerde değil gerçek kullanımda bulundu (bkz. `VV_Summary_Report.md` §0.4).
+
+---
+
+## 1. Ham sayılar (v1.0 / v1.1)
 
 ### 1.1. Otomatik testler
 

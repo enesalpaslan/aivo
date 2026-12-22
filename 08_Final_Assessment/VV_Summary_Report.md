@@ -3,9 +3,48 @@
 | Alan | Değer |
 |---|---|
 | Ürün | AIVO — KOBİ'ler için marka profiline göre yapay zekâ destekli kısa video üretimi ve zamanlanmış yayın |
-| Sürümler | v1.0 (`11aca35`), v1.1 (`3295ee6` kod; teslim etiketi `v1.1`) |
-| Tarih | 12.12.2026 |
+| Sürümler | v1.0 (`11aca35`), v1.1 (`3295ee6` kod; etiket `v1.1`), v1.2.0, **v2.0.0 (CR-03, teslim sürümü)** |
+| Tarih | 12.12.2026 (v1.x) · 23.12.2026 (v2.0 bölümü) |
 | Dayanak | SRS v1.1 (ISO/IEC/IEEE 29148'e uyarlanmış), STP (29119-3), test teknikleri (29119-4), kalite modeli (ISO/IEC 25010), V&V (IEEE 1012) — tam uyumluluk değil, yönergedeki uyarlanmış içerik |
+
+## 0. v2.0 değerlendirmesi (23.12.2026)
+
+v2.0 (CR-03) ürünü "mock servislerle çalışan demo"dan **gerçek servislerle çalışan ürüne** taşıdı: Google Gemini ile video üretimi, YouTube trend ajanı, YouTube Shorts ve Instagram Reels'e gerçek yayın, yeni arayüz. Aşağıdaki §1–§8 v1.x dönemini anlatır; bu bölüm v2.0'ın özetidir.
+
+### 0.1. Doğrulama ve geçerleme kanıtları
+
+| Faaliyet | Kanıt | Sonuç |
+|---|---|---|
+| Otomatik testler (birim, API, entegrasyon, güvenlik, arayüz) | `05_Dynamic_Testing/Test_Report_v2.0.md` | 2.802 test (2.456 + 346), hepsi Pass |
+| Statik analiz (NFR-09) | `04_Static_Verification/Static_Analysis_Report.md` | ruff/mypy/oxlint/tsc 0; bandit yüksek/orta 0; CC ≤ 10; MI ort. 69,3 |
+| Kapsam | aynı | backend %99,4 / %97,0 · arayüz %96,0 / %92,0 |
+| İzlenebilirlik (SRS v2.0 eki) | `02_Test_Planning/Traceability_v2.0.md` | 57 / 59 karşılandı (25 FR, 11 NFR, 23 BR); testi olmayan gereksinim yok; 2 bekliyor: NFR-07 kullanılabilirlik (K-124) ve NFR-10 gerçek mod maliyet/süre ölçümü (sistematik ölçüm ertelendi, K-102; MT-23 gözlemi var) |
+| Faz sonu öz denetimleri (🔍 T20…T25) | `06_Validation/evidence/` | Her fazın ekranları ve çıktıları §4.1 listesiyle incelendi; bulunan kusurlar aynı görevde düzeltildi |
+| Gerçek modda kabul testleri | `06_Validation/MANUAL_TESTS.md` MT-23/24/25 | Pass: 0,64 $'lık gerçek video, gerçek trend raporu, YouTube ve Instagram'da herkese açık yayın |
+| Ürün çıktısının incelenmesi (geçerleme) | T25.1b, video kareleri | Türkçe metin, altyazı, 9:16 görüntü ve ses incelendi; altyazı çakışması ve tekrarlanan kapanış cümlesi düzeltildi |
+
+### 0.2. Hedef ve gerçekleşen (CR-03)
+
+| Hedef | Gerçekleşen | Durum |
+|---|---|---|
+| Video başına < 1 $ | 0,64 $ (4 gerçek render; tahmin = gerçekleşen) | ✅ |
+| YouTube + Instagram + TikTok'a gerçek yayın | YouTube ✅, Instagram ✅; TikTok kullanıcı kararıyla kapsam dışı (K-121) | 🟡 (kapsam daraltıldı) |
+| YouTube trend ajanı | Gerçek Shorts → analiz → fikir → video (MT-24) | ✅ |
+| Yeni arayüz, "dümenden yok" | MT-19 + öz denetimler; bitmemiş özellik arayüzde görünmez | ✅ |
+| Kapsam ≥ %80 / %70, CC ≤ 10, açık kritik hata yok | Karşılandı; açık hata 0 | ✅ |
+| Kullanılabilirlik testi (NFR-07) | Yürütülmedi (K-124, kullanıcı kararı) | ❌ |
+| Kapsamlı regresyon ve performans (T26.1/T26.2) | Ertelendi (K-102); tam `check.sh` her görevde koştu | 🟡 |
+
+### 0.3. Kabul kararı (v2.0)
+
+**Kabul (ekip görüşü), bilinen sınırlamalarla.** Tüm Must gereksinimler ve CR-03'ün ana hedefleri gerçek servislerle kanıtlandı; açık hata yok. Sınırlamalar: TikTok kapsam dışı, kullanılabilirlik gerçek kullanıcılarla ölçülmedi, ürün ekibin kendi bilgisayarında çalıştırılmak üzere hazırlandı (sunucuya kurulum kapsam dışı).
+
+### 0.4. v2.0'dan çıkarılan dersler
+
+1. **Sahte servis gerçeğin yerini tutmaz.** Gerçek servislere geçince sahte istemcilerle yazılmış testlerin göremediği hatalar çıktı: bağlantı kopması (D-013), tarayıcı önbelleği (D-011), platformun giriş yöntemini değiştirmesi (K-122). Gerçek modda uçtan uca test şarttır.
+2. **Dış platform kuralları değişir.** Meta yeni uygulamalarda "Instagram girişi"ni kapatmıştı; adaptör katmanı (C-01) sayesinde değişiklik iki dosyada kaldı ve testler yeniden yazılan akışı hemen doğruladı.
+3. **Çıktının kendisine bakmak gerekir.** Testler "video üretildi" diyordu; kareler incelenince altyazı çakışması ve tekrarlanan cümle bulundu (T25.1b).
+4. **Maliyet bir test ölçütüdür.** Tahmin ve gerçekleşen maliyetin aynı ekranda gösterilmesi ve karşılaştırılması (D-012) bütçe hedefini doğrulanabilir kıldı.
 
 ## 1. Doğrulama (Verification) — "ürünü doğru mu yaptık?"
 

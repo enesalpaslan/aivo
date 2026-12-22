@@ -75,12 +75,17 @@ def test_title_falls_back_to_caption_and_is_cleaned(video: Path) -> None:
         ("Merhaba #shorts", 100, "Merhaba #shorts"),  # zaten var (büyük/küçük harf duyarsız)
         ("", 100, "#Shorts"),
         ("a" * 92, 100, "a" * 92 + " #Shorts"),  # tam sınır: 100
-        ("kelime " * 15, 100, ("kelime " * 13).rstrip() + " #Shorts"),  # kelime sınırında kısalır
+        # D-014: sığmazsa kullanıcının yazısı/etiketi kesilmez, #Shorts eklenmez (isteğe bağlı)
+        ("kelime " * 15, 100, ("kelime " * 15).rstrip()),
+        ("Sıcak salep ve taze kurabiyeler! " + "#etiket " * 8 + "#Salep", 100, None),
     ],
 )
-def test_shorts_tag_is_added_within_br07_limit(caption: str, limit: int, expected: str) -> None:
+def test_shorts_tag_is_added_within_br07_limit(
+    caption: str, limit: int, expected: str | None
+) -> None:
     result = shorts_caption(caption, limit)
-    assert result == expected and len(result) <= limit
+    assert result == (expected if expected is not None else caption.strip())
+    assert len(result) <= max(limit, len(caption.strip()))
 
 
 @pytest.mark.parametrize(

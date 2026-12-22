@@ -8,12 +8,12 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 
 | Alan | Değer |
 |---|---|
-| Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | 🧪 MT-25 gerçek yayın: YouTube ✅ (yayınlandı), Instagram Reels 23.12 01:20'ye zamanlandı; sonucu bekleniyor |
-| Son biten görev | T25.2 [KULLANICI] platform uygulamaları (YouTube + Instagram; Instagram birleşik girişe uyarlandı, K-122) |
-| Sıradaki görev | MT-25'i kapat → T26.3 [KULLANICI] kullanılabilirlik → T26.4 v2.0 sürümü |
-| Bekleyen manuel test | MT-25 |
-| Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
+| Aktif faz | Faz 26 — v2.0 sürümü (tamamlandı) |
+| Şu anki görev | — (v2.0.0 yayımlandı; işaretlenmemiş görev yok) |
+| Son biten görev | T26.4 v2.0 sürümü: statik analiz, test raporu, izlenebilirlik, sürüm notları, final rapor, test rehberi; `v2.0.0` etiketi |
+| Sıradaki görev | — |
+| Bekleyen manuel test | — |
+| Sürüm | **`v2.0.0` (23.12.2026)**; önceki `v1.0`, `v1.1`, `v1.2.0` |
 
 ## 2. Açık sorunlar ve notlar
 
@@ -395,10 +395,15 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 
 - [~] **T26.1 Regresyon ve statik analiz.** Tam `tools/check.sh`, v1.0 MT'lerinden yeni arayüzle değişenlerin güncellenip yeniden yürütülmesi (MT-04…MT-15 seçili), `04_Static_Verification/` raporu güncellemesi. — *Ertelendi (22.12.2026, K-102): v1.0 MT'lerinin yeniden yürütülmesi yok; yalnızca `tools/check.sh` (T26.4 öncesi) ve statik analiz raporunun güncellenmesi T26.4'e eklendi.*
 - [~] **T26.2 Performans.** Gerçek servislerle render süresi ve maliyet ölçümü (5 video), trend raporu süresi; `05_Dynamic_Testing/reports/`. — *Ertelendi (22.12.2026, K-102): 5 gerçek videolu ölçüm yok; gerçek maliyet/süre MT-23'teki tek videoyla raporlanır.*
-- [ ] **T26.3 [KULLANICI] Kullanılabilirlik testi (yeni arayüz).** T17.5'in yerine: ekip dışından en az 3 kişi, `06_Validation/Usability_Test.md` görev kartları yeni terimlerle güncellenir.
-- [ ] **T26.4 v2.0 sürümü.** (K-102: önce tam `tools/check.sh` ve `04_Static_Verification/` raporu güncellemesi) `05_Dynamic_Testing/Test_Report_v2.0.md`, izlenebilirlik matrisi, `Release_Notes.md`, `Final_Report.md` güncellemesi, `git tag v2.0.0`, GitHub Release (kullanıcı onayıyla).
+- [~] **T26.3 [KULLANICI] Kullanılabilirlik testi (yeni arayüz).** *Ertelendi (23.12.2026): kullanıcı kararı — gerçek kişilerle test yapılmayacak; uygulamanın kullanıcının bilgisayarında çalışması yeterli (K-124).* T17.5'in yerine: ekip dışından en az 3 kişi, `06_Validation/Usability_Test.md` görev kartları yeni terimlerle güncellenir.
+- [x] **T26.4 v2.0 sürümü.** 👤 Malik Enes Alpaslan (K-102: önce tam `tools/check.sh` ve `04_Static_Verification/` raporu güncellemesi) `05_Dynamic_Testing/Test_Report_v2.0.md`, izlenebilirlik matrisi, `Release_Notes.md`, `Final_Report.md` güncellemesi, `git tag v2.0.0`, GitHub Release (kullanıcı onayıyla).
 
 ## 4. Oturum günlüğü
+
+### 23.12.2026 — Malik Enes Alpaslan (Claude, macOS)
+- T25.2 tamamlandı (Instagram birleşik giriş, K-122; TikTok kapsam dışı, K-121); 🧪 MT-25 geçti: YouTube Shorts ve Instagram Reels'e gerçek zamanlanmış yayın.
+- D-014 düzeltildi (`#Shorts` eklenirken etiket kesilmesi). T26.3 kullanıcı kararıyla ertelendi (K-124).
+- T26.4: statik analiz v2.0, `Test_Report_v2.0.md`, `Traceability_v2.0.md`, sürüm notları, V&V/kalite raporları, öğretici `02_Test_Planning/Test_Rehberi.md`; `v2.0.0` etiketi ve GitHub Release.
 
 ### 22.12.2026 — Malik Enes Alpaslan (Claude, /loop, macOS)
 - T24.2–T24.7 bitti: YouTube arama ve video analiz adaptörleri, trend ajan hattı, fikirden video / otomatik plan, Fikirler ekranı, öz denetim (K-114…K-119).

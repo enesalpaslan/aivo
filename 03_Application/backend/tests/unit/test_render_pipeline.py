@@ -150,6 +150,7 @@ def test_project_shows_progress_while_rendering(db: Session, clock: FakeClock, u
     assert (project.render_progress, project.render_step) == (40, "CLIP")  # type: ignore[attr-defined]
 
 
+@pytest.mark.req("FR-20")
 def test_run_with_timeout_ticks_while_waiting() -> None:
     ticks: list[int] = []
 

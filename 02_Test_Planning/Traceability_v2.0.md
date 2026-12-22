@@ -1,8 +1,8 @@
 # İzlenebilirlik Matrisi (SRS v2.0 → testler)
 
-- **Üretildi:** 21.12.2026 20:13 · `tools/traceability/traceability.py` (elle düzenlemeyin; yeniden üretin)
-- **Gereksinim:** 59 (25 FR, 11 NFR, 23 BR) · **karşılanan:** 45 · **otomatik testi olan:** 44 · **bekleyen:** 2 · **kalan test:** 0 · **testi olmayan:** 12
-- **Testler:** backend 2091 (pytest, `@pytest.mark.req`), arayüz 235 (Vitest, `describe` adlarındaki kimlikler); tarayıcı kabul testleri `06_Validation/MANUAL_TESTS.md`; ölçümler `05_Dynamic_Testing/reports/`, `04_Static_Verification/`.
+- **Üretildi:** 23.12.2026 02:11 · `tools/traceability/traceability.py` (elle düzenlemeyin; yeniden üretin)
+- **Gereksinim:** 59 (25 FR, 11 NFR, 23 BR) · **karşılanan:** 57 · **otomatik testi olan:** 57 · **bekleyen:** 2 · **kalan test:** 0 · **testi olmayan:** 0
+- **Testler:** backend 2456 (pytest, `@pytest.mark.req`), arayüz 346 (Vitest, `describe` adlarındaki kimlikler); tarayıcı kabul testleri `06_Validation/MANUAL_TESTS.md`; ölçümler `05_Dynamic_Testing/reports/`, `04_Static_Verification/`.
 
 Doğrulama yöntemi (SRS 7): T = test, I = inceleme, A = analiz. "Sonuç" sütunu: otomatik testlerin hepsi geçtiyse ve/veya MT/ölçüm kanıtı varsa **Karşılandı**.
 
@@ -11,70 +11,69 @@ Doğrulama yöntemi (SRS 7): T = test, I = inceleme, A = analiz. "Sonuç" sütun
 | ID | Ad | Öncelik | Yöntem | Backend testi | Arayüz testi | Tarayıcı kabul (MT) | Ek kanıt | Sonuç |
 |---|---|---|---|---|---|---|---|---|
 | FR-01 | Kullanıcı kaydı | Must | T | 37/37 | 5/5 | MT-02 | — | Karşılandı |
-| FR-02 | Giriş, çıkış, kilitleme | Must | T | 149/149 | 5/5 | MT-02 | — | Karşılandı |
-| FR-03 | Rol tabanlı yetkilendirme | Must | T | 101/101 | 6/6 | MT-14 | — | Karşılandı |
-| FR-04 | Sosyal hesap bağlama/kaldırma | Must | T | 102/102 | 7/7 | MT-07 | — | Karşılandı |
+| FR-02 | Giriş, çıkış, kilitleme | Must | T | 167/167 | 5/5 | MT-02 | — | Karşılandı |
+| FR-03 | Rol tabanlı yetkilendirme | Must | T | 113/113 | 6/6 | MT-14 | — | Karşılandı |
+| FR-04 | Sosyal hesap bağlama/kaldırma | Must | T | 112/112 | 9/9 | MT-07 | — | Karşılandı |
 | FR-05 | Proje oluşturma | Must | T | 34/34 | 6/6 | MT-04 | — | Karşılandı |
-| FR-06 | Senaryo üretimi / girişi | Must | T | 140/140 | 11/11 | MT-04, MT-18 | — | Karşılandı |
-| FR-07 | Senaryo düzenleme | Must | T | 73/73 | 11/11 | MT-04 | — | Karşılandı |
-| FR-08 | Video render | Must | T | 108/108 | 9/9 | MT-05, MT-18 | — | Karşılandı |
-| FR-09 | Açıklama ve hashtag | Should | T | 39/39 | 10/10 | MT-06 | — | Karşılandı |
-| FR-10 | Elle yayın planlama | Must | T | 93/93 | 10/10 | MT-08 | — | Karşılandı |
+| FR-06 | Senaryo üretimi / girişi | Must | T | 144/144 | 17/17 | MT-04, MT-18 | — | Karşılandı |
+| FR-07 | Senaryo düzenleme | Must | T | 73/73 | 17/17 | MT-04 | — | Karşılandı |
+| FR-08 | Video render | Must | T | 113/113 | 10/10 | MT-05, MT-18 | — | Karşılandı |
+| FR-09 | Açıklama ve hashtag | Should | T | 39/39 | 12/12 | MT-06 | — | Karşılandı |
+| FR-10 | Elle yayın planlama | Must | T | 93/93 | 11/11 | MT-08 | — | Karşılandı |
 | FR-11 | İptal / yeniden zamanlama | Must | T | 126/126 | 7/7 | MT-08 | — | Karşılandı |
-| FR-12 | Otomatik yayınlama | Must | T | 74/74 | 0/0 | MT-09 | — | Karşılandı |
-| FR-13 | Durum takibi ve bildirim | Should | T | 78/78 | 0/0 | MT-13 | — | Karşılandı |
+| FR-12 | Otomatik yayınlama | Must | T | 74/74 | 0/0 | MT-09, MT-25 | — | Karşılandı |
+| FR-13 | Durum takibi ve bildirim | Should | T | 81/81 | 0/0 | MT-13 | — | Karşılandı |
 | FR-14 | Sistem yöneticisi kullanıcı yönetimi | Must | T | 26/26 | 5/5 | MT-14 | — | Karşılandı |
 | FR-15 | Marka profili | Must | T | 15/15 | 0/0 | MT-03 | — | Karşılandı |
-| FR-16 | Seri oluşturma ve yönetimi | Must | T | 116/116 | 2/2 | MT-10, MT-15 | — | Karşılandı |
+| FR-16 | Seri oluşturma ve yönetimi | Must | T | 116/116 | 6/6 | MT-10, MT-15 | — | Karşılandı |
 | FR-17 | Konu kuyruğu ve AI konu önerisi | Must | T | 55/55 | 0/0 | MT-10 | — | Karşılandı |
-| FR-18 | Otomatik seri üretimi | Must | T | 78/78 | 0/0 | MT-11, MT-15 | — | Karşılandı |
+| FR-18 | Otomatik seri üretimi | Must | T | 79/79 | 0/0 | MT-11, MT-15 | — | Karşılandı |
 | FR-19 | Video onayı | Must | T | 142/142 | 0/0 | MT-12, MT-15 | — | Karşılandı |
-| FR-20 | Gerçek yapay zekâ video hattı (v2.0) | Must | T | 0/0 | 0/0 | — | — | Test yok |
-| FR-21 | Maliyet tahmini ve sınırı (v2.0) | Must | T | 0/0 | 0/0 | — | — | Test yok |
-| FR-22 | Gerçek platform bağlantısı ve yayını (v2.0) | Must | T (D) | 0/0 | 0/0 | — | — | Test yok |
-| FR-23 | Trend raporu (v2.0) | Must | T | 0/0 | 0/0 | — | — | Test yok |
-| FR-24 | Trend fikrinden video/seri konusu (v2.0) | Must | T | 0/0 | 0/0 | — | — | Test yok |
-| FR-25 | Çalışma modu göstergesi ve ilk kurulum rehberi (v2.0) | Should | T, I | 0/0 | 0/0 | — | — | Test yok |
+| FR-20 | Gerçek yapay zekâ video hattı (v2.0) | Must | T | 53/53 | 0/0 | MT-23 | — | Karşılandı |
+| FR-21 | Maliyet tahmini ve sınırı (v2.0) | Must | T | 27/27 | 3/3 | MT-23 | — | Karşılandı |
+| FR-22 | Gerçek platform bağlantısı ve yayını (v2.0) | Must | T (D) | 88/88 | 9/9 | MT-25 | — | Karşılandı |
+| FR-23 | Trend raporu (v2.0) | Must | T | 69/69 | 6/6 | MT-24 | — | Karşılandı |
+| FR-24 | Trend fikrinden video/seri konusu (v2.0) | Must | T | 8/8 | 6/6 | MT-24 | — | Karşılandı |
+| FR-25 | Çalışma modu göstergesi ve ilk kurulum rehberi (v2.0) | Should | T, I | 4/4 | 0/0 | MT-19 | — | Karşılandı |
 | NFR-01 | API yanıt süresi | Must | T | 6/6 | 0/0 | — | Yük testi: `05_Dynamic_Testing/reports/NFR-01_yuk_testi.md` | Karşılandı |
 | NFR-02 | Render süresi | Should | T | 0/0 | 0/0 | — | Render ölçümü: `05_Dynamic_Testing/reports/NFR-02_render_suresi.md` | Karşılandı |
-| NFR-03 | Hassas veri koruması | Must | T, I | 79/79 | 0/0 | MT-07 | — | Karşılandı |
-| NFR-04 | Erişim kontrolü | Must | T | 341/341 | 0/0 | — | — | Karşılandı |
-| NFR-05 | Girdi doğrulama ve hata yönetimi | Must | T | 154/154 | 0/0 | — | — | Karşılandı |
+| NFR-03 | Hassas veri koruması | Must | T, I | 86/86 | 0/0 | MT-07 | — | Karşılandı |
+| NFR-04 | Erişim kontrolü | Must | T | 382/382 | 0/0 | — | — | Karşılandı |
+| NFR-05 | Girdi doğrulama ve hata yönetimi | Must | T | 160/160 | 0/0 | — | — | Karşılandı |
 | NFR-06 | Kalıcılık ve yeniden başlatma | Must | T | 30/30 | 0/0 | MT-15 | — | Karşılandı |
 | NFR-07 | Kullanılabilirlik | Should | T | 0/0 | 0/0 | — | Yeni arayüzle kullanılabilirlik testi (T26.3, `06_Validation/Usability_Test.md`) | Bekliyor |
 | NFR-08 | Zamanlayıcı zamanlılığı | Must | T | 7/7 | 0/0 | — | Zamanlayıcı ölçümü: `05_Dynamic_Testing/reports/NFR-08_zamanlayici.md` | Karşılandı |
 | NFR-09 | Bakım yapılabilirlik | Should | A | 9/9 | 0/0 | — | Statik analiz raporu: `04_Static_Verification/Static_Analysis_Report.md` | Karşılandı |
-| NFR-10 | Gerçek mod maliyeti ve süresi (v2.0) | Must | T | 0/0 | 0/0 | — | Gerçek modda maliyet ve süre ölçümü (T26.2, Faz 25 anahtarlarından sonra) | Bekliyor |
-| NFR-11 | Arayüz anlaşılırlığı ve erişilebilirliği (v2.0) | Should | T, I | 0/0 | 0/0 | — | — | Test yok |
+| NFR-10 | Gerçek mod maliyeti ve süresi (v2.0) | Must | T | 2/2 | 0/0 | MT-23 | Gerçek modda maliyet ve süre ölçümü (T26.2, Faz 25 anahtarlarından sonra) | Bekliyor |
+| NFR-11 | Arayüz anlaşılırlığı ve erişilebilirliği (v2.0) | Should | T, I | 0/0 | 19/19 | MT-19 | — | Karşılandı |
 | BR-01 | Konu metni, baştaki ve sondaki boşluklar kırpıldıktan sonra en az 10, … | — | T | 19/19 | 18/18 | MT-04 | — | Karşılandı |
 | BR-02 | Hedef süre tamsayı saniyedir; 15 ≤ süre ≤ hedef platformların azami sü… | — | T | 59/59 | 20/20 | MT-04 | — | Karşılandı |
-| BR-03 | Aylık render kotası Free planda 10, Pro planda 100'dür. Kullanım = içi… | — | T | 31/31 | 9/9 | MT-05 | — | Karşılandı |
+| BR-03 | Aylık render kotası Free planda 10, Pro planda 100'dür. Kullanım = içi… | — | T | 32/32 | 10/10 | MT-05 | — | Karşılandı |
 | BR-04 | Yayınlanacak videonun gerçek süresi, hedef sosyal hesabın platform pro… | — | T | 30/30 | 0/0 | MT-08 | — | Karşılandı |
 | BR-05 | Yayın zamanı, sunucu zamanına göre en erken 15 dakika, en geç 30 gün (… | — | T | 10/10 | 0/0 | MT-08 | — | Karşılandı |
 | BR-06 | Aynı sosyal hesaptaki iki yayının planlanan zamanları arasında en az 6… | — | T | 33/33 | 0/0 | MT-08 | — | Karşılandı |
 | BR-07 | Açıklama en az 1 karakter olmalıdır. Hashtag sayısı 0–30; her hashtag … | — | T | 89/89 | 5/5 | MT-06 | — | Karşılandı |
 | BR-08 | Yalnızca SCHEDULED durumundaki yayın; sunucu zamanı ≤ planlanan zaman … | — | T | 15/15 | 0/0 | MT-08 | — | Karşılandı |
-| BR-09 | Geçici hata: 60 sn içinde yanıt alınamaması, HTTP 5xx veya HTTP 429. K… | — | T | 40/40 | 0/0 | MT-09 | — | Karşılandı |
+| BR-09 | Geçici hata: 60 sn içinde yanıt alınamaması, HTTP 5xx veya HTTP 429. K… | — | T | 44/44 | 0/0 | MT-09 | — | Karşılandı |
 | BR-10 | Var olan bir hesapta ardışık 5 başarısız girişte hesap, 5. başarısız d… | — | T | 9/9 | 5/5 | MT-02 | — | Karşılandı |
 | BR-11 | Parola 8–64 karakter olmalı; en az bir büyük harf, bir küçük harf ve b… | — | T | 23/23 | 14/14 | MT-02 | — | Karşılandı |
-| BR-12 | Marka profili: işletme adı 2–80 karakter; hedef kitle 10–300 karakter;… | — | T | 36/36 | 24/24 | MT-03 | — | Karşılandı |
-| BR-13 | Senaryo başlığı, sahne anlatımları ve yayın metni, marka profilindeki … | — | T | 64/64 | 1/1 | MT-04, MT-06 | — | Karşılandı |
+| BR-12 | Marka profili: işletme adı 2–80 karakter; hedef kitle 10–300 karakter;… | — | T | 36/36 | 26/26 | MT-03 | — | Karşılandı |
+| BR-13 | Senaryo başlığı, sahne anlatımları ve yayın metni, marka profilindeki … | — | T | 65/65 | 1/1 | MT-04, MT-06 | — | Karşılandı |
 | BR-14 | Seri takvimi haftanın en az 1 gününü ve tek bir paylaşım saatini (SS:D… | — | T | 29/29 | 2/2 | MT-10 | — | Karşılandı |
 | BR-15 | Konu metni BR-01'e uyar. Bir serinin kuyruğunda (QUEUED) en fazla 100 … | — | T | 34/34 | 2/2 | MT-10 | — | Karşılandı |
-| BR-16 | Bir slot için seri çalıştırması, slot zamanından 24 saat önce başlar (… | — | T | 18/18 | 0/0 | MT-11 | — | Karşılandı |
+| BR-16 | Bir slot için seri çalıştırması, slot zamanından 24 saat önce başlar (… | — | T | 18/18 | 6/6 | MT-11 | — | Karşılandı |
 | BR-17 | PENDING_APPROVAL durumundaki yayın, en geç planlanan zamandan 60 dakik… | — | T | 35/35 | 0/0 | MT-12 | — | Karşılandı |
 | BR-18 | Seçilen sesin dili (TR_*, EN_*) proje veya serinin diliyle aynı olmalı… | — | T | 22/22 | 20/20 | MT-04 | — | Karşılandı |
-| BR-19 | Video başı maliyet sınırı yapılandırmadır; varsayılan 1,00 ABD dolarıd… | — | T | 0/0 | 0/0 | — | — | Test yok |
-| BR-20 | Trend fikri: başlık 1–100, kanca 1–200 karakter; sahne taslağı 3–8 mad… | — | T | 0/0 | 0/0 | — | — | Test yok |
-| BR-21 | Bir kullanıcı bir takvim gününde (Europe/Istanbul) en fazla 3 trend ra… | — | T | 0/0 | 0/0 | — | — | Test yok |
-| BR-22 | Trend kaynağı olabilecek video: YouTube'da herkese açık; süresi 60 san… | — | T | 0/0 | 0/0 | — | — | Test yok |
-| BR-23 | Platform erişim belirteci, son geçerlilik zamanından en az 10 dakika ö… | — | T | 0/0 | 0/0 | — | — | Test yok |
+| BR-19 | Video başı maliyet sınırı yapılandırmadır; varsayılan 1,00 ABD dolarıd… | — | T | 26/26 | 0/0 | — | — | Karşılandı |
+| BR-20 | Trend fikri: başlık 1–100, kanca 1–200 karakter; sahne taslağı 3–8 mad… | — | T | 43/43 | 0/0 | — | — | Karşılandı |
+| BR-21 | Bir kullanıcı bir takvim gününde (Europe/Istanbul) en fazla 3 trend ra… | — | T | 34/34 | 0/0 | — | — | Karşılandı |
+| BR-22 | Trend kaynağı olabilecek video: YouTube'da herkese açık; süresi 60 san… | — | T | 42/42 | 0/0 | — | — | Karşılandı |
+| BR-23 | Platform erişim belirteci, son geçerlilik zamanından en az 10 dakika ö… | — | T | 11/11 | 0/0 | — | — | Karşılandı |
 
 ## Dikkat
 
 - Bekleyen: NFR-07 — Yeni arayüzle kullanılabilirlik testi (T26.3, `06_Validation/Usability_Test.md`)
 - Bekleyen: NFR-10 — Gerçek modda maliyet ve süre ölçümü (T26.2, Faz 25 anahtarlarından sonra)
-- Testi olmayan gereksinim: FR-20, FR-21, FR-22, FR-23, FR-24, FR-25, NFR-11, BR-19, BR-20, BR-21, BR-22, BR-23
 
 ## SRS gereksinim kimliği dışındaki etiketler
 
@@ -82,14 +81,15 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 
 | Etiket | Test sayısı |
 |---|---|
-| C-01 | 102 |
-| C-02 | 23 |
+| C-01 | 112 |
+| C-02 | 24 |
 | C-04 | 28 |
 | C-05 | 14 |
 | C-06 | 10 |
 | C-07 | 38 |
-| FR-06a | 1 |
-| FR-06b | 9 |
+| C-09 | 2 |
+| FR-06a | 2 |
+| FR-06b | 11 |
 | FR-06d | 1 |
 | FR-15c | 1 |
 
@@ -175,6 +175,9 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/cost-estimate-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/cost-estimate-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/cost-estimate-logged_out]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-logged_out]` — ✓
@@ -196,6 +199,12 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends/{report_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends/{report_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends/{report_id}-logged_out]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-logged_out]` — ✓
@@ -262,6 +271,15 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/project-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/project-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/project-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/series-topic-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/series-topic-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/series-topic-logged_out]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-logged_out]` — ✓
@@ -322,6 +340,8 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/cost-estimate-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/cost-estimate-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/video-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/video-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series-BUSINESS]` — ✓
@@ -336,6 +356,10 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts/callback-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts/callback-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/trends-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/trends-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/trends/{report_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/trends/{report_id}-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/admin/users/{user_id}-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/admin/users/{user_id}-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/posts/{post_id}-BUSINESS]` — ✓
@@ -380,6 +404,12 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics/suggest-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/social-accounts/connect-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/social-accounts/connect-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends/ideas/{idea_id}/project-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends/ideas/{idea_id}/project-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends/ideas/{idea_id}/series-topic-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends/ideas/{idea_id}/series-topic-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/brand-profile-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/brand-profile-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/captions/{platform}-BUSINESS]` — ✓
@@ -411,6 +441,7 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 
 - `tests/api/test_posts_api.py::test_removing_account_cancels_its_posts` — ✓
 - `tests/api/test_sandbox_oauth.py::test_consent_page_shows_platform_and_buttons` — ✓
+- `tests/api/test_sandbox_oauth.py::test_consent_page_suggests_distinct_handle_per_request` — ✓
 - `tests/api/test_sandbox_oauth.py::test_consent_page_escapes_input` — ✓
 - `tests/api/test_sandbox_oauth.py::test_allow_redirects_with_code_and_state` — ✓
 - `tests/api/test_sandbox_oauth.py::test_deny_redirects_with_error` — ✓
@@ -443,6 +474,15 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/api/test_social_accounts_api.py::test_connect_validates_platform` — ✓
 - `tests/api/test_social_accounts_api.py::test_delete_own_account` — ✓
 - `tests/api/test_social_accounts_api.py::test_delete_other_users_account_is_404` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_connects_account_without_session_and_redirects` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_failures_redirect_with_error[params0-TIKTOK-VALIDATION_ERROR]` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_failures_redirect_with_error[params1-TIKTOK-VALIDATION_ERROR]` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_failures_redirect_with_error[params2-TIKTOK-ACCESS_DENIED]` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_failures_redirect_with_error[None-YOUTUBE_SHORTS-VALIDATION_ERROR]` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_maps_platform_outage_to_internal_error` — ✓
+- `tests/api/test_social_callback_api.py::test_redirect_uri_depends_on_mode_and_platform` — ✓
+- `tests/api/test_social_callback_api.py::test_real_mode_with_instagram_or_tiktok_needs_public_base_url` — ✓
+- `tests/api/test_social_callback_api.py::test_real_mode_with_instagram_needs_unified_login_config` — ✓
 - `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /api/social-accounts/callback?code=SirLi-Deger_9f8e7d&state=s1 HTTP/1.1" 200]` — ✓
 - `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /api/social-accounts/callback?state=s1&code=SirLi-Deger_9f8e7d HTTP/1.1" 409]` — ✓
 - `tests/unit/test_logging.py::test_d003_oauth_code_and_state_masked_in_urls[127.0.0.1 - "GET /sosyal-hesaplar/geri-donus?code=c1&state=SirLi-Deger_9f8e7d HTTP/1.1" 200]` — ✓
@@ -512,6 +552,8 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/unit/test_social_accounts.py::test_removed_account_can_be_connected_again` — ✓
 - `tests/unit/test_topic_lifecycle.py::test_account_removal_cancel_requeues_topic` — ✓
 - arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › bağlı hesapları durumuyla listeler; belirteç gösterilmez (AC-03.1) — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › kendini yenileyen ve süresiz bağlantıda bitiş saati yerine bunu söyler — ✓
+- arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › süresi dolan hesapta "Yeniden bağla" bağlamayı yeniden başlatır — ✓
 - arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › hesap yoksa boş durum gösterir — ✓
 - arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › "Bağla" bağlamayı başlatır ve izin sayfasına gider — ✓
 - arayüz: sosyal hesaplar ekranı (FR-04, MT-07) › kaldırma uygulama içi onay ister; vazgeçince istek gitmez — ✓
@@ -638,6 +680,10 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/unit/test_mock_text_adapters.py::test_scene_count_follows_target[180-8]` — ✓
 - `tests/unit/test_mock_text_adapters.py::test_title_from_topic_truncated` — ✓
 - `tests/unit/test_mock_text_adapters.py::test_english_scene_label` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_reads_as_sentences[TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_reads_as_sentences[EN]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_visual_description_not_cut_mid_word` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_cta_skipped_when_it_does_not_fit` — ✓
 - `tests/unit/test_mock_text_adapters.py::test_all_text_mocks_raise_injected_errors[timeout-AdapterTimeout]` — ✓
 - `tests/unit/test_mock_text_adapters.py::test_all_text_mocks_raise_injected_errors[server_error-AdapterUnavailable]` — ✓
 - `tests/unit/test_mock_text_adapters.py::test_invalid_output_faults` — ✓
@@ -714,6 +760,12 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › D-004: aktif yayın varken kayıt reddinde önce yayını iptal etmesi söylenir (AC-05.4) — ✓
 - arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › video hazır projede düzenleme uyarısı; render sırasında salt okunur — ✓
 - arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › render sırasında senaryo salt okunurdur — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (0) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (1) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (2) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (3) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (4) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (5) — ✓
 - arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › olmayan proje bulunamadı mesajı gösterir — ✓
 
 ### FR-07 — Senaryo düzenleme
@@ -801,6 +853,12 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › D-004: aktif yayın varken kayıt reddinde önce yayını iptal etmesi söylenir (AC-05.4) — ✓
 - arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › video hazır projede düzenleme uyarısı; render sırasında salt okunur — ✓
 - arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › render sırasında senaryo salt okunurdur — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (0) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (1) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (2) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (3) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (4) — ✓
+- arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › adım göstergesi ve "şimdi ne yapmalısın?" duruma göre değişir (5) — ✓
 - arayüz: proje detayı ve senaryo (FR-06, FR-07, MT-04/3–6) › olmayan proje bulunamadı mesajı gösterir — ✓
 
 ### FR-08 — Video render
@@ -831,6 +889,11 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/unit/test_ffmpeg_composer.py::test_probe_rounds_to_tenth[4.06-4.1]` — ✓
 - `tests/unit/test_ffmpeg_composer.py::test_unparsable_probe_output` — ✓
 - `tests/unit/test_ffmpeg_composer.py::test_ffmpeg_command_shape` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_opening_clip_replaces_first_image_and_its_audio_is_dropped` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_compose_with_opening_clip_keeps_audio_length` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_long_subtitle_is_split_into_short_chunks_in_order` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_cta_sentence_is_not_repeated_in_last_subtitle` — ✓
+- `tests/unit/test_google_clip.py::test_file_never_active_times_out` — ✓
 - `tests/unit/test_project_states.py::test_valid_transitions[DRAFT-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
 - `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_GENERATED-SCRIPT_READY]` — ✓
 - `tests/unit/test_project_states.py::test_valid_transitions[SCRIPT_READY-SCRIPT_EDITED-SCRIPT_READY]` — ✓
@@ -918,6 +981,7 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › kota doluysa buton pasif ve mesaj görünür — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › sunucu QUOTA_EXCEEDED dönerse mesaj gösterilir, durum değişmez — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (TTS_FAILED) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (CLIP_FAILED) ve yeniden denenebilir — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (RENDER_TIMEOUT) ve yeniden denenebilir — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (INTERRUPTED) ve yeniden denenebilir — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (BILINMEYEN) ve yeniden denenebilir — ✓
@@ -972,7 +1036,9 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - arayüz: açıklama düzenleyici (FR-09, MT-06) › yasaklı kelime sunucudan döner ve işaretlenir (MT-06/4) — ✓
 - arayüz: açıklama düzenleyici (FR-09, MT-06) › sunucu hashtag hatası ilgili etiketle gösterilir — ✓
 - arayüz: açıklama düzenleyici (FR-09, MT-06) › geçerli metin kaydedilir; istek kırpılmış metin ve hashtag listesi gönderir (MT-06/5) — ✓
-- arayüz: açıklama düzenleyici (FR-09, MT-06) › video hazırlanırken salt okunur — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › düzenlenemediği durumda (RENDERING) gösterilmez — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › düzenlenemediği durumda (RENDER_FAILED) gösterilmez — ✓
+- arayüz: açıklama düzenleyici (FR-09, MT-06) › salt okunur modda kayıt düğmeleri yoktur — ✓
 - arayüz: açıklama düzenleyici (FR-09, MT-06) › D-002: onay mesajı düzenlemeye başlayınca ve sekme değişince kalkar — ✓
 
 ### FR-10 — Elle yayın planlama
@@ -1071,6 +1137,7 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/unit/test_post_states.py::test_table_matches_diagram_exactly` — ✓
 - `tests/unit/test_post_states.py::test_initial_statuses` — ✓
 - arayüz: yayın planlama (FR-10, UC-04) › yalnızca hedef platformlardaki hesaplar listelenir; süresi dolan işaretlenir — ✓
+- arayüz: yayın planlama (FR-10, UC-04) › tek uygun hesap varsa seçili ve kayıtlı yazısı dolu gelir (K-95) — ✓
 - arayüz: yayın planlama (FR-10, UC-04) › hesap seçilince kayıtlı açıklama forma dolar; planla İstanbul saatini UTC gönderir — ✓
 - arayüz: yayın planlama (FR-10, UC-04) › hesap ve zaman seçilmeden gönderilmez — ✓
 - arayüz: yayın planlama (FR-10, UC-04) › SCHEDULE_OUT_OF_WINDOW hatası ilgili alanın yanında gösterilir — ✓
@@ -1333,6 +1400,9 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/unit/test_notification_events.py::test_post_expired` — ✓
 - `tests/unit/test_notification_events.py::test_series_run_skipped` — ✓
 - `tests/unit/test_notification_events.py::test_series_paused_by_system` — ✓
+- `tests/unit/test_notification_events.py::test_account_reconnect_required` — ✓
+- `tests/unit/test_notification_events.py::test_trend_completed` — ✓
+- `tests/unit/test_notification_events.py::test_trend_failed` — ✓
 - `tests/unit/test_notification_events.py::test_every_type_is_covered` — ✓
 - `tests/unit/test_notifications.py::test_notification_types_match_srs_fr_13b` — ✓
 - `tests/unit/test_notifications.py::test_notify_creates_unread_notification_at_event_time` — ✓
@@ -1547,6 +1617,10 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/unit/test_series_runs.py::test_stop_cancels_pending_and_scheduled_posts_and_requeues_topics` — ✓
 - arayüz: Seri listesi (FR-16) › durum rozeti, takvim ve sistem duraklatma nedeni — ✓
 - arayüz: Seri listesi (FR-16) › boş liste — ✓
+- arayüz: Planın durumu ve takvim cümlesi (FR-16, BR-16) › scheduleSentence: gün sırası, her gün, hafta içi — ✓
+- arayüz: Planın durumu ve takvim cümlesi (FR-16, BR-16) › çalışan plan sıradaki üretimi ve kontrol yükümlülüğünü söyler — ✓
+- arayüz: Planın durumu ve takvim cümlesi (FR-16, BR-16) › bekleyen planda konu yoksa önce konu eklemeyi söyler; çalışan planda uyarır — ✓
+- arayüz: Planın durumu ve takvim cümlesi (FR-16, BR-16) › hesaba ulaşılamayınca hesaplara yönlendirir — ✓
 
 ### FR-17 — Konu kuyruğu ve AI konu önerisi
 
@@ -1661,6 +1735,7 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 - `tests/unit/test_series_production.py::test_register_wires_job_and_recovery` — ✓
 - `tests/unit/test_series_production.py::test_unexpected_error_in_step1_skips_run` — ✓
 - `tests/unit/test_series_production.py::test_unexpected_error_in_step2_skips_run` — ✓
+- `tests/unit/test_series_production.py::test_topic_from_trend_idea_carries_idea_to_project` — ✓
 - `tests/unit/test_series_run_history.py::test_empty` — ✓
 - `tests/unit/test_series_run_history.py::test_newest_first_with_topic_project_and_post` — ✓
 - `tests/unit/test_series_runs.py::test_nothing_before_production_time` — ✓
@@ -1834,27 +1909,294 @@ Testlerde kısıtlar (C-xx) gibi başka maddeler de etiketlenir; bilgi amaçlı 
 
 ### FR-20 — Gerçek yapay zekâ video hattı (v2.0)
 
-_Otomatik test yok._ 
+- `tests/unit/test_ffmpeg_composer.py::test_xfade_offsets_are_cumulative_scene_durations` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_transition_is_at_most_half_a_second` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_motion_alternates_zoom_in_and_out` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_clip_filter_fills_vertical_frame_and_freezes_last_frame` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_opening_clip_replaces_first_image_and_its_audio_is_dropped` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_compose_with_opening_clip_keeps_audio_length` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_long_subtitle_is_split_into_short_chunks_in_order` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_chunk_lengths_follow_text_length_and_sum_to_scene` — ✓
+- `tests/unit/test_ffmpeg_composer.py::test_long_scene_gets_one_overlay_per_chunk` — ✓
+- `tests/unit/test_google_clip.py::test_uri_delivery_polls_until_active_then_downloads` — ✓
+- `tests/unit/test_google_clip.py::test_inline_video_is_written_without_polling` — ✓
+- `tests/unit/test_google_clip.py::test_duration_is_sent_as_whole_seconds[4]` — ✓
+- `tests/unit/test_google_clip.py::test_duration_is_sent_as_whole_seconds[6]` — ✓
+- `tests/unit/test_google_clip.py::test_duration_is_sent_as_whole_seconds[8]` — ✓
+- `tests/unit/test_google_clip.py::test_duration_outside_4_to_8_seconds_is_rejected[3]` — ✓
+- `tests/unit/test_google_clip.py::test_duration_outside_4_to_8_seconds_is_rejected[9]` — ✓
+- `tests/unit/test_google_clip.py::test_duration_outside_4_to_8_seconds_is_rejected[0]` — ✓
+- `tests/unit/test_google_clip.py::test_prompt_is_silent_vertical_and_text_free` — ✓
+- `tests/unit/test_google_clip.py::test_failed_file_is_invalid_output` — ✓
+- `tests/unit/test_google_clip.py::test_file_never_active_times_out` — ✓
+- `tests/unit/test_google_clip.py::test_missing_or_broken_video_is_invalid_output[response0]` — ✓
+- `tests/unit/test_google_clip.py::test_missing_or_broken_video_is_invalid_output[response1]` — ✓
+- `tests/unit/test_google_clip.py::test_missing_or_broken_video_is_invalid_output[response2]` — ✓
+- `tests/unit/test_google_clip.py::test_missing_or_broken_video_is_invalid_output[response3]` — ✓
+- `tests/unit/test_google_clip.py::test_missing_or_broken_video_is_invalid_output[response4]` — ✓
+- `tests/unit/test_google_clip.py::test_missing_or_broken_video_is_invalid_output[response5]` — ✓
+- `tests/unit/test_google_clip.py::test_http_errors_are_unavailable_without_leaking_key[create]` — ✓
+- `tests/unit/test_google_clip.py::test_http_errors_are_unavailable_without_leaking_key[poll]` — ✓
+- `tests/unit/test_google_clip.py::test_http_errors_are_unavailable_without_leaking_key[download]` — ✓
+- `tests/unit/test_google_clip.py::test_downloaded_bytes_must_look_like_mp4` — ✓
+- `tests/unit/test_google_clip.py::test_clip_prompt_follows_shot_details` — ✓
+- `tests/unit/test_google_image.py::test_generates_vertical_image_and_writes_full_frame` — ✓
+- `tests/unit/test_google_image.py::test_prompt_asks_for_style_and_forbids_text_in_image` — ✓
+- `tests/unit/test_google_image.py::test_rejected_scene_is_retried_once_with_simplified_description` — ✓
+- `tests/unit/test_google_image.py::test_rejected_twice_is_invalid_output` — ✓
+- `tests/unit/test_google_image.py::test_simplify_keeps_first_words_of_first_sentence` — ✓
+- `tests/unit/test_google_image.py::test_http_error_is_unavailable_without_leaking_key[400]` — ✓
+- `tests/unit/test_google_image.py::test_http_error_is_unavailable_without_leaking_key[429]` — ✓
+- `tests/unit/test_google_image.py::test_http_error_is_unavailable_without_leaking_key[500]` — ✓
+- `tests/unit/test_google_image.py::test_http_error_is_unavailable_without_leaking_key[503]` — ✓
+- `tests/unit/test_google_image.py::test_broken_image_payload_is_invalid_output[response0]` — ✓
+- `tests/unit/test_google_image.py::test_broken_image_payload_is_invalid_output[response1]` — ✓
+- `tests/unit/test_google_image.py::test_broken_image_payload_is_invalid_output[response2]` — ✓
+- `tests/unit/test_google_image.py::test_only_model_output_images_are_used` — ✓
+- `tests/unit/test_google_image.py::test_prompt_follows_shot_details_and_simplify_keeps_subject` — ✓
+- `tests/unit/test_real_adapters.py::test_script_prompt_asks_for_hook_shots_and_palette` — ✓
+- `tests/unit/test_real_adapters.py::test_script_builds_shot_descriptions_hook_and_cta` — ✓
+- `tests/unit/test_render_pipeline.py::test_clip_replaces_first_visual_and_actual_cost_counts_steps` — ✓
+- `tests/unit/test_render_pipeline.py::test_clip_failure_fails_render_and_counts_only_finished_steps` — ✓
+- `tests/unit/test_render_pipeline.py::test_clip_planned_but_no_clip_provider_fails` — ✓
+- `tests/unit/test_render_pipeline.py::test_tracker_progress_and_steps` — ✓
+- `tests/unit/test_render_pipeline.py::test_project_shows_progress_while_rendering` — ✓
+- `tests/unit/test_render_pipeline.py::test_run_with_timeout_ticks_while_waiting` — ✓
 
 ### FR-21 — Maliyet tahmini ve sınırı (v2.0)
 
-_Otomatik test yok._ 
+- `tests/api/test_projects_cost_estimate.py::test_trial_mode_estimate_is_zero` — ✓
+- `tests/api/test_projects_cost_estimate.py::test_draft_project_has_no_estimate` — ✓
+- `tests/api/test_projects_cost_estimate.py::test_unknown_project_is_not_found` — ✓
+- `tests/api/test_projects_cost_estimate.py::test_preview_over_limit_shows_smallest_plan` — ✓
+- `tests/api/test_projects_cost_estimate.py::test_preview_within_limit_uses_full_clip` — ✓
+- `tests/api/test_projects_cost_estimate.py::test_preview_only_for_script_ready_or_failed[DRAFT]` — ✓
+- `tests/api/test_projects_cost_estimate.py::test_preview_only_for_script_ready_or_failed[RENDERING]` — ✓
+- `tests/api/test_projects_cost_estimate.py::test_preview_only_for_script_ready_or_failed[RENDERED]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[5.00-6-0.80]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.80-6-0.80]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.79-4-0.70]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.70-4-0.70]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.69-0-0.60]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.60-0-0.60]` — ✓
+- `tests/unit/test_cost.py::test_even_smallest_plan_over_limit_is_refused` — ✓
+- `tests/unit/test_cost.py::test_trial_mode_costs_nothing_and_has_no_clip` — ✓
+- `tests/unit/test_cost.py::test_clip_steps_follow_srs_order` — ✓
+- `tests/unit/test_cost.py::test_usage_items` — ✓
+- `tests/unit/test_cost.py::test_default_prices_keep_typical_30_second_video_with_full_clip` — ✓
+- `tests/unit/test_cost.py::test_policy_from_settings_is_trial_unless_real_mode` — ✓
+- `tests/unit/test_render_pipeline.py::test_clip_replaces_first_visual_and_actual_cost_counts_steps` — ✓
+- `tests/unit/test_render_pipeline.py::test_clip_failure_fails_render_and_counts_only_finished_steps` — ✓
+- `tests/unit/test_render_service.py::test_cost_limit_checked_before_quota_and_changes_nothing` — ✓
+- `tests/unit/test_render_service.py::test_cost_limit_does_not_use_quota` — ✓
+- `tests/unit/test_render_service.py::test_state_checked_before_cost` — ✓
+- `tests/unit/test_render_service.py::test_job_records_estimate_and_clip_plan` — ✓
+- `tests/unit/test_render_service.py::test_trial_mode_records_zero_cost` — ✓
+- arayüz: video hazırlama ilerlemesi ve maliyet (FR-20e, FR-21) › tahmini maliyet ve kalemleri gösterilir — ✓
+- arayüz: video hazırlama ilerlemesi ve maliyet (FR-20e, FR-21) › deneme modunda 0 ve etiket; sınırı aşan videoda buton pasif — ✓
+- arayüz: video hazırlama ilerlemesi ve maliyet (FR-20e, FR-21) › hazırlanırken yüzde ve adım adı gösterilir — ✓
 
 ### FR-22 — Gerçek platform bağlantısı ve yayını (v2.0)
 
-_Otomatik test yok._ 
+- `tests/api/test_projects_video.py::test_public_signed_video_link` — ✓
+- `tests/api/test_projects_video.py::test_public_signed_link_cannot_leave_media_dir[../.env]` — ✓
+- `tests/api/test_projects_video.py::test_public_signed_link_cannot_leave_media_dir[yok.mp4]` — ✓
+- `tests/api/test_projects_video.py::test_public_signed_link_cannot_leave_media_dir[/etc/hosts]` — ✓
+- `tests/api/test_projects_video.py::test_public_link_with_bad_signature_is_404` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_connects_account_without_session_and_redirects` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_failures_redirect_with_error[params0-TIKTOK-VALIDATION_ERROR]` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_failures_redirect_with_error[params1-TIKTOK-VALIDATION_ERROR]` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_failures_redirect_with_error[params2-TIKTOK-ACCESS_DENIED]` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_failures_redirect_with_error[None-YOUTUBE_SHORTS-VALIDATION_ERROR]` — ✓
+- `tests/api/test_social_callback_api.py::test_callback_maps_platform_outage_to_internal_error` — ✓
+- `tests/api/test_social_callback_api.py::test_redirect_uri_depends_on_mode_and_platform` — ✓
+- `tests/api/test_social_callback_api.py::test_real_mode_with_instagram_or_tiktok_needs_public_base_url` — ✓
+- `tests/api/test_social_callback_api.py::test_real_mode_with_instagram_needs_unified_login_config` — ✓
+- `tests/unit/test_instagram_uploader.py::test_container_then_poll_then_publish` — ✓
+- `tests/unit/test_instagram_uploader.py::test_published_post_survives_failed_permalink_lookup` — ✓
+- `tests/unit/test_instagram_uploader.py::test_processing_error_is_permanent` — ✓
+- `tests/unit/test_instagram_uploader.py::test_processing_that_never_finishes_is_transient` — ✓
+- `tests/unit/test_instagram_uploader.py::test_http_errors_are_classified[400-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_instagram_uploader.py::test_http_errors_are_classified[429-PLATFORM_429-True]` — ✓
+- `tests/unit/test_instagram_uploader.py::test_http_errors_are_classified[502-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_instagram_uploader.py::test_missing_instagram_account_is_permanent` — ✓
+- `tests/unit/test_instagram_uploader.py::test_signed_link_round_trip_and_expiry` — ✓
+- `tests/unit/test_instagram_uploader.py::test_signed_link_rejects_garbage[]` — ✓
+- `tests/unit/test_instagram_uploader.py::test_signed_link_rejects_garbage[abc]` — ✓
+- `tests/unit/test_instagram_uploader.py::test_signed_link_rejects_garbage[a.b.c]` — ✓
+- `tests/unit/test_instagram_uploader.py::test_signed_link_rejects_garbage[x.1.y.z]` — ✓
+- `tests/unit/test_instagram_uploader.py::test_signed_link_rejects_tampering_and_other_keys` — ✓
+- `tests/unit/test_notification_events.py::test_account_reconnect_required` — ✓
+- `tests/unit/test_oauth_providers.py::test_youtube_authorize_url_asks_offline_access` — ✓
+- `tests/unit/test_oauth_providers.py::test_youtube_exchange_reads_channel_and_refresh_token` — ✓
+- `tests/unit/test_oauth_providers.py::test_youtube_refresh_keeps_refresh_token_when_not_rotated` — ✓
+- `tests/unit/test_oauth_providers.py::test_youtube_without_channel_is_permanent_error` — ✓
+- `tests/unit/test_oauth_providers.py::test_instagram_unified_login_url_uses_configuration` — ✓
+- `tests/unit/test_oauth_providers.py::test_instagram_exchange_reads_granted_instagram_account` — ✓
+- `tests/unit/test_oauth_providers.py::test_instagram_exchange_honours_expiry_when_given` — ✓
+- `tests/unit/test_oauth_providers.py::test_instagram_without_granted_account_is_permanent_error` — ✓
+- `tests/unit/test_oauth_providers.py::test_instagram_has_no_refresh` — ✓
+- `tests/unit/test_oauth_providers.py::test_tiktok_exchange_marks_private_only_for_unaudited_app` — ✓
+- `tests/unit/test_oauth_providers.py::test_tiktok_refresh_rotates_refresh_token` — ✓
+- `tests/unit/test_oauth_providers.py::test_token_endpoint_errors_are_classified[400-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_oauth_providers.py::test_token_endpoint_errors_are_classified[401-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_oauth_providers.py::test_token_endpoint_errors_are_classified[429-PLATFORM_429-True]` — ✓
+- `tests/unit/test_oauth_providers.py::test_token_endpoint_errors_are_classified[503-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_oauth_providers.py::test_real_publisher_routes_by_platform_and_rejects_unconfigured` — ✓
+- `tests/unit/test_oauth_providers.py::test_real_publisher_routes_upload_with_title_and_rejects_missing_uploader` — ✓
+- `tests/unit/test_real_adapters.py::test_instagram_uploader_gets_signed_public_video_url` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_unaudited_app_posts_privately_and_returns_post` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_audited_app_posts_publicly` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_still_processing_after_upload_is_not_retried` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_failed_processing_is_permanent` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_api_error_code_in_ok_response_is_permanent` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[0-401-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[0-429-PLATFORM_429-True]` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[0-503-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[1-401-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[1-429-PLATFORM_429-True]` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[1-503-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[2-401-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[2-429-PLATFORM_429-True]` — ✓
+- `tests/unit/test_tiktok_uploader.py::test_http_errors_are_classified[2-503-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_token_refresh.py::test_lead_and_retry_follow_br23` — ✓
+- `tests/unit/test_token_refresh.py::test_refreshes_only_due_accounts_with_refresh_token` — ✓
+- `tests/unit/test_token_refresh.py::test_transient_error_retries_after_five_minutes` — ✓
+- `tests/unit/test_token_refresh.py::test_permanent_error_expires_account_and_notifies` — ✓
+- `tests/unit/test_token_refresh.py::test_transient_errors_until_expiry_notify_once` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_refreshes_expired_token_first` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_with_valid_token_does_not_refresh` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_with_unrefreshable_expired_token_is_permanent[None]` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_with_unrefreshable_expired_token_is_permanent[outcome1]` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_with_unrefreshable_expired_token_is_permanent[outcome2]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_resumable_upload_sends_metadata_then_bytes` — ✓
+- `tests/unit/test_youtube_uploader.py::test_title_falls_back_to_caption_and_is_cleaned` — ✓
+- `tests/unit/test_youtube_uploader.py::test_shorts_tag_is_added_within_br07_limit[Merhaba-100-Merhaba #Shorts]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_shorts_tag_is_added_within_br07_limit[Merhaba #shorts-100-Merhaba #shorts]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_shorts_tag_is_added_within_br07_limit[-100-#Shorts]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_shorts_tag_is_added_within_br07_limit[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-100-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa #Shorts]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_shorts_tag_is_added_within_br07_limit[caption4-100-expected4]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_shorts_tag_is_added_within_br07_limit[caption5-100-None]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_errors_are_classified[init-403-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_errors_are_classified[init-401-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_errors_are_classified[init-429-PLATFORM_429-True]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_errors_are_classified[init-500-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_errors_are_classified[put-403-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_errors_are_classified[put-401-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_errors_are_classified[put-429-PLATFORM_429-True]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_errors_are_classified[put-500-PLATFORM_5XX-True]` — ✓
+- `tests/unit/test_youtube_uploader.py::test_missing_upload_session_is_permanent` — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › yalnızca ayarlanmış platformlar bağlanabilir; deneme notu yok — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › hiç platform ayarlanmamışsa ne yapılacağını söyler — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › deneme modunda deneme notu görünür — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › platformdan dönüşte bağlandı mesajı — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › platformdan hata dönüşü ACCESS_DENIED anlaşılır mesaj verir — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › platformdan hata dönüşü VALIDATION_ERROR anlaşılır mesaj verir — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › platformdan hata dönüşü INTERNAL_ERROR anlaşılır mesaj verir — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › platformdan hata dönüşü ACCOUNT_ALREADY_CONNECTED anlaşılır mesaj verir — ✓
+- arayüz: gerçek platform bağlantısı (T23.6, FR-22, K-107) › görünürlük kısıtı hesapta gösterilir (FR-22e) — ✓
 
 ### FR-23 — Trend raporu (v2.0)
 
-_Otomatik test yok._ 
+- `tests/api/test_trends_api.py::test_report_runs_in_background_and_shows_sources_and_ideas` — ✓
+- `tests/api/test_trends_api.py::test_other_users_report_is_404` — ✓
+- `tests/api/test_trends_api.py::test_system_info_reports_trends_available` — ✓
+- `tests/unit/test_notification_events.py::test_trend_completed` — ✓
+- `tests/unit/test_notification_events.py::test_trend_failed` — ✓
+- `tests/unit/test_trend_models.py::test_report_with_videos_and_ideas_round_trip_and_cascade` — ✓
+- `tests/unit/test_trend_rules.py::test_select_sources_dedupes_filters_and_keeps_top_ten_by_daily_views` — ✓
+- `tests/unit/test_trend_rules.py::test_analysis_fields_are_1_to_300_chars[over0-True]` — ✓
+- `tests/unit/test_trend_rules.py::test_analysis_fields_are_1_to_300_chars[over1-True]` — ✓
+- `tests/unit/test_trend_rules.py::test_analysis_fields_are_1_to_300_chars[over2-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_analysis_fields_are_1_to_300_chars[over3-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_analysis_fields_are_1_to_300_chars[over4-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_analysis_missing_field_is_invalid` — ✓
+- `tests/unit/test_trend_service.py::test_start_creates_queued_report_and_job` — ✓
+- `tests/unit/test_trend_service.py::test_start_requires_brand_profile` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous0-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous1-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous2-TREND_LIMIT_EXCEEDED]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous3-None]` — ✓
+- `tests/unit/test_trend_service.py::test_yesterdays_reports_do_not_count` — ✓
+- `tests/unit/test_trend_service.py::test_happy_path_stores_queries_sources_analyses_and_ideas` — ✓
+- `tests/unit/test_trend_service.py::test_invalid_idea_is_regenerated_once_then_dropped` — ✓
+- `tests/unit/test_trend_service.py::test_query_list_is_trimmed_to_five_and_deduplicated` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer0-None-None-AI_UNAVAILABLE-RESEARCH]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer1-None-None-AI_UNAVAILABLE-RESEARCH]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer2-search2-None-SOURCE_UNAVAILABLE-COLLECT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer3-search3-None-NO_SOURCES-COLLECT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer4-None-analyzer4-ANALYSIS_FAILED-ANALYZE]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer5-None-None-AI_UNAVAILABLE-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer6-None-None-NO_VALID_IDEAS-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer7-None-None-NO_VALID_IDEAS-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_two_analyses_failing_of_five_still_completes` — ✓
+- `tests/unit/test_trend_service.py::test_idea_citing_only_dropped_video_is_invalid` — ✓
+- `tests/unit/test_trend_service.py::test_same_day_queries_are_served_from_cache` — ✓
+- `tests/unit/test_trend_service.py::test_recover_fails_running_reports` — ✓
+- `tests/unit/test_trend_service.py::test_users_see_only_their_reports` — ✓
+- `tests/unit/test_trend_service.py::test_unexpected_error_fails_report_instead_of_hanging` — ✓
+- `tests/unit/test_trend_service.py::test_video_without_thumbnail_is_saved` — ✓
+- `tests/unit/test_trend_writer.py::test_research_prompt_has_sector_and_audience_but_not_business_name` — ✓
+- `tests/unit/test_trend_writer.py::test_ideas_are_clipped_and_carry_sources_and_rejections` — ✓
+- `tests/unit/test_trend_writer.py::test_ideas_without_list_are_invalid` — ✓
+- `tests/unit/test_trend_writer.py::test_mock_queries_and_ideas_pass_rules` — ✓
+- `tests/unit/test_trend_writer.py::test_mock_faults_produce_rejected_ideas[invalid_output]` — ✓
+- `tests/unit/test_trend_writer.py::test_mock_faults_produce_rejected_ideas[banned_word]` — ✓
+- `tests/unit/test_trend_writer.py::test_prompts_use_turkish_sector_and_tone_labels` — ✓
+- `tests/unit/test_trend_writer.py::test_adapt_prompt_asks_for_natural_turkish` — ✓
+- `tests/unit/test_video_analyzer.py::test_sends_youtube_url_as_file_data_and_reads_analysis` — ✓
+- `tests/unit/test_video_analyzer.py::test_long_fields_are_clipped_to_300` — ✓
+- `tests/unit/test_video_analyzer.py::test_empty_field_is_invalid_output` — ✓
+- `tests/unit/test_video_analyzer.py::test_inaccessible_video_is_unavailable` — ✓
+- `tests/unit/test_video_analyzer.py::test_mock_analysis_is_deterministic_and_valid` — ✓
+- `tests/unit/test_video_analyzer.py::test_mock_invalid_output_fault_breaks_analysis` — ✓
+- `tests/unit/test_video_search.py::test_search_then_details_with_one_key_and_tr_filters` — ✓
+- `tests/unit/test_video_search.py::test_no_results_skips_details_call` — ✓
+- `tests/unit/test_video_search.py::test_quota_budget_fits_report_limit` — ✓
+- `tests/unit/test_video_search.py::test_http_errors_become_unavailable[403]` — ✓
+- `tests/unit/test_video_search.py::test_http_errors_become_unavailable[429]` — ✓
+- `tests/unit/test_video_search.py::test_http_errors_become_unavailable[500]` — ✓
+- `tests/unit/test_video_search.py::test_parse_duration[PT45S-45]` — ✓
+- `tests/unit/test_video_search.py::test_parse_duration[PT1M-60]` — ✓
+- `tests/unit/test_video_search.py::test_parse_duration[PT1M5S-65]` — ✓
+- `tests/unit/test_video_search.py::test_parse_duration[PT1H2M3S-3723]` — ✓
+- `tests/unit/test_video_search.py::test_parse_duration[P1DT1S-86401]` — ✓
+- `tests/unit/test_video_search.py::test_parse_duration[x-0]` — ✓
+- `tests/unit/test_video_search.py::test_mock_is_deterministic_and_overlaps_between_queries` — ✓
+- `tests/unit/test_video_search.py::test_mock_faults[timeout-AdapterTimeout]` — ✓
+- `tests/unit/test_video_search.py::test_mock_faults[server_error-AdapterUnavailable]` — ✓
+- `tests/unit/test_video_search.py::test_mock_empty_result_fault` — ✓
+- `tests/unit/test_video_search.py::test_real_factory_needs_youtube_key` — ✓
+- arayüz: Fikirler (FR-23, FR-24) › menüde görünür; ilk tarama boş durumdan başlatılır — ✓
+- arayüz: Fikirler (FR-23, FR-24) › tarama sürerken adımları gösterir — ✓
+- arayüz: Fikirler (FR-23, FR-24) › tamamlanamayan taramada nedeni gösterir — ✓
+- arayüz: Fikirler (FR-23, FR-24) › fikir kartları ve ilham aldığı videolar; günlük sınır hatası — ✓
+- arayüz: Fikirler (FR-23, FR-24) › fikir otomatik planın sırasına eklenir — ✓
+- arayüz: Fikirler (FR-23, FR-24) › trend kapalıysa menüde yok ve sayfa açıklama gösterir — ✓
 
 ### FR-24 — Trend fikrinden video/seri konusu (v2.0)
 
-_Otomatik test yok._ 
+- `tests/api/test_trend_production_api.py::test_project_from_idea_uses_title_and_hook_and_counts_use` — ✓
+- `tests/api/test_trend_production_api.py::test_project_from_idea_validates_like_new_project` — ✓
+- `tests/api/test_trend_production_api.py::test_idea_to_series_queue_with_br15` — ✓
+- `tests/api/test_trend_production_api.py::test_other_users_idea_and_series_are_404` — ✓
+- `tests/unit/test_series_production.py::test_topic_from_trend_idea_carries_idea_to_project` — ✓
+- `tests/unit/test_trend_inspiration.py::test_inspiration_is_added_to_script_prompt` — ✓
+- `tests/unit/test_trend_inspiration.py::test_without_inspiration_prompt_is_unchanged` — ✓
+- `tests/unit/test_trend_inspiration.py::test_inspiration_text_from_idea_and_sources` — ✓
+- arayüz: Fikirler (FR-23, FR-24) › menüde görünür; ilk tarama boş durumdan başlatılır — ✓
+- arayüz: Fikirler (FR-23, FR-24) › tarama sürerken adımları gösterir — ✓
+- arayüz: Fikirler (FR-23, FR-24) › tamamlanamayan taramada nedeni gösterir — ✓
+- arayüz: Fikirler (FR-23, FR-24) › fikir kartları ve ilham aldığı videolar; günlük sınır hatası — ✓
+- arayüz: Fikirler (FR-23, FR-24) › fikir otomatik planın sırasına eklenir — ✓
+- arayüz: Fikirler (FR-23, FR-24) › trend kapalıysa menüde yok ve sayfa açıklama gösterir — ✓
 
 ### FR-25 — Çalışma modu göstergesi ve ilk kurulum rehberi (v2.0)
 
-_Otomatik test yok._ 
+- `tests/api/test_health.py::test_system_info_reports_demo_mode_without_authentication` — ✓
+- `tests/api/test_health.py::test_system_info_reports_real_mode` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_reads_as_sentences[TR]` — ✓
+- `tests/unit/test_mock_text_adapters.py::test_script_reads_as_sentences[EN]` — ✓
 
 ### NFR-01 — API yanıt süresi
 
@@ -1879,6 +2221,13 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/unit/test_config.py::test_encryption_key_must_decode_to_exactly_32_bytes[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=-True]` — ✓
 - `tests/unit/test_config.py::test_encryption_key_must_decode_to_exactly_32_bytes[AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA-False]` — ✓
 - `tests/unit/test_config.py::test_example_placeholder_encryption_key_is_rejected` — ✓
+- `tests/unit/test_google_clip.py::test_http_errors_are_unavailable_without_leaking_key[create]` — ✓
+- `tests/unit/test_google_clip.py::test_http_errors_are_unavailable_without_leaking_key[poll]` — ✓
+- `tests/unit/test_google_clip.py::test_http_errors_are_unavailable_without_leaking_key[download]` — ✓
+- `tests/unit/test_google_image.py::test_http_error_is_unavailable_without_leaking_key[400]` — ✓
+- `tests/unit/test_google_image.py::test_http_error_is_unavailable_without_leaking_key[429]` — ✓
+- `tests/unit/test_google_image.py::test_http_error_is_unavailable_without_leaking_key[500]` — ✓
+- `tests/unit/test_google_image.py::test_http_error_is_unavailable_without_leaking_key[503]` — ✓
 - `tests/unit/test_jobs.py::test_failing_job_is_failed_and_its_changes_are_rolled_back` — ✓
 - `tests/unit/test_logging.py::test_sensitive_keys[password]` — ✓
 - `tests/unit/test_logging.py::test_sensitive_keys[Password]` — ✓
@@ -1965,6 +2314,7 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/posts/{post_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/projects]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/projects/{project_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/projects/{project_id}/cost-estimate]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/projects/{project_id}/video]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/series]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/series/{series_id}]` — ✓
@@ -1972,6 +2322,8 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/series/{series_id}/topics]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/social-accounts]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/social-accounts/callback]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/trends]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[GET-/api/trends/{report_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[PATCH-/api/admin/users/{user_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[PATCH-/api/posts/{post_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[PATCH-/api/series/{series_id}]` — ✓
@@ -1994,6 +2346,9 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/series/{series_id}/topics]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/series/{series_id}/topics/suggest]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/social-accounts/connect]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/trends]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/trends/ideas/{idea_id}/project]` — ✓
+- `tests/api/test_access_matrix.py::test_without_token_is_401[POST-/api/trends/ideas/{idea_id}/series-topic]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[PUT-/api/brand-profile]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[PUT-/api/projects/{project_id}/captions/{platform}]` — ✓
 - `tests/api/test_access_matrix.py::test_without_token_is_401[PUT-/api/projects/{project_id}/script]` — ✓
@@ -2019,6 +2374,8 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/cost-estimate-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/cost-estimate-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/video-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/projects/{project_id}/video-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/series-BUSINESS]` — ✓
@@ -2033,6 +2390,10 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts/callback-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/social-accounts/callback-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/trends-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/trends-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/trends/{report_id}-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[GET-/api/trends/{report_id}-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/admin/users/{user_id}-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/admin/users/{user_id}-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PATCH-/api/posts/{post_id}-BUSINESS]` — ✓
@@ -2077,6 +2438,12 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/series/{series_id}/topics/suggest-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/social-accounts/connect-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/social-accounts/connect-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends/ideas/{idea_id}/project-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends/ideas/{idea_id}/project-ADMIN]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends/ideas/{idea_id}/series-topic-BUSINESS]` — ✓
+- `tests/api/test_access_matrix.py::test_role_matrix[POST-/api/trends/ideas/{idea_id}/series-topic-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/brand-profile-BUSINESS]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/brand-profile-ADMIN]` — ✓
 - `tests/api/test_access_matrix.py::test_role_matrix[PUT-/api/projects/{project_id}/captions/{platform}-BUSINESS]` — ✓
@@ -2116,6 +2483,9 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/cost-estimate-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/cost-estimate-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/cost-estimate-logged_out]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/projects/{project_id}/video-logged_out]` — ✓
@@ -2137,6 +2507,12 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/social-accounts/callback-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends/{report_id}-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends/{report_id}-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[GET-/api/trends/{report_id}-logged_out]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PATCH-/api/admin/users/{user_id}-logged_out]` — ✓
@@ -2203,6 +2579,15 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/social-accounts/connect-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/project-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/project-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/project-logged_out]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/series-topic-invalid]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/series-topic-expired]` — ✓
+- `tests/api/test_access_matrix.py::test_bad_token_is_401[POST-/api/trends/ideas/{idea_id}/series-topic-logged_out]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-invalid]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-expired]` — ✓
 - `tests/api/test_access_matrix.py::test_bad_token_is_401[PUT-/api/brand-profile-logged_out]` — ✓
@@ -2216,10 +2601,12 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[DELETE-/api/social-accounts/{account_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/posts/{post_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/projects/{project_id}]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/projects/{project_id}/cost-estimate]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/projects/{project_id}/video]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/series/{series_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/series/{series_id}/runs]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/series/{series_id}/topics]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[GET-/api/trends/{report_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PATCH-/api/posts/{post_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PATCH-/api/series/{series_id}]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PATCH-/api/series/{series_id}/topics/{topic_id}]` — ✓
@@ -2236,6 +2623,8 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/series/{series_id}/stop]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/series/{series_id}/topics]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/series/{series_id}/topics/suggest]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/trends/ideas/{idea_id}/project]` — ✓
+- `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[POST-/api/trends/ideas/{idea_id}/series-topic]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PUT-/api/projects/{project_id}/captions/{platform}]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_resource_is_404[PUT-/api/projects/{project_id}/script]` — ✓
 - `tests/api/test_access_matrix.py::test_other_accounts_ids_in_query_or_body_are_404[GET-/api/posts?series_id=1-None]` — ✓
@@ -2264,6 +2653,7 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/api/test_error_handlers.py::test_unknown_route_is_not_found_in_srs_shape` — ✓
 - `tests/api/test_notifications_api.py::test_mark_read_other_or_missing_is_404` — ✓
 - `tests/api/test_projects_captions.py::test_other_users_project_404` — ✓
+- `tests/api/test_projects_cost_estimate.py::test_unknown_project_is_not_found` — ✓
 - `tests/api/test_projects_edit_script.py::test_other_users_project_404` — ✓
 - `tests/api/test_projects_list.py::test_only_own_projects_listed_and_detail_404` — ✓
 - `tests/api/test_projects_manual_script.py::test_other_users_project_404` — ✓
@@ -2381,6 +2771,7 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[CANCEL_WINDOW_CLOSED]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[CANNOT_SUSPEND_SELF]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[CAPTION_INVALID]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[COST_LIMIT_EXCEEDED]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[DURATION_OUT_OF_RANGE]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[EMAIL_ALREADY_EXISTS]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[FORBIDDEN]` — ✓
@@ -2400,6 +2791,8 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[SERIES_STATE_INVALID]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[TOPIC_DUPLICATE]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[TOPIC_STATE_INVALID]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[TREND_LIMIT_EXCEEDED]` — ✓
+- `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[TREND_REPORT_RUNNING]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[UNAUTHENTICATED]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[VALIDATION_ERROR]` — ✓
 - `tests/unit/test_errors.py::test_every_code_has_a_turkish_message[VIDEO_NOT_RENDERED]` — ✓
@@ -2421,6 +2814,8 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/unit/test_real_adapters.py::test_https_client_maps_network_errors[raised0-AdapterTimeout]` — ✓
 - `tests/unit/test_real_adapters.py::test_https_client_maps_network_errors[raised1-AdapterTimeout]` — ✓
 - `tests/unit/test_real_adapters.py::test_https_client_maps_network_errors[raised2-AdapterUnavailable]` — ✓
+- `tests/unit/test_real_adapters.py::test_https_client_maps_network_errors[raised3-AdapterUnavailable]` — ✓
+- `tests/unit/test_real_adapters.py::test_https_client_maps_network_errors[raised4-AdapterUnavailable]` — ✓
 - `tests/unit/test_real_adapters.py::test_https_client_returns_http_errors_as_responses` — ✓
 - `tests/unit/test_real_adapters.py::test_non_json_response_is_invalid_output` — ✓
 - `tests/unit/test_real_adapters.py::test_gemini_http_errors_are_unavailable_without_leaking_key[400-1]` — ✓
@@ -2433,6 +2828,7 @@ _Otomatik test yok._ Kanıt: Render ölçümü: `05_Dynamic_Testing/reports/NFR-
 - `tests/unit/test_real_adapters.py::test_gemini_http_errors_are_unavailable_without_leaking_key[503-2]` — ✓
 - `tests/unit/test_real_adapters.py::test_gemini_http_errors_are_unavailable_without_leaking_key[504-2]` — ✓
 - `tests/unit/test_real_adapters.py::test_gemini_transient_error_is_retried_after_short_wait` — ✓
+- `tests/unit/test_real_adapters.py::test_gemini_retries_when_connection_drops` — ✓
 - `tests/unit/test_real_adapters.py::test_gemini_falls_back_to_backup_model_after_two_transient_errors` — ✓
 - `tests/unit/test_real_adapters.py::test_gemini_gives_up_after_backup_also_fails` — ✓
 - `tests/unit/test_real_adapters.py::test_gemini_no_distinct_backup_means_two_attempts[None]` — ✓
@@ -2513,11 +2909,30 @@ _Otomatik test yok._
 
 ### NFR-10 — Gerçek mod maliyeti ve süresi (v2.0)
 
-_Otomatik test yok._ 
+- `tests/unit/test_cost.py::test_default_prices_keep_typical_30_second_video_with_full_clip` — ✓
+- `tests/unit/test_pricing.py::test_sample_30_second_video_stays_under_one_dollar` — ✓
 
 ### NFR-11 — Arayüz anlaşılırlığı ve erişilebilirliği (v2.0)
 
-_Otomatik test yok._ 
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --text / --surface ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --text / --bg ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --text-strong / --surface ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --muted / --surface ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --muted / --bg ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --muted / --surface-muted ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --on-primary / --primary ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --on-primary / --primary-hover ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --primary / --surface ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --primary-text / --primary-soft ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --success-text / --success-soft ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --warning-text / --warning-soft ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --danger-text / --danger-soft ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --danger-text / --surface ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --info-text / --info-soft ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --neutral-text / --neutral-soft ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › --neutral-text / --surface-muted ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › beyaz yazılı tehlike düğmesi ≥ 4.5:1 — ✓
+- arayüz: tasarım belirteçleri — kontrast (NFR-11) › kontrast hesabı bilinen değerleri verir — ✓
 
 ### BR-01 — Konu metni, baştaki ve sondaki boşluklar kırpıldıktan sonra en az 10, …
 
@@ -2672,6 +3087,7 @@ _Otomatik test yok._
 - `tests/unit/test_render_service.py::test_start_quota_exceeded_changes_nothing` — ✓
 - `tests/unit/test_render_service.py::test_state_checked_before_quota` — ✓
 - `tests/unit/test_render_service.py::test_started_job_counts_toward_quota` — ✓
+- `tests/unit/test_render_service.py::test_cost_limit_does_not_use_quota` — ✓
 - `tests/unit/test_series_production.py::test_quota_filled_meanwhile_skips_run` — ✓
 - `tests/unit/test_series_runs.py::test_s3_quota_exceeded_pauses_series` — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › taslak projede video paneli yok — ✓
@@ -2679,6 +3095,7 @@ _Otomatik test yok._
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › kota doluysa buton pasif ve mesaj görünür — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › sunucu QUOTA_EXCEEDED dönerse mesaj gösterilir, durum değişmez — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (TTS_FAILED) ve yeniden denenebilir — ✓
+- arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (CLIP_FAILED) ve yeniden denenebilir — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (RENDER_TIMEOUT) ve yeniden denenebilir — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (INTERRUPTED) ve yeniden denenebilir — ✓
 - arayüz: video oluşturma ve önizleme (FR-08, BR-03, MT-05) › başarısız render nedeni gösterilir (BILINMEYEN) ve yeniden denenebilir — ✓
@@ -2898,6 +3315,10 @@ _Otomatik test yok._
 - `tests/unit/test_adapters.py::test_publish_fault_classification[rate_limit-PLATFORM_429-True]` — ✓
 - `tests/unit/test_adapters.py::test_publish_fault_classification[permanent-PLATFORM_4XX-False]` — ✓
 - `tests/unit/test_adapters.py::test_publish_queue_then_default` — ✓
+- `tests/unit/test_oauth_providers.py::test_token_endpoint_errors_are_classified[400-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_oauth_providers.py::test_token_endpoint_errors_are_classified[401-PLATFORM_4XX-False]` — ✓
+- `tests/unit/test_oauth_providers.py::test_token_endpoint_errors_are_classified[429-PLATFORM_429-True]` — ✓
+- `tests/unit/test_oauth_providers.py::test_token_endpoint_errors_are_classified[503-PLATFORM_5XX-True]` — ✓
 - `tests/unit/test_post_states.py::test_failure_outcome[1-True-RETRY_WAIT-delay0]` — ✓
 - `tests/unit/test_post_states.py::test_failure_outcome[2-True-RETRY_WAIT-delay1]` — ✓
 - `tests/unit/test_post_states.py::test_failure_outcome[3-True-RETRY_WAIT-delay2]` — ✓
@@ -3034,7 +3455,7 @@ _Otomatik test yok._
 - arayüz: marka profili (BR-12) › yasaklı kelime uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu → geçerli: false — ✓
 - arayüz: marka profili (BR-12) › yasaklı kelime çok ucuz → geçerli: false — ✓
 - arayüz: marka profili (BR-12) › 51. kelime eklenemez — ✓
-- arayüz: marka profili ekranı (FR-15a, BR-12) › profili olmayan hesap panodan profil ekranına yönlenir (MT-03/1) — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › profili olmayan hesap rehberden profil ekranına gider (MT-03/1, FR-25b) — ✓
 - arayüz: marka profili ekranı (FR-15a, BR-12) › profili olan hesap panoda kalır — ✓
 - arayüz: marka profili ekranı (FR-15a, BR-12) › kısa ad ve boş hedef kitle iki alanda hata verir, istek gitmez (MT-03/2) — ✓
 - arayüz: marka profili ekranı (FR-15a, BR-12) › geçerli profil kaydedilir ve gönderilen veri doğrudur (MT-03/3) — ✓
@@ -3043,6 +3464,8 @@ _Otomatik test yok._
 - arayüz: marka profili ekranı (FR-15a, BR-12) › tek harfli kelime eklenmez; kelime kaldırılabilir — ✓
 - arayüz: marka profili ekranı (FR-15a, BR-12) › sunucu alan hatası alanın yanında gösterilir — ✓
 - arayüz: marka profili ekranı (FR-15a, BR-12) › sunucu genel hatası uyarı kutusunda — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › güncellemede "sıradaki adım" önerilmez; boş form özeti yönlendirir — ✓
+- arayüz: marka profili ekranı (FR-15a, BR-12) › boş formda özet yerine yönlendirme metni — ✓
 
 ### BR-13 — Senaryo başlığı, sahne anlatımları ve yayın metni, marka profilindeki …
 
@@ -3110,6 +3533,7 @@ _Otomatik test yok._
 - `tests/unit/test_script_service.py::test_banned_word_retried_then_succeeds[1]` — ✓
 - `tests/unit/test_script_service.py::test_banned_word_retried_then_succeeds[2]` — ✓
 - `tests/unit/test_script_service.py::test_banned_word_three_times_is_invalid_output` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_with_banned_word_is_invalid` — ✓
 - arayüz: yasaklı kelime işaretleme (BR-13, K-19) › kelime başı ve Türkçe harf duyarsızlığı — ✓
 
 ### BR-14 — Seri takvimi haftanın en az 1 gününü ve tek bir paylaşım saatini (SS:D…
@@ -3205,6 +3629,12 @@ _Otomatik test yok._
 - `tests/unit/test_series_runs.py::test_s5_production_starts_at_production_time` — ✓
 - `tests/unit/test_series_runs.py::test_activated_after_production_time_skips_slot` — ✓
 - `tests/unit/test_series_runs.py::test_activated_exactly_at_production_time_runs` — ✓
+- arayüz: nextProducedSlot (BR-16) › üretim zamanı geçmemiş ilk slotu bulur — ✓
+- arayüz: nextProducedSlot (BR-16) › sınır: üretim zamanı tam şimdiyse sonraki slot; gün/saat yoksa null — ✓
+- arayüz: Planın durumu ve takvim cümlesi (FR-16, BR-16) › scheduleSentence: gün sırası, her gün, hafta içi — ✓
+- arayüz: Planın durumu ve takvim cümlesi (FR-16, BR-16) › çalışan plan sıradaki üretimi ve kontrol yükümlülüğünü söyler — ✓
+- arayüz: Planın durumu ve takvim cümlesi (FR-16, BR-16) › bekleyen planda konu yoksa önce konu eklemeyi söyler; çalışan planda uyarır — ✓
+- arayüz: Planın durumu ve takvim cümlesi (FR-16, BR-16) › hesaba ulaşılamayınca hesaplara yönlendirir — ✓
 
 ### BR-17 — PENDING_APPROVAL durumundaki yayın, en geç planlanan zamandan 60 dakik…
 
@@ -3291,20 +3721,171 @@ _Otomatik test yok._
 
 ### BR-19 — Video başı maliyet sınırı yapılandırmadır; varsayılan 1,00 ABD dolarıd…
 
-_Otomatik test yok._ 
+- `tests/api/test_projects_cost_estimate.py::test_preview_over_limit_shows_smallest_plan` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[5.00-6-0.80]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.80-6-0.80]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.79-4-0.70]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.70-4-0.70]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.69-0-0.60]` — ✓
+- `tests/unit/test_cost.py::test_plan_is_reduced_step_by_step[0.60-0-0.60]` — ✓
+- `tests/unit/test_cost.py::test_even_smallest_plan_over_limit_is_refused` — ✓
+- `tests/unit/test_cost.py::test_default_prices_keep_typical_30_second_video_with_full_clip` — ✓
+- `tests/unit/test_pricing.py::test_default_unit_prices_come_from_settings` — ✓
+- `tests/unit/test_pricing.py::test_unit_prices_are_configurable` — ✓
+- `tests/unit/test_pricing.py::test_cost_limit_accepts_range_bounds[0.10]` — ✓
+- `tests/unit/test_pricing.py::test_cost_limit_accepts_range_bounds[1.00]` — ✓
+- `tests/unit/test_pricing.py::test_cost_limit_accepts_range_bounds[5.00]` — ✓
+- `tests/unit/test_pricing.py::test_cost_limit_outside_range_refuses_to_start[0.09]` — ✓
+- `tests/unit/test_pricing.py::test_cost_limit_outside_range_refuses_to_start[5.01]` — ✓
+- `tests/unit/test_pricing.py::test_cost_limit_outside_range_refuses_to_start[0]` — ✓
+- `tests/unit/test_pricing.py::test_cost_limit_outside_range_refuses_to_start[-1]` — ✓
+- `tests/unit/test_pricing.py::test_cost_limit_default_is_one_dollar` — ✓
+- `tests/unit/test_pricing.py::test_negative_unit_price_rejected[price_image_usd]` — ✓
+- `tests/unit/test_pricing.py::test_negative_unit_price_rejected[price_clip_second_usd]` — ✓
+- `tests/unit/test_pricing.py::test_sample_30_second_video_stays_under_one_dollar` — ✓
+- `tests/unit/test_pricing.py::test_estimate_rounds_half_up_to_cents` — ✓
+- `tests/unit/test_pricing.py::test_speech_priced_per_started_character_not_per_block` — ✓
+- `tests/unit/test_pricing.py::test_usage_rejects_negative_counts` — ✓
+- `tests/unit/test_render_service.py::test_cost_limit_checked_before_quota_and_changes_nothing` — ✓
 
 ### BR-20 — Trend fikri: başlık 1–100, kanca 1–200 karakter; sahne taslağı 3–8 mad…
 
-_Otomatik test yok._ 
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over0-None]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over1-None]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over2-title]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over3-title]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over4-None]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over5-hook]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over6-outline]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over7-None]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over8-outline]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over9-outline]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over10-outline]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over11-sources]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over12-sources]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over13-copied_title]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over14-channel_name]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over15-channel_name]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_validation_decision_table[over16-None]` — ✓
+- `tests/unit/test_trend_rules.py::test_idea_with_banned_word_is_invalid` — ✓
+- `tests/unit/test_trend_service.py::test_start_creates_queued_report_and_job` — ✓
+- `tests/unit/test_trend_service.py::test_start_requires_brand_profile` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous0-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous1-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous2-TREND_LIMIT_EXCEEDED]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous3-None]` — ✓
+- `tests/unit/test_trend_service.py::test_yesterdays_reports_do_not_count` — ✓
+- `tests/unit/test_trend_service.py::test_happy_path_stores_queries_sources_analyses_and_ideas` — ✓
+- `tests/unit/test_trend_service.py::test_invalid_idea_is_regenerated_once_then_dropped` — ✓
+- `tests/unit/test_trend_service.py::test_query_list_is_trimmed_to_five_and_deduplicated` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer0-None-None-AI_UNAVAILABLE-RESEARCH]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer1-None-None-AI_UNAVAILABLE-RESEARCH]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer2-search2-None-SOURCE_UNAVAILABLE-COLLECT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer3-search3-None-NO_SOURCES-COLLECT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer4-None-analyzer4-ANALYSIS_FAILED-ANALYZE]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer5-None-None-AI_UNAVAILABLE-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer6-None-None-NO_VALID_IDEAS-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer7-None-None-NO_VALID_IDEAS-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_two_analyses_failing_of_five_still_completes` — ✓
+- `tests/unit/test_trend_service.py::test_idea_citing_only_dropped_video_is_invalid` — ✓
+- `tests/unit/test_trend_service.py::test_same_day_queries_are_served_from_cache` — ✓
+- `tests/unit/test_trend_service.py::test_recover_fails_running_reports` — ✓
+- `tests/unit/test_trend_service.py::test_users_see_only_their_reports` — ✓
+- `tests/unit/test_trend_service.py::test_unexpected_error_fails_report_instead_of_hanging` — ✓
+- `tests/unit/test_trend_service.py::test_video_without_thumbnail_is_saved` — ✓
 
 ### BR-21 — Bir kullanıcı bir takvim gününde (Europe/Istanbul) en fazla 3 trend ra…
 
-_Otomatik test yok._ 
+- `tests/api/test_trends_api.py::test_report_runs_in_background_and_shows_sources_and_ideas` — ✓
+- `tests/api/test_trends_api.py::test_other_users_report_is_404` — ✓
+- `tests/api/test_trends_api.py::test_system_info_reports_trends_available` — ✓
+- `tests/unit/test_trend_rules.py::test_report_start_decision_table[0-False-None]` — ✓
+- `tests/unit/test_trend_rules.py::test_report_start_decision_table[2-False-None]` — ✓
+- `tests/unit/test_trend_rules.py::test_report_start_decision_table[3-False-TREND_LIMIT_EXCEEDED]` — ✓
+- `tests/unit/test_trend_rules.py::test_report_start_decision_table[0-True-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_rules.py::test_report_start_decision_table[3-True-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_rules.py::test_istanbul_day_bounds` — ✓
+- `tests/unit/test_trend_service.py::test_start_creates_queued_report_and_job` — ✓
+- `tests/unit/test_trend_service.py::test_start_requires_brand_profile` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous0-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous1-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous2-TREND_LIMIT_EXCEEDED]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous3-None]` — ✓
+- `tests/unit/test_trend_service.py::test_yesterdays_reports_do_not_count` — ✓
+- `tests/unit/test_trend_service.py::test_happy_path_stores_queries_sources_analyses_and_ideas` — ✓
+- `tests/unit/test_trend_service.py::test_invalid_idea_is_regenerated_once_then_dropped` — ✓
+- `tests/unit/test_trend_service.py::test_query_list_is_trimmed_to_five_and_deduplicated` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer0-None-None-AI_UNAVAILABLE-RESEARCH]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer1-None-None-AI_UNAVAILABLE-RESEARCH]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer2-search2-None-SOURCE_UNAVAILABLE-COLLECT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer3-search3-None-NO_SOURCES-COLLECT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer4-None-analyzer4-ANALYSIS_FAILED-ANALYZE]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer5-None-None-AI_UNAVAILABLE-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer6-None-None-NO_VALID_IDEAS-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer7-None-None-NO_VALID_IDEAS-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_two_analyses_failing_of_five_still_completes` — ✓
+- `tests/unit/test_trend_service.py::test_idea_citing_only_dropped_video_is_invalid` — ✓
+- `tests/unit/test_trend_service.py::test_same_day_queries_are_served_from_cache` — ✓
+- `tests/unit/test_trend_service.py::test_recover_fails_running_reports` — ✓
+- `tests/unit/test_trend_service.py::test_users_see_only_their_reports` — ✓
+- `tests/unit/test_trend_service.py::test_unexpected_error_fails_report_instead_of_hanging` — ✓
+- `tests/unit/test_trend_service.py::test_video_without_thumbnail_is_saved` — ✓
 
 ### BR-22 — Trend kaynağı olabilecek video: YouTube'da herkese açık; süresi 60 san…
 
-_Otomatik test yok._ 
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over0-True]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over1-True]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over2-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over3-True]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over4-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over5-True]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over6-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over7-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over8-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over9-False]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over10-True]` — ✓
+- `tests/unit/test_trend_rules.py::test_source_eligibility[over11-True]` — ✓
+- `tests/unit/test_trend_rules.py::test_daily_average_views[age0-1200.0]` — ✓
+- `tests/unit/test_trend_rules.py::test_daily_average_views[age1-1200.0]` — ✓
+- `tests/unit/test_trend_rules.py::test_daily_average_views[age2-600.0]` — ✓
+- `tests/unit/test_trend_rules.py::test_daily_average_views[age3-300.0]` — ✓
+- `tests/unit/test_trend_rules.py::test_select_sources_dedupes_filters_and_keeps_top_ten_by_daily_views` — ✓
+- `tests/unit/test_trend_service.py::test_start_creates_queued_report_and_job` — ✓
+- `tests/unit/test_trend_service.py::test_start_requires_brand_profile` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous0-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous1-TREND_REPORT_RUNNING]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous2-TREND_LIMIT_EXCEEDED]` — ✓
+- `tests/unit/test_trend_service.py::test_start_limits[previous3-None]` — ✓
+- `tests/unit/test_trend_service.py::test_yesterdays_reports_do_not_count` — ✓
+- `tests/unit/test_trend_service.py::test_happy_path_stores_queries_sources_analyses_and_ideas` — ✓
+- `tests/unit/test_trend_service.py::test_invalid_idea_is_regenerated_once_then_dropped` — ✓
+- `tests/unit/test_trend_service.py::test_query_list_is_trimmed_to_five_and_deduplicated` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer0-None-None-AI_UNAVAILABLE-RESEARCH]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer1-None-None-AI_UNAVAILABLE-RESEARCH]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer2-search2-None-SOURCE_UNAVAILABLE-COLLECT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer3-search3-None-NO_SOURCES-COLLECT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer4-None-analyzer4-ANALYSIS_FAILED-ANALYZE]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer5-None-None-AI_UNAVAILABLE-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer6-None-None-NO_VALID_IDEAS-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_failures[writer7-None-None-NO_VALID_IDEAS-ADAPT]` — ✓
+- `tests/unit/test_trend_service.py::test_two_analyses_failing_of_five_still_completes` — ✓
+- `tests/unit/test_trend_service.py::test_idea_citing_only_dropped_video_is_invalid` — ✓
+- `tests/unit/test_trend_service.py::test_same_day_queries_are_served_from_cache` — ✓
+- `tests/unit/test_trend_service.py::test_recover_fails_running_reports` — ✓
+- `tests/unit/test_trend_service.py::test_users_see_only_their_reports` — ✓
+- `tests/unit/test_trend_service.py::test_unexpected_error_fails_report_instead_of_hanging` — ✓
+- `tests/unit/test_trend_service.py::test_video_without_thumbnail_is_saved` — ✓
 
 ### BR-23 — Platform erişim belirteci, son geçerlilik zamanından en az 10 dakika ö…
 
-_Otomatik test yok._ 
+- `tests/unit/test_notification_events.py::test_account_reconnect_required` — ✓
+- `tests/unit/test_token_refresh.py::test_lead_and_retry_follow_br23` — ✓
+- `tests/unit/test_token_refresh.py::test_refreshes_only_due_accounts_with_refresh_token` — ✓
+- `tests/unit/test_token_refresh.py::test_transient_error_retries_after_five_minutes` — ✓
+- `tests/unit/test_token_refresh.py::test_permanent_error_expires_account_and_notifies` — ✓
+- `tests/unit/test_token_refresh.py::test_transient_errors_until_expiry_notify_once` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_refreshes_expired_token_first` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_with_valid_token_does_not_refresh` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_with_unrefreshable_expired_token_is_permanent[None]` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_with_unrefreshable_expired_token_is_permanent[outcome1]` — ✓
+- `tests/unit/test_token_refresh.py::test_publish_with_unrefreshable_expired_token_is_permanent[outcome2]` — ✓
