@@ -36,7 +36,7 @@ from app.adapters.base import (
 )
 from app.adapters.real.http import HttpClient, raise_for_status
 from app.config import PlatformProfile
-from app.enums import Language, Platform, Voice
+from app.enums import Language, Platform, Sector, Tone, Voice
 from app.rules.caption import is_valid_hashtag
 from app.rules.text import tr_casefold
 
@@ -176,12 +176,31 @@ def scene_count(target_duration_s: int) -> int:
     return min(MAX_SCENES, max(MIN_SCENES, round(target_duration_s / SECONDS_PER_SCENE)))
 
 
+# İstemlerde arayüzdeki Türkçe adlar kullanılır (İngilizce kod modele anlam kaybettirir; K-119)
+SECTOR_NAMES = {
+    Sector.FOOD_BEVERAGE: "Kafe ve restoran",
+    Sector.RETAIL: "Mağaza ve butik",
+    Sector.BEAUTY_CARE: "Güzellik ve bakım",
+    Sector.HEALTH_SPORT: "Sağlık ve spor",
+    Sector.REAL_ESTATE: "Emlak",
+    Sector.EDUCATION: "Eğitim",
+    Sector.SERVICE: "Hizmet",
+    Sector.OTHER: "Diğer",
+}
+TONE_NAMES = {
+    Tone.FRIENDLY: "Samimi",
+    Tone.INFORMATIVE: "Bilgilendirici",
+    Tone.ENTERTAINING: "Eğlenceli",
+    Tone.PERSUASIVE: "İkna edici",
+}
+
+
 def _brand_lines(brand: BrandContext) -> str:
     lines = [
         f"İşletme adı: {brand.business_name}",
-        f"Sektör: {brand.sector}",
+        f"Sektör: {SECTOR_NAMES.get(brand.sector, brand.sector)}",
         f"Hedef kitle: {brand.audience}",
-        f"Ton: {brand.tone}",
+        f"Ton: {TONE_NAMES.get(brand.tone, brand.tone)}",
     ]
     if brand.cta:
         lines.append(f"Harekete geçirici mesaj (CTA): {brand.cta}")
@@ -542,7 +561,8 @@ class GeminiVideoAnalyzer:
         prompt = (
             "Bu kısa videoyu izle ve neden ilgi gördüğünü bir sosyal medya uzmanı gibi analiz et. "
             "Analiz, aşağıdaki işletmenin kendi videosuna fikir almak için kullanılacak.\n"
-            f"Sektör: {brand.sector}\nHedef kitle: {brand.audience}\n"
+            f"Sektör: {SECTOR_NAMES.get(brand.sector, brand.sector)}\n"
+            f"Hedef kitle: {brand.audience}\n"
             "Her alanı Türkçe, somut ve en fazla 2 cümle (en çok 300 karakter) yaz. "
             "Kişi, kanal veya marka adı verme; ne yapıldığını anlat."
         )
@@ -614,7 +634,8 @@ class GeminiTrendWriter:
         prompt = (
             "Bir işletme YouTube Shorts'ta kendi sektöründe ilgi gören kısa videoları bulmak "
             "istiyor. YouTube'da aranacak 5 farklı Türkçe arama ifadesi üret.\n"
-            f"Sektör: {brand.sector}\nHedef kitle: {brand.audience}\n"
+            f"Sektör: {SECTOR_NAMES.get(brand.sector, brand.sector)}\n"
+            f"Hedef kitle: {brand.audience}\n"
             "Her ifade 2–4 kelime olsun ve bir içerik konusunu anlatsın (ör. tarif, ipucu, "
             "kamera arkası, önce-sonra); izleyicilerin izlediği türden videoları bulsun. "
             "Şehir, semt, marka veya işletme adı kullanma."
@@ -639,8 +660,9 @@ class GeminiTrendWriter:
             "Her fikir için: başlık (en çok 100 karakter, kaynak başlıklardan farklı), kanca "
             "(ilk 3 saniyede söylenecek tek cümle, en çok 200 karakter), 3–6 maddelik sahne "
             "taslağı (her madde en çok 200 karakter) ve yararlandığın kaynakların köşeli "
-            "parantezdeki kimlikleri (source_ids). Türkçe yaz; "
-            "başka marka, kanal veya kişi adı kullanma."
+            "parantezdeki kimlikleri (source_ids). Doğal, günlük ve yazım hatasız "
+            "Türkçe yaz; İngilizce kelime kullanma (basic, vlog gibi). "
+            "Başka marka, kanal veya kişi adı kullanma."
             + (
                 f"\nŞu fikirler kurallara uymadığı için reddedildi, tekrarlama:\n{avoid}"
                 if avoid

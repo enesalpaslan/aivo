@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | 🔍 T24.7 Faz 24 öz denetimi (/loop) |
-| Son biten görev | T24.6 Fikirler ekranı (K-118) |
-| Sıradaki görev | T24.7 → Faz 25 … (MT-20/21/22, T26.1–2 ertelendi, K-102). Döngü ilk olarak T25.1 [KULLANICI]'da durur |
+| Şu anki görev | BEKLİYOR — T25.1 [KULLANICI] Google Cloud kurulumu: `.env`'e YOUTUBE_API_KEY, YOUTUBE_CLIENT_ID, YOUTUBE_CLIENT_SECRET (GEMINI_API_KEY zaten var). Adımlar: `06_Validation/Platform_Setup.md` §1 |
+| Son biten görev | 🔍 T24.7 Faz 24 öz denetimi (K-119) — Faz 24 tamam |
+| Sıradaki görev | T25.1 [KULLANICI] → MT-23, MT-24, 🔍 T25.1b, T25.2 [KULLANICI], MT-25 |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
@@ -374,7 +374,7 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [x] **T24.4 Ajan hattı servisi.** `services/trends.py`: beş adım, her adımın çıktısı DB'de; adım hatasında rapor `FAILED` + anlaşılır neden; arka plan işi + ilerleme. Denetçi kuralları için karar tablosu testleri. 👤 Malik Enes Alpaslan
 - [x] **T24.5 Fikirden üretime.** "Bu fikirle video oluştur" → yeni video (senaryo istemine fikir + kaynak analiz eklenir); "Otomatik plana ekle" → seri konu kuyruğuna (BR-15 kuralları). İsteğe bağlı: seri ayarı "konuları trend fikirlerinden doldur". 👤 Malik Enes Alpaslan
 - [x] **T24.6 Fikirler ekranı.** "Fikirler" sayfası: "Trendleri tara" düğmesi, ilerleme, kaynak video kartları (küçük resim, izlenme, neden tuttu), fikir kartları ve eylem düğmeleri; YouTube videosu yeni sekmede açılır. 👤 Malik Enes Alpaslan
-- [ ] **🔍 T24.7 Öz denetim — trend fikirleri.** 3 farklı marka profiliyle (kafe, butik, kuaför) fikirler okunur: markaya uygun, uygulanabilir, kopya değil, Türkçesi doğal mı; istemler iyileştirilir.
+- [x] **🔍 T24.7 Öz denetim — trend fikirleri.** 3 farklı marka profiliyle (kafe, butik, kuaför) fikirler okunur: markaya uygun, uygulanabilir, kopya değil, Türkçesi doğal mı; istemler iyileştirilir.
 - [~] **🧪 MT-22 — Trend fikirleri (deneme modu)** (anahtarsız, mock kaynakla: tara → fikirler → fikirden video → otomatik plana ekle) — *Ertelendi (22.12.2026, K-102): kullanıcı isteğiyle kapsamlı testler azaltıldı; T24.7 öz denetiminde tarayıcıda kısa kontrol yeterli.*
 
 ### Faz 25 — Anahtarlar, hesaplar ve gerçek uçtan uca testler [KULLANICI]
@@ -396,6 +396,11 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [ ] **T26.4 v2.0 sürümü.** (K-102: önce tam `tools/check.sh` ve `04_Static_Verification/` raporu güncellemesi) `05_Dynamic_Testing/Test_Report_v2.0.md`, izlenebilirlik matrisi, `Release_Notes.md`, `Final_Report.md` güncellemesi, `git tag v2.0.0`, GitHub Release (kullanıcı onayıyla).
 
 ## 4. Oturum günlüğü
+
+### 22.12.2026 — Malik Enes Alpaslan (Claude, /loop, macOS)
+- T24.2–T24.7 bitti: YouTube arama ve video analiz adaptörleri, trend ajan hattı, fikirden video / otomatik plan, Fikirler ekranı, öz denetim (K-114…K-119).
+- Tam check.sh yeşil: 2446 test, ≈ 11 dk (paralel).
+- Döngü T25.1 [KULLANICI]'da bekliyor.
 
 ### 21–22.12.2026 — tigergetir (Claude, /loop, Windows 11)
 - İlk Windows kurulumu: uv/FFmpeg winget ile, `.env`; `check.sh`/`dev.sh`/render ölçüm betiği Windows'ta çalışır (macOS davranışı aynı). Tam `check.sh` burada paralel pytest ile ≈ 10 dk.

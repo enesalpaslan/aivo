@@ -22,6 +22,7 @@ YouTube için tünel gerekmez: Google, `http://localhost` dönüş adresini kabu
 3. **OAuth consent screen**: kullanıcı türü **External**, uygulama adı "AIVO", destek e-postası. Kapsamlar: `youtube.upload` ve `youtube.readonly`. **Test users** bölümüne videoların yükleneceği Google hesabını ekle.
 4. **Credentials → Create credentials → OAuth client ID** ekranında tür olarak **Web application** seç. Yetkili dönüş adresi: `http://localhost:5173/api/social/callback/YOUTUBE_SHORTS`.
 5. `.env` dosyasına şunları yaz: `YOUTUBE_CLIENT_ID=…`, `YOUTUBE_CLIENT_SECRET=…`.
+6. **Credentials → Create credentials → API key** ile bir anahtar oluştur; **Restrict key** ekranında yalnızca **YouTube Data API v3**'ü seç. `.env`'e `YOUTUBE_API_KEY=…` olarak yaz (Fikirler ekranındaki trend taraması bunu kullanır; K-114). Tarama başına ≈ 101 kota birimi harcar, günlük ücretsiz kota 10.000 birimdir.
 
 Bilinmesi gerekenler:
 - Uygulama "Testing" durumundayken Google, bağlantıyı **7 günde bir** düşürür. AIVO bunu "Yeniden bağlan" uyarısıyla gösterir; tek tıkla yenilenir.

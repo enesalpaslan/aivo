@@ -79,3 +79,24 @@ def test_mock_faults_produce_rejected_ideas(fault: TextFault) -> None:
     known = {s.video_id: (s.title, "Kanal") for s in SOURCES}
     draft = IdeaDraft(first.title, first.hook, list(first.outline), list(first.source_ids))
     assert idea_problems(draft, sources=known, banned_words=list(BRAND.banned_words))
+
+
+def test_prompts_use_turkish_sector_and_tone_labels() -> None:
+    http = FakeHttp(
+        gemini_text({"queries": ["a b", "c d", "e f"]}),
+        gemini_text({"ideas": []}),
+    )
+    writer = GeminiTrendWriter(client(http))
+    writer.research_queries(brand=BRAND)
+    writer.adapt_ideas(brand=BRAND, sources=SOURCES, count=3)
+    for call in http.calls:
+        prompt = json.loads(call["body"])["contents"][0]["parts"][0]["text"]
+        assert "Kafe ve restoran" in prompt and "FOOD_BEVERAGE" not in prompt
+    assert "Samimi" in prompt and "FRIENDLY" not in prompt
+
+
+def test_adapt_prompt_asks_for_natural_turkish() -> None:
+    http = FakeHttp(gemini_text({"ideas": []}))
+    GeminiTrendWriter(client(http)).adapt_ideas(brand=BRAND, sources=SOURCES, count=3)
+    prompt = json.loads(http.calls[0]["body"])["contents"][0]["parts"][0]["text"]
+    assert "İngilizce kelime kullanma" in prompt
