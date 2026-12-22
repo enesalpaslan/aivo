@@ -43,7 +43,7 @@ def platform_error(resp: HttpResponse) -> PublishError:
     return PublishError("PLATFORM_4XX", transient=False)
 
 
-def _json(resp: HttpResponse) -> dict[str, Any]:
+def json_body(resp: HttpResponse) -> dict[str, Any]:
     if not resp.ok:
         raise platform_error(resp)
     data = resp.json()
@@ -82,11 +82,13 @@ class _Base:
 
     def _post_form(self, url: str, fields: Mapping[str, str]) -> dict[str, Any]:
         body = urlencode(fields).encode()
-        return _json(self._http.request("POST", url, headers=FORM, body=body, timeout_s=TIMEOUT_S))
+        return json_body(
+            self._http.request("POST", url, headers=FORM, body=body, timeout_s=TIMEOUT_S)
+        )
 
     def _get(self, url: str, token: str | None = None) -> dict[str, Any]:
         headers = {"Authorization": f"Bearer {token}"} if token else {}
-        return _json(self._http.request("GET", url, headers=headers, timeout_s=TIMEOUT_S))
+        return json_body(self._http.request("GET", url, headers=headers, timeout_s=TIMEOUT_S))
 
 
 # --- YouTube (Google OAuth 2.0) -----------------------------------------------------
@@ -293,7 +295,9 @@ class TikTokOAuth(_Base):
 
 
 class Uploader(Protocol):
-    def upload(self, *, access_token: str, video_path: Path, caption: str) -> UploadResult: ...
+    def upload(
+        self, *, access_token: str, video_path: Path, caption: str, title: str | None
+    ) -> UploadResult: ...
 
 
 class RealPlatformPublisher:
@@ -329,9 +333,17 @@ class RealPlatformPublisher:
         return self._provider(platform).refresh(refresh_token)
 
     def upload(
-        self, *, platform: Platform, access_token: str, video_path: Path, caption: str
+        self,
+        *,
+        platform: Platform,
+        access_token: str,
+        video_path: Path,
+        caption: str,
+        title: str | None = None,
     ) -> UploadResult:
         uploader = self._uploaders.get(platform)
         if uploader is None:
             raise PublishError("PLATFORM_4XX", transient=False)  # yükleyici yok: kalıcı
-        return uploader.upload(access_token=access_token, video_path=video_path, caption=caption)
+        return uploader.upload(
+            access_token=access_token, video_path=video_path, caption=caption, title=title
+        )

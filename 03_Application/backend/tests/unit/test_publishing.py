@@ -15,6 +15,7 @@ from app.enums import AttemptResult, NotificationType, PostStatus
 from app.models.job import Job
 from app.models.notification import Notification
 from app.models.post import PublishAttempt, ScheduledPost
+from app.models.project import VideoProject
 from app.security import TokenCipher
 from app.services.publishing import (
     PUBLISH_JOB_KIND,
@@ -107,6 +108,9 @@ def test_success_publishes_and_notifies(env: Env) -> None:
     assert env.notes() == [(NotificationType.POST_PUBLISHED, post.id)]
     upload = env.factory.platform_publisher().uploads[-1]  # type: ignore[attr-defined]
     assert (upload.caption, upload.video_name) == ("Kış menümüz #kahve", "x.mp4")
+    project = env.db.get_one(VideoProject, post.project_id)
+    assert upload.title == project.script_title  # FR-22d: başlık senaryo başlığından
+    assert post.platform_visibility is None  # sandbox görünürlük bildirmez
 
 
 @pytest.mark.req("BR-09")

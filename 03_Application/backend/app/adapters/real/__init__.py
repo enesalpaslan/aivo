@@ -26,9 +26,11 @@ from app.adapters.real.oauth import (
     OAuthProvider,
     RealPlatformPublisher,
     TikTokOAuth,
+    Uploader,
     YouTubeOAuth,
 )
 from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builder
+from app.adapters.real.youtube import YouTubeUploader
 from app.config import load_platform_profiles
 from app.enums import Platform
 
@@ -95,17 +97,22 @@ def _clip(f: "AdapterFactory") -> Any:
 
 def _publisher(f: "AdapterFactory") -> Any:
     s, http = f.settings, http_client(f)
+    profiles = load_platform_profiles(s.platform_profiles_path)
     providers: dict[Platform, OAuthProvider] = {}
+    uploaders: dict[Platform, Uploader] = {}
     if s.youtube_client_id and s.youtube_client_secret:
         creds = OAuthCredentials(s.youtube_client_id, _secret(s.youtube_client_secret))
         providers[Platform.YOUTUBE_SHORTS] = YouTubeOAuth(http, creds, f.clock)
+        uploaders[Platform.YOUTUBE_SHORTS] = YouTubeUploader(
+            http, caption_max_length=profiles[Platform.YOUTUBE_SHORTS].caption_max_length
+        )
     if s.instagram_app_id and s.instagram_app_secret:
         creds = OAuthCredentials(s.instagram_app_id, _secret(s.instagram_app_secret))
         providers[Platform.INSTAGRAM_REELS] = InstagramOAuth(http, creds, f.clock)
     if s.tiktok_client_key and s.tiktok_client_secret:
         creds = OAuthCredentials(s.tiktok_client_key, _secret(s.tiktok_client_secret))
         providers[Platform.TIKTOK] = TikTokOAuth(http, creds, f.clock, audited=s.tiktok_audited)
-    return RealPlatformPublisher(providers)
+    return RealPlatformPublisher(providers, uploaders)
 
 
 REAL_BUILDERS: dict[AdapterKind, "Builder"] = {

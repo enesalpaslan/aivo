@@ -12,7 +12,7 @@ import json
 import urllib.error
 import urllib.request
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Protocol
 from urllib.parse import urlsplit
 
@@ -23,6 +23,7 @@ from app.adapters.base import AdapterInvalidOutput, AdapterTimeout, AdapterUnava
 class HttpResponse:
     status: int
     body: bytes
+    headers: Mapping[str, str] = field(default_factory=dict)  # anahtarlar küçük harf
 
     @property
     def ok(self) -> bool:
@@ -73,7 +74,8 @@ class UrllibHttpClient:
         req = urllib.request.Request(url, data=body, headers=all_headers, method=method)  # noqa: S310 — https denetlendi
         try:
             with urllib.request.urlopen(req, timeout=timeout_s) as resp:  # noqa: S310  # nosec B310 — yalnızca https
-                return HttpResponse(status=resp.status, body=resp.read())
+                headers = {k.lower(): v for k, v in resp.headers.items()}
+                return HttpResponse(status=resp.status, body=resp.read(), headers=headers)
         except urllib.error.HTTPError as exc:
             return HttpResponse(status=exc.code, body=exc.read() or b"")
         except TimeoutError:

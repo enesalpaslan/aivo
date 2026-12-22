@@ -21,7 +21,7 @@ from sqlalchemy import or_, select, update
 from sqlalchemy.engine import CursorResult
 from sqlalchemy.orm import Session
 
-from app.adapters.base import PublishError
+from app.adapters.base import PublishError, UploadResult
 from app.adapters.factory import AdapterFactory
 from app.adapters.guard import call_platform
 from app.clock import Clock
@@ -108,7 +108,7 @@ def _upload(
     media_dir: Path,
     post: ScheduledPost,
     now: datetime,
-) -> tuple[str, str]:
+) -> UploadResult:
     """Yüklemeyi yapar; `PublishError` dışında istisna fırlatmaz."""
     account = session.get(SocialAccount, post.social_account_id) if post.social_account_id else None
     if account is None:
@@ -126,8 +126,9 @@ def _upload(
         access_token=access_token,
         video_path=video,
         caption=post.caption_text,
+        title=project.script_title,  # FR-22d: YouTube başlığı
     )
-    return result.platform_post_id, result.url
+    return result
 
 
 def _owner_id(session: Session, post: ScheduledPost) -> int:
@@ -163,7 +164,7 @@ def run_publish(
     if post.status is not PostStatus.PUBLISHING:
         return
     try:
-        platform_post_id, url = _upload(session, factory, cipher, media_dir, post, clock.now())
+        result = _upload(session, factory, cipher, media_dir, post, clock.now())
     except PublishError as err:
         now = clock.now()
         attempt.result = (
@@ -187,8 +188,9 @@ def run_publish(
         return
     attempt.result = AttemptResult.SUCCEEDED
     apply_post_event(session, post, PostEvent.UPLOAD_SUCCEEDED, clock.now())
-    post.platform_post_id = platform_post_id
-    post.platform_url = url
+    post.platform_post_id = result.platform_post_id
+    post.platform_url = result.url
+    post.platform_visibility = result.visibility
     notify(
         session,
         clock,

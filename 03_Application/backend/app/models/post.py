@@ -35,6 +35,8 @@ class ScheduledPost(Base):
     next_attempt_at: Mapped[datetime | None]
     platform_post_id: Mapped[str | None] = mapped_column(String(200))
     platform_url: Mapped[str | None] = mapped_column(String(500))
+    # v2.0 (K-106, FR-22e): platformun yüklemeden sonra bildirdiği görünürlük (ör. private)
+    platform_visibility: Mapped[str | None] = mapped_column(String(24), default=None)
     created_at: Mapped[datetime]
 
     attempts: Mapped[list["PublishAttempt"]] = relationship(

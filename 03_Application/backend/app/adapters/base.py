@@ -128,6 +128,7 @@ class TokenGrant:
 class UploadResult:
     platform_post_id: str
     url: str
+    visibility: str | None = None  # platformun bildirdiği görünürlük (ör. private), K-106
 
 
 @dataclass(frozen=True)
@@ -198,7 +199,13 @@ class PlatformPublisher(Protocol):
     def refresh(self, *, platform: Platform, refresh_token: str) -> TokenGrant: ...
 
     def upload(
-        self, *, platform: Platform, access_token: str, video_path: Path, caption: str
+        self,
+        *,
+        platform: Platform,
+        access_token: str,
+        video_path: Path,
+        caption: str,
+        title: str | None = None,
     ) -> UploadResult: ...
 
 

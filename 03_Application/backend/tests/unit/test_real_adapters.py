@@ -282,6 +282,7 @@ def test_factory_uses_https_client_when_none_given(tmp_path: Path) -> None:
 
 class _Resp:
     status = 200
+    headers = {"Location": "https://x.test/oturum"}  # noqa: RUF012
 
     def __enter__(self) -> "_Resp":
         return self
@@ -313,6 +314,7 @@ def test_https_client_success(monkeypatch: pytest.MonkeyPatch) -> None:
         "POST", "https://x.test/a", headers={"x-goog-api-key": "k"}, body=b"{}", timeout_s=5
     )
     assert (resp.status, resp.json()) == (200, {"ok": True})
+    assert resp.headers == {"location": "https://x.test/oturum"}  # başlık adları küçük harf
     assert seen == {
         "url": "https://x.test/a",
         "timeout": 5,

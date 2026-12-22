@@ -2,12 +2,13 @@
 
 import json
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from app.adapters.base import PublishError
+from app.adapters.base import PublishError, UploadResult
 from app.adapters.real.http import HttpResponse
 from app.adapters.real.oauth import (
     InstagramOAuth,
@@ -218,3 +219,32 @@ def test_real_publisher_routes_by_platform_and_rejects_unconfigured() -> None:
     assert publisher.configured == {Platform.YOUTUBE_SHORTS}
     with pytest.raises(PlatformNotConfigured):
         publisher.authorize_url(platform=Platform.TIKTOK, state="s", redirect_uri=REDIRECT)
+
+
+@pytest.mark.req("FR-22")
+def test_real_publisher_routes_upload_with_title_and_rejects_missing_uploader(
+    tmp_path: Path,
+) -> None:
+    calls: list[dict[str, object]] = []
+
+    class Uploader:
+        def upload(self, **kwargs: object) -> UploadResult:
+            calls.append(kwargs)
+            return UploadResult("id-1", "https://youtube.com/shorts/id-1", "public")
+
+    yt = YouTubeOAuth(FakeHttp(), CREDS, FakeClock(T0))
+    publisher = RealPlatformPublisher(
+        {Platform.YOUTUBE_SHORTS: yt}, {Platform.YOUTUBE_SHORTS: Uploader()}
+    )
+    video = tmp_path / "v.mp4"
+    result = publisher.upload(
+        platform=Platform.YOUTUBE_SHORTS,
+        access_token="at",
+        video_path=video,
+        caption="c",
+        title="t",
+    )
+    assert result.visibility == "public" and calls[0]["title"] == "t"
+    with pytest.raises(PublishError) as err:
+        publisher.upload(platform=Platform.TIKTOK, access_token="at", video_path=video, caption="c")
+    assert not err.value.transient

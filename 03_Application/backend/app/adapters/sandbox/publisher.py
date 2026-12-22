@@ -67,6 +67,7 @@ class SandboxUpload:
     post_id: str
     video_name: str
     caption: str
+    title: str | None = None
 
 
 class SandboxPlatformPublisher:
@@ -99,7 +100,13 @@ class SandboxPlatformPublisher:
         raise PublishError("PLATFORM_4XX", transient=False)
 
     def upload(
-        self, *, platform: Platform, access_token: str, video_path: Path, caption: str
+        self,
+        *,
+        platform: Platform,
+        access_token: str,
+        video_path: Path,
+        caption: str,
+        title: str | None = None,
     ) -> UploadResult:
         self._faults.check_publish()
         if not access_token.startswith(TOKEN_PREFIX):
@@ -107,6 +114,6 @@ class SandboxPlatformPublisher:
         if not video_path.is_file():
             raise PublishError("PLATFORM_4XX", transient=False)
         post_id = f"sbx-{len(self.uploads) + 1:06d}"
-        self.uploads.append(SandboxUpload(platform, post_id, video_path.name, caption))
+        self.uploads.append(SandboxUpload(platform, post_id, video_path.name, caption, title))
         url = POST_URL.format(platform=platform.value.lower(), post_id=post_id)
         return UploadResult(platform_post_id=post_id, url=url)
