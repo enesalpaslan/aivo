@@ -82,3 +82,38 @@ def test_path_outside_media_is_404(
 def test_other_users_video_is_404(client: TestClient, rendered: dict[str, Any]) -> None:
     other = _login(client, "ayse@butik.test")
     assert client.get(f"/api/projects/{rendered['id']}/video", headers=other).status_code == 404
+
+
+# --- Instagram için imzalı, oturumsuz video bağlantısı (FR-22c, K-109) -------------
+
+
+def _signer(client: TestClient) -> Any:
+    from app.media_links import MediaLinkSigner
+
+    app = client.app
+    return MediaLinkSigner.from_settings(app.state.settings, app.state.clock)  # type: ignore[attr-defined]
+
+
+@pytest.mark.req("FR-22")
+def test_public_signed_video_link(
+    client: TestClient, elif_: dict[str, str], rendered: dict[str, Any]
+) -> None:
+    from app.models.project import VideoProject
+
+    with client.app.state.session_factory() as s:  # type: ignore[attr-defined]
+        video_path = s.get_one(VideoProject, rendered["id"]).video_path
+    resp = client.get(f"/api/public/media/{_signer(client).sign(video_path)}")
+    assert resp.status_code == 200 and resp.headers["content-type"] == "video/mp4"
+    assert resp.content[4:8] == b"ftyp"
+    assert resp.headers["cache-control"] == "no-store"
+
+
+@pytest.mark.req("FR-22")
+@pytest.mark.parametrize("path", ["../.env", "yok.mp4", "/etc/hosts"])
+def test_public_signed_link_cannot_leave_media_dir(client: TestClient, path: str) -> None:
+    assert client.get(f"/api/public/media/{_signer(client).sign(path)}").status_code == 404
+
+
+@pytest.mark.req("FR-22")
+def test_public_link_with_bad_signature_is_404(client: TestClient) -> None:
+    assert client.get("/api/public/media/sahte.1.imza").status_code == 404

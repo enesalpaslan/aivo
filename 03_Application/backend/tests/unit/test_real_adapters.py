@@ -984,3 +984,27 @@ def test_speech_rejects_unsupported_wav(tmp_path: Path, data: bytes) -> None:
         GeminiSpeechSynthesizer(client(FakeHttp(gemini_audio(data, mime="audio/wav")))).synthesize(
             text="x", voice=Voice.TR_FEMALE, output_path=tmp_path / "s.wav"
         )
+
+
+@pytest.mark.req("FR-22")
+def test_instagram_uploader_gets_signed_public_video_url(tmp_path: Path) -> None:
+    from app.media_links import MediaLinkSigner
+
+    settings = make_settings(
+        tmp_path,
+        adapter_mode="real",
+        gemini_api_key=GEMINI_KEY,
+        instagram_app_id="ig-id",
+        instagram_app_secret="ig-secret",
+        public_base_url="https://ornek.ngrok-free.app/",
+    )
+    factory = AdapterFactory(settings=settings, faults=FaultInjector(), http_client=FakeHttp())
+    uploader = factory.platform_publisher()._uploaders[Platform.INSTAGRAM_REELS]  # type: ignore[attr-defined]
+    url = uploader._video_url(settings.media_dir / "videos" / "render_3.mp4")
+    prefix = "https://ornek.ngrok-free.app/api/public/media/"
+    assert url.startswith(prefix)
+    token = url.removeprefix(prefix)
+    assert (
+        MediaLinkSigner.from_settings(settings, factory.clock).verify(token)
+        == "videos/render_3.mp4"
+    )

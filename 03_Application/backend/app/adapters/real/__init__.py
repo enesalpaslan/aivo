@@ -6,6 +6,8 @@ mock moduyla ortaktır. Yayın (FR-22, K-107): uygulama kimliği .env'de olan pl
 OAuth ile bağlanır; kimliği olmayan platform GERÇEK modda bağlanamaz.
 """
 
+from collections.abc import Callable
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from app.adapters.base import AdapterKind
@@ -20,6 +22,7 @@ from app.adapters.real.gemini import (
 from app.adapters.real.google_clip import GoogleClipProvider
 from app.adapters.real.google_image import GoogleImageProvider
 from app.adapters.real.http import HttpClient, UrllibHttpClient
+from app.adapters.real.instagram import InstagramUploader
 from app.adapters.real.oauth import (
     InstagramOAuth,
     OAuthCredentials,
@@ -33,6 +36,7 @@ from app.adapters.real.pixabay import PixabayVisualProvider, gemini_query_builde
 from app.adapters.real.youtube import YouTubeUploader
 from app.config import load_platform_profiles
 from app.enums import Platform
+from app.media_links import MediaLinkSigner
 
 if TYPE_CHECKING:
     from app.adapters.factory import AdapterFactory, Builder
@@ -95,6 +99,19 @@ def _clip(f: "AdapterFactory") -> Any:
     )
 
 
+def _video_url(f: "AdapterFactory") -> "Callable[[Path], str]":
+    """Instagram'ın çekeceği imzalı, süreli video adresi (K-109)."""
+    s = f.settings
+    signer = MediaLinkSigner.from_settings(s, f.clock)
+    base = (s.public_base_url or "").rstrip("/")
+
+    def url(video_path: Path) -> str:
+        relative = video_path.resolve().relative_to(s.media_dir.resolve()).as_posix()
+        return f"{base}/api/public/media/{signer.sign(relative)}"
+
+    return url
+
+
 def _publisher(f: "AdapterFactory") -> Any:
     s, http = f.settings, http_client(f)
     profiles = load_platform_profiles(s.platform_profiles_path)
@@ -109,6 +126,7 @@ def _publisher(f: "AdapterFactory") -> Any:
     if s.instagram_app_id and s.instagram_app_secret:
         creds = OAuthCredentials(s.instagram_app_id, _secret(s.instagram_app_secret))
         providers[Platform.INSTAGRAM_REELS] = InstagramOAuth(http, creds, f.clock)
+        uploaders[Platform.INSTAGRAM_REELS] = InstagramUploader(http, video_url=_video_url(f))
     if s.tiktok_client_key and s.tiktok_client_secret:
         creds = OAuthCredentials(s.tiktok_client_key, _secret(s.tiktok_client_secret))
         providers[Platform.TIKTOK] = TikTokOAuth(http, creds, f.clock, audited=s.tiktok_audited)

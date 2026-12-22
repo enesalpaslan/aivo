@@ -43,7 +43,10 @@ PUBLIC = {
     # Sandbox platformunun sahte onay sayfası: platformun sayfasıdır, AIVO oturumu istemez (T4.6)
     ("GET", "/api/sandbox/oauth/authorize"),
     ("GET", "/api/sandbox/oauth/decision"),
-    ("GET", "/api/social/callback/{platform}"),  # FR-22a: platform dönüşü, state ile (K-107)
+    # FR-22a: platform dönüşü, kullanıcıyı state belirler (K-107)
+    ("GET", "/api/social/callback/{platform}"),
+    # FR-22c: Instagram'ın çektiği imzalı, süreli video bağlantısı (K-109)
+    ("GET", "/api/public/media/{token}"),
 }
 BOTH = frozenset({Role.BUSINESS, Role.ADMIN})
 ROLES: dict[tuple[str, str], frozenset[Role]] = {

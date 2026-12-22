@@ -28,6 +28,7 @@ from app.routers import (
     notifications,
     posts,
     projects,
+    public_media,
     sandbox,
     series,
     social_accounts,
@@ -90,6 +91,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.include_router(me.router, prefix="/api")
     app.include_router(social_accounts.router, prefix="/api")
     app.include_router(social_accounts.callback_router, prefix="/api")
+    app.include_router(public_media.router, prefix="/api")
     app.include_router(posts.router, prefix="/api")
     app.include_router(series.router, prefix="/api")
     app.include_router(notifications.router, prefix="/api")
