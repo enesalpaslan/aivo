@@ -38,6 +38,7 @@ GETTERS: dict[AdapterKind, Callable[[AdapterFactory], object]] = {
     AdapterKind.COMPOSER: AdapterFactory.video_composer,
     AdapterKind.CLIP: AdapterFactory.video_clip_provider,
     AdapterKind.VIDEO_SEARCH: AdapterFactory.video_search,
+    AdapterKind.VIDEO_ANALYZER: AdapterFactory.video_analyzer,
 }
 
 

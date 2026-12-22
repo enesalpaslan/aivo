@@ -30,6 +30,7 @@ from app.adapters.base import (
     Script,
     ScriptScene,
     Speech,
+    VideoAnalysis,
 )
 from app.adapters.real.http import HttpClient, raise_for_status
 from app.config import PlatformProfile
@@ -260,16 +261,25 @@ class GeminiClient:
                 break
         raise_for_status(resp, "Gemini")
 
-    def generate_json(self, prompt: str, schema: dict[str, Any]) -> dict[str, Any]:
+    def generate_json(
+        self,
+        prompt: str,
+        schema: dict[str, Any],
+        *,
+        media_uri: str | None = None,
+        timeout_s: float = TEXT_TIMEOUT_S,
+    ) -> dict[str, Any]:
+        """`media_uri`: istemin önüne eklenen video (YouTube adresi, FR-23d)."""
+        media = [{"fileData": {"fileUri": media_uri}}] if media_uri else []
         payload = {
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "contents": [{"role": "user", "parts": [*media, {"text": prompt}]}],
             "generationConfig": {
                 "responseMimeType": "application/json",
                 "responseSchema": schema,
                 "temperature": 0.8,
             },
         }
-        text = _first_part(self._post(self.text_models, payload, TEXT_TIMEOUT_S)).get("text")
+        text = _first_part(self._post(self.text_models, payload, timeout_s)).get("text")
         if not isinstance(text, str):
             raise AdapterInvalidOutput("Gemini metin döndürmedi")
         try:
@@ -478,3 +488,51 @@ class GeminiSpeechSynthesizer:
             raise AdapterInvalidOutput("Gemini boş ses döndürdü")
         duration = write_wav(output_path, pcm, rate)
         return Speech(path=output_path, duration_s=duration)
+
+
+# --- Trend videosu analizi (FR-23d, K-115) --------------------------------------------
+
+ANALYSIS_TIMEOUT_S = 120.0  # video izlenerek analiz edilir; metinden uzun sürer
+ANALYSIS_LIMIT = 300
+ANALYSIS_KEYS = ("topic", "hook", "style", "visual", "why")
+_ANALYSIS_SCHEMA = {
+    "type": "OBJECT",
+    "properties": {
+        "topic": {"type": "STRING", "description": "Videonun konusu"},
+        "hook": {"type": "STRING", "description": "İlk 3 saniyedeki açılış (kanca)"},
+        "style": {"type": "STRING", "description": "Anlatım biçimi"},
+        "visual": {"type": "STRING", "description": "Görsel üslup: çekim, ışık, kurgu"},
+        "why": {"type": "STRING", "description": "İzleyicinin neden ilgi gösterdiği"},
+    },
+    "required": list(ANALYSIS_KEYS),
+}
+
+
+def youtube_watch_url(url: str) -> str:
+    """Shorts adresi → izleme adresi (Gemini YouTube girdisi izleme adresini bekler)."""
+    match = re.match(r"^https://(?:www\.)?youtube\.com/shorts/([\w-]+)", url)
+    return f"https://www.youtube.com/watch?v={match.group(1)}" if match else url
+
+
+class GeminiVideoAnalyzer:
+    def __init__(self, client: GeminiClient) -> None:
+        self._client = client
+
+    def analyze_video(self, *, video_url: str, brand: BrandContext) -> VideoAnalysis:
+        prompt = (
+            "Bu kısa videoyu izle ve neden ilgi gördüğünü bir sosyal medya uzmanı gibi analiz et. "
+            "Analiz, aşağıdaki işletmenin kendi videosuna fikir almak için kullanılacak.\n"
+            f"Sektör: {brand.sector}\nHedef kitle: {brand.audience}\n"
+            "Her alanı Türkçe, somut ve en fazla 2 cümle (en çok 300 karakter) yaz. "
+            "Kişi, kanal veya marka adı verme; ne yapıldığını anlat."
+        )
+        data = self._client.generate_json(
+            prompt,
+            _ANALYSIS_SCHEMA,
+            media_uri=youtube_watch_url(video_url),
+            timeout_s=ANALYSIS_TIMEOUT_S,
+        )
+        fields = {key: clip(str(data.get(key) or ""), ANALYSIS_LIMIT) for key in ANALYSIS_KEYS}
+        if any(not value.strip() for value in fields.values()):
+            raise AdapterInvalidOutput("Gemini analizinde boş alan var")
+        return VideoAnalysis(**fields)

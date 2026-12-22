@@ -225,6 +225,7 @@ def test_factory_selects_real_adapters_and_shares_composer(
     assert isinstance(factory.speech_synthesizer(), GeminiSpeechSynthesizer)
     assert isinstance(factory.visual_provider(), GoogleImageProvider)  # K-97
     assert isinstance(factory.video_clip_provider(), GoogleClipProvider)
+    assert type(factory.video_analyzer()).__name__ == "GeminiVideoAnalyzer"  # FR-23d
     assert isinstance(factory.video_composer(), FfmpegVideoComposer)
     # FR-22a (K-107): GERÇEK modda yayın gerçek OAuth ile; kimliği girilmeyen platform bağlanamaz
     publisher = factory.platform_publisher()

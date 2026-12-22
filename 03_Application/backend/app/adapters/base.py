@@ -31,6 +31,7 @@ class AdapterKind(StrEnum):
     COMPOSER = "composer"
     CLIP = "clip"  # v2.0 açılış klibi (FR-20(b)); yalnızca gerçek modda
     VIDEO_SEARCH = "video_search"  # v2.0 trend kaynakları (FR-23c)
+    VIDEO_ANALYZER = "video_analyzer"  # v2.0 trend videosu analizi (FR-23d)
 
 
 # --- Hatalar -------------------------------------------------------------------
@@ -230,6 +231,30 @@ class VideoSearch(Protocol):
     def search_short_videos(
         self, *, query: str, region: str, language: str, published_after: datetime
     ) -> list[FoundVideo]: ...
+
+
+@dataclass(frozen=True)
+class VideoAnalysis:
+    """FR-23(d): her alan 1–300 karakter (denetim `rules.trends.analysis_is_valid`)."""
+
+    topic: str
+    hook: str
+    style: str  # anlatım biçimi
+    visual: str  # görsel üslup
+    why: str  # neden ilgi gördüğü
+
+    def as_dict(self) -> dict[str, str]:
+        return {
+            "topic": self.topic,
+            "hook": self.hook,
+            "style": self.style,
+            "visual": self.visual,
+            "why": self.why,
+        }
+
+
+class VideoAnalyzer(Protocol):
+    def analyze_video(self, *, video_url: str, brand: BrandContext) -> VideoAnalysis: ...
 
 
 class VideoComposer(Protocol):

@@ -8,9 +8,9 @@ bağlantı, başlığın YouTube aramasıdır (çalışan, sahte olmayan adres).
 
 import hashlib
 from datetime import datetime, timedelta
-from urllib.parse import urlencode
+from urllib.parse import parse_qs, urlencode, urlsplit
 
-from app.adapters.base import AdapterKind, FoundVideo
+from app.adapters.base import AdapterKind, BrandContext, FoundVideo, VideoAnalysis
 from app.adapters.faults import FaultInjector
 from app.config import TextFault
 
@@ -57,3 +57,41 @@ class MockVideoSearch:
             )
             for vid, title, channel, duration, views, days in picked
         ]
+
+
+_STYLES = (
+    "Tek kişinin kameraya konuştuğu, hızlı kesmeli anlatım",
+    "Adım adım gösterim, her adımda ekranda kısa yazı",
+    "Önce/sonra karşılaştırması, ritmik müzikle geçiş",
+)
+_VISUALS = (
+    "Yakın çekimler, doğal gün ışığı, sıcak renkler",
+    "Telefonla dikey çekim, sade arka plan, canlı renkler",
+    "Ürün odaklı makro çekimler, yumuşak ışık",
+)
+
+
+def _title_from(url: str) -> str:
+    query = parse_qs(urlsplit(url).query).get("search_query")
+    return query[0] if query else urlsplit(url).path.rsplit("/", 1)[-1] or "Kısa video"
+
+
+class MockVideoAnalyzer:
+    """Deterministik analiz (başlıktan); INVALID_OUTPUT kancayı boş bırakır (FR-23d denenir)."""
+
+    def __init__(self, faults: FaultInjector) -> None:
+        self._faults = faults
+
+    def analyze_video(self, *, video_url: str, brand: BrandContext) -> VideoAnalysis:
+        fault = self._faults.text_fault(AdapterKind.VIDEO_ANALYZER)
+        title = _title_from(video_url)
+        pick = int(hashlib.sha256(title.encode()).hexdigest(), 16)
+        return VideoAnalysis(
+            topic=f"“{title}” başlığıyla pratik bir ipucu paylaşılıyor",
+            hook=""
+            if fault is TextFault.INVALID_OUTPUT
+            else "İlk saniyede merak uyandıran bir soru",
+            style=_STYLES[pick % len(_STYLES)],
+            visual=_VISUALS[pick % len(_VISUALS)],
+            why="Kısa, uygulanabilir bilgi veriyor ve izleyiciyi sonuna kadar tutuyor",
+        )

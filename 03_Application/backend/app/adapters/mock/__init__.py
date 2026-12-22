@@ -6,7 +6,7 @@ from app.adapters.base import AdapterKind
 from app.adapters.ffmpeg.composer import FfmpegVideoComposer
 from app.adapters.mock.speech import MockSpeechSynthesizer
 from app.adapters.mock.text import MockCaptionGenerator, MockScriptGenerator, MockTopicSuggester
-from app.adapters.mock.trends import MockVideoSearch
+from app.adapters.mock.trends import MockVideoAnalyzer, MockVideoSearch
 from app.adapters.mock.visual import MockVisualProvider, find_font
 from app.adapters.sandbox.publisher import SandboxPlatformPublisher
 from app.config import load_platform_profiles
@@ -48,6 +48,10 @@ def _video_search(f: "AdapterFactory") -> Any:
     return MockVideoSearch(f.faults)
 
 
+def _video_analyzer(f: "AdapterFactory") -> Any:
+    return MockVideoAnalyzer(f.faults)
+
+
 MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.SCRIPT: _script,
     AdapterKind.CAPTION: _caption,
@@ -57,4 +61,5 @@ MOCK_BUILDERS: dict[AdapterKind, "Builder"] = {
     AdapterKind.COMPOSER: _composer,
     AdapterKind.PUBLISHER: _publisher,
     AdapterKind.VIDEO_SEARCH: _video_search,
+    AdapterKind.VIDEO_ANALYZER: _video_analyzer,
 }

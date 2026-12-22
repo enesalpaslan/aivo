@@ -22,6 +22,7 @@ from app.adapters.base import (
     ScriptGenerator,
     SpeechSynthesizer,
     TopicSuggester,
+    VideoAnalyzer,
     VideoClipProvider,
     VideoComposer,
     VideoSearch,
@@ -108,6 +109,9 @@ class AdapterFactory:
     def video_search(self) -> VideoSearch:
         """GERÇEK modda `YOUTUBE_API_KEY` yoksa `AdapterNotAvailable` (trend kapalı, K-114)."""
         return cast(VideoSearch, self._get(AdapterKind.VIDEO_SEARCH))
+
+    def video_analyzer(self) -> VideoAnalyzer:
+        return cast(VideoAnalyzer, self._get(AdapterKind.VIDEO_ANALYZER))
 
 
 def get_adapters(request: Request) -> AdapterFactory:
