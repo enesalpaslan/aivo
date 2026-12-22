@@ -9,9 +9,9 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | 🔍 T25.1b Öz denetim — gerçek çıktılar |
-| Son biten görev | 🧪 MT-23 ve MT-24 geçti (22.12.2026; D-012, D-013 düzeltildi; video 0,64 $, render 98–156 sn, trend raporu 75 sn) |
-| Sıradaki görev | T25.2 [KULLANICI], MT-25 |
+| Şu anki görev | BEKLİYOR — T25.2 [KULLANICI] Instagram geliştirici uygulaması + ngrok authtoken (`Platform_Setup.md` §0, §2). TikTok kapsam dışı (K-121). Tünel adresi `.env`'de. |
+| Son biten görev | 🔍 T25.1b gerçek çıktı öz denetimi (K-120: geçişte altyazı çakışması ve tekrarlanan kapanış cümlesi düzeltildi) |
+| Sıradaki görev | T25.2 [KULLANICI] → MT-25 (YouTube + Instagram) |
 | Bekleyen manuel test | — |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
@@ -385,9 +385,9 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [x] **T25.1 [KULLANICI] Google Cloud kurulumu.** Proje, faturalama (bütçe uyarısı önerilir: aylık 10 $), Gemini API anahtarı (`GEMINI_API_KEY`), YouTube Data API v3 etkinleştirme + API anahtarı (`YOUTUBE_API_KEY`), OAuth istemcisi (`YOUTUBE_CLIENT_ID/SECRET`), test kullanıcısı olarak kendi Google hesabı.
 - [x] **🧪 MT-23 [KULLANICI anahtarları] — Gerçek yapay zekâ videosu** 👤 Malik Enes Alpaslan (gerçek modda 30 sn'lik video; görsel kalitesi, klip, ses, altyazı; gerçekleşen maliyet < 1 $)
 - [x] **🧪 MT-24 [KULLANICI anahtarları] — Gerçek trend raporu** 👤 Malik Enes Alpaslan (markaya uygun gerçek YouTube Shorts listesi, analizler, fikirler, fikirden gerçek video)
-- [ ] **🔍 T25.1b Öz denetim — gerçek çıktılar.** 👤 Malik Enes Alpaslan MT-23/24'te üretilen gerçek videolar ve fikirler §4.1/3'e göre incelenir; "paylaşılmaya utanılmayacak" düzeyde değilse istem/kurgu/model ayarı düzeltilip yeniden üretilir (maliyet sınırı içinde).
+- [x] **🔍 T25.1b Öz denetim — gerçek çıktılar.** 👤 Malik Enes Alpaslan MT-23/24'te üretilen gerçek videolar ve fikirler §4.1/3'e göre incelenir; "paylaşılmaya utanılmayacak" düzeyde değilse istem/kurgu/model ayarı düzeltilip yeniden üretilir (maliyet sınırı içinde).
 - [ ] **T25.2 [KULLANICI] Platform uygulamaları.** YouTube kanalı; Instagram İşletme/İçerik Üreticisi hesabı + Facebook sayfası + Meta geliştirici uygulaması; TikTok geliştirici uygulaması (Content Posting API). İstemci kimlikleri `.env`'e. İnceleme/denetim başvuruları (sonuçları beklenmez).
-- [ ] **🧪 MT-25 [KULLANICI hesapları] — Üç platformda gerçek yayın** (YouTube: gizli/herkese açık, Instagram Reels, TikTok yalnızca ben; zamanlanmış yayın, belirteç yenileme, hesap kaldırma)
+- [ ] **🧪 MT-25 [KULLANICI hesapları] — Gerçek yayın: YouTube ve Instagram** (YouTube: gizli/herkese açık, Instagram Reels; TikTok K-121 ile kapsam dışı; zamanlanmış yayın, belirteç yenileme, hesap kaldırma)
 
 ### Faz 26 — v2.0 kalite güvencesi ve sürüm
 

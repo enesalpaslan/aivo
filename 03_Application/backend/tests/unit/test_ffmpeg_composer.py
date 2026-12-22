@@ -233,9 +233,12 @@ def test_ffmpeg_command_shape(tmp_path: Path) -> None:
     assert cmd[cmd.index("-c:v") + 1] == "libx264"
     assert cmd[cmd.index("-c:a") + 1] == "aac"
     assert cmd.count("-loop") == 4  # 2 görsel + 2 altyazı katmanı
-    # ilk sahne geçiş süresi (0,4 sn) kadar uzun: geçişte ses kaymaz (T22.4)
-    assert [cmd[i + 1] for i, a in enumerate(cmd) if a == "-t"] == ["1.600", "2.000"] * 2
+    # ilk sahne geçiş süresi (0,4 sn) kadar uzun: geçişte ses kaymaz (T22.4). Altyazı ise
+    # yalnızca konuşma boyunca: geçişte eski sahnenin yazısı görünmez (T25.1b)
+    times = [cmd[i + 1] for i, a in enumerate(cmd) if a == "-t"]
+    assert times == ["1.600", "2.000", "1.200", "2.000"]
     graph = cmd[cmd.index("-filter_complex") + 1]
+    assert graph.count("overlay=format=auto:eof_action=pass") == 2
     assert "concat=n=2:v=0:a=1" in graph
     assert "xfade=transition=fade:duration=0.4:offset=1.200" in graph
     assert graph.count("zoompan") == 2
@@ -376,3 +379,17 @@ def test_long_scene_gets_one_overlay_per_chunk(tmp_path: Path) -> None:
     assert f"concat=n={parts}:v=1:a=0" in graph
     audio_first = 2 + parts + 1  # görseller, katmanlar, sonra sesler
     assert f"[{audio_first}:a]" in graph and f"[{audio_first + 1}:a]" in graph
+
+
+@pytest.mark.req("FR-08")
+def test_cta_sentence_is_not_repeated_in_last_subtitle(tmp_path: Path) -> None:
+    """T25.1b: son anlatım kapanış çağrısıyla bitiyorsa altyazıda tekrar yazılmaz (kutuda var)."""
+    composer = FfmpegVideoComposer(FONT, ffmpeg="ff", ffprobe="fp", run=FakeRun())
+    first, second = _scenes(tmp_path, 2)
+    closing = ComposeScene(second.image_path, second.audio_path, f"Bu hafta indirim. {CTA}!")
+    only_cta = ComposeScene(second.image_path, second.audio_path, CTA)
+    for last, expected in ((closing, ["Bu hafta indirim."]), (only_cta, [""])):
+        request = ComposeRequest(scenes=(first, last), output_path=tmp_path / "v.mp4", cta=CTA)
+        _, _, texts = composer._prepare(request, tmp_path)
+        assert texts[-1] == expected
+        assert texts[0] == [first.subtitle]  # yalnızca son sahne

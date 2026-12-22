@@ -4,7 +4,8 @@ Akış: her sahne görseline yavaş yakınlaşma/uzaklaşma (Ken Burns) uygulan�
 (sahne anlatımı) ve son sahnede kapanış çağrısı Pillow ile saydam katmanlara çizilir ve
 hareketli görüntünün üstüne bindirilir (FFmpeg derlemesinde `drawtext` yok, K-23). Uzun
 anlatım en fazla 2 satırlık parçalara bölünür; her parça, metin uzunluğuyla orantılı süre
-ekranda kalır (konuşmayla birlikte ilerler, T22.8).
+ekranda kalır (konuşmayla birlikte ilerler, T22.8); geçiş payında altyazı gösterilmez ve son
+anlatımdaki kapanış çağrısı cümlesi altyazıda tekrar edilmez (T25.1b).
 İsteğe bağlı açılış klibi (FR-20(b)) ilk sahnenin görselinin yerine geçer; klibin kendi
 sesi kullanılmaz (K-98), sahne süresine kısaltılır ya da son karesi dondurularak uzatılır.
 Sahneler 0,4 sn'lik geçişle (xfade, FR-20(c) ≤ 0,5 sn) bağlanır: ses kaymasın diye her
@@ -77,6 +78,16 @@ def subtitle_chunks(text: str, font: ImageFont.FreeTypeFont) -> list[str]:
     return [" ".join(lines[i : i + step]) for i in range(0, len(lines), step)]
 
 
+def without_cta(subtitle: str, cta: str | None) -> str:
+    """Son anlatım kapanış çağrısıyla bitiyorsa o cümle altyazıdan çıkar; çağrı zaten üstteki
+    kutuda yazılı, iki kez görünmesin (T25.1b). Seslendirme değişmez."""
+    key = (cta or "").strip().rstrip(".!?… ").strip()
+    body = subtitle.strip().rstrip(".!?… ")
+    if not key or not body.casefold().endswith(key.casefold()):
+        return subtitle
+    return body[: len(body) - len(key)].rstrip()
+
+
 def chunk_lengths(chunks: list[str], total_s: float) -> list[float]:
     """Parça süreleri metin uzunluğuyla orantılı; toplamı sahne süresine eşit."""
     weights = [max(1, len(chunk)) for chunk in chunks]
@@ -142,7 +153,8 @@ class FfmpegVideoComposer:
             else:
                 self._load(scene.image_path).close()
                 visuals.append(scene.image_path)
-            chunks = subtitle_chunks(scene.subtitle, self._subtitle_font)
+            text = without_cta(scene.subtitle, request.cta) if i == last else scene.subtitle
+            chunks = subtitle_chunks(text, self._subtitle_font)
             paths = []
             for j, chunk in enumerate(chunks):
                 path = tmp / f"katman_{i + 1}_{j + 1}.png"
@@ -246,7 +258,7 @@ class FfmpegVideoComposer:
             chains.append(
                 f"[{i}:v]{move},trim=duration={length:.3f},setpts=PTS-STARTPTS[b{i}];"
                 f"{pads}{joined}format=rgba[o{i}];"
-                f"[b{i}][o{i}]overlay=format=auto,format=yuv420p[v{i}];"
+                f"[b{i}][o{i}]overlay=format=auto:eof_action=pass,format=yuv420p[v{i}];"
                 f"[{audio_start + i}:a]aresample=44100,aformat=channel_layouts=stereo[a{i}]"
             )
         video = "[v0]"
@@ -274,8 +286,10 @@ class FfmpegVideoComposer:
         last = len(durations) - 1
         # Son sahne dışındakiler geçiş süresi kadar uzun: geçiş sırasında ses kaymaz.
         lengths = [d + (TRANSITION_S if i < last else 0.0) for i, d in enumerate(durations)]
+        # Altyazı yalnızca konuşma boyunca; geçiş payında katman biter (eof_action=pass) ve
+        # eski sahnenin yazısı yenisinin üstüne binmez (T25.1b).
         parts = [
-            chunk_lengths(chunks, length) for chunks, length in zip(texts, lengths, strict=True)
+            chunk_lengths(chunks, spoken) for chunks, spoken in zip(texts, durations, strict=True)
         ]
         graph = self._graph(
             request.opening_clip is not None, lengths, durations, [len(p) for p in parts]
