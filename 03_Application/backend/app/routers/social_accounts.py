@@ -52,6 +52,7 @@ class SocialAccountOut(BaseModel):
     token_expires_at: datetime
     created_at: datetime
     visibility_limit: str | None = None  # FR-22e: ör. TikTok SELF_ONLY
+    auto_renews: bool = False  # yenileme kimliği var: bağlantı süresi dolmadan yenilenir
 
 
 def _out(account: SocialAccount, now: datetime) -> SocialAccountOut:
@@ -63,6 +64,7 @@ def _out(account: SocialAccount, now: datetime) -> SocialAccountOut:
         token_expires_at=account.token_expires_at,
         created_at=account.created_at,
         visibility_limit=account.visibility_limit,
+        auto_renews=account.refresh_token_encrypted is not None,
     )
 
 

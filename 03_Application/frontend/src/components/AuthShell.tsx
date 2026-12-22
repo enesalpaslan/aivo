@@ -5,7 +5,7 @@ import { DemoModeBanner } from './DemoModeBanner'
 const BENEFITS = [
   'Markanı bir kez tanıt, her video ona göre hazırlansın.',
   'Yapay zekâ metni, seslendirmeyi ve görüntüleri hazırlar.',
-  'YouTube, TikTok ve Instagram’da istediğin saatte paylaş.',
+  'Bağladığın hesaplarda istediğin saatte paylaş.',
 ]
 
 /** Girişsiz sayfaların çerçevesi (T21.3): geniş ekranda tanıtım + form, dar ekranda yalnızca form. */

@@ -162,70 +162,72 @@ class YouTubeOAuth(_Base):
         )
 
 
-# --- Instagram (Instagram girişi) ---------------------------------------------------
+# --- Instagram (birleşik giriş: Facebook Login for Business) ------------------------
+
+META_GRAPH = "https://graph.facebook.com/v23.0"
+NEVER_EXPIRES = timedelta(days=3650)  # sistem kullanıcısı belirteci süresizdir (K-122)
+
+
+def assigned_instagram_account(http: HttpClient, token: str, fields: str) -> dict[str, Any]:
+    """Belirtecin erişim verdiği ilk Instagram profesyonel hesabı (yoksa kalıcı hata)."""
+    query = urlencode({"fields": fields, "access_token": token})
+    url = f"{META_GRAPH}/me/assigned_instagram_accounts?{query}"
+    resp = http.request("GET", url, headers={}, timeout_s=TIMEOUT_S)
+    accounts = json_body(resp).get("data")
+    if not isinstance(accounts, list) or not accounts or not isinstance(accounts[0], dict):
+        raise PublishError("PLATFORM_4XX", transient=False)  # izin verilen hesap yok
+    return accounts[0]
 
 
 class InstagramOAuth(_Base):
-    """Kısa ömürlü belirteç (1 sa) hemen 60 günlük belirtece çevrilir. Instagram'da ayrı bir
-    yenileme belirteci yoktur; geçerli uzun ömürlü belirteç kendini yeniler (K-107)."""
+    """Meta, yeni uygulamalarda "Instagram girişi"ni kapattı; birleşik giriş kullanılır (K-122).
 
-    AUTH_URL = "https://www.instagram.com/oauth/authorize"
-    TOKEN_URL = "https://api.instagram.com/oauth/access_token"  # noqa: S105
-    GRAPH = "https://graph.instagram.com"
-    SCOPES = ("instagram_business_basic", "instagram_business_content_publish")
+    İzinler adreste `scope` olarak değil, panelde oluşturulan yapılandırmada (`config_id`)
+    tanımlıdır. Kod, süresiz bir sistem kullanıcısı belirtecine çevrilir; yenileme yoktur.
+    Hesap bağlantısı kullanıcı uygulamanın erişimini kaldırınca biter."""
+
+    AUTH_URL = "https://www.facebook.com/v23.0/dialog/oauth"
+
+    def __init__(
+        self, http: HttpClient, creds: OAuthCredentials, clock: Clock, *, config_id: str
+    ) -> None:
+        super().__init__(http, creds, clock)
+        self._config_id = config_id
 
     def authorize_url(self, state: str, redirect_uri: str) -> str:
         query = {
             "client_id": self._creds.client_id,
+            "config_id": self._config_id,
             "redirect_uri": redirect_uri,
             "response_type": "code",
-            "scope": ",".join(self.SCOPES),
             "state": state,
+            "prompt": "login",  # Facebook oturumu açıkken de Instagram ile giriş seçilebilsin
         }
         return f"{self.AUTH_URL}?{urlencode(query)}"
 
     def exchange(self, code: str, redirect_uri: str) -> AuthorizedAccount:
-        short = self._post_form(
-            self.TOKEN_URL,
+        query = urlencode(
             {
                 "client_id": self._creds.client_id,
                 "client_secret": self._creds.client_secret,
-                "grant_type": "authorization_code",
                 "redirect_uri": redirect_uri,
-                "code": code.removesuffix("#_"),  # Instagram dönüşte koda "#_" ekler
-            },
-        )
-        long_query = urlencode(
-            {
-                "grant_type": "ig_exchange_token",
-                "client_secret": self._creds.client_secret,
-                "access_token": _field(short, "access_token"),
+                "code": code,
             }
         )
-        long = self._get(f"{self.GRAPH}/access_token?{long_query}")
-        access = _field(long, "access_token")
-        me = self._get(
-            f"{self.GRAPH}/me?{urlencode({'fields': 'user_id,username', 'access_token': access})}"
-        )
-        permissions = short.get("permissions")
+        token = self._get(f"{META_GRAPH}/oauth/access_token?{query}")
+        access = _field(token, "access_token")
+        lifetime = _seconds(token) if token.get("expires_in") else NEVER_EXPIRES
+        account = assigned_instagram_account(self._http, access, "id,username")
         return AuthorizedAccount(
-            platform_account_id=_field(me, "user_id"),
-            handle=f"@{_field(me, 'username')}",
+            platform_account_id=_field(account, "id"),
+            handle=f"@{_field(account, 'username')}",
             access_token=access,
-            expires_at=self._clock.now() + _seconds(long),
-            refresh_token=access,
-            scopes=",".join(map(str, permissions)) if isinstance(permissions, list) else None,
+            expires_at=self._clock.now() + lifetime,
+            refresh_token=None,
         )
 
     def refresh(self, refresh_token: str) -> TokenGrant:
-        query = urlencode({"grant_type": "ig_refresh_token", "access_token": refresh_token})
-        data = self._get(f"{self.GRAPH}/refresh_access_token?{query}")
-        access = _field(data, "access_token")
-        return TokenGrant(
-            access_token=access,
-            expires_at=self._clock.now() + _seconds(data),
-            refresh_token=access,
-        )
+        raise PublishError("PLATFORM_4XX", transient=False)  # süresiz belirteç; yenileme yok
 
 
 # --- TikTok (Login Kit v2) ----------------------------------------------------------

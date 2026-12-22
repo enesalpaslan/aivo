@@ -17,6 +17,21 @@ import { formatDateTime } from '../../lib/datetime'
 import { ACCOUNT_TONE } from '../../lib/statusTone'
 import { Button, Card, PageHeader, StatusPill } from '../../ui'
 
+/** ["A", "B", "C"] → "A, B ve C" */
+const joinTurkish = (items: string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} ve ${items.at(-1)}`
+
+const FOREVER_MS = 5 * 365 * 24 * 3600 * 1000 // süresiz belirteç (Instagram birleşik giriş, K-122)
+
+/** Bağlantının geçerlilik notu: dolmuş / kendini yenileyen / süresiz / bitiş tarihi. */
+function connectionNote(a: SocialAccount): string {
+  if (a.status === 'EXPIRED')
+    return 'Bağlantının süresi doldu; paylaşım yapabilmek için yeniden bağla.'
+  if (a.auto_renews) return 'Bağlantı süresi dolmadan otomatik yenilenir.'
+  if (Date.parse(a.token_expires_at) - Date.now() > FOREVER_MS) return 'Bağlantının süresi dolmaz.'
+  return `Bağlantı ${formatDateTime(a.token_expires_at)} tarihine kadar geçerli.`
+}
+
 const platformLabel = (value: Platform) => PLATFORMS.find((p) => p.value === value)?.label ?? value
 
 /** Platformdan dönüş hatası (K-107: `/hesaplar?hata=<KOD>`) → çözüm yolu gösteren metin. */
@@ -56,7 +71,11 @@ export function SocialAccountsPage() {
     <section>
       <PageHeader
         title="Bağlı hesaplar"
-        description="Videolarının paylaşılacağı YouTube, TikTok ve Instagram hesapları."
+        description={
+          available.length > 0
+            ? `Videolarını paylaşacağın hesaplar: ${joinTurkish(available.map((p) => p.label))}.`
+            : 'Videolarını paylaşacağın hesaplar.'
+        }
       />
       {connected && !removed && (
         <p className="state state-success" role="status">
@@ -133,11 +152,7 @@ export function SocialAccountsPage() {
                     </StatusPill>
                   )}
                 </div>
-                <p className="account-meta">
-                  {a.status === 'EXPIRED'
-                    ? 'Bağlantının süresi doldu; paylaşım yapabilmek için yeniden bağla.'
-                    : `Bağlantı ${formatDateTime(a.token_expires_at)} tarihine kadar geçerli.`}
-                </p>
+                <p className="account-meta">{connectionNote(a)}</p>
                 <div className="account-actions">
                   {a.status === 'EXPIRED' && (
                     <Button

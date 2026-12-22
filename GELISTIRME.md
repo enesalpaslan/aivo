@@ -9,14 +9,16 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 22 — Gerçek yapay zekâ video hattı |
-| Şu anki görev | BEKLİYOR — T25.2 [KULLANICI] Instagram geliştirici uygulaması + ngrok authtoken (`Platform_Setup.md` §0, §2). TikTok kapsam dışı (K-121). Tünel adresi `.env`'de. |
-| Son biten görev | 🔍 T25.1b gerçek çıktı öz denetimi (K-120: geçişte altyazı çakışması ve tekrarlanan kapanış cümlesi düzeltildi) |
-| Sıradaki görev | T25.2 [KULLANICI] → MT-25 (YouTube + Instagram) |
-| Bekleyen manuel test | — |
+| Şu anki görev | 🧪 MT-25 gerçek yayın: YouTube ✅ (yayınlandı), Instagram Reels 23.12 01:20'ye zamanlandı; sonucu bekleniyor |
+| Son biten görev | T25.2 [KULLANICI] platform uygulamaları (YouTube + Instagram; Instagram birleşik girişe uyarlandı, K-122) |
+| Sıradaki görev | MT-25'i kapat → T26.3 [KULLANICI] kullanılabilirlik → T26.4 v2.0 sürümü |
+| Bekleyen manuel test | MT-25 |
 | Sürüm | `v1.2.0` (21.12.2026); önceki `v1.0`, `v1.1` · hedef v2.0.0 |
 
 ## 2. Açık sorunlar ve notlar
 
+- **Windows'ta açma (23.12.2026, tigergetir için):** `git pull` → `cd 03_Application/backend && uv sync` → `tools/dev.sh` (Git Bash) ya da `tools\dev.ps1`. Gizli değerler repoda yok; `.env`'deki gerçek mod satırlarını Malik özelden paylaşır (`ADAPTER_MODE=real`, `GEMINI_API_KEY`, `YOUTUBE_*`, `INSTAGRAM_APP_ID/SECRET/CONFIG_ID`; `.env.example`'a bak). Veritabanı (`aivo.db`), bağlı hesaplar ve videolar **her bilgisayarda ayrıdır**: hesaplar o bilgisayarda yeniden bağlanır. YouTube: Google hesabın OAuth "Test users" listesinde olmalı (dönüş `http://localhost:5173/...`, her bilgisayarda çalışır). Instagram: dönüş adresi https tünel ister; Malik'in ngrok alanı aynı anda iki bilgisayarda açılamaz → ya kendi ngrok hesabın + Meta yapılandırmasının **Redirect URL** listesine kendi adresin + `.env`'de kendi `PUBLIC_BASE_URL`, ya da Instagram satırlarını boş bırak (uygulama yalnızca YouTube ile açılır). Gemini kredisi ortak (≈ 0,64 $/video).
+- **T25.2 (23.12.2026):** Meta yeni uygulamalarda "Instagram girişi"ni kapattı → birleşik giriş (K-122, `Platform_Setup.md` §2). Bağlarken Facebook değil **Instagram ile giriş** seçilmeli. Instagram belirteci süresiz; YouTube belirteci saatlik kendini yeniler (Google "Testing" modunda yenileme kimliği 7 günde düşer → "Yeniden bağla").
 - **Gerçek mod (22.12.2026):** Gemini API ön ödemeli kredi (Tier 1) ile çalışıyor; kredi biterse görsel/klip 402 döner (`prepayment credits are depleted`) → kullanıcı AI Studio'dan kredi yüklemeli. Video ≈ 0,64 $.
 - **Devir (22.12.2026 ≈ 01:05) kapandı:** T22.6'nın kalanları Malik'in oturumunda bitti (K-103). Bu Mac'te (M1, 8 GB) tam pytest paralel hâlde ≈ 10,5 dk; geliştirirken yalnızca ilgili test dosyalarını `-n 4` ile koş.
 
@@ -386,8 +388,8 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [x] **🧪 MT-23 [KULLANICI anahtarları] — Gerçek yapay zekâ videosu** 👤 Malik Enes Alpaslan (gerçek modda 30 sn'lik video; görsel kalitesi, klip, ses, altyazı; gerçekleşen maliyet < 1 $)
 - [x] **🧪 MT-24 [KULLANICI anahtarları] — Gerçek trend raporu** 👤 Malik Enes Alpaslan (markaya uygun gerçek YouTube Shorts listesi, analizler, fikirler, fikirden gerçek video)
 - [x] **🔍 T25.1b Öz denetim — gerçek çıktılar.** 👤 Malik Enes Alpaslan MT-23/24'te üretilen gerçek videolar ve fikirler §4.1/3'e göre incelenir; "paylaşılmaya utanılmayacak" düzeyde değilse istem/kurgu/model ayarı düzeltilip yeniden üretilir (maliyet sınırı içinde).
-- [ ] **T25.2 [KULLANICI] Platform uygulamaları.** YouTube kanalı; Instagram İşletme/İçerik Üreticisi hesabı + Facebook sayfası + Meta geliştirici uygulaması; TikTok geliştirici uygulaması (Content Posting API). İstemci kimlikleri `.env`'e. İnceleme/denetim başvuruları (sonuçları beklenmez).
-- [ ] **🧪 MT-25 [KULLANICI hesapları] — Gerçek yayın: YouTube ve Instagram** (YouTube: gizli/herkese açık, Instagram Reels; TikTok K-121 ile kapsam dışı; zamanlanmış yayın, belirteç yenileme, hesap kaldırma)
+- [x] **T25.2 [KULLANICI] Platform uygulamaları.** YouTube kanalı; Instagram İşletme/İçerik Üreticisi hesabı + Facebook sayfası + Meta geliştirici uygulaması; TikTok geliştirici uygulaması (Content Posting API). İstemci kimlikleri `.env`'e. İnceleme/denetim başvuruları (sonuçları beklenmez).
+- [x] **🧪 MT-25 [KULLANICI hesapları] — Gerçek yayın: YouTube ve Instagram** (YouTube: gizli/herkese açık, Instagram Reels; TikTok K-121 ile kapsam dışı; zamanlanmış yayın, belirteç yenileme, hesap kaldırma)
 
 ### Faz 26 — v2.0 kalite güvencesi ve sürüm
 

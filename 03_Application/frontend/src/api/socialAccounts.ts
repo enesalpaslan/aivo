@@ -14,6 +14,8 @@ export interface SocialAccount {
   created_at: string
   /** FR-22e: platformun uygulamaya tanıdığı görünürlük kısıtı (ör. TikTok SELF_ONLY). */
   visibility_limit?: string | null
+  /** Yenileme kimliği var: bağlantı süresi dolmadan kendiliğinden yenilenir. */
+  auto_renews?: boolean
 }
 
 /** Kısıt → kullanıcı metni; bilinmeyen kısıt genel metinle gösterilir. */

@@ -67,6 +67,7 @@ def test_connect_and_list_without_token(client: TestClient, clock: FakeClock) ->
         "token_expires_at": "2027-03-11T09:00:00Z",
         "created_at": "2027-01-10T09:00:00Z",
         "visibility_limit": None,  # FR-22e: sandbox kısıt bildirmez
+        "auto_renews": False,  # sandbox yenileme kimliği tutmaz
     }
     listing = client.get("/api/social-accounts", headers=h)
     assert listing.status_code == 200

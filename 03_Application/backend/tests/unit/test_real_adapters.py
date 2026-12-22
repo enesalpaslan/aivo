@@ -1015,6 +1015,7 @@ def test_instagram_uploader_gets_signed_public_video_url(tmp_path: Path) -> None
         gemini_api_key=GEMINI_KEY,
         instagram_app_id="ig-id",
         instagram_app_secret="ig-secret",
+        instagram_config_id="cfg",
         public_base_url="https://ornek.ngrok-free.app/",
     )
     factory = AdapterFactory(settings=settings, faults=FaultInjector(), http_client=FakeHttp())

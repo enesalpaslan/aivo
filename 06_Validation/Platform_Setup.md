@@ -1,4 +1,4 @@
-# Platform kurulumu: YouTube, Instagram, TikTok (taslak, T23.1 → Faz 25)
+# Platform kurulumu: YouTube, Instagram, TikTok
 
 Bu belge, AIVO'nun gerçek hesaplara video paylaşabilmesi için **kullanıcının bir kez** yapacağı kurulumu anlatır. Ayrıntılı kararlar: `03_Application/DECISIONS.md` K-106. Adımlar Faz 25'te (T25.1 [KULLANICI]) son hâlini alır. O zamana kadar ekran adları değişebilir.
 
@@ -29,19 +29,21 @@ Bilinmesi gerekenler:
 - Günlük sınır: proje başına 100 yükleme.
 - Google, denetlenmemiş projelerin videolarını uzun süre "gizli" tuttu. Bu kuralın Kasım 2026'da kalktığı bildiriliyor. AIVO, YouTube'un videoya gerçekte verdiği görünürlüğü okuyup gösterir.
 
-## 2. Instagram (Meta for Developers)
+## 2. Instagram (Meta for Developers, birleşik giriş — K-122)
 
-Ön koşul: Instagram hesabı **İşletme** ya da **İçerik üreticisi** hesabı olmalı (Instagram uygulamasında Ayarlar → Hesap türü). Facebook sayfası gerekmez.
+Meta, yeni uygulamalarda eski "Instagram girişi" kurulumunu kapattı ("API setup with Instagram login is not available for newer apps"). AIVO **birleşik girişi** (Unified login / Facebook Login for Business) kullanır. Facebook sayfası gerekmez; Meta girişte bir işletme portföyü kendisi oluşturabilir.
 
-1. https://developers.facebook.com adresinde **Create app** de, kullanım alanı olarak **Instagram API ile Instagram girişi**'ni seç.
-2. Ürün ayarlarında izinler: `instagram_business_basic` ve `instagram_business_content_publish`.
-3. **Business login settings → OAuth redirect URIs** alanına şunu yaz: `https://<PUBLIC_BASE_URL alanı>/api/social/callback/INSTAGRAM_REELS`.
-4. **App roles → Roles** bölümünde Instagram hesabını **Instagram Tester** olarak ekle. Ardından Instagram uygulamasında Ayarlar → Uygulamalar ve web siteleri → Tester davetleri yolundan daveti kabul et.
-5. `.env` dosyasına şunları yaz: `INSTAGRAM_APP_ID=…`, `INSTAGRAM_APP_SECRET=…`.
+Ön koşul: Instagram hesabı **İşletme** ya da **İçerik üreticisi** hesabı olmalı (Instagram'da Ayarlar → Hesap türü ve araçları; ücretsiz).
 
-Bilinmesi gerekenler: Uygulama "Development" modunda yalnızca rolü olan hesaplar için çalışır; ders demosu için bu yeterli. Bağlantı 60 gün geçerlidir ve AIVO bunu kendisi yeniler.
+1. https://developers.facebook.com → **Create app**; kullanım alanı **Manage messaging & content on Instagram**. (Uygulamayı açan Facebook hesabının paylaşım yapılacak Instagram hesabıyla bağlı olması gerekmez.)
+2. **Use cases → Customize → API setup with Unified login** → **Create new configuration**. Hazır şablon (General, sistem kullanıcısı belirteci, süresiz) olduğu gibi kalır; `instagram_basic` ve `instagram_content_publish` şablonda vardır.
+3. Aynı sayfadaki **Redirect URL** alanına: `https://<PUBLIC_BASE_URL alanı>/api/social/callback/INSTAGRAM_REELS`.
+4. **App roles → Roles → Instagram Testers** bölümüne paylaşım yapılacak Instagram kullanıcı adını ekle (Test users değil). Hesap sahibi daveti instagram.com → Ayarlar → Uygulamalar ve web siteleri → Tester davetleri'nden kabul eder.
+5. `.env`: `INSTAGRAM_APP_ID` ve `INSTAGRAM_APP_SECRET` **App settings → Basic**'ten (Meta uygulama kimliği); `INSTAGRAM_CONFIG_ID` yapılandırma kimliği (gizli değil).
 
-## 3. TikTok (TikTok for Developers)
+Bağlarken: Meta penceresinde **Instagram ile giriş** seçilir (AIVO adrese `prompt=login` ekler). Facebook hesabıyla girilirse ve o hesabın uygulamada rolü yoksa "Uygulama aktif değil" hatası çıkar. Ardından portföy ve Instagram hesabı seçilir; reklam hesabı isteğe bağlıdır. Bağlantının süresi dolmaz; hesap sahibi erişimi Meta'dan kaldırırsa yeniden bağlanır.
+
+## 3. TikTok (TikTok for Developers) — gerçek modda kapsam dışı (K-121)
 
 1. https://developers.tiktok.com adresinde **Manage apps → Connect an app** de.
 2. Ürün olarak **Login Kit** ve **Content Posting API**'yi ekle; Content Posting'de **Direct Post**'u aç.

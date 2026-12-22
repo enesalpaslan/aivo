@@ -50,6 +50,18 @@ describe('sosyal hesaplar ekranı (FR-04, MT-07)', () => {
     expect(document.body.textContent).not.toMatch(/sbx-tok|token/)
   })
 
+  it('kendini yenileyen ve süresiz bağlantıda bitiş saati yerine bunu söyler', async () => {
+    const yt = { ...IG, id: 4, platform: 'YOUTUBE_SHORTS', handle: '@kanal', auto_renews: true }
+    const forever = { ...IG, id: 5, token_expires_at: '2036-12-20T09:00:00Z' }
+    mockApi({ ...BASE, 'GET /api/social-accounts': { status: 200, body: [yt, forever] } })
+    renderAt('/hesaplar')
+    expect(await screen.findByTestId('account-4')).toHaveTextContent(
+      'Bağlantı süresi dolmadan otomatik yenilenir.',
+    )
+    expect(screen.getByTestId('account-5')).toHaveTextContent('Bağlantının süresi dolmaz.')
+    expect(document.body.textContent).not.toMatch(/2036/)
+  })
+
   it('süresi dolan hesapta "Yeniden bağla" bağlamayı yeniden başlatır', async () => {
     const calls = mockApi({
       ...BASE,
@@ -213,6 +225,9 @@ describe('gerçek platform bağlantısı (T23.6, FR-22, K-107)', () => {
     expect(await screen.findByRole('button', { name: 'YouTube hesabını bağla' })).toBeVisible()
     expect(screen.queryByRole('button', { name: 'TikTok hesabını bağla' })).toBeNull()
     expect(document.body.textContent).not.toMatch(/deneme hesabıyla/)
+    // Sayfa açıklaması yalnızca bağlanabilen platformları anar (T25.2 öz denetim)
+    expect(screen.getByText('Videolarını paylaşacağın hesaplar: YouTube Shorts.')).toBeVisible()
+    expect(document.body.textContent).not.toMatch(/TikTok/)
   })
 
   it('hiç platform ayarlanmamışsa ne yapılacağını söyler', async () => {

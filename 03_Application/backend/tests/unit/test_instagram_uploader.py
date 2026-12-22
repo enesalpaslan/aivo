@@ -47,6 +47,7 @@ def uploader(http: FakeHttp, sleeps: list[float] | None = None) -> InstagramUplo
 def test_container_then_poll_then_publish(video: Path) -> None:
     sleeps: list[float] = []
     http = FakeHttp(
+        ok({"data": [{"id": "ig7"}]}),
         ok({"id": "c1"}),
         ok({"status_code": "IN_PROGRESS"}),
         ok({"status_code": "FINISHED"}),
@@ -57,8 +58,11 @@ def test_container_then_poll_then_publish(video: Path) -> None:
         access_token="at", video_path=video, caption="Yeni menü #kahve", title="yok sayılır"
     )
     assert (result.platform_post_id, result.url) == ("m1", "https://www.instagram.com/reel/ABC/")
-    create, poll1, _, publish, link = http.calls
-    assert create["method"] == "POST" and create["url"].endswith("/me/media")
+    account, create, poll1, _, publish, link = http.calls
+    # K-122: birleşik giriş belirteci graph.facebook.com'da, hesap kimliği yolda kullanılır
+    assert account["method"] == "GET" and "/me/assigned_instagram_accounts?" in account["url"]
+    assert all(c["url"].startswith("https://graph.facebook.com/") for c in http.calls)
+    assert create["method"] == "POST" and create["url"].endswith("/ig7/media")
     assert form(create) == {
         "media_type": "REELS",
         "video_url": "https://ornek.ngrok-free.app/api/public/media/imza-v.mp4",
@@ -68,7 +72,7 @@ def test_container_then_poll_then_publish(video: Path) -> None:
     }
     assert poll1["method"] == "GET" and "/c1?" in poll1["url"] and "status_code" in poll1["url"]
     assert sleeps and all(s > 0 for s in sleeps)
-    assert publish["url"].endswith("/me/media_publish")
+    assert publish["url"].endswith("/ig7/media_publish")
     assert form(publish) == {"creation_id": "c1", "access_token": "at"}
     assert "/m1?" in link["url"] and "permalink" in link["url"]
 
@@ -76,6 +80,7 @@ def test_container_then_poll_then_publish(video: Path) -> None:
 def test_published_post_survives_failed_permalink_lookup(video: Path) -> None:
     """Yayımlandıktan sonra hata verilirse yeniden deneme çift paylaşım yapar."""
     http = FakeHttp(
+        ok({"data": [{"id": "ig7"}]}),
         ok({"id": "c1"}),
         ok({"status_code": "FINISHED"}),
         ok({"id": "m1"}),
@@ -86,14 +91,16 @@ def test_published_post_survives_failed_permalink_lookup(video: Path) -> None:
 
 
 def test_processing_error_is_permanent(video: Path) -> None:
-    http = FakeHttp(ok({"id": "c1"}), ok({"status_code": "ERROR"}))
+    http = FakeHttp(ok({"data": [{"id": "ig7"}]}), ok({"id": "c1"}), ok({"status_code": "ERROR"}))
     with pytest.raises(PublishError) as err:
         uploader(http).upload(access_token="at", video_path=video, caption="x", title=None)
     assert (err.value.error_code, err.value.transient) == ("PLATFORM_4XX", False)
 
 
 def test_processing_that_never_finishes_is_transient(video: Path) -> None:
-    http = FakeHttp(ok({"id": "c1"}), *[ok({"status_code": "IN_PROGRESS"})] * 60)
+    http = FakeHttp(
+        ok({"data": [{"id": "ig7"}]}), ok({"id": "c1"}), *[ok({"status_code": "IN_PROGRESS"})] * 60
+    )
     with pytest.raises(PublishError) as err:
         uploader(http).upload(access_token="at", video_path=video, caption="x", title=None)
     assert (err.value.error_code, err.value.transient) == ("PLATFORM_TIMEOUT", True)
@@ -108,6 +115,13 @@ def test_http_errors_are_classified(video: Path, status: int, code: str, transie
     with pytest.raises(PublishError) as err:
         uploader(http).upload(access_token="at", video_path=video, caption="x", title=None)
     assert (err.value.error_code, err.value.transient) == (code, transient)
+
+
+def test_missing_instagram_account_is_permanent(video: Path) -> None:
+    http = FakeHttp(ok({"data": []}))
+    with pytest.raises(PublishError) as err:
+        uploader(http).upload(access_token="at", video_path=video, caption="x", title=None)
+    assert (err.value.error_code, err.value.transient) == ("PLATFORM_4XX", False)
 
 
 # --- İmzalı, kısa ömürlü video bağlantısı (K-109) ----------------------------------

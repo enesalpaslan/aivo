@@ -127,9 +127,11 @@ def _publisher(f: "AdapterFactory") -> Any:
         uploaders[Platform.YOUTUBE_SHORTS] = YouTubeUploader(
             http, caption_max_length=profiles[Platform.YOUTUBE_SHORTS].caption_max_length
         )
-    if s.instagram_app_id and s.instagram_app_secret:
+    if s.instagram_app_id and s.instagram_app_secret and s.instagram_config_id:
         creds = OAuthCredentials(s.instagram_app_id, _secret(s.instagram_app_secret))
-        providers[Platform.INSTAGRAM_REELS] = InstagramOAuth(http, creds, f.clock)
+        providers[Platform.INSTAGRAM_REELS] = InstagramOAuth(
+            http, creds, f.clock, config_id=s.instagram_config_id
+        )
         uploaders[Platform.INSTAGRAM_REELS] = InstagramUploader(http, video_url=_video_url(f))
     if s.tiktok_client_key and s.tiktok_client_secret:
         creds = OAuthCredentials(s.tiktok_client_key, _secret(s.tiktok_client_secret))

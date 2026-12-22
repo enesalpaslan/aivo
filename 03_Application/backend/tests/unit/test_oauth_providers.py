@@ -102,32 +102,71 @@ def test_youtube_without_channel_is_permanent_error() -> None:
 # --- Instagram ---
 
 
-def test_instagram_exchange_upgrades_to_long_lived_token() -> None:
+def instagram(http: FakeHttp) -> InstagramOAuth:
+    return InstagramOAuth(http, CREDS, FakeClock(T0), config_id="cfg-9")
+
+
+def test_instagram_unified_login_url_uses_configuration() -> None:
+    """K-122: Meta yeni uygulamalarda yalnızca birleşik girişi (Login for Business) açar."""
+    url = instagram(FakeHttp()).authorize_url("st", REDIRECT)
+    assert url.startswith("https://www.facebook.com/")
+    assert "/dialog/oauth?" in url
+    q = query(url)
+    assert q == {
+        "client_id": "istemci-1",
+        "config_id": "cfg-9",
+        "redirect_uri": REDIRECT,
+        "response_type": "code",
+        "state": "st",
+        # Facebook oturumu açık olsa da "Instagram ile giriş" seçeneği gösterilir (rolü olan
+        # Instagram hesabı; Facebook hesabının geliştirme modunda rolü olmayabilir)
+        "prompt": "login",
+    }
+    assert "scope" not in q  # izinler yapılandırmada; config_id ile scope gönderilmez
+
+
+def test_instagram_exchange_reads_granted_instagram_account() -> None:
     http = FakeHttp(
-        ok({"access_token": "short", "user_id": 42, "permissions": ["a", "b"]}),
-        ok({"access_token": "long", "expires_in": 5_184_000}),
-        ok({"user_id": "1789", "username": "palermo.kafe"}),
+        ok({"access_token": "suat", "token_type": "bearer"}),
+        ok({"data": [{"id": "1789", "username": "palermo.kafe"}]}),
     )
-    ig = InstagramOAuth(http, CREDS, FakeClock(T0))
-    assert query(ig.authorize_url("st", REDIRECT))["scope"] == (
-        "instagram_business_basic,instagram_business_content_publish"
-    )
-    auth = ig.exchange("kod#_", REDIRECT)
-    assert form(http.calls[0])["code"] == "kod"  # Instagram'ın eklediği "#_" atılır
-    assert query(http.calls[1]["url"])["grant_type"] == "ig_exchange_token"
+    auth = instagram(http).exchange("kod", REDIRECT)
+    exchange, accounts = http.calls
+    assert exchange["method"] == "GET"
+    assert exchange["url"].startswith("https://graph.facebook.com/")
+    assert query(exchange["url"]) == {
+        "client_id": "istemci-1",
+        "client_secret": "gizli-1",
+        "redirect_uri": REDIRECT,
+        "code": "kod",
+    }
+    assert "/me/assigned_instagram_accounts?" in accounts["url"]
+    assert query(accounts["url"])["fields"] == "id,username"
     assert (auth.platform_account_id, auth.handle) == ("1789", "@palermo.kafe")
-    # Instagram'da yenileme kimliği uzun ömürlü belirtecin kendisidir (K-107)
-    assert auth.access_token == auth.refresh_token == "long"
-    assert auth.expires_at == T0 + timedelta(days=60)
-    assert auth.scopes == "a,b"
+    # Sistem kullanıcısı belirteci süresizdir: yenileme kimliği yok, süre çok uzak (K-122)
+    assert auth.access_token == "suat" and auth.refresh_token is None
+    assert auth.expires_at == T0 + timedelta(days=3650)
 
 
-def test_instagram_refresh_uses_current_token() -> None:
-    http = FakeHttp(ok({"access_token": "long2", "expires_in": 5_184_000}))
-    grant = InstagramOAuth(http, CREDS, FakeClock(T0)).refresh("long")
-    q = query(http.calls[0]["url"])
-    assert (q["grant_type"], q["access_token"]) == ("ig_refresh_token", "long")
-    assert grant.access_token == grant.refresh_token == "long2"
+def test_instagram_exchange_honours_expiry_when_given() -> None:
+    http = FakeHttp(
+        ok({"access_token": "t", "expires_in": 5_184_000}),
+        ok({"data": [{"id": "1", "username": "a"}]}),
+    )
+    assert instagram(http).exchange("kod", REDIRECT).expires_at == T0 + timedelta(days=60)
+
+
+def test_instagram_without_granted_account_is_permanent_error() -> None:
+    http = FakeHttp(ok({"access_token": "t"}), ok({"data": []}))
+    with pytest.raises(PublishError) as err:
+        instagram(http).exchange("kod", REDIRECT)
+    assert (err.value.error_code, err.value.transient) == ("PLATFORM_4XX", False)
+
+
+def test_instagram_has_no_refresh() -> None:
+    with pytest.raises(PublishError) as err:
+        instagram(FakeHttp()).refresh("x")
+    assert err.value.transient is False
 
 
 # --- TikTok ---

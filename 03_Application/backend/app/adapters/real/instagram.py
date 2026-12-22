@@ -1,7 +1,9 @@
 """Instagram Reels yükleyicisi (FR-22c, BR-09, K-106, K-109).
 
-Instagram girişi API'si: (1) `media_type=REELS` konteyneri, video herkese açık imzalı
-`video_url`'den çekilir; (2) konteyner `status_code` FINISHED olana dek sorgulanır;
+Birleşik giriş (K-122): istekler graph.facebook.com'a, hesap kimliği yolda gider.
+(0) belirtecin erişim verdiği Instagram hesabı okunur; (1) `media_type=REELS` konteyneri,
+video herkese açık imzalı `video_url`'den çekilir; (2) konteyner `status_code` FINISHED
+olana dek sorgulanır;
 (3) `media_publish`; (4) gönderinin kalıcı bağlantısı (`permalink`) okunur.
 İşleme ERROR/EXPIRED ile biterse kalıcı hata; süre içinde bitmezse geçici
 (`PLATFORM_TIMEOUT`, BR-09 ile yeniden denenir).
@@ -15,9 +17,9 @@ from urllib.parse import urlencode
 
 from app.adapters.base import AdapterError, PublishError, UploadResult
 from app.adapters.real.http import HttpClient
-from app.adapters.real.oauth import FORM, json_body
+from app.adapters.real.oauth import FORM, META_GRAPH, assigned_instagram_account, json_body
 
-GRAPH = "https://graph.instagram.com/v23.0"
+GRAPH = META_GRAPH
 TIMEOUT_S = 60.0  # BR-09
 POLL_INTERVAL_S = 5.0
 POLL_ATTEMPTS = 60  # ≈ 5 dk
@@ -61,8 +63,11 @@ class InstagramUploader:
     def upload(
         self, *, access_token: str, video_path: Path, caption: str, title: str | None
     ) -> UploadResult:
+        account = str(assigned_instagram_account(self._http, access_token, "id").get("id") or "")
+        if not account:
+            raise PublishError("PLATFORM_4XX", transient=False)
         created = self._post(
-            "/me/media",
+            f"/{account}/media",
             {
                 "media_type": "REELS",
                 "video_url": self._video_url(video_path),
@@ -76,7 +81,7 @@ class InstagramUploader:
             raise PublishError("PLATFORM_4XX", transient=False)
         self._wait_until_ready(container, access_token)
         published = self._post(
-            "/me/media_publish", {"creation_id": container, "access_token": access_token}
+            f"/{account}/media_publish", {"creation_id": container, "access_token": access_token}
         )
         media_id = str(published.get("id") or "")
         if not media_id:

@@ -99,6 +99,7 @@ class Settings(BaseSettings):
     youtube_client_secret: SecretStr | None = None
     instagram_app_id: str | None = None
     instagram_app_secret: SecretStr | None = None
+    instagram_config_id: str | None = None  # birleşik giriş yapılandırması (K-122)
     tiktok_client_key: str | None = None
     tiktok_client_secret: SecretStr | None = None
     tiktok_audited: bool = False  # denetlenmemiş uygulama yalnızca SELF_ONLY paylaşır
@@ -149,6 +150,7 @@ class Settings(BaseSettings):
         "youtube_client_secret",
         "instagram_app_id",
         "instagram_app_secret",
+        "instagram_config_id",
         "tiktok_client_key",
         "tiktok_client_secret",
         "public_base_url",
@@ -178,10 +180,16 @@ class Settings(BaseSettings):
             ]
             if missing:
                 raise ValueError(f"ADAPTER_MODE=real için {', '.join(missing)} tanımlı olmalı")
-            if (self.instagram_app_id or self.tiktok_client_key) and not self.public_base_url:
-                # Instagram ve TikTok yalnızca https dönüş adresi kabul eder (K-106)
-                raise ValueError("Instagram/TikTok için PUBLIC_BASE_URL (https) tanımlı olmalı")
+            self._check_platform_keys()
         return self
+
+    def _check_platform_keys(self) -> None:
+        if (self.instagram_app_id or self.tiktok_client_key) and not self.public_base_url:
+            # Instagram ve TikTok yalnızca https dönüş adresi kabul eder (K-106)
+            raise ValueError("Instagram/TikTok için PUBLIC_BASE_URL (https) tanımlı olmalı")
+        if self.instagram_app_id and not self.instagram_config_id:
+            # Birleşik girişte izinler panel yapılandırmasındadır (K-122)
+            raise ValueError("Instagram için INSTAGRAM_CONFIG_ID tanımlı olmalı")
 
     @field_validator("font_path", mode="before")
     @classmethod

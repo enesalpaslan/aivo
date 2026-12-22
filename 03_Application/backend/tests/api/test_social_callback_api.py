@@ -105,6 +105,9 @@ def test_callback_connects_account_without_session_and_redirects(
         )
         assert "rft" not in account.refresh_token_encrypted  # NFR-03: şifreli
         assert (account.scopes, account.visibility_limit) == (AUTH.scopes, "SELF_ONLY")
+    # Yenileme kimliği olan bağlantı kendini yeniler: arayüz bitiş saati yerine bunu gösterir
+    listed = client.get("/api/social-accounts", headers=headers).json()
+    assert [a["auto_renews"] for a in listed] == [True]
     # state tek kullanımlık
     again = client.get(
         "/api/social/callback/TIKTOK",
@@ -180,4 +183,16 @@ def test_real_mode_with_instagram_or_tiktok_needs_public_base_url(tmp_path: Any)
     with pytest.raises(ValueError, match="PUBLIC_BASE_URL"):
         make_settings(
             tmp_path, adapter_mode=AdapterMode.REAL, gemini_api_key="g", tiktok_client_key="k"
+        )
+
+
+def test_real_mode_with_instagram_needs_unified_login_config(tmp_path: Any) -> None:
+    """K-122: birleşik girişte izinler panel yapılandırmasındadır; kimliği olmadan bağlanamaz."""
+    with pytest.raises(ValueError, match="INSTAGRAM_CONFIG_ID"):
+        make_settings(
+            tmp_path,
+            adapter_mode=AdapterMode.REAL,
+            gemini_api_key="g",
+            instagram_app_id="ig",
+            public_base_url="https://ornek.ngrok-free.app",
         )
