@@ -5,7 +5,7 @@
 | Sürüm | v2.0.0 · 23.12.2026 |
 | Kime | Yazılım Doğrulama ve Geçerleme dersine çalışan ve AIVO'yu anlatacak ekip üyeleri |
 | Kaynak dersler | Hafta 1 (V&V), Hafta 2 (Hata yönetimi), Hafta 3 (Test seviyeleri ve türleri), Hafta 4 (Kod kalitesi ve statik analiz), Hafta 6 (Kara kutu), Hafta 7 (GUI testi), Hafta 8 (Beyaz kutu) |
-| Sayılar | 2.456 backend + 346 arayüz testi = **2.802 otomatik test**, hepsi geçiyor · 25 tarayıcı kabul testi (MT) · 14 hata kaydı, hepsi düzeltildi |
+| Sayılar | 2.456 backend + 346 arayüz testi = **2.802 otomatik test**, hepsi geçiyor · 21 tarayıcı kabul testi (MT) geçti, 4'ü ertelendi (MT-17, 20, 21, 22) · 14 hata kaydı, hepsi düzeltildi |
 
 ## Bu belge nasıl okunur?
 
@@ -57,7 +57,7 @@ Akılda kalsın diye: doğrulama "tarife uydum mu?", geçerleme "yemek lezzetli 
 - **Walkthrough:** Yazar, ekibe ürününü adım adım anlatır; dinleyenler sorular sorarak hata arar.
 - **Desk-check:** Geliştirici kendi kodunu kâğıt üzerinde, elle değer vererek izler.
 
-**V-modeli:** Sol kolda yukarıdan aşağı geliştirme aşamaları, sağ kolda aşağıdan yukarı her aşamanın karşılığı olan test seviyesi yer alır:
+**V-modeli (ek bilgi, ders notunda yok):** Sol kolda yukarıdan aşağı geliştirme aşamaları, sağ kolda aşağıdan yukarı her aşamanın karşılığı olan test seviyesi yer alır:
 
 ```
 Gereksinimler ─────────────────────────── Kabul testi
@@ -85,14 +85,14 @@ Ana fikir: her aşamanın testi **o aşamada planlanır**. Örneğin kabul testl
 | Ders kavramı | AIVO'daki karşılığı | Kanıt |
 |---|---|---|
 | Birim / entegrasyon testi | 2.456 pytest + 346 Vitest testi | `05_Dynamic_Testing/Test_Report_v2.0.md` |
-| Kabul testi | 25 tarayıcı kabul testi (MT): uygulama gerçek tarayıcıda bir esnaf gibi kullanıldı | `06_Validation/MANUAL_TESTS.md` |
+| Kabul testi | 21 tarayıcı kabul testi (MT): uygulama gerçek tarayıcıda bir esnaf gibi kullanıldı | `06_Validation/MANUAL_TESTS.md` |
 | Gerçek kullanımda geçerleme | MT-25'te iki video **gerçekten** YouTube ve Instagram'da herkese açık yayınlandı | `06_Validation/evidence/` |
 
 **V-modeli AIVO'da:**
 
 | Sol kol (geliştirme) | AIVO belgesi | Sağ kol (test) | AIVO testi |
 |---|---|---|---|
-| Gereksinimler | `SRS.md`, `User_Stories.md` | Kabul testi | MT-01…MT-25 (`MANUAL_TESTS.md`), UAT kılavuzu (`06_Validation/UAT_Guide.md`) |
+| Gereksinimler | `SRS.md`, `User_Stories.md` | Kabul testi | Geçen 21 MT (`MANUAL_TESTS.md`), UAT kılavuzu (`06_Validation/UAT_Guide.md`) |
 | Sistem tasarımı | `Use_Case_Specs.md` | Sistem testi | MT'lerin uçtan uca akışları, `05_Dynamic_Testing/System_Test_Report.md` |
 | Mimari tasarım | `03_Application/ARCHITECTURE.md` (katmanlar, adaptörler) | Entegrasyon testi | `tests/api/`, `tests/integration/` |
 | Modül tasarımı | Servis ve kural modülleri | Birim testi | `tests/unit/` |
@@ -267,7 +267,7 @@ Tipik entegrasyon hataları: parametre sırası veya tipi uyuşmazlığı, birim
 | Sistem | Uygulamanın tamamı, gerçek tarayıcıda | MT'ler, `05_Dynamic_Testing/System_Test_Report.md` | Claude'un tarayıcısı |
 | Kabul | Kullanıcı senaryoları | `06_Validation/MANUAL_TESTS.md`, `UAT_Guide.md`, `UAT_Report.md` | — |
 
-Piramit AIVO'da da tabandan tepeye doğru daralır: binlerce birim/API testi, 346 arayüz bileşen testi ve 25 tarayıcı kabul testi.
+Piramit AIVO'da da tabandan tepeye doğru daralır: binlerce birim/API testi, 346 arayüz bileşen testi ve 21 tarayıcı kabul testi.
 
 **pytest örneği:**
 
@@ -452,9 +452,10 @@ Ders örneği: "Yaş 18–65 arası kabul". Üç sınıf vardır: < 18, 18–65 
 Ders örneği: 17, 18, 19 ve 64, 65, 66.
 
 **3. Karar tablosu:** Sonucu birden çok koşulun **birleşimi** belirliyorsa koşullar satırlara, kurallar sütunlara yazılır. Her sütun en az bir testle sınanır.
+Ders örneği: e-ticarette indirim. İki koşul vardır: müşteri premium mu, sepet 200 TL'yi geçiyor mu? İki koşul 4 kural üretir, her kurala bir test yazılır.
 
 **4. Durum geçişi testi:** Sistem sonlu durum makinesi (FSM) olarak modellenir: durumlar, olaylar ve geçişler.
-Ders örneği: giriş ekranı. "Giriş bekleniyor" durumundayken 3 kez yanlış parola girilirse sistem "kilitli" durumuna geçer. Test edilecekler: her izinli geçiş, izinsiz geçişlerin reddedilmesi ve son durumlar.
+Ders örneği: giriş ekranı. Sistem "oturum kapalı" durumundayken doğru bilgilerle giriş yapılırsa "oturum açık" durumuna geçer; yanlış bilgide "oturum kapalı" kalır. Test edilecekler: her izinli geçiş, izinsiz geçişlerin reddedilmesi ve son durumlar.
 
 **5. Kullanım durumu (use case) testi:** Kullanım durumundaki ana akış ve alternatif / hata akışlarının her biri bir test senaryosu olur.
 
@@ -560,7 +561,7 @@ def test_every_other_pair_is_rejected(pair):         # 2) geri kalan TÜM durum 
 Diğer durum makineleri:
 - Proje durumları (Şekil 2): `tests/unit/test_project_states.py`.
 - Seri durumları (Şekil 4): `tests/unit/test_rules_series_states.py`.
-- Giriş kilidi: art arda 5 yanlış paroladan sonra hesap 15 dakika kilitlenir (FR-02, BR-10). Dersteki giriş ekranı örneğinin ta kendisidir.
+- Giriş kilidi: art arda 5 yanlış paroladan sonra hesap 15 dakika kilitlenir (FR-02, BR-10). Dersteki oturum açık / oturum kapalı örneğine bir "kilitli" durumu eklenmiş hâlidir.
 
 #### Kullanım durumu testi
 
@@ -616,7 +617,7 @@ AIVO'da GUI testi iki katmanda yapıldı:
 | Katman | Ne | Araç | Nerede |
 |---|---|---|---|
 | **Otomatik bileşen testleri** | Her ekranın davranışı: butonlar, formlar, hata mesajları, modallar | Vitest + Testing Library | `03_Application/frontend/src/**/*.test.tsx` (19 dosya, 346 test) |
-| **Uçtan uca tarayıcı testleri** | Uygulamanın tamamı, gerçek tarayıcıda, kullanıcı gibi | Claude'un yerleşik tarayıcısı (otomasyonla yürütülen elle test) | MT-01…MT-25, `06_Validation/MANUAL_TESTS.md` |
+| **Uçtan uca tarayıcı testleri** | Uygulamanın tamamı, gerçek tarayıcıda, kullanıcı gibi | Claude'un yerleşik tarayıcısı (otomasyonla yürütülen elle test) | Geçen 21 MT, `06_Validation/MANUAL_TESTS.md` |
 
 **Dersteki iyi uygulamaların AIVO kodundaki karşılıkları:**
 
@@ -667,10 +668,12 @@ Bu, dersteki elle test ile otomatik testin arasında bir yöntemdir: adımlar ö
 |---|---|---|
 | MT-01…MT-15 | v1.0'ın bütün akışları (kayıt, proje, video, planlama, seri, onay, yönetici, bir haftalık kullanım) | Geçti |
 | MT-16 | Temiz bilgisayara sıfırdan kurulum | 2. denemede geçti (D-010) |
+| MT-18 | Gerçek demo modu | Geçti |
 | MT-19 | Yeni arayüzü ilk kez gören kullanıcı | 2. denemede geçti (D-008) |
 | MT-23 | Gerçek yapay zekâyla video (Google) | Geçti, video başına 0,64 $ |
 | MT-24 | Gerçek YouTube trend raporu → fikirden video | 2. turda geçti (D-013) |
 | MT-25 | YouTube ve Instagram'a gerçek zamanlanmış yayın | Geçti |
+| MT-17, 20, 21, 22 | v1.1 ve v2.0 ara kontrolleri | Ertelendi; 21 geçen teste dâhil değil |
 
 **Çapraz tarayıcı / ekran boyutu:** Her v2.0 fazının sonundaki öz denetimde (🔍) ekranlar dar (375 px, telefon) ve geniş ekranda açılıp kontrol edildi. Kontrol listesi şuydu:
 - Hiç bilmeyen bir esnaf ne yapacağını 5 saniyede anlıyor mu?
