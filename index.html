@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8"><title>AIVO proje sunumu</title>
-<meta name="claude:search" content="AIVO'nun tıklamayla ilerleyen, animasyonlu Türkçe ders sunumu. Önce bir mahalle fırınının sosyal medya derdini anlatır, sonra videoyu hazırlayan ajanları ve uygulamanın ekranlarını gösterir. Son bölüm, Yazılım Doğrulama ve Geçerleme dersindeki test konularını projede yapılan testlerle eşleştirir.">
+<meta name="claude:search" content="AIVO'nun tıklamayla ilerleyen, animasyonlu Türkçe ders sunumu. Önce bir mahalle fırınının sosyal medya derdini anlatır, sonra videoyu hazırlayan dijital ekibi ve uygulamanın ekranlarını gösterir. Son bölüm, Yazılım Doğrulama ve Geçerleme dersindeki test konularını projede yapılan testlerle eşleştirir.">
 <meta name="viewport" content="width=device-width,initial-scale=1"><style>@font-face {
   font-family: 'Figtree';
   font-style: italic;
@@ -303,6 +303,11 @@ table{border-collapse:collapse}
 .tdirs{position:absolute;left:516px;top:170px;width:554px}.tdirs>div{display:flex;gap:18px;align-items:center;height:92px;border-top:2px solid rgb(23 20 61/.14)}.tdirs>div:first-child{border-top:0}
 .tdirs b{flex:0 0 162px;text-align:center;font:700 20px/44px var(--mono);border-radius:12px;background:var(--c);color:var(--ink)}.tdirs p{font-size:21px;line-height:1.32}.tdirs strong{display:block;font:700 24px var(--disp)}
 .tex{position:absolute;left:516px;top:570px;width:554px}.tex p{font-size:23px;font-weight:600;margin-bottom:14px}.tex .code{position:static;font-size:20px;padding:20px 24px}
+
+.tag{display:inline-block;box-sizing:border-box;font:700 17px/1 var(--body);padding:5px 12px 6px;border-radius:20px;border:2px solid currentColor;white-space:nowrap}
+.tag.ai{background:#fff;color:#17143D;border-color:#fff}.sayac{display:flex;gap:12px}.sayac .tag{font-size:21px;padding:7px 16px 8px}
+.hubn{width:210px;margin-left:-105px}.hubn .bot{width:100px;margin-bottom:2px}.hubn .tag{margin-top:6px;font-size:15px;padding:4px 10px 5px}
+.ag>.tag{position:absolute;left:48px;top:24px;font-size:20px;padding:7px 16px 8px}.ag>.tag.ai{background:#17143D;color:#fff;border-color:#17143D}
 </style></head><body>
 <main id="stage" aria-label="AIVO proje sunumu"><section class="slide dark" id="kapak" data-act="0" data-steps="2" data-title="Kapak">
   <div class="floor" data-step="1" data-fx="fade"></div>
@@ -369,17 +374,18 @@ table{border-collapse:collapse}
   <div class="facts" style="left:80px;top:208px;flex-direction:column;align-items:flex-start" data-step="3"><span>Bu videoyu AIVO üretti</span><span>32 saniye · 1080×1920</span><span>Maliyeti 0,64 $</span></div>
 </section>
 
-<section class="slide dark" id="ekip" data-act="2" data-steps="3" data-title="Ajan ekibi">
-  <h2 class="abs" style="left:80px;top:62px;font-size:52px">Arka planda dokuz ajan çalışıyor</h2>
+<section class="slide dark" id="ekip" data-act="2" data-steps="3" data-title="Dijital ekip">
+  <h2 class="abs" style="left:80px;top:62px;font-size:52px">Arka planda dokuz kişilik bir ekip çalışıyor</h2>
+  <div class="abs sayac" style="left:82px;top:134px"><b class="tag ai">4 yapay zekâ</b><b class="tag">5 otomasyon</b></div>
   <svg class="svgfull draw" id="hubtel" viewBox="0 0 1600 900" fill="none" stroke="#5E55B8" stroke-width="4"></svg>
   <div id="hubp"></div>
-  <div class="abs" style="left:675px;top:402px;width:250px;height:172px;border-radius:32px;background:#4F46E5;display:grid;place-items:center;text-align:center;font:700 29px/1.12 var(--disp);z-index:3" data-step="0" data-fx="grow"><span>İş kuyruğu<br><small style="font:500 19px var(--body)">sıradaki işi doğru<br>ajana verir</small></span></div>
+  <div class="abs" style="left:675px;top:402px;width:250px;height:172px;border-radius:32px;background:#4F46E5;display:grid;place-items:center;text-align:center;font:700 29px/1.12 var(--disp);z-index:3" data-step="0" data-fx="grow"><span>İş kuyruğu<br><small style="font:500 19px var(--body)">sıradaki işi doğru<br>ekip üyesine verir</small></span></div>
   <div id="hub"></div>
-  <p class="abs" style="left:80px;right:80px;bottom:36px;text-align:center;font-size:23px;color:#CFCBFF" data-step="3">Ajanlar temsilî. Her birinin arkasında çalışan gerçek bir backend modülü var: FastAPI, SQLite iş kuyruğu, Gemini, FFmpeg.</p>
+  <p class="abs" style="left:80px;right:80px;bottom:36px;text-align:center;font-size:23px;color:#CFCBFF" data-step="3">Karakterler temsilî. Her birinin arkasında çalışan gerçek bir backend modülü var: FastAPI, SQLite iş kuyruğu, Gemini, FFmpeg.</p>
 </section>
 
 <section class="slide dark agent" id="aMarka" data-act="2" data-steps="3" data-title="Marka Hafızası" data-ag="marka" data-mod="services/brand_profile.py">
-  <template><p>Ben markayı tanırım. Esnaf bilgilerini bir kez verir, ben unutmam.</p><p>İşletmenin adı, müşterisi, konuşma dili… Hepsini not aldım.</p><p>Bunları tek bir marka kartında topluyorum.</p><p>Her ajan işe başlamadan önce bu kartı okur. Böylece video, Ada Fırın gibi konuşur.</p></template>
+  <template><p>Ben markayı tanırım. Esnaf bilgilerini bir kez verir, ben unutmam.</p><p>İşletmenin adı, müşterisi, konuşma dili… Hepsini not aldım.</p><p>Bunları tek bir marka kartında topluyorum.</p><p>Trend Avcısı, Senarist ve Kurgucu bu karttan yararlanır. Böylece video, Ada Fırın gibi konuşur.</p></template>
   <div class="sim">
     <div class="card" style="left:60px;top:130px;width:600px" data-step="1"><h3 style="margin-bottom:10px">Marka bilgileri</h3>
       <div class="row"><b>İşletme</b><span>Ada Fırın &amp; Pastane</span></div><div class="row"><b>Ne iş yapıyor</b><span>Kafe ve restoran</span></div><div class="row"><b>Müşterisi</b><span>Moda ve Kadıköy'de, 25–45 yaş, taze hamur işini seven mahalle sakinleri</span></div><div class="row"><b>Konuşma dili</b><span>Samimi</span></div><div class="row"><b>Kapanış</b><span>“Sipariş için profildeki linke tıklayın!”</span></div><div class="row"><b>Asla deme</b><span>ucuz, indirim, bayat</span></div></div>
@@ -415,7 +421,7 @@ table{border-collapse:collapse}
 
 <section class="slide dark agent" id="aKurgu" data-act="2" data-steps="4" data-title="Seslendirmen ve Kurgucu" data-ag="kurgu" data-mod="adapters/ffmpeg/composer.py">
   <template><p>Biz iki kişiyiz: Seslendirmen okur, ben Kurgucu olarak birleştiririm.</p><p>Seslendirmen metni Türkçe okudu. Bu dalga, videonun gerçek sesi.</p><p>Sahneleri sesin uzunluğuna göre diziyorum.</p><p>Altyazıyı ve son sahneye kapanış çağrısını ekliyorum.</p><p>FFmpeg hepsini tek dosyada birleştirir. Buyurun, sonuç.</p></template>
-  <div class="sim"><div class="abs" id="sesbot" style="left:34px;top:70px;width:120px"></div>
+  <div class="sim"><div class="abs" id="sesbot" style="left:34px;top:70px;width:120px"></div><b class="tag ai abs" style="left:38px;top:214px">Yapay zekâ</b>
    <div class="phone" style="left:426px;top:66px;width:268px;height:470px" data-step="4" data-fx="grow"><video data-vid playsinline preload="auto"></video></div>
    <p class="abs" id="kbos" style="left:180px;top:120px;font:700 38px/1.15 var(--disp);max-width:800px" data-step="0" data-until="4">Dört sahne, bir ses, tek video</p>
    <div id="s4"></div><div class="abs" id="tlw" style="left:0;right:0;top:566px;height:320px"><div class="tl" style="top:4px">Görüntü</div><div class="trk" style="top:0;height:78px" id="t1"></div><div class="tl" style="top:104px">Ses</div><div class="trk" style="top:88px;height:62px"><div class="wave" id="wv"></div></div><div class="tl" style="top:172px">Altyazı</div><div class="trk" style="top:160px;height:52px" id="t3"></div><div class="tl" style="top:234px">Çağrı</div><div class="trk" style="top:222px;height:52px" id="t4"></div><div class="ph" id="phead" style="left:150px;top:-14px;height:290px;opacity:0"></div></div></div>
@@ -439,13 +445,13 @@ table{border-collapse:collapse}
    <div class="abs" id="planb" style="left:70px;right:70px;bottom:70px;display:flex;justify-content:center;gap:18px"></div></div>
 </section>
 <section class="slide tour" id="uMarka" data-act="3" data-steps="2" data-title="Uygulama: Markam" data-ag="marka" data-url="/markam">
- <template><h2>Markam</h2><p data-img="brand" data-r="0,0,1440,900">Marka Hafızası'nın sitedeki yeri. Esnafın dolduracağı tek uzun form bu.</p><p data-img="brand" data-r="320,196,712,540">Her alanın altında kısa bir açıklama ve örnek var. Teknik terim yok: “Ne iş yapıyorsun?”, “Müşterilerin kim?”</p><p data-img="brand" data-r="1030,196,342,540">Sağdaki özet, diğer ajanların okuduğu marka kartının kendisi.</p></template></section>
+ <template><h2>Markam</h2><p data-img="brand" data-r="0,0,1440,900">Marka Hafızası'nın sitedeki yeri. Esnafın dolduracağı tek uzun form bu.</p><p data-img="brand" data-r="320,196,712,540">Her alanın altında kısa bir açıklama ve örnek var. Teknik terim yok: “Ne iş yapıyorsun?”, “Müşterilerin kim?”</p><p data-img="brand" data-r="1030,196,342,540">Sağdaki özet, ekibin okuduğu marka kartının kendisi.</p></template></section>
 <section class="slide tour" id="uFikir" data-act="3" data-steps="4" data-title="Uygulama: Fikirler" data-ag="trend" data-url="/fikirler">
- <template><h2>Fikirler</h2><p data-img="ideas" data-r="0,0,1440,900">Trend Avcısı'nın sitedeki yeri. Az önceki ağın sonucu burada kart olarak duruyor.</p><p data-img="ideas" data-r="1170,74,216,76">Esnaf tek düğmeye basar: “Trendleri tara”.</p><p data-img="ideas" data-r="320,334,526,426">Her fikirde açılış cümlesi, sahne planı ve ilham aldığı videolar var.</p><p data-img="ideas" data-r="336,686,226,58">Beğendiği fikri tek tıkla videoya çevirir.</p><p data-img="ideas_bottom" data-r="320,222,1064,360">Aşağıda incelenen videolar ve ajanın “neden tuttu” notu görünüyor.</p></template></section>
+ <template><h2>Fikirler</h2><p data-img="ideas" data-r="0,0,1440,900">Trend Avcısı'nın sitedeki yeri. Az önceki ağın sonucu burada kart olarak duruyor.</p><p data-img="ideas" data-r="1170,74,216,76">Esnaf tek düğmeye basar: “Trendleri tara”.</p><p data-img="ideas" data-r="320,334,526,426">Her fikirde açılış cümlesi, sahne planı ve ilham aldığı videolar var.</p><p data-img="ideas" data-r="336,686,226,58">Beğendiği fikri tek tıkla videoya çevirir.</p><p data-img="ideas_bottom" data-r="320,222,1064,360">Aşağıda incelenen videolar ve Trend Avcısı’nın “neden tuttu” notu görünüyor.</p></template></section>
 <section class="slide tour" id="uMetin" data-act="3" data-steps="3" data-title="Uygulama: Yeni video" data-ag="senarist" data-url="/videolar/yeni">
  <template><h2>Yeni video</h2><p data-img="newfilled" data-r="320,300,836,380">Esnaf videonun konusunu yazar ve nerede paylaşılacağını seçer. Hepsi bu.</p><p data-img="newfilled" data-r="320,226,836,70">Üstteki altı adım, işin neresinde olduğunu hep gösterir.</p><p data-img="script" data-r="336,356,806,322">Senaristin yazdığı metin burada. Sahnede söylenecek cümle ve ekranda görünecek görüntü ayrı ayrı.</p><p data-img="script" data-r="336,176,806,130">Esnaf her satırı değiştirebilir. Son söz hep onun.</p></template></section>
 <section class="slide tour" id="uHazir" data-act="3" data-steps="3" data-title="Uygulama: Video hazır" data-ag="goruntu,ses,kurgu,butce" data-url="/videolar/12">
- <template><h2>Video hazır</h2><p data-img="ready" data-r="0,0,1440,900">Görüntü, ses, kurgu ve bütçe ajanlarının ortak işi tek ekranda.</p><p data-img="ready" data-r="337,140,306,520">Video sayfadan ayrılmadan izlenir ve istenirse indirilir.</p><p data-img="ready" data-r="636,552,150,106">Bütçe Bekçisi'nin hesabı: gerçekleşen maliyet 0,64 $.</p><p data-img="caption" data-r="320,72,836,540">Paylaşım yazısı ve etiketler her platform için ayrı hazırlanır.</p></template></section>
+ <template><h2>Video hazır</h2><p data-img="ready" data-r="0,0,1440,900">Görüntü, ses, kurgu ve bütçe sorumlularının ortak işi tek ekranda.</p><p data-img="ready" data-r="337,140,306,520">Video sayfadan ayrılmadan izlenir ve istenirse indirilir.</p><p data-img="ready" data-r="636,552,150,106">Bütçe Bekçisi'nin hesabı: gerçekleşen maliyet 0,64 $.</p><p data-img="caption" data-r="320,72,836,540">Paylaşım yazısı ve etiketler her platform için ayrı hazırlanır.</p></template></section>
 <section class="slide tour" id="uPaylas" data-act="3" data-steps="3" data-title="Uygulama: Paylaşımlar" data-ag="yayin" data-url="/paylasimlar">
  <template><h2>Paylaşımlar</h2><p data-img="schedule" data-r="336,632,806,268">Yayıncı'nın sitedeki yeri. Hesap ve saat seçilir, gerisi ona kalır.</p><p data-img="posts" data-r="0,0,1440,900">Haftanın planı takvimde görünür.</p><p data-img="posts" data-r="612,300,170,360">Gece yayınlanan iki video: YouTube Shorts ve Instagram Reels.</p><p data-img="post" data-r="320,570,1056,146">Her denemenin kaydı tutulur. Bu video ilk denemede yayınlandı.</p></template></section>
 <section class="slide tour" id="uPlan" data-act="3" data-steps="2" data-title="Uygulama: Otomatik planlar" data-ag="plan" data-url="/otomatik-planlar/yeni">
@@ -566,7 +572,7 @@ table{border-collapse:collapse}
   <table class="abs" style="left:100px;top:240px;width:760px;font:700 36px/1.2 var(--disp)"><tr><td>“Bugün ne paylaşsam?”</td></tr><tr><td>“Çekecek vaktim yok.”</td></tr><tr><td>“Düzeni tutturamıyorum.”</td></tr></table></div>
  <div class="big" data-step="1">Yayında.</div>
  <p class="abs mid" style="left:104px;top:300px;font:700 52px/1.16 var(--disp);max-width:1300px" data-step="3">Ürünü doğru inşa ettik mi, diye testlerle sorduk.<br>Doğru ürünü mü inşa ettik, diye esnaf gibi kullandık.</p>
- <div class="mid"><div class="stp" style="left:100px;background:#FFC94D" data-step="4"><b>1 · Esnafın derdi</b>Görünmek istiyor, vakti yok</div><div class="stp" style="left:580px;background:#A58BFF;--d:.18s" data-step="4"><b>2 · Ajan ekibi</b>Fikirden yayına kadar yürütüyor</div><div class="stp" style="left:1060px;background:#25C9A0;--d:.36s" data-step="4"><b>3 · Kanıt</b>2.802 otomatik test, 21 senaryo</div></div>
+ <div class="mid"><div class="stp" style="left:100px;background:#FFC94D" data-step="4"><b>1 · Esnafın derdi</b>Görünmek istiyor, vakti yok</div><div class="stp" style="left:580px;background:#A58BFF;--d:.18s" data-step="4"><b>2 · Dijital ekip</b>Fikirden yayına kadar yürütüyor</div><div class="stp" style="left:1060px;background:#25C9A0;--d:.36s" data-step="4"><b>3 · Kanıt</b>2.802 otomatik test, 21 senaryo</div></div>
  <div class="fin" data-step="5" data-fx="fade"><svg class="happy" viewBox="0 -10 320 450" style="width:100%;display:block"><path d="M0 440V160a160 160 0 0 1 320 0v280z" fill="#4F46E5"/><g transform="translate(160 112) scale(1.75)" id="esnaf3"></g></svg></div><div class="thx">Teşekkürler</div><p class="abs who2" style="left:112px;top:660px;font-size:30px" data-step="5">Malik Enes Alpaslan · Yiğit Kaplan</p>
 </section>
 <nav id="acts" aria-hidden="true"></nav></main>
@@ -597,6 +603,7 @@ const HAT={
  kurgu:'<path d="M46 52h108v10H46z" fill="#5B3FD1"/><path d="M46 48l104-24 3 13L49 61z" fill="#5B3FD1"/><path d="M62 44l14-3 8 12-14 3zM96 36l14-3 8 12-14 3zM130 28l12-3 8 12-12 3z" fill="#fff"/>',
  yayin:'<path d="M44 58q4-34 56-34t56 34z" fill="#16407A"/><path d="M34 60q66-18 132 0l-8 9q-58-13-116 0z" fill="#0F2C55"/><path d="M100 32l10 14H90z" fill="#FFC94D"/>',
  plan:'<path d="M66 50V26M134 50V26" stroke="#B04AA6" stroke-width="8" stroke-linecap="round"/><rect x="46" y="34" width="108" height="22" rx="8" fill="#B04AA6"/><circle cx="66" cy="45" r="4" fill="#fff"/><circle cx="134" cy="45" r="4" fill="#fff"/>'};
+const AI=['trend','senarist','goruntu','ses'],tag=k=>AI.includes(k)?'<b class="tag ai">Yapay zekâ</b>':'<b class="tag">Otomasyon</b>';
 function bot(k,d=0){const a=AG[k];return `<svg class="bot" viewBox="0 0 200 232" style="--bd:${-d}s" role="img" aria-label="${a.n}"><ellipse cx="100" cy="222" rx="50" ry="8" fill="#17143D" opacity=".28"/><g class="fl">
 <path d="M54 172q-26 6-26 30M146 172q26 6 26 30" fill="none" stroke="${a.c}" stroke-width="15" stroke-linecap="round"/><path d="M54 172q-26 6-26 30M146 172q26 6 26 30" fill="none" stroke="#17143D" stroke-opacity=".22" stroke-width="15" stroke-linecap="round"/>
 <path d="M60 156h80q8 0 8 10v26q0 24-24 24H76q-24 0-24-24v-26q0-10 8-10z" fill="${a.c}"/><path d="M118 156h22q8 0 8 10v26q0 24-24 24h-14q12-22 8-60z" fill="#17143D" opacity=".18"/>
@@ -630,7 +637,7 @@ ${o.crowd?`<g><g transform="translate(1250 566) scale(.98)">${person({c:'#25C9A0
 </g></svg>`}
 
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
-const stage=$('#stage'),slides=$$('.slide'),NAMES=['Hikâye','Ajanlar','Uygulama','Testler'];
+const stage=$('#stage'),slides=$$('.slide'),NAMES=['Hikâye','Ekip','Uygulama','Testler'];
 const D=JSON.parse($('#veri').textContent),html=(el,h)=>{el.innerHTML=h;return el};
 const rng=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(77);
 /* --- ortak yerleştirme --- */
@@ -639,10 +646,10 @@ $$('[data-logo]').forEach(e=>e.innerHTML=LOGO);
 $$('svg[data-ic]').forEach(e=>{const t=document.createElement('template');t.innerHTML=icon(e.dataset.ic,3);e.replaceWith(t.content.firstChild)});
 $('#esnaf2').innerHTML=baker();$('#esnaf3').innerHTML=baker();
 $$('.slide.agent').forEach(s=>{const a=AG[s.dataset.ag],ps=$('template',s).content;const d=document.createElement('div');d.className='ag';d.style.setProperty('--c',a.c);
- d.innerHTML=bot(s.dataset.ag)+`<h2>${a.n}</h2><div class="mod">${s.dataset.mod}</div><div class="bub"></div>`;$('.bub',d).append(ps.cloneNode(true));$('template',s).remove();s.prepend(d)});
+ d.innerHTML=bot(s.dataset.ag)+`${tag(s.dataset.ag)}<h2>${a.n}</h2><div class="mod">${s.dataset.mod}</div><div class="bub"></div>`;$('.bub',d).append(ps.cloneNode(true));$('template',s).remove();s.prepend(d)});
 $$('.slide.tour').forEach(s=>{const t=$('template',s),c=t.content,h=$('h2',c),ps=$$('p',c),who=s.dataset.ag.split(',');
  const imgs=[...new Set(ps.map(p=>p.dataset.img))];const pan=document.createElement('div');pan.className='pan';
- pan.innerHTML=`<div class="who">${who.map((k,i)=>bot(k,i*.6)).join('')}${who.length<2?`<div>Bu ekranın ajanı<b>${AG[who[0]].n}</b></div>`:''}</div><h2>${h.textContent}</h2><div class="tx"></div>`;
+ pan.innerHTML=`<div class="who">${who.map((k,i)=>bot(k,i*.6)).join('')}${who.length<2?`<div>Bu ekranın sorumlusu<b>${AG[who[0]].n}</b></div>`:''}</div><h2>${h.textContent}</h2><div class="tx"></div>`;
  if(who.length>1)$$('.bot',pan).forEach(b=>b.style.width='82px');
  $('.tx',pan).append(...ps.map(p=>p.cloneNode(true)));
  const br=document.createElement('div');br.className='brow';br.innerHTML=`<div class="chrome"><i></i><i></i><i></i><span>localhost:5173${s.dataset.url}</span></div><div class="view">${imgs.map(i=>`<img class="pic" data-n="${i}" src="${IMG[i]}" alt="AIVO ekran görüntüsü: ${h.textContent}">`).join('')}<div class="hl"></div></div><div class="cur" style="left:900px;top:600px;opacity:0">${cursor}</div>`;
@@ -653,10 +660,10 @@ $$('.cur').forEach(c=>{if(!c.firstChild)c.innerHTML=cursor});
 /* --- hafta takvimi --- */
 $('#hafta').dataset.step=3;$('#hafta').innerHTML=['Pzt','Sal','Çar','Per','Cum','Cmt','Paz'].map((g,i)=>`<div>${g}<i class="${i<2?'ok':'no'}">${i<2?'Paylaşıldı':i===2?'Yarına kalsın':'—'}</i></div>`).join('');
 /* --- hub --- */
-{const ks=Object.keys(AG),cx=800,cy=486;let l='',p='',n='';ks.forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/9,x=cx+590*Math.cos(a),y=cy+255*Math.sin(a)+(i===0?8:0),ye=i?y:y+112;
+{const ks=Object.keys(AG),cx=800,cy=486;let l='',p='',n='';ks.forEach((k,i)=>{const a=-Math.PI/2+i*2*Math.PI/9,x=cx+590*Math.cos(a),y=cy+262*Math.sin(a)+(i===0?8:0),ye=i?y:y+112;
  l+=`<path pathLength="1" style="--d:${i*.07}s" d="M${cx} ${cy}L${x} ${ye}"/>`;
  p+=`<div class="pk abs" style="width:20px;height:20px;border-radius:6px;background:${AG[k].c};offset-path:path('M${cx} ${cy}L${x} ${ye}');--w:${i*.33}s"></div>`;
- n+=`<div class="hubn" style="left:${x}px;top:${y}px;--d:${i*.09}s" data-step="1" data-fx="pop">${bot(k,i*.4)}${AG[k].n}</div>`});
+ n+=`<div class="hubn" style="left:${x}px;top:${y}px;--d:${i*.09}s" data-step="1" data-fx="pop">${bot(k,i*.4)}${AG[k].n}<br>${tag(k)}</div>`});
  $('#hubtel').innerHTML=l;$('#hubp').innerHTML=p;$('#hub').innerHTML=n}
 /* --- trend ağı --- */
 const T={};{const g=$('#tg'),Q=D.queries,V=D.views,I=D.ideas;const vids=Object.keys(V);const qx=170,yx=440,vx=690,ix=892;
