@@ -143,9 +143,10 @@ frontend_checks() {
 secret_scan() {
   printf '%s▶ gizli bilgi taraması%s\n' "$BOLD" "$RESET"
   local hits
+  # AKIA kalıbı sözcük sınırı ister: gömülü base64 (ör. sunumdaki video) içindeki rastlantı eşleşmesin
   hits="$(cd "$ROOT" && git ls-files -z --cached --others --exclude-standard \
     | xargs -0 grep -nIE \
-      'sk-ant-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----' \
+      'sk-ant-[A-Za-z0-9_-]{10,}|sk-[A-Za-z0-9]{32,}|ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|(^|[^A-Za-z0-9+/])AKIA[0-9A-Z]{16}([^A-Za-z0-9+/]|$)|-----BEGIN ([A-Z]+ )?PRIVATE KEY-----' \
       -- 2>/dev/null | grep -v '^tools/check.sh:' || true)"
   local envfiles
   envfiles="$(cd "$ROOT" && git ls-files | grep -E '(^|/)\.env(\..+)?$' | grep -v '\.env\.example$' || true)"

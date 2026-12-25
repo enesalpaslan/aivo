@@ -9,13 +9,15 @@ Bu dosya projenin **tek görev listesi ve ilerleme kaydıdır**. Claude Code her
 | Alan | Değer |
 |---|---|
 | Aktif faz | Faz 26 — v2.0 sürümü (tamamlandı) |
-| Şu anki görev | — (v2.0.0 yayımlandı; işaretlenmemiş görev yok) |
+| Şu anki görev | — (**proje kapatıldı, 25.12.2026**; aktif geliştirme yok) |
 | Son biten görev | T26.4 v2.0 sürümü: statik analiz, test raporu, izlenebilirlik, sürüm notları, final rapor, test rehberi; `v2.0.0` etiketi |
 | Sıradaki görev | — |
 | Bekleyen manuel test | — |
 | Sürüm | **`v2.0.0` (23.12.2026)**; önceki `v1.0`, `v1.1`, `v1.2.0` |
 
 ## 2. Açık sorunlar ve notlar
+
+- **Proje kapatıldı (25.12.2026, kullanıcının isteği):** `.env`'deki Gemini, Pixabay, YouTube ve Instagram anahtarları silindi, `ADAPTER_MODE=mock` yapıldı. Uygulama yalnızca deneme modunda açılır; gerçek mod için yeni anahtar gerekir (`06_Validation/Platform_Setup.md`). README proje tanıtımı olarak yeniden yazıldı, görselleri `.github/assets/` içinde.
 
 - **Windows'ta açma (23.12.2026, tigergetir için):** `git pull` → `cd 03_Application/backend && uv sync` → `tools/dev.sh` (Git Bash) ya da `tools\dev.ps1`. Gizli değerler repoda yok; `.env`'deki gerçek mod satırlarını Malik özelden paylaşır (`ADAPTER_MODE=real`, `GEMINI_API_KEY`, `YOUTUBE_*`, `INSTAGRAM_APP_ID/SECRET/CONFIG_ID`; `.env.example`'a bak). Veritabanı (`aivo.db`), bağlı hesaplar ve videolar **her bilgisayarda ayrıdır**: hesaplar o bilgisayarda yeniden bağlanır. YouTube: Google hesabın OAuth "Test users" listesinde olmalı (dönüş `http://localhost:5173/...`, her bilgisayarda çalışır). Instagram: dönüş adresi https tünel ister; Malik'in ngrok alanı aynı anda iki bilgisayarda açılamaz → ya kendi ngrok hesabın + Meta yapılandırmasının **Redirect URL** listesine kendi adresin + `.env`'de kendi `PUBLIC_BASE_URL`, ya da Instagram satırlarını boş bırak (uygulama yalnızca YouTube ile açılır). Gemini kredisi ortak (≈ 0,64 $/video).
 - **T25.2 (23.12.2026):** Meta yeni uygulamalarda "Instagram girişi"ni kapattı → birleşik giriş (K-122, `Platform_Setup.md` §2). Bağlarken Facebook değil **Instagram ile giriş** seçilmeli. Instagram belirteci süresiz; YouTube belirteci saatlik kendini yeniler (Google "Testing" modunda yenileme kimliği 7 günde düşer → "Yeniden bağla").
@@ -399,6 +401,10 @@ Ajan hattı (arka plan işi, her adım ayrı ve test edilebilir): **Araştırmac
 - [x] **T26.4 v2.0 sürümü.** 👤 Malik Enes Alpaslan (K-102: önce tam `tools/check.sh` ve `04_Static_Verification/` raporu güncellemesi) `05_Dynamic_Testing/Test_Report_v2.0.md`, izlenebilirlik matrisi, `Release_Notes.md`, `Final_Report.md` güncellemesi, `git tag v2.0.0`, GitHub Release (kullanıcı onayıyla).
 
 ## 4. Oturum günlüğü
+
+### 25.12.2026 — Malik Enes Alpaslan (Claude, macOS)
+- Proje kapatıldı: `.env`'deki API anahtarları silindi, mod `mock`. README proje tanıtımı olarak yeniden yazıldı.
+- CI: süre sınırı 20 → 40 dk (testler sınıra takılıyordu); gizli bilgi taramasındaki yanlış alarm düzeltildi (sunumdaki gömülü videonun base64 metni `AKIA…` kalıbına uyuyordu).
 
 ### 23.12.2026 — Malik Enes Alpaslan (Claude, macOS)
 - T25.2 tamamlandı (Instagram birleşik giriş, K-122; TikTok kapsam dışı, K-121); 🧪 MT-25 geçti: YouTube Shorts ve Instagram Reels'e gerçek zamanlanmış yayın.
