@@ -41,14 +41,9 @@
 
 ## Nasıl çalışır?
 
-```mermaid
-flowchart LR
-    A[Markanı tanıt] --> B[Fikir seç]
-    B --> C[Metni gözden geçir]
-    C --> D[Videoyu oluştur]
-    D --> E[Onayla]
-    E --> F[Zamanında paylaş]
-```
+<p align="center">
+  <b>Markanı tanıt</b> → <b>Fikir seç</b> → <b>Metni gözden geçir</b> → <b>Videoyu oluştur</b> → <b>Onayla</b> → <b>Zamanında paylaş</b>
+</p>
 
 Her işin arkasında ayrı bir modül var. Bunları dokuz kişilik bir ekip gibi düşünebilirsin: dördü yapay zekâ kullanır, beşi kurallarla çalışan otomasyondur.
 
